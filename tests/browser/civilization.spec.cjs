@@ -175,6 +175,7 @@ test('abundance shows independent supply and Shelter bonuses and still pauses fo
 test('Shared hearths buys with Fire and displays fullness-scaled Food without changing housing',async({page})=>{
     const errors=await open(page);
     await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(4);gameUI.session.saveState.player.organization.points=new Decimal(4);});
+    await node(page,'Energy').click();
     const hearths=page.getByRole('button',{name:/^Shared hearths/});
     await expect(hearths).toBeDisabled();
     await expect(hearths).toContainText('+25 Food storage');

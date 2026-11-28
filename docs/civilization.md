@@ -126,17 +126,20 @@ Fire remains at 4, spring at 5, Farming at 7, Abundance at 8, Farming-only irrig
 
 ## Fire capacity, tending and Cooking
 
-At Organization 4, assign 0–5 whole Fire tenders from the shared worker pool. Cooking costs 1 Fire; Shared hearths costs 3 Fire. Fuel stores, Improved hearths and Charcoal clamps have been removed, including their effects, construction and controls. Capacity comes from huts, with no repeatable Fire infrastructure purchases.
+The always-visible yellow Energy (E) node is first in the foundation row, left of Food. Its tab contains Fire reserves, tending, Cooks, upgrades. Before Fire unlocks, it shows the Organization-4 requirement. Energy displays the existing Fire stock; switching tabs does not stop work or spend fuel. Selected Energy tabs save and reload through the same codec as other nodes.
+
+At Organization 4, assign 0–5 whole Fire tenders from the shared worker pool. Cooks unlock directly, use 0–5 workers (0 is off), and reset to 0 on Craft or Organization prestige; Shared hearths costs 3 Fire. Fuel stores, Improved hearths and Charcoal clamps have been removed, including their effects, construction and controls. Capacity comes from huts, with no repeatable Fire infrastructure purchases.
 
 ```text
 maximum = 10 + 2*huts
 fill = min(1, Fire/maximum)
 gain/min = tenders * (0.5 + 1.5*fill^2)
+setting = max(1, assignedCooks)
 Cooking fuel/min = 0.2*(setting-1)^2*(uncookedFoodPerMinute/30)*0.75^(clayPotLevels+copperPotLevels)
 effective Cooking multiplier = 1 + (setting-1)*fundedFraction*(1 + 0.25*copperPotLevels)
 ```
 
-Cooking settings stay at 1–5. Fuel and bonus accrue during active Food work; only the funded share earns the bonus, and base Food remains available without fuel. Existing accrued bonus survives setting changes. Recall forfeits unfinished output. Idle routes consume no Cooking fuel. Zero tenders releases workers and retains stored Fire. Shared hearths keeps its Food capacity/income effect outside Cooking. Stored Fire and tender assignments reset on prestige.
+Cooks reserve 1–5 workers for 1–5× base fueled Food yield. Zero cooks is off. Cooks release before survival crews after Population loss; all staffing guards count them. Fuel and bonus accrue during active Food work; only the funded share earns the bonus, and base Food remains available without fuel. Existing accrued bonus survives setting changes. Recall forfeits unfinished output. Idle routes consume no Cooking fuel. Zero tenders releases workers and retains stored Fire. Shared hearths keeps its Food capacity/income effect outside Cooking. Stored Fire, tender and cook assignments reset on prestige.
 
 ## Water: hauling, jars and flow
 
@@ -153,7 +156,7 @@ There are no building slots and no Shelter milestone track.
 - **Abundance** is free to purchase after Organization milestone 8. Until purchased, surplus supplies and spare housing do not accelerate growth. Its curves and ownership gate are described above.
 - **Housing** unlocks at Organization 1, with three basic huts (+4 each), then Crafting unlocks three thatched huts (+5 each) and Clay unlocks three brick huts (+6 each). Each completed hut keeps its own capacity. Timber frames protects completed huts at prestige. Both overseers unlock at 3; queued hut work and staffing follow the early milestone contract. General auto-building excludes huts. Busy construction, shortages and missing builders consume no repeats. Setting zero clears pending repeats; canceling stops current construction.
 
-There is no domestic work or household labor reservation. Every person can join a crew or build. The ledger counts active crews, the shared Food Overseer, the hut foreman, Fire tenders and every reserved builder once. Only whole available workers can join a crew.
+There is no domestic work or household labor reservation. Every person can join a crew or build. The ledger counts active crews, the shared Food Overseer, the hut foreman, Fire tenders, Cooks and every reserved builder once. Only whole available workers can join a crew.
 
 One construction job runs at a time for new queued work. Other buyables retain their single builder. Existing saved multi-hut snapshots keep their work and builders until completion. Population loss can pause construction without losing progress; it resumes when enough builders are available. Organization and Construction tools still affect construction work. Canceling releases builders and clears progress; spent Organization, Craft and Fire are not refunded. Canceling current construction does not consume another queued repeat; set the repeat selection to zero to stop further automatic starts.
 
@@ -167,7 +170,7 @@ Organization requires only current Population: the next point needs `8 + 4 × cu
 
 Milestones unlock when the held balance first reaches their threshold and stay unlocked after spending, prestige and save/reload. The existing saved peak (`organization.best`) records the highest held balance; lifetime earnings remain historical statistics and cannot unlock a never-held threshold. All milestone rewards share this rule: features, upgrade access, overseer orders, irrigation, auto-building and specific buyable retention. Spending still lowers the next Population requirement and must cover each purchase cost. Pending orders continue with their assigned managers. Queues saved while their managers were reassigned wait for free supervisors without discarding active paid work or remaining repeats. Prestige itself still clears queues according to its existing contract. Paid work and purchased upgrades retain their existing state and effects.
 
-Both prestiges restart with 5 Population, 10 Food and 10 Water, and reset growth, irrigation and shortage pressure. Food and hut repeat targets return to zero, releasing their managers. Fire and tender assignments reset to zero. The earned Fire milestone remains available after spending; tenders, supervisors and active crews share the same worker budget. Purchased one-time upgrades, Craft/Organization and later resources remain. Unprotected buyables reset according to the milestones below; there is no blanket Population retention reward.
+Both prestiges restart with 5 Population, 10 Food and 10 Water, and reset growth, irrigation and shortage pressure. Food and hut repeat targets return to zero, releasing their managers. Fire, tender and cook assignments reset to zero. The earned Fire milestone remains available after spending; tenders, cooks, supervisors and active crews share the same worker budget. Purchased one-time upgrades, Craft/Organization and later resources remain. Unprotected buyables reset according to the milestones below; there is no blanket Population retention reward.
 
 New games can view the three material unlocks in Craft. Material spending owns equipment; Organization retains the rewards below.
 
@@ -203,6 +206,8 @@ The canonical owner is createCivilizationRules in js/civilization.js. The regist
 In prod, the intermediate 0.9.3 model (save version 0.93) introduced `player.civ.equipment` for the twelve integer levels. Improvement flags contain only permanent knowledge and upgrades. Older Civ saves migrate on a detached candidate before typed hydration. Old Boolean equipment becomes level 0/1; old roof tiers preserve their effective housing without double-counting. Old Water storage counts become basket levels and old jars become one jar level, preserving the purchased counts; the current carrying/storage formulas apply. In-flight Water storage becomes the appropriate basket/jar project with its existing work and no retroactive payment.
 
 In prod, removed Food baskets refund their known Craft recipe, including paid unfinished purchases. Fishing and river traps retain main’s earlier cancellation without compensation. Removed Fire infrastructure refunds 1 Craft per Fuel store/hearth and 2 per Charcoal clamp, plus an unfinished project's old recipe. Removed unpaid provisioning, wells and Farming tools have no currency payment to refund. Retired work is canceled and its builder released. Old Fire above the remaining hut-based capacity is capped after validating the historical capacity. Existing active trip snapshots, supplies, permanent knowledge, built huts and retained expedition levels remain. Retired counters become zero and cannot be purchased or regain effects. Malformed old flags, counts, capacity or present values reject before activating the new state; original bytes remain recoverable. Re-import/reload uses the single current model and cannot repeat refunds. Earlier Civ migrations remain at this ingress boundary. The distinct original `ptr` data stays untouched.
+
+Both previous 0.93 formats are supported: Craft records already contain integer equipment and are kept without replaying refunds; Energy/Cooks records contain Boolean equipment and retired infrastructure, which migrate once under the rules above. Valid cook assignments and remaining Food snapshots survive. The old Cooking purchase and setting are validated and removed without refund; those records start with zero cooks. Current records contain only the combined equipment and cook model.
 
 The base dark theme, monospace type, circular nodes and native upg/tabButton treatments are retained. Tests cover parallel crews, overbooking, recall, timed yields, the separate automation stages, irrigation, Shelter, prestige retention, saves and offline chunk parity. Balance profiles use real commands: active decisions every 5 seconds; regular decisions every 20 seconds until overseer, gravity flow and the milestone-10 auto-builder are earned, then every 300 seconds. This cadence change is owner-requested. Synthetic pacing is not human enjoyment evidence.
 
