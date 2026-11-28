@@ -1285,7 +1285,7 @@ function createCivilizationRules({ saveState }) {
             if (row.items.some(id => civ.equipment[id] > 0) && !imp[row.id]) throw new Error("Equipment material is locked");
             if (row.items.includes(civ.project) && !imp[row.id]) throw new Error("Construction material is locked");
         }
-        if (!finite(civ.fire) || civ.fire > 10 + 2 * data.shelter.homes || !count(civ.fireTenders) || civ.fireTenders > workerLimit(5, data) ||
+        if (!finite(civ.fire) || civ.fire > 10 + 2 * data.shelter.homes || !count(civ.fireTenders) || civ.fireTenders > workerLimit(5, data) || (civ.fireTenders > 0 && !fireAvailable(data)) ||
             !count(civ.cooks) || civ.cooks > 5 || (!fireAvailable(data) && civ.cooks > 0) || Object.hasOwn(civ, "cookingLevel")) throw new Error("Invalid Fire state");
         if (Number(data.version) < 0.6) {
             // Preserve earned balances and retired improvement counts while
