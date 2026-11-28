@@ -22,7 +22,7 @@ test('migrated Food has no fishing controls, releases workers and saves the curr
     const errors = await open(page);
     await expect(page.locator('#save-recovery')).toBeHidden();
     await expect(page.getByTestId('population')).toHaveText('12');
-    await expect(page.getByRole('status').filter({hasText: 'Fishing removed:'})).toBeVisible();
+    await expect(page.getByRole('status').filter({hasText: 'Removed construction cancelled without compensation.'})).toBeVisible();
     const state = await page.evaluate(() => {
         const p = gameUI.session.saveState.player;
         return {version: p.version, actions: Object.keys(p.civ.actions), project: p.civ.project,
@@ -76,7 +76,13 @@ test('Settings import retires fishing through the same codec', async ({page}) =>
     expect(errors).toEqual([]);
 });
 
-test('damaged retired fishing enters recovery and preserves the original storage bytes', async ({page}) => {
+test('prod damaged retired fishing enters recovery and preserves the original storage bytes', async ({page}) => {
+    await page.route('**/js/mod.js', async route => {
+        const response = await route.fetch();
+        const body = await response.text();
+        expect(body).toContain('const saveMigrationMode = "dev";');
+        await route.fulfill({response, body: body.replace('const saveMigrationMode = "dev";', 'const saveMigrationMode = "prod";')});
+    });
     const raw = JSON.parse(atob(fixture.save));
     raw.civ.actions.fish.workers = 99;
     const damaged = btoa(JSON.stringify(raw));
