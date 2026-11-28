@@ -64,7 +64,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const workers = this.player.civ.overseers[kind];
             return {kind, name: food ? 'Expedition planner' : 'Hut foreman', workers,
                 min: Math.max(1, Math.ceil(repeats / 5)),
-                max: occupied ? Math.min(5, occupied + this.civ.availableWorkers) : 5};
+                max: occupied ? Math.min(this.civ.workerLimit, occupied + this.civ.availableWorkers) : this.civ.workerLimit};
         },
         rows() { return [0,1,2,3].map(tier => this.civ.nodes.filter(node => node.tier === tier)); },
         frozen() { return binding.ruleStatus.gameEnded || gameRules.tickFaulted; },
@@ -83,6 +83,12 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         setFireTenders(value) {
             const changed = actionable(() => modRules.civilization.setFireTenders(value));
             if (!changed) saveState.player.civ.message = "Fire tending needs available workers. Release a crew or choose fewer tenders.";
+            return changed;
+        },
+        setCouncilScale(scale) {
+            const problem = modRules.civilization.councilScaleProblem(scale);
+            const changed = actionable(() => modRules.civilization.setCouncilScale(scale));
+            if (!changed && problem) saveState.player.civ.message = problem;
             return changed;
         },
         setCooks(value) {

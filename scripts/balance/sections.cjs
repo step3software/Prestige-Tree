@@ -9,6 +9,8 @@ const sections = [
   {id:'craft',name:'First Craft',test:p=>p.craft.total.gte(1)},
   {id:'organization',name:'First Organization',test:p=>p.organization.points.gte(1)},
   ...['crafting','clay','copper'].map(id=>({id:'material-'+id,name:id+' learned',test:p=>p.civ.improvements[id]})),
+  {id:'council',name:'Settlement Council unlocked',test:p=>p.organization.total.gte(9)},
+  {id:'council-staffed',name:'Council scale raised with actual workers',test:p=>p.organization.total.gte(9)&&p.civ.councilScale>=2},
   {id:'food-storage-woven',name:'Woven Food storage',test:p=>p.civ.equipment.foodBaskets>0},
   {id:'food-storage-earthenware',name:'Earthenware Food storage',test:p=>p.civ.equipment.foodJars>0},
   {id:'endgame',name:'Opening chapter complete',test:p=>p.civ.improvements.overseer && p.civ.improvements.gravity && p.civ.improvements.farming && p.organization.points.gte(10) && p.civ.improvements.copper &&
