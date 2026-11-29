@@ -17,7 +17,7 @@ test('Council alone unlocks automatically at nine lifetime Organization, indepen
  assert.equal(e.workerLimit(),5);
 });
 test('every scale raises real-worker limits without assigning staff or changing multiplier controls',t=>{
- const {p,e,D}=game(t);stage(p,D);p.civ.improvements.extendedExpeditions=true;p.civ.improvements.cooking=true;
+ const {p,e,D}=game(t);stage(p,D);p.civ.improvements.extendedExpeditions=true;
  for(let scale=1;scale<=5;scale++){
   assert.equal(e.setCouncilScale(scale),true);assert.equal(e.workerLimit(),scale*5);
   assert.equal(e.summary().workerLimit,scale*5);assert.equal(e.supply().councilWorkers,scale);
@@ -29,7 +29,7 @@ test('every scale raises real-worker limits without assigning staff or changing 
   assert.equal(e.supply().availableWorkers,100-scale*16);
   assert.equal(e.setRepeat('gather',scale*25+1),false);
   assert.equal(e.setHutRepeat(scale*25+1),false);
-  assert.equal(e.setExpeditionMultiplier('gather',6),false);assert.equal(e.setCookingLevel(6),false);
+  assert.equal(e.setExpeditionMultiplier('gather',6),false);assert.equal(e.setCooks(6),false);
   e.setRepeat('gather',0);e.setHutRepeat(0);e.setOverseers('food',1);e.setOverseers('huts',1);e.setFireTenders(0);
  }
  p.civ.improvements.workRosters=false;

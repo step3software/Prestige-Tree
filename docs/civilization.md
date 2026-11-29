@@ -118,9 +118,9 @@ Ordinary equipment counts and all their purchase slots reset on both prestiges, 
 
 ## Council of Elders
 
-At nine lifetime Organization (`organization.total`), Council unlocks automatically, including after spending or prestige. It costs no currency and has no upgrades or passive production bonus. Other milestone gates and specific retention still use peak held Organization. The progression is Craft equipment, MS1 Huts, MS2 Hunting (its unfinished Craft integration stays unchanged), MS3 Overseers, MS4 Fire, MS5 spring, MS6 Farming, MS7 Abundance, MS8 Irrigation, MS9 Council.
+At nine lifetime Organization (`organization.total`), Council unlocks automatically, including after spending or prestige. It costs no currency and has no upgrades or passive production bonus. Other milestone gates and specific retention still use peak held Organization. The progression is Craft equipment, MS1 Huts, MS2 Hunting (using the parent route/equipment rules), MS3 Overseers, MS4 Fire, MS5 spring, MS6 Farming, MS7 Abundance, MS8 Irrigation, MS9 Council.
 
-`player.civ.councilScale` is a saved integer 1–5, default 1, selected with the global native **Worker scale** slider. It reserves that many Council workers from shared labor, independently of Food/Hut staffing. Other actual-worker limits are `5 × councilScale`: 10 at 2×, 25 at 5×. Raising a limit never assigns the other workers. Work rosters remains required for more than one overseer in either role. Each actually assigned overseer supports five queued repeats per applicable slider; 25 overseers permit 125. Food and Hut assignments remain separate. Council itself stays capped at five; expedition length, Cooking, job snapshots and construction batches are unchanged.
+`player.civ.councilScale` is a saved integer 1–5, default 1, selected with the global **Worker scale** shared range control. It reserves that many Council workers from shared labor, independently of Food/Hut staffing. Other actual-worker limits are `5 × councilScale`: 10 at 2×, 25 at 5×. Raising a limit never assigns the other workers. Work rosters remains required for more than one overseer in either role. Each actually assigned overseer supports five queued repeats per applicable slider; 25 overseers permit 125. Food and Hut assignments remain separate. Council itself stays capped at five. Energy Cooks retain the parent’s separate 0–5 worker / 1–5× Cooking control; expedition length, job snapshots and construction batches are unchanged. Cooks count in the same labor ledger and Council yields to their existing assignments.
 
 Council staffing yields to existing crews, construction, Fire tenders and supervisors, and suspends entirely when its full reservation would leave no recovery worker. The configured scale and legal assignments/queues stay intact. It resumes automatically when there is room for its full staffing plus one recovery worker. Explicit scale increases require that free labor; the UI shows reserved workers or suspension. This covers old-save unlocks, prestige restarts and single-survivor recovery without cancelling work.
 
@@ -134,13 +134,13 @@ Huts unlock permanently at Organization milestone 1, allowing the eight-person f
 
 Food and hut orders unlock at 3. Prepared materials requires 1 current Organization, Extended expeditions 2 and Work rosters 3; none spends Organization. Existing milestone unlocks and other resource costs still apply. Mutual aid requires 1 current Organization and Cultivated fields requires 2, also without spending it. The first Organization point needs 8 Population; later points need `8 + 4 * current Organization`. Earned milestone access survives spending through the saved peak held balance. Payment and current Organization requirements still use the live balance.
 
-Fire remains at 4, spring at 5, Farming at 7, Abundance at 8, Farming-only irrigation at 9, and hut retention/auto-building at 10. Milestone 6 no longer retains the removed well. Exploration retention stays at 7 and bigger-game retention at 8. Removed base buyables are Provisioning, Food baskets, Improve the well, river traps and Farming tools. Their commands and purchase controls are gone.
+Fire remains at 4, spring at 5, Farming at 6, Abundance at 7, Farming-only irrigation at 8, Council of Elders at nine lifetime Organization, and hut retention/auto-building at 10. Milestone 6 no longer retains the removed well. Exploration retention stays at 7 and bigger-game retention at 8. Removed base buyables are Provisioning, Food baskets, Improve the well, river traps and Farming tools. Their commands and purchase controls are gone.
 
 ## Fire capacity, tending and Cooking
 
 The always-visible yellow Energy (E) node is first in the foundation row, left of Food. Its tab contains Fire reserves, tending, Cooks, upgrades. Before Fire unlocks, it shows the Organization-4 requirement. Energy displays the existing Fire stock; switching tabs does not stop work or spend fuel. Selected Energy tabs save and reload through the same codec as other nodes.
 
-At Organization 4, assign 0–5 whole Fire tenders from the shared worker pool. Cooks unlock directly, use 0–5 workers (0 is off), and reset to 0 on Craft or Organization prestige; Shared hearths costs 3 Fire. Fuel stores, Improved hearths and Charcoal clamps have been removed, including their effects, construction and controls. Capacity comes from huts, with no repeatable Fire infrastructure purchases.
+At Organization 4, assign 0–5 whole Fire tenders from the shared worker pool, rising to 25 with Council Worker scale. Cooks unlock directly, use 0–5 workers (0 is off), and reset to 0 on Craft or Organization prestige; Shared hearths costs 3 Fire. Fuel stores, Improved hearths and Charcoal clamps have been removed, including their effects, construction and controls. Capacity comes from huts, with no repeatable Fire infrastructure purchases.
 
 ```text
 maximum = 10 + 2*huts
@@ -159,16 +159,16 @@ Collect water remains available after purchasing Gravity-fed spring, with its no
 
 Spring remains a milestone-5 permanent upgrade costing 2 Craft and 30 Food, requiring 1 current Organization without spending it. With actual per-person upkeep `u`, passive Water/min is `u * 8 * knowledgeEffect * 2^pipeLevels`. With no pipes or Knowledge it sustains exactly eight people at any Organization balance. Hauling supplements it above that level. Removed wells no longer alter manual collection or spring flow. Previously bought Carrying yokes still has its existing effect.
 
-Irrigation keeps its milestone-9/Farming gate, 20 surplus Water payment, protected household reserve, 35% new Farming yield bonus and 45-second duration. It does not change existing dispatched snapshots.
+Irrigation keeps its milestone-8/Farming gate, 20 surplus Water payment, protected household reserve, 35% new Farming yield bonus and 45-second duration. It does not change existing dispatched snapshots.
 
 ## Shelter: expand housing
 
 There are no building slots and no Shelter milestone track.
 
-- **Abundance** is free to purchase after Organization milestone 8. Until purchased, surplus supplies and spare housing do not accelerate growth. Its curves and ownership gate are described above.
+- **Abundance** is free to purchase after Organization milestone 7. Until purchased, surplus supplies and spare housing do not accelerate growth. Its curves and ownership gate are described above.
 - **Housing** unlocks at Organization 1, with three basic huts (+4 each), then Crafting unlocks three thatched huts (+5 each) and Clay unlocks three brick huts (+6 each). Each completed hut keeps its own capacity. Timber frames protects completed huts at prestige. Both overseers unlock at 3; queued hut work and staffing follow the early milestone contract. General auto-building excludes huts. Busy construction, shortages and missing builders consume no repeats. Setting zero clears pending repeats; canceling stops current construction.
 
-There is no domestic work or household labor reservation. Every person can join a crew or build. The ledger counts active crews, the shared Food Overseer, the hut foreman, Fire tenders, Cooks and every reserved builder once. Only whole available workers can join a crew.
+There is no domestic work or household labor reservation. Every person can join a crew or build. The ledger counts active crews, the shared Food Overseer, the hut foreman, Fire tenders, Cooks, staffed Council workers and every reserved builder once. Only whole available workers can join a crew.
 
 One construction job runs at a time for new queued work. Other buyables retain their single builder. Existing saved multi-hut snapshots keep their work and builders until completion. Population loss can pause construction without losing progress; it resumes when enough builders are available. Organization and Construction tools still affect construction work. Canceling releases builders and clears progress; spent Organization, Craft and Fire are not refunded. Canceling current construction does not consume another queued repeat; set the repeat selection to zero to stop further automatic starts.
 
@@ -193,10 +193,10 @@ New games can view the three material unlocks in Craft. Material spending owns e
 | 3 | Overseer queues and Organization upgrades | None |
 | 4 | Fire, Cooking, Shared hearths | None |
 | 5 | Gravity-fed spring, Emergency cistern | None |
-| 6 | Community records | None |
-| 7 | Cultivated fields | Explore farther afield |
-| 8 | Abundance, Emergency rations, Mutual aid | Hunt bigger game |
-| 9 | Farming-only irrigation | None |
+| 6 | Cultivated fields | None |
+| 7 | Free Abundance | Explore farther afield |
+| 8 | Farming-only irrigation, Emergency rations, Mutual aid | Hunt bigger game |
+| 9 | Council of Elders (nine lifetime earnings) | None |
 | 10 | Auto-building | Huts |
 
 Equipment never inherits retention from a resource layer. Its canonical levels own both effects and costs and reset together.

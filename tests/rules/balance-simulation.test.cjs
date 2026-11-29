@@ -320,13 +320,13 @@ test('saved checkpoints are validated, isolated and cannot inject development sp
 
 test('Council supports exactly 125 finite repeats with 25 paid supervisors across active/regular cadences and reload',t=>{
  // Constructed section fixture grants MS8, nine lifetime Organization, rosters,
- // 40 people, eight huts and supply stores. This isolates capacity/exhaustion;
+ // 40 people, eight huts, Clay, a spring and three pipe levels. This isolates capacity/exhaustion;
  // the fresh-game policy test above establishes legal Council reachability.
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
  p.organization.total=new D(9);p.organization.best=new D(8);p.organization.points=new D(3);
  p.civ.improvements.workRosters=true;p.points=new D(40);p.shelter.homes=8;p.shelter.points=new D(40);
- p.food.storage=50;p.water.storage=50;p.food.points=new D(1500);p.water.points=new D(1500);
+ p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.civ.improvements.gravity=true;p.civ.equipment.pipes=3;p.food.points=new D(6);p.water.points=new D(50);
  assert.equal(e.setCouncilScale(5),true);assert.equal(e.setOverseers('food',25),true);
  assert.equal(e.setRepeat('gather',125),true);assert.equal(e.setRepeat('gather',126),false);
  assert.equal(e.supply().overseerWorkers,25);assert.equal(e.supply().councilWorkers,5);assert.equal(e.supply().availableWorkers,10);
@@ -335,7 +335,7 @@ test('Council supports exactly 125 finite repeats with 25 paid supervisors acros
   const outcomes=[];
   for(const step of [1,5]){
    let engine=createBalanceEngine(start);t.after(()=>engine.dispose());
-   for(let elapsed=0;elapsed<1400;elapsed+=cadence){
+   for(let elapsed=0;elapsed<1280;elapsed+=cadence){
     for(let time=0;time<cadence;time+=step)engine.advance(Math.min(step,cadence-time));
     if(elapsed+cadence===700){const save=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(save);}
    }

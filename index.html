@@ -74,8 +74,7 @@
         </section>
         <section v-if="civ.councilAvailable" class="fire-panel" aria-labelledby="council-title" data-testid="council-panel">
             <h2 id="council-title">Council of Elders</h2>
-            <div class="fire-controls"><label for="worker-scale">Worker scale: {{player.civ.councilScale}}× · {{player.civ.councilScale}} Council workers
-                <range-control id="worker-scale" :label="'Worker scale: ' + player.civ.councilScale + '× · ' + player.civ.councilScale + ' Council workers'" :value="player.civ.councilScale" :min="1" :max="5" color="#e34b42" :disabled="frozen" @change="setCouncilScale($event)"></range-control>
+            <div class="fire-controls"><range-control id="worker-scale" :label="'Worker scale: ' + player.civ.councilScale + '× · ' + player.civ.councilScale + ' Council workers'" :value="player.civ.councilScale" :min="1" :max="5" color="#e34b42" :disabled="frozen" @change="setCouncilScale($event)"></range-control>
             </div>
             <p id="worker-scale-help" class="small-note">Raises worker limits to {{civ.workerLimit}}; assign actual Food overseers, Hut overseers and Fire tenders separately. Work rosters is still required for extra overseers. Each overseer supports 5 repeats. Expedition length and Cooking stay separate.</p>
             <p class="small-note" data-testid="council-staffing">{{civ.councilWorkers}} Council workers reserved.<span v-if="!civ.councilWorkers"> Staffing suspended to preserve existing work and leave a recovery worker; the selected scale and queues are kept.</span> Lower affected assignments and repeats before reducing Worker scale.</p>
