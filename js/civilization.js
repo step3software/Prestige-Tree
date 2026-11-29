@@ -911,9 +911,9 @@ function createCivilizationRules({ saveState }) {
     }
     /** Convert historical action/upgrade records before typed hydration. Never
      * touch live state: the codec owns the detached candidate and atomic commit. */
-    function migratePreviousData(data) {
+    function migratePreviousData(data, migrationMode) {
         // Convert validated old housing on the detached codec candidate only.
-        if (Number(data.version || 0) < 0.91 && data.civ?.improvements?.joinery === true && data.shelter) {
+        if (migrationMode === "prod" && Number(data.version || 0) < 0.91 && data.civ?.improvements?.joinery === true && data.shelter) {
             const homes = data.shelter.homes, perHut = 4 + (data.civ.improvements.bricks ? 2 : data.civ.improvements.roofs ? 1 : 0);
             if (!Number.isSafeInteger(homes) || homes < 0 || !new Decimal(data.shelter.points).eq(8 + homes * (perHut + 2))) throw new Error("Invalid historical housing capacity");
             data.shelter.points = String(8 + homes * perHut);
@@ -952,8 +952,8 @@ function createCivilizationRules({ saveState }) {
         }
         if (Number(data.version || 0) >= 0.7) return;
         const waterRepeat = civ.actions?.water?.repeat === true;
-        const oldKeeper = waterRepeat && improvements?.waterOrders && Number(data.version) >= 0.5 ? 1 : 0;
-        if (waterRepeat && (!improvements?.waterOrders || improvements.gravity)) throw new Error("Invalid historical Water orders");
+        const oldKeeper = migrationMode === "prod" && waterRepeat && improvements?.waterOrders && Number(data.version) >= 0.5 ? 1 : 0;
+        if (migrationMode === "prod" && waterRepeat && (!improvements?.waterOrders || improvements.gravity)) throw new Error("Invalid historical Water orders");
         if (improvements && Object.hasOwn(improvements, "waterOrders")) {
             if (typeof improvements.waterOrders !== "boolean") throw new Error("Invalid historical Water keeper");
             if (improvements.waterOrders) improvements.hutForeman = true;
@@ -976,9 +976,14 @@ function createCivilizationRules({ saveState }) {
     /** Retire fishing at detached ingress. The owner selected cancellation with
      * no Food or Craft compensation; removing its records releases its workers.
      * Validate retired values first so a damaged save still enters recovery. */
-    function migrateFishingData(data) {
+    function migrateFishingData(data, migrationMode = "prod") {
         if (data.civ && Object.hasOwn(data.civ, "message") && typeof data.civ.message !== "string") throw new Error("Invalid civilization message");
-        migratePreviousData(data);
+        if (migrationMode === "dev" && typeof data.civ?.project === "string" && data.civ.project && !Object.hasOwn(buyableNames, data.civ.project)) {
+            // Removed construction simply ends: no replacement, yield or refund.
+            Object.assign(data.civ, {project: "", projectWork: 0, projectWorkers: 1, projectJobs: 1, preparedHut: false, projectTier: "", projectRequiredWork: 0,
+                message: "Removed construction cancelled without compensation. Its workers are available again."});
+        }
+        migratePreviousData(data, migrationMode);
         if (Number(data.version || 0) >= 0.92 || !data.civ) return;
         const civ = data.civ;
         const retiredWork = civ.actions?.fish?.remaining > 0 || civ.actions?.fish?.repeat > 0 ||
@@ -1040,7 +1045,7 @@ function createCivilizationRules({ saveState }) {
         if (retiredWork) civ.message = "Fishing removed: trips, repeat orders and river traps cancelled without compensation. Their workers are available again.";
     }
     function migrateEquipmentData(data) {
-        migrateFishingData(data);
+        migrateFishingData(data, "prod");
         if (Number(data.version || 0) >= 0.93) {
             if (Object.keys(data.civ?.improvements || {}).some(id => equipmentIds.includes(id))) throw new Error("Obsolete equipment flags");
             return;
@@ -1108,7 +1113,22 @@ function createCivilizationRules({ saveState }) {
     /** Convert the old global roof bonus into fixed completed hut cohorts.
      * Preserve exact housing, stocks and paid work, including historical counts
      * above today's three-copy cap. Those counts cannot be purchased again. */
-    function migrateData(data) {
+    function migrateData(data, migrationMode = "prod") {
+        if (migrationMode === "dev") {
+            migrateFishingData(data, "dev");
+            if (Number(data.version || 0) >= 0.94 || !data.civ) return;
+            const civ = data.civ;
+            // Dev discards removed global improvements and infrastructure. Keep
+            // surviving copies/jobs, without refunds or inferred replacements.
+            if (!civ.equipment) civ.equipment = Object.fromEntries(equipmentIds.map(id => [id, 0]));
+            civ.equipment.roofs = 0; civ.equipment.bricks = 0;
+            if (data.shelter) data.shelter.points = String(8 + 4 * data.shelter.homes);
+            for (const id of ["food", "water"]) if (data[id]) { data[id].sites = 0; data[id].storage = 0; }
+            if (data.food?.routes) data.food.routes.farm = 0;
+            if (Number.isFinite(civ.fire) && civ.fire >= 0) civ.fire = Math.min(civ.fire, 10 + 2 * (data.shelter?.homes || 0));
+            snapshotMigratedWork(data);
+            return;
+        }
         migrateEquipmentData(data);
         if (Number(data.version || 0) >= 0.94 || !data.civ) return;
         const civ = data.civ, equipment = civ.equipment;
@@ -1123,14 +1143,8 @@ function createCivilizationRules({ saveState }) {
         if (civ.fire !== undefined && (typeof civ.fire !== "number" || !Number.isFinite(civ.fire) || civ.fire < 0 || civ.fire > 10 + 2 * homes)) throw new Error("Invalid historical Fire capacity");
         const oldCapacity = 8 + homes * (4 + equipment.roofs + 2 * equipment.bricks);
         if (!Number.isSafeInteger(homes) || homes < 0 || !Number.isSafeInteger(oldCapacity) || !new Decimal(data.shelter.points).eq(oldCapacity)) throw new Error("Invalid historical housing capacity");
-        let requiredWork = 0;
-        if (civ.project) {
-            const level = equipmentIds.includes(civ.project) ? equipment[civ.project] : civ.project === "shelter-home" ? homes : data.food.routes[civ.project.split("-")[0]];
-            const base = civ.project === "shelter-home" ? 16 : equipmentIds.includes(civ.project) ? 12 : 14;
-            const scale = civ.project === "shelter-home" && civ.improvements?.lashings ? 1.25 : 1.35;
-            for (let job = 0; job < (civ.projectJobs || 1); job++) requiredWork += base * Math.pow(scale, level + job);
-            if (civ.preparedHut) requiredWork *= 0.75;
-        }
+        snapshotMigratedWork(data);
+        const savedWork = civ.projectRequiredWork;
         const target = oldCapacity - 8, perHut = civ.improvements?.clay ? 6 : civ.improvements?.crafting ? 5 : 4;
         const convertedHomes = Math.max(homes, Math.ceil(target / perHut));
         const extraPlaces = target - 4 * convertedHomes;
@@ -1142,6 +1156,19 @@ function createCivilizationRules({ saveState }) {
             civ.projectTier = civ.project;
             civ.project = "shelter-home";
         } else if (civ.project === "shelter-home") civ.projectTier = "basic";
+        civ.projectRequiredWork = savedWork;
+    }
+    function snapshotMigratedWork(data) {
+        const civ = data.civ, equipment = civ.equipment, homes = data.shelter?.homes || 0;
+        let requiredWork = 0;
+        if (civ.project) {
+            const level = equipmentIds.includes(civ.project) ? equipment[civ.project] : civ.project === "shelter-home" ? homes : data.food.routes[civ.project.split("-")[0]];
+            const base = civ.project === "shelter-home" ? 16 : equipmentIds.includes(civ.project) ? 12 : 14;
+            const scale = civ.project === "shelter-home" && civ.improvements?.lashings ? 1.25 : 1.35;
+            for (let job = 0; job < (civ.projectJobs || 1); job++) requiredWork += base * Math.pow(scale, level + job);
+            if (civ.preparedHut) requiredWork *= 0.75;
+        }
+        civ.projectTier = civ.project === "shelter-home" ? (civ.projectTier || "basic") : "";
         civ.projectRequiredWork = requiredWork;
     }
     /** Defaults add the new fields to 0.1 saves once at codec ingress. Old

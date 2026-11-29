@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
 const Decimal = require('../../js/technical/break_eternity.js');
 function game(t, save) {
-    const engine = createBalanceEngine(save);
+    const engine = createBalanceEngine(save,{migrationMode:"prod"});
     Object.assign(engine.player.civ.features,{huts:true,hunting:true,buyables:false}); engine.player.civ.improvements.crafting=true; engine.player.organization.points=new Decimal(7); t.after(engine.dispose);
     return {engine, p:engine.player, e:engine.session.modRules.civilization};
 }

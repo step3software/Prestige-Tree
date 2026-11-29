@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
 
 function game(t, milestones, homes, purchased = true) {
-    const engine = createBalanceEngine(); t.after(engine.dispose);
+    const engine = createBalanceEngine(undefined,{migrationMode:"prod"}); t.after(engine.dispose);
     const p = engine.player, D = p.points.constructor;
     p.organization.best = new D(milestones);
     p.organization.total = new D(100); // Lifetime earnings must not set the cap.

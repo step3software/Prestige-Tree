@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
 function game(t,save){
-    const engine=createBalanceEngine(save);t.after(engine.dispose);
+    const engine=createBalanceEngine(save,{migrationMode:"prod"});t.after(engine.dispose);
     const p=engine.player,e=engine.session.modRules.civilization,D=p.points.constructor;
     return {engine,p,e,D};
 }

@@ -22,7 +22,7 @@ function sourceIdentity() {
 /** Load the shipped script graph with inert UI ports. No load(),
  * storage, timer or real Vue render is started. Rules remain the actual engine.
  */
-function createBalanceEngine(encodedPlayer) {
+function createBalanceEngine(encodedPlayer, {migrationMode} = {}) {
   const effects = {count:0};
   const forbidden = () => {effects.count++; throw new Error('Balance simulation attempted browser or persistence I/O');};
   const Vue = {createApp:()=>({config:{},component(){},mount:()=>({$forceUpdate(){}})})};
@@ -31,6 +31,7 @@ function createBalanceEngine(encodedPlayer) {
   // The challenge command notifies its view. The harness's inert Vue mount gives
   // it that existing port, without a DOM, browser, listener or driver.
   session.gameView.loadVue();
+  if (migrationMode) session.modRules.saveMigrationMode = migrationMode;
   if (encodedPlayer!==undefined) {
     const loaded = session.loadPlayer(encodedPlayer);
     if (!loaded.ok) { session.dispose(); throw new Error(loaded.error); }

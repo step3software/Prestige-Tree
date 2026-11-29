@@ -290,7 +290,7 @@
       9
     ],
     "verification": {
-      "rule_cases_passed": 175,
+      "rule_cases_passed": 187,
       "chromium_journeys_passed": 35,
       "checks": [
         "build",
@@ -311,7 +311,10 @@
         "regular": 93
       },
       "browser_port": 4185,
-      "limits": "Synthetic Chromium and legal policy observations; other browsers, assistive technology and actual-player pacing unmeasured."
+      "limits": "Synthetic Chromium and legal policy observations; other browsers, assistive technology and actual-player pacing unmeasured.",
+      "integrated_source": "77732ea52b25b9e51c805dc22c30cf67a0270984",
+      "save_policy_cases_passed": 12,
+      "save_policy": "dev remains selected; prod preservation and dev dropping both verified"
     },
     "governing_project_revision": "e0b37887a06e7c19d83f42ccb8fb3208ae8090f3",
     "governing_project_documents": [
@@ -343,6 +346,40 @@
         "path": "docs/balance-testing.md",
         "sha256": "9033318520eb5715955f127469461a5d683f8f86cecd52b27620973f47ff6e0b"
       }
-    ]
+    ],
+    "main_reconciliation": {
+      "revision": "77732ea52b25b9e51c805dc22c30cf67a0270984",
+      "change": "PR 24: source-owned dev/prod save ingress; dev remains selected. Prod preservation and current dev dropping are tested separately.",
+      "documents": [
+        {
+          "path": "AGENTS.md",
+          "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+        },
+        {
+          "path": ".orcha/repository.json",
+          "sha256": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585"
+        },
+        {
+          "path": "README.md",
+          "sha256": "ee2575dcd89e614f70be9eb621500d2c4e2b5e53c90c3dfa5f4ba9a8cf5d305b"
+        },
+        {
+          "path": "docs/!general-info.md",
+          "sha256": "b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36"
+        },
+        {
+          "path": "docs/developer-guide.md",
+          "sha256": "8795030260e4dc0b1219ad2fc2f960f87c7d614cc956ea9a9b10749d81019312"
+        },
+        {
+          "path": "docs/civilization.md",
+          "sha256": "96d58b9341ca3ff00a2699590caa03514484bb4c56e30263b992c23ef65a3ae3"
+        },
+        {
+          "path": "docs/save-migration-modes.verification.md",
+          "sha256": "4d74f3e40a4ff1a5e2ee52dccaa8cb814ba655d25923f74dd5b3a1c0c14cd1fd"
+        }
+      ]
+    }
   }
 }

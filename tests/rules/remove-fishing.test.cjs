@@ -4,8 +4,15 @@ const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
 const fixture = require('../fixtures/civ-pre-fishing-removal-v091.json');
 
 function game(t, input) {
-    const engine = createBalanceEngine(input);
+    // Retired-field validation and preservation are the production contract.
+    // Dev's generic dropping is covered in save-migration-modes.test.cjs.
+    const engine = createBalanceEngine();
+    engine.session.modRules.saveMigrationMode = 'prod';
     t.after(engine.dispose);
+    if (input !== undefined) {
+        const loaded = engine.session.loadPlayer(input);
+        assert.equal(loaded.ok, true, loaded.error);
+    }
     return {engine, p: engine.player, e: engine.session.modRules.civilization};
 }
 
