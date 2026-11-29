@@ -94,6 +94,7 @@ Buyables are purchased through one stack button per family on its resource tab. 
 | Location / stack | First tier: three work-only copies | Next tiers: three copies each |
 | --- | --- | --- |
 | Shelter / Housing | Basic huts, after Organization 1: +4 housing each | Crafting: thatched huts, 1 Craft and +5 housing each; Clay: brick huts, 2 Craft and +6 each |
+| Food / Food storage | Crafting: Woven food baskets, +10 Food storage each | Clay: Earthenware food jars, 1 Craft and +20 Food storage each |
 | Water / Water containers | Crafting: Tightly woven baskets, +10 manual carrying each | Clay: Earthenware jars, 1 Craft, +20 manual carrying and +20 storage each |
 | Fire panel / Cooking vessels | Clay and Cooking: Clay cooking pots, fuel use ×0.75 each | Copper: Copper pots, 1 Craft, fuel use ×0.75 and +25% fueled Cooking bonus each |
 | Food / Wooden spears | Crafting: each copy multiplies hunting speed by 1.2 and yield by 1.5; crew unchanged | No further tier yet |
@@ -106,6 +107,10 @@ Buyables are purchased through one stack button per family on its resource tab. 
 Housing capacity is `8 + 4*basicHuts + 5*thatchedHuts + 6*brickHuts`. Three basic huts give 20 capacity, then three thatched huts give 35, then three brick huts give 53. Copy payments total 0, 3 and 9 Craft respectively, excluding the separate material unlocks. At full Population these stages yield 5, 12 and 21 Craft on prestige. No thatch/brick purchase applies a global housing multiplier. Huts keep `16 * 1.35^totalHuts` work (or 1.25 scaling with existing Cord lashings); material learning cannot change an active hut's tier or required work.
 
 Other stack purchases require `12 * 1.35^completedCopiesInFamily` work with one builder. Baskets remain +10 carrying when jars become available; clay vessels retain their own effects when copper vessels unlock. Raw Collect water load is `14 + 10*baskets + 20*jars`, and storage is `50 + 20*jars`. Three of each gives a 104-Water base trip and 110 storage. Existing Knowledge still scales trip output. Jars retain their firing recipe of `0.5 * 1.5^completedJars` Fire at start and require Fire access. Pipes' first tier has no Fire payment. Three copies of a tier must be completed before the next tier can be purchased.
+
+Food capacity is `50 + 10*foodBaskets + 20*foodJars + hearthStorage`; three woven baskets and three Food jars give 140 before hearths. Food and Water containers have separate counts. Food jars use the same `0.5 * 1.5^completedFoodJars` Fire recipe and require Fire access. Learning Clay does not replace the baskets or grant jar capacity.
+
+Once a family is visible, its locked next tier keeps a disabled button containing only the precise unlock requirement. Names, effects, prices and future tier counts remain hidden until unlocked. Unaffordable or busy unlocked tiers retain their normal details. Completed families show only “All tiers complete.”
 
 Busy, locked, capped, unstaffed and unaffordable commands have no effects. Canceling or losing construction on prestige refunds no payment. Counts arrive only at completion. Active jobs save their purchased tier and total required work; subsequent material purchases and reload never reprice, transform or charge that work again. Existing dispatched trips retain their snapshots.
 

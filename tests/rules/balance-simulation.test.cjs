@@ -308,3 +308,22 @@ test('completed calibration keeps a delayed terminal observation instead of fals
  const row=compareReference(rough,fixed).rows[0];assert.equal(row.coverageMismatch,false);assert.equal(row.roughSeconds-row.fixedSeconds,10);
  const incomplete=compareReference(rough,{...fixed,status:'wall-budget'}).rows[0];assert.equal(incomplete.roughSeconds,null);assert.equal(incomplete.coverageMismatch,true);
 });
+
+
+test('active and regular legal policies reach woven and earthenware Food storage checkpoints',t=>{
+ for(const strategy of ['active-balanced','regular']){
+  const engine=createBalanceEngine();t.after(engine.dispose);
+  const policy=createPolicy(engine,strategies[strategy]),p=engine.player,e=engine.session.modRules.civilization;
+  const cadence=strategy==='regular'?20:5;let time=0;
+  for(;time<14400;time+=cadence){
+   policy.act(time);if(p.civ.equipment.foodJars>0)break;engine.advance(cadence);
+  }
+  assert.ok(time<14400,strategy+' reaches Food jars through ordinary play');
+  assert.equal(p.civ.equipment.foodBaskets,3);assert.ok(p.civ.equipment.foodJars>0);
+  assert.ok(e.supply().storage.food>=100);
+  const restored=createBalanceEngine(engine.exportPlayer());t.after(restored.dispose);
+  assert.equal(restored.session.modRules.civilization.supply().storage.food,e.supply().storage.food);
+  engine.assertIsolated();
+  console.log(strategy+' legal Food storage: 3 woven baskets and first earthenware jar by '+time+' simulated seconds; capacity '+e.supply().storage.food+' (no accepted pacing target).');
+ }
+});
