@@ -39,7 +39,7 @@ test('every scale raises real-worker limits without assigning staff or changing 
 test('unsafe reductions explain each assignment and queue, reject atomically, and preserve snapshots',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);e.setCouncilScale(5);
  e.setOverseers('food',25);e.setOverseers('huts',20);e.setFireTenders(15);
- e.setRepeat('gather',125);e.setHutRepeat(100);assert.equal(e.dispatch('gather'),true);assert.equal(e.startProject('shelter-home'),true);
+ e.setRepeat('gather',125);e.setHutRepeat(100);assert.equal(e.dispatch('gather'),true);assert.equal(e.startProject('digging'),true);
  const snapshot=JSON.stringify({action:p.civ.actions.gather,work:p.civ.projectWork,project:p.civ.project});
  const before=engine.exportPlayer();assert.equal(e.setCouncilScale(2),false);assert.equal(engine.exportPlayer(),before);
  for(const text of ['Food overseers to 10','Hut overseers to 10','Fire tenders to 10','Gather repeats to 50','Hut repeats to 50'])assert.ok(e.councilScaleProblem(2).includes(text));

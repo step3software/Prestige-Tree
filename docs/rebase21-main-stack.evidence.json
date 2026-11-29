@@ -1,0 +1,92 @@
+{
+  "orcha_main": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+  "head_before": "724d4c45584a4406d80dd557d953f343c87f0566",
+  "documents": [
+    {
+      "path": "docs/pr-development-coordination.md",
+      "sha256": "939b59a53584e981798733a2292b3318f00d15ee01f230cb63a87f2eaf22bf0e"
+    },
+    {
+      "path": "docs/agent-workflows/intent-routing.md",
+      "sha256": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed"
+    },
+    {
+      "path": "docs/agent-workflows/fix.md",
+      "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6"
+    },
+    {
+      "path": "docs/standards/no-legacy-modes.md",
+      "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+    },
+    {
+      "path": "docs/standards/readable-code.md",
+      "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+    }
+  ],
+  "project_documents": [
+    {
+      "path": "AGENTS.md",
+      "revision": "724d4c45584a4406d80dd557d953f343c87f0566",
+      "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+    },
+    {
+      "path": ".orcha/repository.json",
+      "revision": "724d4c45584a4406d80dd557d953f343c87f0566",
+      "sha256": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585"
+    },
+    {
+      "path": "README.md",
+      "revision": "724d4c45584a4406d80dd557d953f343c87f0566",
+      "sha256": "eb2e336e4b764c1b57737964778019d89419fe13a21ec780bf1b88f3f2e81453"
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "revision": "724d4c45584a4406d80dd557d953f343c87f0566",
+      "sha256": "36aba8ee4f54c994e4266ef0346ff47698e5c5b4d9682206369673bbd55dbf58"
+    },
+    {
+      "path": "docs/!general-info.md",
+      "revision": "724d4c45584a4406d80dd557d953f343c87f0566",
+      "sha256": "cb43c339d4d4846066e850fabd4e223d3342f64aeb2ad00c5795a001004f80bd"
+    },
+    {
+      "path": "docs/civilization.md",
+      "revision": "724d4c45584a4406d80dd557d953f343c87f0566",
+      "sha256": "02f9339622fcbf64336e37a58dedbcb47370579e794488ef7f385a0c867c3fce"
+    },
+    {
+      "path": "docs/balance-testing.md",
+      "revision": "724d4c45584a4406d80dd557d953f343c87f0566",
+      "sha256": "45f3946ec8a336eef787fdc477c0e16f8c6bf7ed094d177a982fdc5bd8b87370"
+    }
+  ],
+  "base_branch": "codex/energy-tab",
+  "base_revision": "f5e7efda09b2e6a74af175be1cd4424d4256b7b7",
+  "original_head": "724d4c45584a4406d80dd557d953f343c87f0566",
+  "backup_ref": "backup/council-before-main-stack-rebase-20261128",
+  "checks": {
+    "npm test": {
+      "rules": 228,
+      "chromium": 45,
+      "result": "passed",
+      "includes": [
+        "build/package/Vue templates",
+        "syntax",
+        "static boundaries",
+        "static sensitivity",
+        "real-prestige sensitivity"
+      ]
+    }
+  },
+  "writer": "Retained exact owner/fence through intentional history rewrite; checked physical checkout, branch and new parent ancestry separately, with original head retained in backup. No other claims changed.",
+  "tested_files": {
+    "js/civilization.js": "900dfcdb39067a9112f7df09160aab25ce9940cc4a78d9eef8f9701690bfaac7",
+    "js/components.js": "ea6cb6090d8bf8751fbb77b9111155985c17bafa7dde1cf463506290e91e9ac0",
+    "index.html": "441af76db1012998388471661b4b2a5c0e97e4c824f3d844a1ede606f91abb9c",
+    "civ.css": "e305c8a9aab67ba77eccd7d8fa1872de25077cc4d70d526c622aad33351854b7",
+    "js/mod.js": "74c1921e68ce41a441fcc96cee7a0a8e75d9915ec7b4502880e0cb12c4dbc58f",
+    "js/save-codec.js": "6877efc96c8a8c44b3a93676079fc9ee2012227205d686c5a575e3aaa1222b11",
+    "js/saves.js": "b78c982d203d37323266c637a8a461c49123de781aec8dd066f48058194f3a63"
+  },
+  "result": "The six Council commits were replayed onto the published Energy head. Main's\nthree-copy equipment, work-only first tiers, Food storage, fixed hut cohorts,\npaid construction snapshots and dev/prod save policy remain. Council still uses\nnine lifetime Organization, retains its Worker scale/staffing/queue guards and\nkeeps Farming/Abundance/Irrigation at 6/7/8. Cooks stay independent at 0\u20135.\n\nThe paid-work reduction fixture now builds Digging sticks instead of attempting\nanother hut above the current three-copy housing caps. It still proves atomic\nrejection and exact active-job preservation while assignments/queues are reduced.\nThe complete parent migration block is byte-for-byte unchanged; save version\n0.95 and both real 0.94 source-codec fixtures remain covered. No new converters.\nDeveloper trace: README \u2192 Council rules/developer guide \u2192 workerLimit,\ncouncilScaleProblem, setCouncilScale \u2192 Council rule and browser journeys."
+}
