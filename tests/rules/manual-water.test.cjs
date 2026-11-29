@@ -46,7 +46,7 @@ test('both prestiges reset carrying bonuses and prices while preserving an alrea
         assert.equal(e.dispatch('water'),true);assert.equal(p.civ.actions.water.reward,74);
         assert.equal(e.prestige(prestige),true);assert.equal(e.actionDefinition('water').reward,14);
         assert.equal(p.civ.actions.water.reward,74);assert.equal(e.supply().storage.water,50);
-        assert.equal(e.projects('water').find(item=>item.id==='water-storage').craftCost,1);
+        assert.equal(e.projects('water').find(item=>item.id==='water-storage').craftCost,0);
         engine.exportPlayer();
     }
 });

@@ -236,8 +236,113 @@
         "real Population-reset mutation",
         "390px Water screenshot visual inspection"
       ],
-      "opening_seconds": {"active": 7470, "regular": 8165},
-      "actual_starvation_recovery_seconds": {"active": 157, "regular": 133}
+      "opening_seconds": {
+        "active": 7470,
+        "regular": 8165
+      },
+      "actual_starvation_recovery_seconds": {
+        "active": 157,
+        "regular": 133
+      }
     }
+  },
+  "stack_followup": {
+    "parent_head": "b7942d5257e74d7dab449a8b743938caaf78d15d",
+    "request": "Three copies per tier; first tier work only; material unlocks later tiers or new families; future-only effects. Owner confirmed housing/container/vessel mapping.",
+    "standards_revision": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+    "verified_documents": [
+      {
+        "module": "intent-routing",
+        "path": "docs/agent-workflows/intent-routing.md",
+        "sha256": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed"
+      },
+      {
+        "module": "intent-routing",
+        "path": "docs/agent-workflows/feature.md",
+        "sha256": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+        "workflow": "feature"
+      },
+      {
+        "module": "data-migration",
+        "path": "docs/standards/no-legacy-modes.md",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      },
+      {
+        "module": "readable-code",
+        "path": "docs/standards/readable-code.md",
+        "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+      }
+    ],
+    "save_version": "0.94",
+    "housing_capacity": [
+      20,
+      35,
+      53
+    ],
+    "craft_at_capacity": [
+      5,
+      12,
+      21
+    ],
+    "housing_copy_costs": [
+      0,
+      3,
+      9
+    ],
+    "verification": {
+      "rule_cases_passed": 175,
+      "chromium_journeys_passed": 35,
+      "checks": [
+        "build",
+        "package identity and Vue template compilation",
+        "syntax",
+        "checked JavaScript/static boundaries",
+        "negative static sensitivity",
+        "real Population-reset mutation",
+        "390px completed-housing screenshot inspection"
+      ],
+      "opening_seconds": {
+        "active_balanced": 8040,
+        "active_organization": 8040,
+        "regular": 8785
+      },
+      "actual_starvation_recovery_seconds": {
+        "active": 94,
+        "regular": 93
+      },
+      "browser_port": 4185,
+      "limits": "Synthetic Chromium and legal policy observations; other browsers, assistive technology and actual-player pacing unmeasured."
+    },
+    "governing_project_revision": "e0b37887a06e7c19d83f42ccb8fb3208ae8090f3",
+    "governing_project_documents": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+      },
+      {
+        "path": ".orcha/repository.json",
+        "sha256": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585"
+      },
+      {
+        "path": "README.md",
+        "sha256": "a458fe58ea411d6af303c40ad1eb486640130a4c28aa3f292ed90471452ddee6"
+      },
+      {
+        "path": "docs/developer-guide.md",
+        "sha256": "5279f795eb8e07bcf8ad0c3f5d21543ed6ee8d594c7407549501be0a604d7f0e"
+      },
+      {
+        "path": "docs/!general-info.md",
+        "sha256": "cb43c339d4d4846066e850fabd4e223d3342f64aeb2ad00c5795a001004f80bd"
+      },
+      {
+        "path": "docs/civilization.md",
+        "sha256": "5c5deb6d8678481f96b81f0c26cd84c0c14f4c8a95398dc45008bc07f784cf1e"
+      },
+      {
+        "path": "docs/balance-testing.md",
+        "sha256": "9033318520eb5715955f127469461a5d683f8f86cecd52b27620973f47ff6e0b"
+      }
+    ]
   }
 }

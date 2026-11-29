@@ -2,12 +2,12 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
 function game(t,save){const engine=createBalanceEngine(save);t.after(engine.dispose);const p=engine.player;return {engine,p,e:engine.session.modRules.civilization,D:p.points.constructor};}
-function stage(p,D,total=3){p.organization.total=new D(total);p.organization.points=new D(total);p.organization.points=new D(10);p.craft.points=new D(20);p.points=new D(30);p.shelter.homes=10;p.shelter.points=new D(48);p.food.points=new D(50);p.water.points=new D(50);}
+function stage(p,D,total=3){p.civ.improvements.crafting=true;p.organization.total=new D(total);p.organization.points=new D(total);p.organization.points=new D(10);p.craft.points=new D(20);p.points=new D(30);p.shelter.homes=10;p.shelter.points=new D(48);p.food.points=new D(50);p.water.points=new D(50);}
 
 test('the actual pre-redesign v0.8 codec export keeps discovered activities and paid work',t=>{
  const fixture=require('../fixtures/civ-pre-ms123-v08.json'),raw=JSON.parse(atob(fixture.player));
  const {engine,p,e}=game(t,fixture.player);
- assert.equal(p.version,'0.93');assert.equal(p.points.toString(),raw.points);
+ assert.equal(p.version,'0.94');assert.equal(p.points.toString(),raw.points);
  assert.equal(p.food.points.toString(),raw.food.points);assert.equal(p.craft.points.toString(),raw.craft.points);
  assert.equal(p.civ.project,raw.civ.project);assert.equal(p.civ.projectWork,raw.civ.projectWork);
  assert.equal(p.civ.preparedHut,false);
@@ -37,7 +37,7 @@ test('fresh play retains eight-person hut bootstrap and moves hunting to Craft s
 test('material equipment and retained Organization upgrades charge their actual currencies once',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);p.craft.points=new D(100);e.buyUpgrade('crafting');e.buyUpgrade('clay');e.buyUpgrade('copper');
  const buy=(id,currency,cost)=>{const before=p[currency].points.toNumber(),total=p.organization.total.toNumber();assert.equal(e.buyUpgrade(id),true);assert.equal(p[currency].points.toNumber(),before-cost);assert.equal(p.organization.total.toNumber(),total);assert.equal(e.buyUpgrade(id),false);if(Object.hasOwn(p.civ.equipment,id))engine.advance(12);};
- buy('roofs','craft',1);buy('bricks','craft',2);buy('copperAxes','craft',3);buy('digging','craft',1);buy('hunting','craft',1);buy('butchery','craft',3);
+ buy('copperAxes','craft',0);buy('digging','craft',0);buy('hunting','craft',0);buy('butchery','craft',0);
  assert.equal(e.actionDefinition('gather').reward,7.5);assert.equal(e.actionDefinition('hunt').reward,36);assert.equal(e.actionDefinition('hunt').workers,2);
  for(const [id,cost] of [['preparedMaterials',1],['extendedExpeditions',2],['workRosters',3]])buy(id,'organization',cost);
 });

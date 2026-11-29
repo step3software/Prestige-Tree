@@ -10,7 +10,7 @@ function game(t,save) {
 }
 
 test('holding or spending Craft never changes expedition yields or gravity flow',t=>{
-    const {p,e}=game(t);p.organization.points=new Decimal(7);
+    const {p,e}=game(t);p.organization.points=new Decimal(7);p.civ.improvements.clay=true;p.civ.equipment['water-storage']=3;p.civ.fire=10;
     p.civ.improvements.gravity=true;
     const routes=['gather','hunt','farm','water'];
     const yields=routes.map(id=>e.actionDefinition(id).reward);
@@ -21,7 +21,7 @@ test('holding or spending Craft never changes expedition yields or gravity flow'
         assert.equal(e.supply().production.water,flow);
     }
     p.craft.points=new Decimal(1);
-    assert.equal(e.startProject('water-storage'),true);
+    assert.equal(e.startProject('jars'),true);
     assert.equal(p.craft.points.toNumber(),0);
     assert.deepEqual(routes.map(id=>e.actionDefinition(id).reward),yields);
     assert.equal(e.supply().production.water,flow);
@@ -93,7 +93,7 @@ test('full stores, missing crews and active manual jobs never consume queued Foo
 test('five queued huts use one builder, decrement on start and stop even with general auto-build enabled',t=>{
     const {engine,p,e}=game(t);
     assert.equal(e.setHutRepeat(1),false);
-    p.points=new Decimal(12);p.civ.improvements.hearth=true;p.civ.equipment["water-storage"]=10;
+    p.points=new Decimal(12);p.craft.points=new Decimal(2);p.civ.improvements.hearth=true;p.civ.equipment["water-storage"]=10;
     p.food.points=new Decimal(450);p.water.points=new Decimal(450);
     p.civ.improvements.hutForeman=true;p.organization.points=p.organization.points.max(3);
     for(const target of [-1,6,1.2])assert.equal(e.setHutRepeat(target),false);

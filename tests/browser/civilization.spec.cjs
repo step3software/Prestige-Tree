@@ -13,7 +13,7 @@ test('Timber frames previews exact retained huts and cancel, confirm and reload 
  await page.evaluate(()=>{
   const p=gameUI.session.saveState.player;
   p.points=new Decimal(20);p.organization.points=new Decimal(3);p.organization.best=new Decimal(3);
-  p.shelter.homes=6;p.shelter.points=new Decimal(32);p.craft.points=new Decimal(2);
+  p.shelter.homes=6;p.shelter.points=new Decimal(32);p.civ.improvements.crafting=true;p.craft.points=new Decimal(10);p.craft.points=new Decimal(2);
  });
  await node(page,'Shelter').click();
  const timber=page.getByRole('button',{name:/^Timber frames/});
@@ -66,7 +66,7 @@ test('spending Organization retains milestones while lowering Population require
 
 test('Organization upgrades drive expedition length and separate 25/10 overseer caps through reload',async({page})=>{
  const errors=await open(page,false);
- await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(9);p.organization.points=new Decimal(9);p.points=new Decimal(30);p.shelter.homes=6;p.shelter.points=new Decimal(32);p.food.points=new Decimal(50);p.water.points=new Decimal(50);});
+ await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(9);p.organization.points=new Decimal(9);p.points=new Decimal(30);p.shelter.homes=6;p.shelter.points=new Decimal(32);p.civ.improvements.crafting=true;p.craft.points=new Decimal(10);p.food.points=new Decimal(50);p.water.points=new Decimal(50);});
  await page.getByRole('button',{name:/^Extended expeditions/}).click();
  await node(page,'Organization').click();await page.getByRole('button',{name:/^Work rosters/}).click();
  await node(page,'Shelter').click();await page.getByRole('button',{name:/^Prepared materials/}).click();
@@ -515,7 +515,7 @@ for(const version of ['v06','v07']){
     const errors=await open(page);
     await expect(page.locator('.chapter')).toContainText('v0.9');
     await expect(page.locator('#save-recovery')).toBeHidden();
-    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('0.93');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('0.94');
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'fishing'))).toBe(false);
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'wellLining'))).toBe(false);
     expect(errors).toEqual([]);

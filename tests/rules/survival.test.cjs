@@ -91,7 +91,7 @@ test('one survivor retains solo recovery actions and can grow again',t=>{
 
 test('population losses pause construction without losing work and resume when labor and supplies recover',t=>{
     const {engine,p,e}=game(t);shortage(p,'food',4);
-    p.civ.equipment["water-storage"]=4;p.craft.points=new Decimal(16);
+    p.civ.equipment["water-storage"]=2;p.craft.points=new Decimal(16);
     assert.equal(e.startProject('water-storage'),true);
     assert.equal(e.dispatch('hunt'),true);
     engine.advance(9);const work=p.civ.projectWork;
@@ -180,7 +180,7 @@ test('Organization requires only Population, scales with currently held Coordina
 
 test('shortage countdown and paused construction survive the current codec',t=>{
     const {engine,p,e}=game(t);shortage(p,'food',4);
-    p.civ.equipment["water-storage"]=4;p.craft.points=new Decimal(16);e.startProject('water-storage');e.dispatch('hunt');engine.advance(10);
+    p.civ.equipment["water-storage"]=2;p.craft.points=new Decimal(16);e.startProject('water-storage');e.dispatch('hunt');engine.advance(10);
     const restored=createBalanceEngine(engine.exportPlayer());t.after(restored.dispose);
     assert.equal(restored.player.civ.projectWorkers,0);
     assert.equal(restored.player.civ.projectWork,p.civ.projectWork);

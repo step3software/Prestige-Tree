@@ -19,8 +19,8 @@ function createPolicy(engine,settings,onAction=()=>{}){
       if(economy.buyUpgrade(id))record('upgrade',id,time);
     }
     const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperAxes','butchery','copperPots','sickles'].every(id=>p.civ.equipment[id]>0);
-    const developingEquipment=p.organization.points.gte(10)&&Object.values(p.civ.equipment).some(level=>level>0);
-    const nextMaterial=!p.civ.improvements.crafting?12:!p.civ.improvements.clay?25:!p.civ.improvements.copper?35:finishedEquipment?0:35;
+    const developingEquipment=p.organization.points.gte(10)&&p.civ.improvements.copper&&['water-storage','clayPots','hunting','digging','pipes','copperAxes','butchery','sickles'].some(id=>p.civ.equipment[id]>0);
+    const nextMaterial=!p.civ.improvements.crafting?12:!p.civ.improvements.clay?25:!p.civ.improvements.copper?35:finishedEquipment?0:6;
     // Before staffed orders, retain the original legal Organization/Craft bootstrap.
     // Later bank material purchases in bounded population cycles rather than
     // spending every earned Craft on optional storage.
@@ -33,14 +33,14 @@ function createPolicy(engine,settings,onAction=()=>{}){
       if(economy.prestigeGain('organization')&&economy.prestige('organization'))record('prestige','organization',time);
     }else{
       const saving=!developingEquipment&&p.craft.points.lt(nextMaterial);
-      const craftPopulation=Math.min(24,economy.organizationPopulationRequirement()+4);
+      const craftPopulation=Math.min(p.shelter.points.toNumber(),24,economy.organizationPopulationRequirement()+4);
       if(saving && p.points.gte(craftPopulation)){
         if(economy.prestige('craft'))record('prestige','craft',time);
       }else if(p.organization.points.lt(10)&&(!saving||p.civ.improvements.crafting&&p.organization.points.lt(10))&&economy.prestigeGain('organization')){
         if(economy.prestige('organization'))record('prestige','organization',time);
       }
     }
-    p.civ.autoBuild=false; // This policy buys one level per equipment family explicitly.
+    p.civ.autoBuild=false; // Buy through the three-copy predecessor tiers explicitly.
     for(const id of ['education','culture']){
       const target=id==='education'?8:1;
       const held=id==='education'?p[id].points:p[id].total;
@@ -69,9 +69,9 @@ function createPolicy(engine,settings,onAction=()=>{}){
       const targetHousing=p.organization.points.lt(10)?Math.max(12,economy.organizationPopulationRequirement(),p.craft.points.lt(nextMaterial)?24:0):24;
       // Save for permanent knowledge before optional physical equipment, which
       // resets on prestige. After milestone ten build one of each family.
-      const equipment=economy.equipmentProjects().find(item=>item.level<1&&economy.canStartProject(item.id));
+      const equipment=economy.equipmentProjects().find(item=>(item.level<1||['water-storage','clayPots'].includes(item.id)&&item.level<3)&&economy.canStartProject(item.id));
       const next=p.shelter.points.lt(targetHousing)?'shelter-home':
-        p.organization.points.gte(10)&&(p.craft.points.gte(35)||developingEquipment)&&equipment?equipment.id:null;
+        p.organization.points.gte(10)&&p.civ.improvements.copper&&(p.craft.points.gte(6)||developingEquipment)&&equipment?equipment.id:null;
       if(next && economy.startProject(next))record('construction',next.split('-')[0],time,next);
     }
     for(const id of ['water','gather','hunt','farm']){

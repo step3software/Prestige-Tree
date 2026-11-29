@@ -89,30 +89,27 @@ Spear hunting reduces the base crew from 3 to 2 before bigger-game scaling. Digg
 
 ## Materials and equipment
 
-Crafting (10 Craft), Clay (20 Craft) and Copper working (30 Craft) are one-time permanent knowledge purchases. Each unlocks four repeatable equipment buyables on the relevant resource tabs:
+Buyables are purchased through one stack button per family on its resource tab. Each tier allows three completed copies. The next purchase is always the earliest unfinished tier; learning a material never skips unused cheaper slots or improves completed copies. First tiers consume construction work only: no Craft, Fire, Food or Water payment. Later tiers cost their zero-based tier index in Craft per copy, paid once at start. Material knowledge is bought only on Craft: Crafting costs 10 Craft, Clay 20 and Copper working 30, once each, and remains learned on prestige.
 
-| Material | Equipment | Base Craft cost |
+| Location / stack | First tier: three work-only copies | Next tiers: three copies each |
 | --- | --- | --- |
-| Crafting | Thatched roofs, Wooden spears, Tightly woven baskets, Digging sticks | 1 each |
-| Clay | Earthenware jars, Bricks, Clay cooking pots, Fired-clay pipes | 2 each |
-| Copper working | Copper axes, Copper knives, Copper pots, Copper sickles | 3 each |
+| Shelter / Housing | Basic huts, after Organization 1: +4 housing each | Crafting: thatched huts, 1 Craft and +5 housing each; Clay: brick huts, 2 Craft and +6 each |
+| Water / Water containers | Crafting: Tightly woven baskets, +10 manual carrying each | Clay: Earthenware jars, 1 Craft, +20 manual carrying and +20 storage each |
+| Fire panel / Cooking vessels | Clay and Cooking: Clay cooking pots, fuel use ×0.75 each | Copper: Copper pots, 1 Craft, fuel use ×0.75 and +25% fueled Cooking bonus each |
+| Food / Wooden spears | Crafting: first copy unlocks hunting with two workers; later copies add 25% base hunting yield each | No further tier yet |
+| Food / Digging sticks | Crafting: Gather yield ×1.25 each | No further tier yet |
+| Water / Fired-clay pipes | Clay and Fire access: spring flow ×2 each | No further tier yet |
+| Shelter / Copper axes | Copper: hut construction speed ×2 each | No further tier yet |
+| Food / Copper knives | Copper: Hunt yield ×1.5 each | No further tier yet |
+| Food / Copper sickles | Copper and Farming: new Farming duration ×0.75 each | No further tier yet |
 
-| Location | Equipment buyables |
-| --- | --- |
-| Food | Wooden spears, Digging sticks, Copper knives, Copper sickles |
-| Water | Tightly woven baskets, Earthenware jars, Fired-clay pipes |
-| Shelter | Thatched roofs, Bricks, Copper axes |
-| Fire panel | Clay cooking pots, Copper pots |
+Housing capacity is `8 + 4*basicHuts + 5*thatchedHuts + 6*brickHuts`. Three basic huts give 20 capacity, then three thatched huts give 35, then three brick huts give 53. Copy payments total 0, 3 and 9 Craft respectively, excluding the separate material unlocks. At full Population these stages yield 5, 12 and 21 Craft on prestige. No thatch/brick purchase applies a global housing multiplier. Huts keep `16 * 1.35^totalHuts` work (or 1.25 scaling with existing Cord lashings); material learning cannot change an active hut's tier or required work.
 
-Every equipment level costs `base Craft * 2^ownedLevels` and requires `12 * 1.35^ownedLevels` construction work with one builder. Payment occurs once at start; busy, locked, unstaffed or unaffordable commands have no effects. Canceling or losing work on prestige does not refund the payment. A level arrives only on completion. The Craft page sells only these three material unlocks. Resource buyable buttons derive their levels, costs, prerequisites and command availability from the same owner.
+Other stack purchases require `12 * 1.35^completedCopiesInFamily` work with one builder. Baskets remain +10 carrying when jars become available; clay vessels retain their own effects when copper vessels unlock. Raw Collect water load is `14 + 10*baskets + 20*jars`, and storage is `50 + 20*jars`. Three of each gives a 104-Water base trip and 110 storage. Existing Knowledge still scales trip output. Jars retain their firing recipe of `0.5 * 1.5^completedJars` Fire at start and require Fire access. Pipes' first tier has no Fire payment. Three copies of a tier must be completed before the next tier can be purchased.
 
-Roofs add 1 housing per hut per level; Bricks add 2. The two counts are independent. Wooden spears first unlocks hunting with a two-person base crew; later spear levels add 25% base hunting yield each. Digging sticks multiply gathering yield by 1.25 per level; Copper knives multiply hunting yield by 1.5 per level. Copper axes double hut building speed per level; Copper sickles multiply new Farming duration by 0.75 per level. Existing dispatched trips keep their saved contracts.
+Busy, locked, capped, unstaffed and unaffordable commands have no effects. Canceling or losing construction on prestige refunds no payment. Counts arrive only at completion. Active jobs save their purchased tier and total required work; subsequent material purchases and reload never reprice, transform or charge that work again. Existing dispatched trips retain their snapshots.
 
-Tightly woven baskets and Earthenware jars remain separate buyables. Each basket adds 10 manual Water carrying capacity; each jar adds 20 manual carrying capacity and 20 reservoir storage. The raw Collect water load is `14 + 10*baskets + 20*jars`; reservoir capacity is `50 + 20*jars`. One basket and one jar therefore give a 44-Water base trip and 70 storage. Basket count never multiplies the jar storage bonus. Existing Knowledge effects still apply to the base trip yield. Jars require a completed basket and available Fire. Bricks needs roofs; Clay pots needs Cooking; Copper pots needs Clay pots; sickles needs Farming. Material knowledge remains required for every new equipment purchase.
-
-Clay pots multiply Cooking fuel use by 0.75 per level. Copper pots add 25% to the fueled Cooking bonus per level. Pipes double spring flow per level. Jars spend `0.5 * 1.5^jarLevels` Fire at start; pipes spend 2 Fire per level. These payments do not create fuel or Water.
-
-All equipment levels, scaling Craft prices and equipment construction reset on both Craft and Organization prestige, including after milestone 10. Material knowledge remains. No Water-container, well, Food-basket or river-trap retention rule protects this equipment. Timber frames and the existing milestones retain only the huts and expedition exceptions described below.
+Ordinary equipment counts and all their purchase slots reset on both prestiges, even at milestone 10. Learned materials remain, so previously unlocked families reappear at their work-only first tier. Physical huts retain only the counts protected by Timber frames or milestone 10; retained huts keep their exact tiers and capacity, with oldest/basic tiers retained first. Their retained counts continue to occupy those slots. No Water-container, well or Fire retention rule protects ordinary equipment prices.
 
 ## Early Organization milestones
 
@@ -130,7 +127,7 @@ At Organization 4, assign 0–5 whole Fire tenders from the shared worker pool. 
 maximum = 10 + 2*huts
 fill = min(1, Fire/maximum)
 gain/min = tenders * (0.5 + 1.5*fill^2)
-Cooking fuel/min = 0.2*(setting-1)^2*(uncookedFoodPerMinute/30)*0.75^clayPotLevels
+Cooking fuel/min = 0.2*(setting-1)^2*(uncookedFoodPerMinute/30)*0.75^(clayPotLevels+copperPotLevels)
 effective Cooking multiplier = 1 + (setting-1)*fundedFraction*(1 + 0.25*copperPotLevels)
 ```
 
@@ -149,7 +146,7 @@ Irrigation keeps its milestone-9/Farming gate, 20 surplus Water payment, protect
 There are no building slots and no Shelter milestone track.
 
 - **Abundance** is free to purchase after Organization milestone 8. Until purchased, surplus supplies and spare housing do not accelerate growth. Its curves and ownership gate are described above.
-- **Build a new hut** unlocks at Organization 1 and adds 4 housing, plus current roof levels (+1 per thatch and +2 per Bricks level). Timber frames protects completed huts at prestige. Both overseers unlock at 3; queued hut work and staffing follow the early milestone contract. General auto-building excludes huts. Busy construction, shortages and missing builders consume no repeats. Setting zero clears pending repeats; canceling stops current construction.
+- **Housing** unlocks at Organization 1, with three basic huts (+4 each), then Crafting unlocks three thatched huts (+5 each) and Clay unlocks three brick huts (+6 each). Each completed hut keeps its own capacity. Timber frames protects completed huts at prestige. Both overseers unlock at 3; queued hut work and staffing follow the early milestone contract. General auto-building excludes huts. Busy construction, shortages and missing builders consume no repeats. Setting zero clears pending repeats; canceling stops current construction.
 
 There is no domestic work or household labor reservation. Every person can join a crew or build. The ledger counts active crews, the shared Food Overseer, the hut foreman, Fire tenders and every reserved builder once. Only whole available workers can join a crew.
 
@@ -194,10 +191,16 @@ Money, Time, Education and Culture are locked and hidden for now, with no in-gam
 
 The canonical owner is createCivilizationRules in js/civilization.js. The registered Food update advances the entire economy, once, in one-second internal steps. Population is player.points; the Time resource uses freeTime because player.time is the runtime timestamp.
 
-Version 0.9.3 (save version 0.93) uses `player.civ.equipment` for the twelve integer levels. Improvement flags contain only permanent knowledge and upgrades. Older Civ saves migrate on a detached candidate before typed hydration. Old Boolean equipment becomes level 0/1; old roof tiers preserve their effective housing without double-counting. Old Water storage counts become basket levels and old jars become one jar level, preserving the purchased counts; the current carrying/storage formulas apply. In-flight Water storage becomes the appropriate basket/jar project with its existing work and no retroactive payment.
+The intermediate 0.9.3 model (save version 0.93) introduced `player.civ.equipment` for the twelve integer levels. Improvement flags contain only permanent knowledge and upgrades. Older Civ saves migrate on a detached candidate before typed hydration. Old Boolean equipment becomes level 0/1; old roof tiers preserve their effective housing without double-counting. Old Water storage counts become basket levels and old jars become one jar level, preserving the purchased counts; the current carrying/storage formulas apply. In-flight Water storage becomes the appropriate basket/jar project with its existing work and no retroactive payment.
 
 Removed Food baskets refund their known Craft recipe, including paid unfinished purchases. Fishing and river traps retain main’s earlier cancellation without compensation. Removed Fire infrastructure refunds 1 Craft per Fuel store/hearth and 2 per Charcoal clamp, plus an unfinished project's old recipe. Removed unpaid provisioning, wells and Farming tools have no currency payment to refund. Retired work is canceled and its builder released. Old Fire above the remaining hut-based capacity is capped after validating the historical capacity. Existing active trip snapshots, supplies, permanent knowledge, built huts and retained expedition levels remain. Retired counters become zero and cannot be purchased or regain effects. Malformed old flags, counts, capacity or present values reject before activating the new state; original bytes remain recoverable. Re-import/reload uses the single current model and cannot repeat refunds. Earlier Civ migrations remain at this ingress boundary. The distinct original `ptr` data stays untouched.
 
 The base dark theme, monospace type, circular nodes and native upg/tabButton treatments are retained. Tests cover parallel crews, overbooking, recall, timed yields, the separate automation stages, irrigation, Shelter, prestige retention, saves and offline chunk parity. Balance profiles use real commands: active decisions every 5 seconds; regular decisions every 20 seconds until overseer, gravity flow and the milestone-10 auto-builder are earned, then every 300 seconds. This cadence change is owner-requested. Synthetic pacing is not human enjoyment evidence.
 
-The two retained expedition route IDs use `player.food.routes.gather/hunt`. The named equipment registry drives prestige previews and reset commands independently of UI visibility. `tests/rules/craft-buyables.test.cjs` exercises all twelve first/second purchases, both prestige kinds at milestone ten, cost resets, denial/cancellation, effects, migration and chunk/save parity. Browser coverage exercises the material purchases and resource-tab buyables, native prestige confirmation, reload and narrow layouts.
+The two retained expedition route IDs use `player.food.routes.gather/hunt`. The named equipment registry drives prestige previews and reset commands independently of UI visibility. `tests/rules/stack-buyables.test.cjs` exercises three-copy caps, all housing stages, future-only effects, construction snapshots and retained cohorts; `craft-buyables.test.cjs` retains both prestige kinds, reset prices, denial/cancellation, effects, migration and chunk/save parity. Browser coverage exercises the material purchases and resource-tab buyables, native prestige confirmation, reload and narrow layouts.
+
+## Version 0.94 stacked-equipment cutover
+
+One current save model stores per-tier equipment counts. `shelter.homes` is the total hut count; `equipment.roofs` and `equipment.bricks` are completed thatched/brick hut counts, and basic huts are the difference. The housing invariant checks their sum and exact additive capacity. Construction saves `projectTier` for huts and `projectRequiredWork` for every active project.
+
+Versions through 0.93 migrate at detached codec ingress. Actual 0.91/0.92 fixtures still pass through their validated equipment/fishing conversions. Existing Water/tool/vessel counts, stocks, active trips and paid construction remain. Historical roof effects are converted into fixed hut cohorts preserving exact housing capacity, using only already learned materials. If necessary this produces more physical huts; original equipment above the new three-copy cap remains owned, but cannot be purchased again. No balances are charged or refunded for this balance change. Known older retirement refunds retain their original once-only contract. Malformed original equipment, housing, commitments or snapshots reject atomically while preserving the original bytes. All subsequent saves and gameplay use only 0.94; there is no compatibility mode.

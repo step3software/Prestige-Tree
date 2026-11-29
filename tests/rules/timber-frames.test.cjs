@@ -9,6 +9,7 @@ function game(t, milestones, homes, purchased = true) {
     p.organization.total = new D(100); // Lifetime earnings must not set the cap.
     p.shelter.homes = homes; p.shelter.points = new D(8 + homes * 4);
     p.civ.improvements.joinery = purchased;
+    p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.craft.points=new D(100);
     p.points = new D(12);
     return {engine, p, D, e: engine.session.modRules.civilization};
 }
@@ -58,7 +59,7 @@ test('Timber frames is purchasable once in Shelter for two Craft after milestone
 test('roof levels reset while Timber frames retains completed huts', t => {
     const {engine,p,e,D}=game(t,3,5);
     p.civ.improvements.crafting=true;p.civ.improvements.clay=true;
-    p.civ.equipment.roofs=1;p.civ.equipment.bricks=1;p.shelter.points=new D(43);
+    p.civ.equipment.roofs=1;p.civ.equipment.bricks=1;p.shelter.points=new D(31);
     assert.ok(e.prestigePreview('craft').keepText.includes('3 built huts (20 housing)'));
     assert.equal(e.prestige('craft'),true);assert.equal(p.shelter.homes,3);assert.equal(p.shelter.points.toNumber(),20);
     assert.equal(p.civ.equipment.roofs,0);assert.equal(p.civ.equipment.bricks,0);engine.exportPlayer();
@@ -117,7 +118,7 @@ test('v0.8 Timber frames housing converts once without changing huts, Population
     assert.equal(result.ok, true, result.error);
     assert.equal(JSON.stringify(raw), original, 'Detached conversion preserves the original');
     const loaded = createBalanceEngine(codec.encodePlayer(result.value).text); t.after(loaded.dispose);
-    assert.equal(loaded.player.version, '0.93');
+    assert.equal(loaded.player.version, '0.94');
     assert.equal(loaded.player.shelter.homes, 4);
     assert.equal(loaded.player.shelter.points.toNumber(), 24);
     assert.equal(loaded.player.points.toNumber(), p.points.toNumber());

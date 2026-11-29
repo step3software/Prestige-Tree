@@ -11,7 +11,7 @@ test('Timber frames rebuilds from retained huts on active and regular checks wit
  // Buy the upgrade and use real reset/build commands; no accepted pacing target.
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
- p.organization.best=new D(3);p.craft.points=new D(2);
+ p.organization.best=new D(3);p.craft.points=new D(3);p.civ.improvements.crafting=true;
  p.shelter.homes=5;p.shelter.points=new D(28);p.points=new D(12);
  assert.equal(e.buyUpgrade('joinery'),true);
  const start=seed.exportPlayer();
@@ -29,7 +29,7 @@ test('Timber frames rebuilds from retained huts on active and regular checks wit
     elapsed+=cadence;
    }
    assert.equal(engine.player.shelter.homes,4);
-   assert.equal(engine.player.shelter.points.toNumber(),24);
+   assert.equal(engine.player.shelter.points.toNumber(),25);
    assert.ok(elapsed<=120,'Rebuild finishes before the bounded section horizon');
    outcomes.push([elapsed,engine.exportPlayer()]);
    engine.assertIsolated();
@@ -84,7 +84,7 @@ test('abundance rebuilds legally reached high shelter after actual starvation wi
  }
 });
 
-test('legal active and regular play drain five-repeat Food and hut queues without extra jobs',t=>{
+test('legal active and regular play drain Food queues and stop hut orders at the tier cap',t=>{
  for(const strategy of ['active-balanced','regular']){
   const run=simulate({strategy,horizonSeconds:14400});
   assert.equal(run.status,'endgame');
@@ -108,20 +108,20 @@ test('legal active and regular play drain five-repeat Food and hut queues withou
    assert.equal(p.civ.actions[id].remaining,0,id+' final job finished');
    assert.ok(p.civ.actions[id].completed>=completed+5,id+' completed five queued repeats');
   }
-  const huts=p.shelter.homes;
+  const huts=p.shelter.homes,additionalHuts=Math.min(5,9-huts);
   const requiredPipes=p.civ.equipment.pipes+1;
   for(let wait=0;wait<3600&&p.civ.equipment.pipes<requiredPipes;wait+=cadence){support();if(!p.civ.project)e.startProject('pipes');engine.advance(cadence);}
   assert.ok(p.civ.equipment.pipes>=requiredPipes,'Build pipes for five additional huts');
   assert.equal(e.setHutRepeat(5),true);
-  for(let wait=0;wait<3600&&p.shelter.homes<huts+5;wait+=cadence){support();engine.advance(cadence);}
-  assert.equal(p.shelter.homes,huts+5);
-  assert.equal(p.civ.hutRepeat,0);
+  for(let wait=0;wait<3600&&p.shelter.homes<huts+additionalHuts;wait+=cadence){support();engine.advance(cadence);}
+  assert.equal(p.shelter.homes,huts+additionalHuts);
+  assert.equal(p.civ.hutRepeat,5-additionalHuts);
   support();engine.advance(cadence);
-  assert.equal(p.shelter.homes,huts+5,'No sixth hut after the queue stops');
+  assert.equal(p.shelter.homes,huts+additionalHuts,'No sixth hut after the queue stops');
   assert.ok(p.food.points.gt(0)&&p.water.points.gt(0));
   assert.ok(e.supply().laborUsed<=p.points.toNumber());
   engine.exportPlayer();engine.assertIsolated();
-  console.log(strategy+' legal finite Food/hut queues: five repeats each, all stopped at zero; opening '+run.simulatedSeconds+'s.');
+  console.log(strategy+' legal finite Food/hut queues: five Food repeats each; hut cap stops blocked orders without consuming them; opening '+run.simulatedSeconds+'s.');
  }
 });
 

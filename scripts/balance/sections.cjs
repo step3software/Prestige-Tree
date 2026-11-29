@@ -9,7 +9,8 @@ const sections = [
   {id:'craft',name:'First Craft',test:p=>p.craft.total.gte(1)},
   {id:'organization',name:'First Organization',test:p=>p.organization.points.gte(1)},
   ...['crafting','clay','copper'].map(id=>({id:'material-'+id,name:id+' learned',test:p=>p.civ.improvements[id]})),
-  {id:'endgame',name:'Opening chapter complete',test:p=>p.civ.improvements.overseer && p.civ.improvements.gravity && p.civ.improvements.farming && p.organization.points.gte(10) && p.civ.improvements.copper && p.civ.equipment.copperPots>0},
+  {id:'endgame',name:'Opening chapter complete',test:p=>p.civ.improvements.overseer && p.civ.improvements.gravity && p.civ.improvements.farming && p.organization.points.gte(10) && p.civ.improvements.copper &&
+    ['roofs','bricks','hunting','digging','jars','clayPots','pipes','copperAxes','butchery','copperPots','sickles'].every(id=>p.civ.equipment[id]>0)},
 ];
 const progressionLayers=['food','water','shelter','craft','organization'];
 module.exports={sections,progressionLayers};

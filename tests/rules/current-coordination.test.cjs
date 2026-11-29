@@ -9,7 +9,7 @@ function game(t) {
 test('spending lowers Population requirements while retaining milestones and orders through reload', t => {
     const {engine,p,e,D} = game(t);
     p.organization.total = new D(50); p.organization.points = new D(3);
-    p.points = new D(20); p.shelter.homes = 3; p.shelter.points = new D(20);
+    p.points = new D(20); p.shelter.homes = 2; p.shelter.points = new D(16);
     assert.equal(e.organizationPopulationRequirement(),20);
     assert.equal(e.buyUpgrade('preparedMaterials'),true);
     assert.equal(p.organization.points.toNumber(),2);
