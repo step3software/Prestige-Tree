@@ -28,8 +28,10 @@ test('fishing commands and river traps are absent even at every earned milestone
     assert.ok(e.node('food').actions.every(action => action.id !== 'fish'));
     assert.ok(e.projects('food').every(project => project.id !== 'fish-tools'));
     assert.ok(e.organizationMilestones().every(m => !/fish|trap/i.test(JSON.stringify(m))));
-    assert.equal(e.organizationMilestones()[8].name, 'Irrigation');
-    assert.equal(e.organizationMilestones()[8].earned, true);
+    assert.equal(e.organizationMilestones()[7].name, 'Irrigation');
+    assert.equal(e.organizationMilestones()[8].name, 'Council of Elders');
+    assert.equal(e.organizationMilestones()[7].earned, true);
+    assert.equal(e.organizationMilestones()[8].earned, false, 'This historical fixture has zero lifetime Organization');
 });
 
 test('v0.91 cancels fishing and paid trap work without compensation and preserves other progress', t => {
