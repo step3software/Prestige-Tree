@@ -89,7 +89,7 @@ test('Cooks reject unavailable staffing visibly and release before survival crew
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.hunt.workers)).toBe(3);expect(errors).toEqual([]);
 });
 
-test('actual old Cooking purchase disappears without refund at browser startup and current Cooks reload',async({page})=>{
+test('dev startup drops retired Cooking and Boolean vessels without refund and current Cooks reload',async({page})=>{
  const fixture=require('../fixtures/cooks-v091.json'),raw=JSON.parse(atob(fixture.encoded));
  await page.addInitScript(encoded=>{
   if(!localStorage.getItem('civ-prestige-tree')){
@@ -102,7 +102,7 @@ test('actual old Cooking purchase disappears without refund at browser startup a
  await expect(page.getByRole('button',{name:/^Cooking/})).toHaveCount(0);
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(raw.civ.fire);
  expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'cooking'))).toBe(false);
- expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.equipment.copperPots)).toBe(1);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.equipment.copperPots)).toBe(0);
  await cooks.locator('input[value="2"]').press('Space');await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(2);
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
  await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(2);expect(errors).toEqual([]);

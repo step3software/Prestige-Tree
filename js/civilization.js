@@ -523,7 +523,7 @@ function createCivilizationRules({ saveState }) {
             if (equipmentLevel(previous) < 3) return "Complete 3 " + (previous === "water-storage" ? "Tightly woven baskets" : improvementDefinitions[previous].name) + ".";
         }
         if (["jars", "foodJars", "pipes"].includes(id) && !fireAvailable()) return "Reach Organization milestone 4 to unlock Fire.";
-        if (id === "clayPots" && !owns("cooking")) return "Buy Cooking.";
+        if (id === "clayPots" && !fireAvailable()) return "Needs Fire.";
         if (id === "sickles" && !owns("farming")) return "Buy Cultivated fields.";
         return "Needs its material and prerequisites.";
     }
@@ -1012,7 +1012,7 @@ function createCivilizationRules({ saveState }) {
                 message: "Removed construction cancelled without compensation. Its workers are available again."});
         }
         migratePreviousData(data, migrationMode);
-        if (Number(data.version || 0) >= 0.92 || !data.civ) return;
+        if (Number(data.version || 0) >= 0.93 || !data.civ) return;
         const civ = data.civ;
         const hasCookStaffing = Object.hasOwn(civ, "cooks") && !Object.hasOwn(civ, "cookingLevel") &&
             !Object.hasOwn(civ.improvements || {}, "cooking");
@@ -1147,10 +1147,12 @@ function createCivilizationRules({ saveState }) {
     /** Convert the old global roof bonus into fixed completed hut cohorts.
      * Preserve exact housing, stocks and paid work, including historical counts
      * above today's three-copy cap. Those counts cannot be purchased again. */
-    function migrateData(data, migrationMode = "prod") {
+    function migrateStackData(data, migrationMode) {
+        const oldEnergyEquipment = Number(data.version) === 0.94 && data.civ &&
+            Object.hasOwn(data.civ, "cooks") && !Object.hasOwn(data.civ, "projectRequiredWork");
         if (migrationMode === "dev") {
             migrateFishingData(data, "dev");
-            if (Number(data.version || 0) >= 0.94 || !data.civ) return;
+            if (!data.civ || Number(data.version || 0) >= 0.94 && !oldEnergyEquipment) return;
             const civ = data.civ;
             // Dev discards removed global improvements and infrastructure. Keep
             // surviving copies/jobs, without refunds or inferred replacements.
@@ -1164,7 +1166,7 @@ function createCivilizationRules({ saveState }) {
             return;
         }
         migrateEquipmentData(data);
-        if (Number(data.version || 0) >= 0.94 || !data.civ) return;
+        if (!data.civ || Number(data.version || 0) >= 0.94 && !oldEnergyEquipment) return;
         const civ = data.civ, equipment = civ.equipment;
         // Older repeatable-equipment saves predate the additive Food counters.
         if (equipment) {
@@ -1211,14 +1213,12 @@ function createCivilizationRules({ saveState }) {
         civ.projectTier = civ.project === "shelter-home" ? (civ.projectTier || "basic") : "";
         civ.projectRequiredWork = requiredWork;
     }
-    /** The two published 0.92 graphs differed: main retired Fish while the
-     * Energy candidate already staffed Cooks. Convert both once into 0.94. */
-    function migrateData(data) {
-        if (data.civ && Object.hasOwn(data.civ, "message") && typeof data.civ.message !== "string") throw new Error("Invalid civilization message");
-        migratePreviousData(data);
-        migrateFishingData(data);
-        migrateEquipmentData(data);
-        if (Number(data.version || 0) >= 0.94 || !data.civ) return;
+    /** Normalize historical equipment and Cooking into the current staffed model.
+     * Main's stack saves and the Energy candidate share version 0.94, so paid
+     * construction snapshots distinguish those historical equipment layouts. */
+    function migrateData(data, migrationMode = "prod") {
+        migrateStackData(data, migrationMode);
+        if (Number(data.version || 0) >= 0.95 || !data.civ) return;
         const civ = data.civ, improvements = civ.improvements;
         const retiredCooking = Object.hasOwn(civ, "cookingLevel") || !!improvements && Object.hasOwn(improvements, "cooking");
         if (Object.hasOwn(civ, "cookingLevel") && (!Number.isInteger(civ.cookingLevel) || civ.cookingLevel < 1 || civ.cookingLevel > 5 ||

@@ -1,0 +1,120 @@
+{
+  "orcha_main": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+  "head_before": "a9a6c8387cbe1b7e9db160319d62e96ece3fdc73",
+  "base": "47bc0bc9af9f3c3206c352bfcf6a56a9f770c0c8",
+  "documents": [
+    {
+      "path": "docs/pr-development-coordination.md",
+      "sha256": "939b59a53584e981798733a2292b3318f00d15ee01f230cb63a87f2eaf22bf0e"
+    },
+    {
+      "path": "docs/agent-workflows/intent-routing.md",
+      "sha256": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed"
+    },
+    {
+      "path": "docs/agent-workflows/fix.md",
+      "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6"
+    },
+    {
+      "path": "docs/standards/no-legacy-modes.md",
+      "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+    },
+    {
+      "path": "docs/standards/readable-code.md",
+      "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "6f832fe94b7a9b1a77560bf811bf6aef76da2567009db5e9d815a33f720d1888"
+    },
+    {
+      "path": "README.md",
+      "sha256": "847dab7c34dcee9a575ca90d5b50ac383b4fde239d97145fa79dd562be6d28e5"
+    },
+    {
+      "path": "config/repositories.json",
+      "sha256": "18cf54987abcdec4b58089eaa6091fc636e94e2f18bfeec149fb836e9a782e86"
+    },
+    {
+      "path": "standards/catalog.json",
+      "sha256": "5850f5eb70397db5dccede9b9dbbf5de27861a8cfcb8676cda6337b608532651"
+    }
+  ],
+  "project_documents": [
+    {
+      "path": "AGENTS.md",
+      "revision": "47bc0bc9af9f3c3206c352bfcf6a56a9f770c0c8",
+      "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+    },
+    {
+      "path": ".orcha/repository.json",
+      "revision": "47bc0bc9af9f3c3206c352bfcf6a56a9f770c0c8",
+      "sha256": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585"
+    },
+    {
+      "path": "README.md",
+      "revision": "47bc0bc9af9f3c3206c352bfcf6a56a9f770c0c8",
+      "sha256": "fed8d5ce8235f928ba39c7b0dedba6fff45fe2b18a4df46ff43c196b5ccdafa9"
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "revision": "47bc0bc9af9f3c3206c352bfcf6a56a9f770c0c8",
+      "sha256": "27def533cd28b5c96ee805b9f99016b833fffc878c245f8d62c5fabf42a72659"
+    },
+    {
+      "path": "docs/!general-info.md",
+      "revision": "47bc0bc9af9f3c3206c352bfcf6a56a9f770c0c8",
+      "sha256": "b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36"
+    },
+    {
+      "path": "docs/civilization.md",
+      "revision": "47bc0bc9af9f3c3206c352bfcf6a56a9f770c0c8",
+      "sha256": "1886a9a98967647be64a18d7216f38216267d8deca655a67a2a75d2c1b696b41"
+    },
+    {
+      "path": "docs/balance-testing.md",
+      "revision": "47bc0bc9af9f3c3206c352bfcf6a56a9f770c0c8",
+      "sha256": "914eb9c41692818afcb6b6208aec86ce9d9f358e4d411a2068dea5e726984727"
+    }
+  ],
+  "request": "Rebase PR 19 onto latest main, then rebase descendants on their base branches",
+  "source_selection": "Explicit main request and effective AGENTS override the retained master registry/manifest entry; master is absent. No authority records changed.",
+  "old_parent": "b7942d5",
+  "replayed_commits": {
+    "278bc8f": "1eaf110",
+    "a76b1e3": "bc0a93c",
+    "aa22e11": "504c725",
+    "a9a6c83": "30d7a12"
+  },
+  "backup_ref": "refs/heads/backup/energy-before-main-rebase-20261128",
+  "checks": {
+    "npm test": {
+      "rules": 219,
+      "chromium": 43,
+      "result": "passed",
+      "includes": [
+        "build/package/Vue templates",
+        "syntax",
+        "static boundaries",
+        "static sensitivity",
+        "real-prestige mutation sensitivity"
+      ]
+    },
+    "final migration boundaries": {
+      "cases": 19,
+      "result": "passed"
+    },
+    "current snapshot regression": "Failed before restricting old-Energy recognition to exactly 0.94; passed after correction."
+  },
+  "tested_files": {
+    "index.html": "b4fe8e59bff17b63eaff20bd02c7aa29c8c37d71a0e65b6523714dd57558a897",
+    "civ.css": "e305c8a9aab67ba77eccd7d8fa1872de25077cc4d70d526c622aad33351854b7",
+    "js/civilization.js": "cf3a247984e323afa59a9a29fe180443d7459cdef081243209f00589c29f4b88",
+    "js/components.js": "92b2f79e7c29ab4d15fbb13c5b4d3b4201b425157b8d7126f5ab7e31332e99a1",
+    "js/mod.js": "74c1921e68ce41a441fcc96cee7a0a8e75d9915ec7b4502880e0cb12c4dbc58f",
+    "js/layers/manifest.js": "f4c9e6a25028f9e5ada12b3921817b20554745074f3aa65337c2941bc9ff58df",
+    "scripts/balance/policy.cjs": "dd46f3b9236e15825e9e70f087e0ef655312f7da2b4fdab27a69dc54f5d79b63",
+    "tests/rules/energy-main-rebase.test.cjs": "6dcbd69fb8e0f09dbfeea244c35ec7f8daba4a5fb2c45d7a88213354b8bac7bc",
+    "tests/fixtures/energy-main-v094.json": "3f660bced4f924f512a753c7f57a6b3e5156510f152944308d7a342ecb0999d2"
+  }
+}

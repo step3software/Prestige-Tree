@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
-function game(t,save){const engine=createBalanceEngine(save);t.after(engine.dispose);const p=engine.player;return {engine,p,e:engine.session.modRules.civilization,D:p.points.constructor};}
+function game(t,save){const engine=createBalanceEngine(save, {migrationMode:'prod'});t.after(engine.dispose);const p=engine.player;return {engine,p,e:engine.session.modRules.civilization,D:p.points.constructor};}
 function stage(p,D){p.organization.points=new D(4);p.organization.best=new D(4);p.points=new D(8);p.food.points=new D(50);p.water.points=new D(50);p.civ.improvements.crafting=true;}
 
 test('Cooks unlock directly at four, reserve one worker each, and zero releases them without spending Fire',t=>{
