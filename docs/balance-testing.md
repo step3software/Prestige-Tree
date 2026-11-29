@@ -205,6 +205,10 @@ Housing tiers cap at three copies each and add capacity only for newly completed
 
 ## Council of Elders section
 
-The legal fresh-game active and regular policies raise Worker scale after nine lifetime Organization, reserve actual workers and use the canonical limit for Food overseer targets. The catalog records Council unlock and a scale above 1 separately. The opening test asserts a real successful scale command and a reached staffed checkpoint. Farming/Abundance/Irrigation gates are 6/7/8; other retention remains unchanged.
+The legal fresh-game active and regular policies raise Worker scale after nine lifetime Organization, reserve actual workers and use the canonical limit for Food overseer targets. The catalog records Council unlock and a scale above 1 separately. The opening test asserts a real successful scale command and a reached staffed checkpoint. Farming/Abundance/Irrigation gates are 7/5/8; other retention remains unchanged.
 
 A constructed section fixture grants MS8, nine lifetime Organization, Work rosters, 40 Population, eight huts, 6 Food, 50 Water, a spring and three pipe levels (with Clay knowledge). It skips the prefix and isolates 25 actual Food supervisors plus five Council workers, a 125-repeat maximum, exact exhaustion, release and mid-queue reload. Active/regular checks at 5/20 seconds each compare 1s/5s advancement over 1,280 game seconds for identical saves. The normal fresh-game policy proves reachability separately; no pacing target is accepted. Current measured outcomes and calibrated source hashes are in [Council verification](council-of-elders.verification.md).
+
+## Cooking upkeep and reserves (0.96)
+
+The bounded section in `balance-simulation.test.cjs` grants MS4, eight people, full Fire and 40 Food/Water. It staffs five cooks without expeditions, adds one tender after 20 seconds, releases cooks after 40, and compares exact 60-second saves across 5/20-second active/regular checks and 1/5-second fixed/rough advancement. A codec reload at 40 seconds must preserve parity. The legal fresh-game policies separately reach the opening and exercise staffed Cooking as an upkeep saving. Timber's MS3 section now keeps one of five huts and rebuilds to two. No human pacing target is accepted; synthetic outcomes remain observations.

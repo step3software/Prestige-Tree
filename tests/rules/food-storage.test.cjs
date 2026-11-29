@@ -75,7 +75,7 @@ test('the actual old 0.94 save gains zero Food counters without changing paid wo
         assert.equal(p.civ.equipment.foodBaskets,0);assert.equal(p.civ.equipment.foodJars,0);
         for(const id of ['food','water','craft','organization'])assert.equal(p[id].points.toString(),String(old[id].points),mode+' '+id);
         for(const key of ['project','projectWork','projectTier','projectRequiredWork'])assert.equal(p.civ[key],old.civ[key],mode+' '+key);
-        assert.deepEqual(p.civ.actions.hunt,old.civ.actions.hunt);
+        const expected={...old.civ.actions.hunt};delete expected.cookingBonus;assert.deepEqual(p.civ.actions.hunt,expected);
         const encoded=engine.exportPlayer(),restored=game(t,encoded,mode);
         assert.equal(restored.engine.exportPlayer(),encoded);
     }

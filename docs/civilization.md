@@ -6,11 +6,11 @@ Population is the base resource. Food, Water and Shelter are the opening nodes, 
 
 Start with 5 Population, 10 Food, 10 Water and housing for 8. Send Gather and Collect water; their crews return automatically with the yield. Earn the first Organization point at 8 Population to unlock hut construction; buy Crafting for 10 Craft to reveal repeatable equipment. Hunt unlocks permanently at Organization 2 without Craft or equipment. Wooden spears improve later hunts. The two expedition buyables arrive at Organization 2 and both overseer queues at 3. Materials are purchased in Craft; equipment buyables stay on their resource tabs. Fishing and river traps remain removed. Dispatching a busy route or overbooking workers fails without spending anything.
 
-Food and Water are consumed continuously. Normal growth takes 12 supported game seconds per person. After purchasing Abundance, a free Shelter upgrade unlocked at Organization milestone 7, independent Food, Water and Shelter bonuses can raise the rate to 10 times normal. Before purchase, growth remains at the base rate. Growth still needs housing plus a reserve of each supply equal to max(3, a quarter-minute of the next population's upkeep). An empty Food or Water stockpile starts the shortage countdown described below. Shared hearths adds a small continuous Food supplement through the same economy update as upkeep; expeditions remain the main Food source.
+Food and Water are consumed continuously. Normal growth takes 12 supported game seconds per person. After purchasing Abundance, a free Shelter upgrade unlocked at Organization milestone 5, independent Food, Water and Shelter bonuses can raise the rate to 10 times normal. Before purchase, growth remains at the base rate. Growth still needs housing plus a reserve of each supply equal to max(3, a quarter-minute of the next population's upkeep). An empty Food or Water stockpile starts the shortage countdown described below. Shared hearths adds a small continuous Food supplement through the same economy update as upkeep; expeditions remain the main Food source.
 
 ## Abundance growth curves
 
-Abundance is purchased once for no resources after first holding seven Organization; its ownership survives prestige.
+Abundance is purchased once for no resources after first holding five Organization; its ownership survives prestige.
 
 `growthSettings` in `js/civilization.js` owns the base period and each input's
 independent weight, thresholds and shape exponent. All three currently contribute
@@ -66,7 +66,7 @@ The Population panel exposes the multiplier and all three independent contributi
 
 Zero Food or zero Water starts one shared shortage episode. With no protection, the first person is lost after 10 seconds, the next after another 8, then 6.4, 5.12 and progressively shorter intervals, with a 2-second minimum. The engine resolves fractional deadlines on its deterministic one-second steps. Two empty supplies do not create two independent death streams.
 
-Restore both supplies above zero to reset the episode's elapsed time and loss count. The current missing supplies determine the stricter grace period. Emergency rations (Organization 8, then a Craft purchase) double Food grace and related intervals to 20 seconds; Emergency cistern (Organization 5) does the same for Water. An unprotected missing supply still controls a combined shortage. Mutual aid (Organization 8) changes interval decay from 0.8 to 0.9 and raises the minimum interval to 4 seconds. These permanent upgrades change the actual calculation, not only the displayed countdown.
+Restore both supplies above zero to reset the episode's elapsed time and loss count. The current missing supplies determine the stricter grace period. Emergency rations (Organization 8, then a Craft purchase) double Food grace and related intervals to 20 seconds; Emergency cistern (Organization 6) does the same for Water. An unprotected missing supply still controls a combined shortage. Mutual aid (Organization 8) changes interval decay from 0.8 to 0.9 and raises the minimum interval to 4 seconds. These permanent upgrades change the actual calculation, not only the displayed countdown.
 
 Population cannot fall below one survivor. That survivor retains one usable worker. At very low Population, manual Water collection can use a solo carrier at a slower pace; Gather remains available. Recovery can grow the community again.
 
@@ -85,7 +85,7 @@ Each route saves its active job snapshot separately from a remaining-repeat coun
 
 The two expedition buyables unlock at Organization milestone 2 and retain the trip tradeoffs and per-level prices described below. Removed Provisioning, Food baskets, river traps and Farming tools no longer have purchase paths or ongoing effects. Their migrated active trips retain their saved contracts.
 
-Each Wooden spear copy multiplies hunting speed by 1.2 and Food yield by 1.5, without reducing the three-worker base crew. Digging sticks adds 25% Gather yield; Butchery tools adds 50% Hunt yield. Food crews remain staffed. Cultivated fields becomes available at Organization 6 and retains its Food/Water/Craft costs and requires 2 current Organization without spending it. Autonomous food production and Automatic sluice still require inaccessible later resources; older purchased effects remain usable. See the early milestone contract below for queue unlocks and staffing.
+Each Wooden spear copy multiplies hunting speed by 1.2 and Food yield by 1.5, without reducing the three-worker base crew. Digging sticks adds 25% Gather yield; Butchery tools adds 50% Hunt yield. Food crews remain staffed. Cultivated fields becomes available at Organization 7 and retains its Food/Water/Craft costs and requires 2 current Organization without spending it. Autonomous food production and Automatic sluice still require inaccessible later resources; older purchased effects remain usable. See the early milestone contract below for queue unlocks and staffing.
 
 ## Materials and equipment
 
@@ -95,8 +95,8 @@ Buyables are purchased through one stack button per family on its resource tab. 
 | --- | --- | --- |
 | Shelter / Housing | Basic huts, after Organization 1: +4 housing each | Crafting: thatched huts, 1 Craft and +5 housing each; Clay: brick huts, 2 Craft and +6 each |
 | Food / Food storage | Crafting: Woven food baskets, +10 Food storage each | Clay: Earthenware food jars, 1 Craft and +20 Food storage each |
-| Water / Water containers | Crafting: Tightly woven baskets, +10 manual carrying each | Clay: Earthenware jars, 1 Craft, +20 manual carrying and +20 storage each |
-| Fire panel / Cooking vessels | Clay and Cooking: Clay cooking pots, fuel use ×0.75 each | Copper: Copper pots, 1 Craft, fuel use ×0.75 and +25% fueled Cooking bonus each |
+| Water / Water containers | Crafting: Tightly woven baskets, +10 storage each; first also +10 manual collection | Clay: Earthenware jars, 1 Craft and +20 storage each; first also +20 manual collection |
+| Fire panel / Cooking vessels | Clay and Cooking: Clay cooking pots, fuel use ×0.75 each | Copper: Copper pots, 1 Craft, fuel use ×0.75 and +25% Food-upkeep divisor bonus each |
 | Food / Wooden spears | Crafting: each copy multiplies hunting speed by 1.2 and yield by 1.5; crew unchanged | No further tier yet |
 | Food / Digging sticks | Crafting: Gather yield ×1.25 each | No further tier yet |
 | Water / Fired-clay pipes | Clay and Fire access: spring flow ×2 each | No further tier yet |
@@ -106,7 +106,7 @@ Buyables are purchased through one stack button per family on its resource tab. 
 
 Housing capacity is `8 + 4*basicHuts + 5*thatchedHuts + 6*brickHuts`. Three basic huts give 20 capacity, then three thatched huts give 35, then three brick huts give 53. Copy payments total 0, 3 and 9 Craft respectively, excluding the separate material unlocks. At full Population these stages yield 5, 12 and 21 Craft on prestige. No thatch/brick purchase applies a global housing multiplier. Huts keep `16 * 1.35^totalHuts` work (or 1.25 scaling with existing Cord lashings); material learning cannot change an active hut's tier or required work.
 
-Other stack purchases require `12 * 1.35^completedCopiesInFamily` work with one builder. Baskets remain +10 carrying when jars become available; clay vessels retain their own effects when copper vessels unlock. Raw Collect water load is `14 + 10*baskets + 20*jars`, and storage is `50 + 20*jars`. Three of each gives a 104-Water base trip and 110 storage. Existing Knowledge still scales trip output. Jars retain their firing recipe of `0.5 * 1.5^completedJars` Fire at start and require Fire access. Pipes' first tier has no Fire payment. Three copies of a tier must be completed before the next tier can be purchased.
+Other stack purchases require `12 * 1.35^completedCopiesInFamily` work with one builder. Baskets remain +10 carrying when jars become available; clay vessels retain their own effects when copper vessels unlock. Raw Collect water load is `14 + (baskets > 0 ? 10 : 0) + (jars > 0 ? 20 : 0)`, and storage is `50 + 10*baskets + 20*jars`. Three of each gives a 44-Water base trip and 140 storage. Existing Knowledge still scales trip output. Jars retain their firing recipe of `0.5 * 1.5^completedJars` Fire at start and require Fire access. Pipes' first tier has no Fire payment. Three copies of a tier must be completed before the next tier can be purchased.
 
 Food capacity is `50 + 10*foodBaskets + 20*foodJars + hearthStorage`; three woven baskets and three Food jars give 140 before hearths. Food and Water containers have separate counts. Food jars use the same `0.5 * 1.5^completedFoodJars` Fire recipe and require Fire access. Learning Clay does not replace the baskets or grant jar capacity.
 
@@ -118,7 +118,7 @@ Ordinary equipment counts and all their purchase slots reset on both prestiges, 
 
 ## Council of Elders
 
-At nine lifetime Organization (`organization.total`), Council unlocks automatically, including after spending or prestige. It costs no currency and has no upgrades or passive production bonus. Other milestone gates and specific retention still use peak held Organization. The progression is Craft equipment, MS1 Huts, MS2 Hunting (using the parent route/equipment rules), MS3 Overseers, MS4 Fire, MS5 spring, MS6 Farming, MS7 Abundance, MS8 Irrigation, MS9 Council.
+At nine lifetime Organization (`organization.total`), Council unlocks automatically, including after spending or prestige. It costs no currency and has no upgrades or passive production bonus. Other milestone gates and specific retention still use peak held Organization. The progression is Craft equipment, MS1 Huts, MS2 Hunting (using the parent route/equipment rules), MS3 Overseers, MS4 Fire, MS5 Abundance, MS6 spring, MS7 Farming, MS8 Irrigation, MS9 Council.
 
 `player.civ.councilScale` is a saved integer 1–5, default 1, selected with the global **Worker scale** shared range control. It reserves that many Council workers from shared labor, independently of Food/Hut staffing. Other actual-worker limits are `5 × councilScale`: 10 at 2×, 25 at 5×. Raising a limit never assigns the other workers. Work rosters remains required for more than one overseer in either role. Each actually assigned overseer supports five queued repeats per applicable slider; 25 overseers permit 125. Food and Hut assignments remain separate. Council itself stays capped at five. Energy Cooks retain the parent’s separate 0–5 worker / 1–5× Cooking control; expedition length, job snapshots and construction batches are unchanged. Cooks count in the same labor ledger and Council yields to their existing assignments.
 
@@ -134,30 +134,36 @@ Huts unlock permanently at Organization milestone 1, allowing the eight-person f
 
 Food and hut orders unlock at 3. Prepared materials requires 1 current Organization, Extended expeditions 2 and Work rosters 3; none spends Organization. Existing milestone unlocks and other resource costs still apply. Mutual aid requires 1 current Organization and Cultivated fields requires 2, also without spending it. The first Organization point needs 8 Population; later points need `8 + 4 * current Organization`. Earned milestone access survives spending through the saved peak held balance. Payment and current Organization requirements still use the live balance.
 
-Fire remains at 4, spring at 5, Farming at 6, Abundance at 7, Farming-only irrigation at 8, Council of Elders at nine lifetime Organization, and hut retention/auto-building at 10. Milestone 6 no longer retains the removed well. Exploration retention stays at 7 and bigger-game retention at 8. Removed base buyables are Provisioning, Food baskets, Improve the well, river traps and Farming tools. Their commands and purchase controls are gone.
+Fire remains at 4, Abundance at 5, spring at 6, Farming at 7, Farming-only irrigation at 8, Council of Elders at nine lifetime Organization, and hut retention/auto-building at 10. Milestone 6 no longer retains the removed well. Exploration retention moves with Abundance to 5 and bigger-game retention at 8. Removed base buyables are Provisioning, Food baskets, Improve the well, river traps and Farming tools. Their commands and purchase controls are gone.
 
 ## Fire capacity, tending and Cooking
 
-The always-visible yellow Energy (E) node is first in the foundation row, left of Food. Its tab contains Fire reserves, tending, Cooks, upgrades. Before Fire unlocks, it shows the Organization-4 requirement. Energy displays the existing Fire stock; switching tabs does not stop work or spend fuel. Selected Energy tabs save and reload through the same codec as other nodes.
-
-At Organization 4, assign 0–5 whole Fire tenders from the shared worker pool, rising to 25 with Council Worker scale. Cooks unlock directly, use 0–5 workers (0 is off), and reset to 0 on Craft or Organization prestige; Shared hearths costs 3 Fire. Fuel stores, Improved hearths and Charcoal clamps have been removed, including their effects, construction and controls. Capacity comes from huts, with no repeatable Fire infrastructure purchases.
+The Energy tab’s compact Fire panel shows reserves, tenders, Cooks, vessels, burnout, Cooking fuel use and net replenishment. Fire unlocks at Organization 4. Assign 0–5 tenders (up to 25 with Council Worker scale) and 0–5 Cooks from the same shared worker budget. Shared hearths costs 3 Fire; Fire infrastructure buyables remain removed.
 
 ```text
 maximum = 10 + 2*huts
 fill = min(1, Fire/maximum)
 gain/min = tenders * (0.5 + 1.5*fill^2)
+burnout/min = Fire > 0 ? 0.1 + 0.9*fill^2 : 0
+base upkeep/min = Population / (1 + 0.06*heldOrganization + 0.04*Culture)
 setting = max(1, assignedCooks)
-Cooking fuel/min = 0.2*(setting-1)^2*(uncookedFoodPerMinute/30)*0.75^(clayPotLevels+copperPotLevels)
-effective Cooking multiplier = 1 + (setting-1)*fundedFraction*(1 + 0.25*copperPotLevels)
+Cooking fuel/min = 0.2*(setting-1)^2*(base upkeep/30)*0.75^(clayPotLevels + copperPotLevels)
+divisor = 1 + (setting-1)*fundedFraction*(1 + 0.25*copperPotLevels)
+Food upkeep/min = base upkeep/divisor
+Water upkeep/min = base upkeep
 ```
 
-Cooks reserve 1–5 workers for 1–5× base fueled Food yield. Zero cooks is off. Cooks release before survival crews after Population loss; all staffing guards count them. Fuel and bonus accrue during active Food work; only the funded share earns the bonus, and base Food remains available without fuel. Existing accrued bonus survives setting changes. Recall forfeits unfinished output. Idle routes consume no Cooking fuel. Zero tenders releases workers and retains stored Fire. Shared hearths keeps its Food capacity/income effect outside Cooking. Stored Fire, tender and cook assignments reset on prestige.
+Cooking applies while people consume Food, including between expeditions. It never multiplies new expedition rewards or Shared hearth income. With sufficient fuel and no Copper pots, 3 Cooks divide Food upkeep by 3; 5 divide it by 5. Zero Cooks releases workers and restores normal upkeep. One Cook retains the base divisor of 1 with no Cooking fuel cost. Clay/Copper vessel levels remain independent physical equipment.
+
+Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves the upkeep divisor; no fuel means normal Food consumption. The displayed saving and the tick's actual Food charge use the same funded quote. Fire never becomes negative, reaches zero when untended and restarts through tenders. Burnout is 1 Fire/min when full, 0.325 at half and 0.109 at 10%; its nonzero floor prevents endless embers. Capacity still comes only from huts.
+
+Cooks yield before survival crews after Population loss. Craft and Organization resets release Cooks and tenders and clear Fire. Shared hearths keeps its Population/fullness-based Food storage and passive income outside Cooking. Vessel construction uses the existing builder, upfront Craft, work and cancellation rules.
 
 ## Water: hauling, jars and flow
 
 Collect water remains available after purchasing Gravity-fed spring, with its normal crew and active-job guards. There is no automatic Water repeat queue. Water-container stacks on the Water tab own carrying and storage capacity; material knowledge remains in Craft.
 
-Spring remains a milestone-5 permanent upgrade costing 2 Craft and 30 Food, requiring 1 current Organization without spending it. With actual per-person upkeep `u`, passive Water/min is `u * 8 * knowledgeEffect * 2^pipeLevels`. With no pipes or Knowledge it sustains exactly eight people at any Organization balance. Hauling supplements it above that level. Removed wells no longer alter manual collection or spring flow. Previously bought Carrying yokes still has its existing effect.
+Spring remains a milestone-6 permanent upgrade costing 2 Craft and 30 Food, requiring 1 current Organization without spending it. With actual per-person upkeep `u`, passive Water/min is `u * 8 * knowledgeEffect * 2^pipeLevels`. With no pipes or Knowledge it sustains exactly eight people at any Organization balance. Hauling supplements it above that level. Removed wells no longer alter manual collection or spring flow. Previously bought Carrying yokes still has its existing effect.
 
 Irrigation keeps its milestone-8/Farming gate, 20 surplus Water payment, protected household reserve, 35% new Farming yield bonus and 45-second duration. It does not change existing dispatched snapshots.
 
@@ -165,7 +171,7 @@ Irrigation keeps its milestone-8/Farming gate, 20 surplus Water payment, protect
 
 There are no building slots and no Shelter milestone track.
 
-- **Abundance** is free to purchase after Organization milestone 7. Until purchased, surplus supplies and spare housing do not accelerate growth. Its curves and ownership gate are described above.
+- **Abundance** is free to purchase after Organization milestone 5. Until purchased, surplus supplies and spare housing do not accelerate growth. Its curves and ownership gate are described above.
 - **Housing** unlocks at Organization 1, with three basic huts (+4 each), then Crafting unlocks three thatched huts (+5 each) and Clay unlocks three brick huts (+6 each). Each completed hut keeps its own capacity. Timber frames protects completed huts at prestige. Both overseers unlock at 3; queued hut work and staffing follow the early milestone contract. General auto-building excludes huts. Busy construction, shortages and missing builders consume no repeats. Setting zero clears pending repeats; canceling stops current construction.
 
 There is no domestic work or household labor reservation. Every person can join a crew or build. The ledger counts active crews, the shared Food Overseer, the hut foreman, Fire tenders, Cooks, staffed Council workers and every reserved builder once. Only whole available workers can join a crew.
@@ -192,9 +198,9 @@ New games can view the three material unlocks in Craft. Material spending owns e
 | 2 | Hunt expeditions, Explore farther afield, Hunt bigger game | None |
 | 3 | Overseer queues and Organization upgrades | None |
 | 4 | Fire, Cooking, Shared hearths | None |
-| 5 | Gravity-fed spring, Emergency cistern | None |
-| 6 | Cultivated fields | None |
-| 7 | Free Abundance | Explore farther afield |
+| 5 | Free Abundance | Explore farther afield |
+| 6 | Gravity-fed spring, Emergency cistern | None |
+| 7 | Cultivated fields | None |
 | 8 | Farming-only irrigation, Emergency rations, Mutual aid | Hunt bigger game |
 | 9 | Council of Elders (nine lifetime earnings) | None |
 | 10 | Auto-building | Huts |
@@ -203,7 +209,7 @@ Equipment never inherits retention from a resource layer. Its canonical levels o
 
 Council uses lifetime Organization. Other milestones and specific buyable retention use the highest Organization balance held. Newly earned unlocks and specific retention apply immediately on that Organization prestige. Both Craft and Organization use the same retention rules. The UI preview and native confirmation share the command's prospective reset plan.
 
-With Timber frames, Craft and Organization resets retain up to one completed hut per earned Organization milestone, capped by the huts already built. A milestone earned by the current Organization reset counts immediately; spending Organization does not reduce earned milestones. Lifetime earnings do not raise the cap. Before milestone 10, unbuilt hut work still resets. At milestone 10 all huts and current hut construction remain protected, with or without Timber frames. Equipment resets before retained housing is calculated, so retained housing is `8 + 4 × retained huts`; Population independently returns to 5. Unprotected construction loses progress, while protected construction retains its progress and paused/active state. Trips whose equipment resets return without yield; other trips may return if the smaller founding population cannot staff them. The preview names these outcomes before confirmation. Retained jobs are checked against the post-reset five-person budget, with Food and hut orders off.
+With Timber frames, Craft and Organization resets retain up to one completed hut per two earned Organization milestones, rounded down, capped by the huts already built. A milestone earned by the current Organization reset counts immediately; spending Organization does not reduce earned milestones. Lifetime earnings do not raise the cap. Before milestone 10, unbuilt hut work still resets. At milestone 10 all huts and current hut construction remain protected, with or without Timber frames. Equipment resets before retained housing is calculated, so retained housing is `8 + 4 × retained huts`; Population independently returns to 5. Unprotected construction loses progress, while protected construction retains its progress and paused/active state. Trips whose equipment resets return without yield; other trips may return if the smaller founding population cannot staff them. The preview names these outcomes before confirmation. Retained jobs are checked against the post-reset five-person budget, with Food and hut orders off.
 
 Holding or spending Craft has no automatic expedition-yield or gravity-flow effect. Craft is a currency for explicit upgrades and construction. Knowledge retains its existing yield/flow effect. Organization speeds construction and reduces upkeep. Auto-building is unavailable before milestone 10, including when an earlier save has its toggle enabled. Once earned it starts repeatable projects with one reserved builder and normal construction time.
 
@@ -234,3 +240,9 @@ In prod, versions through 0.93 migrate at detached codec ingress. Actual 0.91/0.
 For the current **dev** policy, removed global roof/brick bonuses, old infrastructure and removed construction are discarded without refunds or replacement huts. Surviving physical huts retain their basic count, surviving ordinary equipment counts remain, and current capacity is recalculated. Existing work for a surviving stack acquires the current fixed tier/work snapshot without another charge. Current 0.94 saves preserve their actual hut tiers and snapshots in either policy. Both policies reject malformed retained state and preserve original bytes when a load fails. See the canonical [policy contract](developer-guide.md#save-migration-modes); prod preservation conversions do not impose a dev compatibility requirement.
 
 The Energy rebase uses save version **0.95**. Both published 0.94 layouts are accepted at detached ingress: main already has fixed hut cohorts and paid-work snapshots; the prior Energy candidate has Cooks but predates those snapshots. Main snapshots remain exact, while older Energy equipment follows the existing dev/prod conversion above. Old Cooking ownership/settings retire without refund and start at zero Cooks; valid existing Cooks and active Food/Water snapshots survive. Actual source-codec fixtures in `tests/fixtures/energy-main-v094.json` exercise both layouts and both policies in `tests/rules/energy-main-rebase.test.cjs`.
+
+### Cooking upkeep and Water collection (0.96)
+
+Baskets and jars retain the parent's three-copy tier gates, fixed work/Craft recipes and paid construction snapshots. The first basket adds +10 manual collection; the first jar adds +20. Each completed basket adds +10 Water storage and each jar +20. Thus `manual load = 14 + (baskets > 0 ? 10 : 0) + (jars > 0 ? 20 : 0)` and `storage = 50 + 10*baskets + 20*jars`. Three of each provide 44 base Water per trip and 140 storage. Dispatch snapshots and Knowledge multipliers remain intact. Food baskets/jars remain independent.
+
+New jobs contain one reward and no Cooking bonus field. At detached ingress, pre-0.96 **prod** saves validate accrued Cooking credits and fold them into the paid job reward once; **dev** follows its existing removed-content policy and drops that retired field. Both produce the same current schema. Preserve the parent's historical over-cap equipment and paid in-flight work; new purchases still stop at three copies. Malformed retained state rejects atomically. Reload never replays a bonus or purchase.

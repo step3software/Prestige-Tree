@@ -25,13 +25,13 @@ test('MS4 reveals a red Fire bar, exact upgrades and separate keyboard tending/C
  await page.getByRole('button',{name:/^Food,/}).click();await page.getByLabel('Gather expedition length').selectOption('5');
  await page.getByRole('button',{name:'Send Gather',exact:true}).click();await page.evaluate(()=>gameUI.session.advance(2));
  await page.getByRole('button',{name:/^Energy,/}).click();
- await expect(page.getByTestId('fire-rates')).toContainText('Consumption');
+ await expect(page.getByTestId('fire-rates')).toContainText('Burnout');
  await page.getByRole('button',{name:'Save',exact:true}).click();
- const saved=await page.evaluate(()=>({fire:gameUI.session.saveState.player.civ.fire,bonus:gameUI.session.saveState.player.civ.actions.gather.cookingBonus}));
+ const saved=await page.evaluate(()=>({fire:gameUI.session.saveState.player.civ.fire,reward:gameUI.session.saveState.player.civ.actions.gather.reward}));
  await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
  await expect(tenders.getByRole('checkbox',{checked:true})).toHaveCount(3);await expect(cooking.getByRole('checkbox',{checked:true})).toHaveCount(5);await page.getByRole('button',{name:/^Food,/}).click();await expect(page.getByLabel('Gather expedition length')).toHaveValue('5');await page.getByRole('button',{name:/^Energy,/}).click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBeCloseTo(saved.fire,8);
- expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.cookingBonus)).toBeCloseTo(saved.bonus,8);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.reward)).toBeCloseTo(saved.reward,8);
  for(const width of [1280,320]){
   await page.setViewportSize({width,height:900});await expect(panel).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -53,9 +53,9 @@ test('Clay jars are repeatable Craft equipment with upfront Fire and a builder',
  await expect(jar).toContainText('1 Craft');await expect(jar).toContainText('0.5 Fire');await jar.click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(9.5);
  await page.evaluate(()=>gameUI.session.advance(20));await expect(jar).toContainText('Level 1');await expect(jar).toContainText('1 Craft');
- await expect(page.locator('.storage-line')).toContainText('/ 70');await expect(page.locator('.action-stats').filter({hasText:/64 Water/})).toBeVisible();
+ await expect(page.locator('.storage-line')).toContainText('/ 100');await expect(page.locator('.action-stats').filter({hasText:/44 Water/})).toBeVisible();
  await jar.click();await page.evaluate(()=>gameUI.session.advance(25));await expect(jar).toContainText('Level 2');
- await expect(page.locator('.storage-line')).toContainText('/ 90');await expect(page.locator('.action-stats').filter({hasText:/84 Water/})).toBeVisible();expect(errors).toEqual([]);
+ await expect(page.locator('.storage-line')).toContainText('/ 120');await expect(page.locator('.action-stats').filter({hasText:/44 Water/})).toBeVisible();expect(errors).toEqual([]);
 });
 
 test('empty Fire leaves Food running, rejected staffing restores the indicators and prestige explains its reset',async({page})=>{

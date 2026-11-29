@@ -226,7 +226,7 @@ test('dev drops actual retired fishing records while prod validates them', t => 
         const result = codec.decodePlayer(historical);
         assert.equal(result.ok, mode === 'dev', result.error);
         if (!result.ok) continue;
-        assert.equal(result.value.version, '0.95');
+        assert.equal(result.value.version, '0.96');
         assert.equal('fish' in result.value.civ.actions, false);
         assert.equal('fish' in result.value.food.routes, false);
         assert.equal('fishing' in result.value.civ.features, false);
@@ -234,7 +234,7 @@ test('dev drops actual retired fishing records while prod validates them', t => 
         assert.equal(result.value.civ.project, '');
         assert.equal(result.value.craft.points.toString(), historical.craft.points);
         assert.equal(result.value.food.points.toString(), historical.food.points);
-        assert.deepEqual(result.value.civ.actions.gather, historical.civ.actions.gather);
+        const expected={...historical.civ.actions.gather};delete expected.cookingBonus;assert.deepEqual(result.value.civ.actions.gather, expected);
         const reloaded = codec.decodePlayer(codec.encodePlayer(result.value).text);
         assert.equal(reloaded.ok, true, reloaded.error);
     }

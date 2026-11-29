@@ -17,10 +17,10 @@ test('Craft sells materials while Water equipment repeats and resets its display
  await node(page,'Water').click();const baskets=page.getByTestId('water-buyables').getByRole('button',{name:/^Tightly woven baskets/});
  await expect(baskets).toContainText('Work only');await baskets.press('Enter');await expect(baskets).toBeDisabled();
  await page.evaluate(()=>gameUI.session.advance(12));await expect(baskets).toContainText('Level 1');await expect(baskets).toContainText('Work only');
- await expect(page.locator('.action-stats').filter({hasText:/24 Water/})).toBeVisible();await expect(page.locator('.storage-line')).toContainText('/ 50');
+ await expect(page.locator('.action-stats').filter({hasText:/24 Water/})).toBeVisible();await expect(page.locator('.storage-line')).toContainText('/ 60');
  await expect(baskets).toBeEnabled();await baskets.click();await page.evaluate(()=>gameUI.session.advance(17));
  await expect(baskets).toContainText('Level 2');await expect(baskets).toContainText('Work only');
- await expect(page.locator('.action-stats').filter({hasText:/34 Water/})).toBeVisible();await expect(page.locator('.storage-line')).toContainText('/ 50');
+ await expect(page.locator('.action-stats').filter({hasText:/24 Water/})).toBeVisible();await expect(page.locator('.storage-line')).toContainText('/ 70');
  await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(48);});await node(page,'Organization').click();
  await expect(page.getByTestId('prestige-reset-preview')).toContainText('Tightly woven baskets');page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Develop Organization',exact:true}).click();await node(page,'Water').click();

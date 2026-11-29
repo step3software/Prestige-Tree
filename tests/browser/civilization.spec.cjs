@@ -17,27 +17,27 @@ test('Timber frames previews exact retained huts and cancel, confirm and reload 
  });
  await node(page,'Shelter').click();
  const timber=page.getByRole('button',{name:/^Timber frames/});
- await expect(timber).toContainText('Keep 1 hut per earned milestone');
+ await expect(timber).toContainText('Keep 1 hut per 2 earned milestones');
  await expect(timber).toContainText('2 Craft');
  await timber.focus();await page.keyboard.press('Enter');
  await expect(timber).toBeDisabled();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.craft.points.toNumber())).toBe(0);
  await node(page,'Organization').click();
- await expect(page.getByTestId('prestige-keep-preview')).toContainText('4 built huts (24 housing)');
- await expect(page.getByTestId('prestige-reset-preview')).toContainText('2 built huts; housing capacity becomes 24');
+ await expect(page.getByTestId('prestige-keep-preview')).toContainText('2 built huts (16 housing)');
+ await expect(page.getByTestId('prestige-reset-preview')).toContainText('4 built huts; housing capacity becomes 16');
  page.once('dialog',async dialog=>{
-  expect(dialog.message()).toContain('4 built huts (24 housing)');
+  expect(dialog.message()).toContain('2 built huts (16 housing)');
   await dialog.dismiss();
  });
  await page.getByRole('button',{name:'Develop Organization',exact:true}).click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.homes)).toBe(6);
  page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Develop Organization',exact:true}).click();
- expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.homes)).toBe(4);
- expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(24);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.homes)).toBe(2);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(16);
  await page.evaluate(()=>gameUI.commands.save());await page.reload();
  await expect(page.getByRole('heading',{name:'Population',exact:false})).toBeVisible();
- expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.homes)).toBe(4);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.homes)).toBe(2);
  expect(errors).toEqual([]);
 });
 
@@ -205,7 +205,8 @@ test('Shared hearths buys with Fire and displays fullness-scaled Food without ch
     const before=await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber());
     await page.evaluate(()=>gameUI.session.advance(1));
     const after=await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber());
-    expect(after-before).toBeCloseTo((3-demand)/60,8);
+    const actualHearth=await page.evaluate(()=>gameUI.session.modRules.civilization.supply().passiveProduction.food);
+    expect(after-before).toBeCloseTo((actualHearth-demand)/60,8);
     for(const width of [1280,320]){
         await page.setViewportSize({width,height:800});
         await expect(page.getByTestId('hearth-benefits')).toBeVisible();
@@ -540,7 +541,7 @@ for(const version of ['v06','v07']){
     const errors=await open(page);
     await page.getByRole('button',{name:'About & credits'}).click();await expect(page.locator('.chapter')).toContainText('v0.9');
     await expect(page.locator('#save-recovery')).toBeHidden();
-    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('0.95');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('0.96');
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'fishing'))).toBe(false);
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'wellLining'))).toBe(false);
     expect(errors).toEqual([]);
