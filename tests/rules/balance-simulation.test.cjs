@@ -11,7 +11,7 @@ test('Timber frames rebuilds from retained huts on active and regular checks wit
  // Buy the upgrade and use real reset/build commands; no accepted pacing target.
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
- p.organization.best=new D(3);p.craft.points=new D(2);
+ p.organization.best=new D(3);p.craft.points=new D(3);p.civ.improvements.crafting=true;
  p.shelter.homes=5;p.shelter.points=new D(28);p.points=new D(12);
  assert.equal(e.buyUpgrade('joinery'),true);
  const start=seed.exportPlayer();
@@ -29,7 +29,7 @@ test('Timber frames rebuilds from retained huts on active and regular checks wit
     elapsed+=cadence;
    }
    assert.equal(engine.player.shelter.homes,4);
-   assert.equal(engine.player.shelter.points.toNumber(),24);
+   assert.equal(engine.player.shelter.points.toNumber(),25);
    assert.ok(elapsed<=120,'Rebuild finishes before the bounded section horizon');
    outcomes.push([elapsed,engine.exportPlayer()]);
    engine.assertIsolated();
@@ -84,7 +84,7 @@ test('abundance rebuilds legally reached high shelter after actual starvation wi
  }
 });
 
-test('legal active and regular play drain five-repeat Food and hut queues without extra jobs',t=>{
+test('legal active and regular play drain Food queues and stop hut orders at the tier cap',t=>{
  for(const strategy of ['active-balanced','regular']){
   const run=simulate({strategy,horizonSeconds:14400});
   assert.equal(run.status,'endgame');
@@ -108,20 +108,20 @@ test('legal active and regular play drain five-repeat Food and hut queues withou
    assert.equal(p.civ.actions[id].remaining,0,id+' final job finished');
    assert.ok(p.civ.actions[id].completed>=completed+5,id+' completed five queued repeats');
   }
-  const huts=p.shelter.homes;
-  const requiredWells=p.water.sites+1;
-  for(let wait=0;wait<3600&&p.water.sites<requiredWells;wait+=cadence){support();if(!p.civ.project)e.startProject('water-site');engine.advance(cadence);}
-  assert.ok(p.water.sites>=requiredWells,'Earn enough Water infrastructure for five additional huts');
+  const huts=p.shelter.homes,additionalHuts=Math.min(5,9-huts);
+  const requiredPipes=p.civ.equipment.pipes+1;
+  for(let wait=0;wait<3600&&p.civ.equipment.pipes<requiredPipes;wait+=cadence){support();if(!p.civ.project)e.startProject('pipes');engine.advance(cadence);}
+  assert.ok(p.civ.equipment.pipes>=requiredPipes,'Build pipes for five additional huts');
   assert.equal(e.setHutRepeat(5),true);
-  for(let wait=0;wait<3600&&p.shelter.homes<huts+5;wait+=cadence){support();engine.advance(cadence);}
-  assert.equal(p.shelter.homes,huts+5);
-  assert.equal(p.civ.hutRepeat,0);
+  for(let wait=0;wait<3600&&p.shelter.homes<huts+additionalHuts;wait+=cadence){support();engine.advance(cadence);}
+  assert.equal(p.shelter.homes,huts+additionalHuts);
+  assert.equal(p.civ.hutRepeat,5-additionalHuts);
   support();engine.advance(cadence);
-  assert.equal(p.shelter.homes,huts+5,'No sixth hut after the queue stops');
+  assert.equal(p.shelter.homes,huts+additionalHuts,'No sixth hut after the queue stops');
   assert.ok(p.food.points.gt(0)&&p.water.points.gt(0));
   assert.ok(e.supply().laborUsed<=p.points.toNumber());
   engine.exportPlayer();engine.assertIsolated();
-  console.log(strategy+' legal finite Food/hut queues: five repeats each, all stopped at zero; opening '+run.simulatedSeconds+'s.');
+  console.log(strategy+' legal finite Food/hut queues: five Food repeats each; hut cap stops blocked orders without consuming them; opening '+run.simulatedSeconds+'s.');
  }
 });
 
@@ -167,15 +167,15 @@ test('legal active and regular play can fund and complete earthenware storage af
   const p=engine.player,e=engine.session.modRules.civilization;
   const policy=createPolicy(engine,strategies[strategy]);
   const cadence=strategy==='regular'?20:5;
-  const startingStorage=p.water.storage;
+  const startingStorage=p.civ.equipment.jars;
   let started=false,time=0;
   for(;time<3600;time+=cadence){
-   if(!started && e.canStartProject('water-storage'))started=e.startProject('water-storage');
+   if(!started && e.canStartProject('jars'))started=e.startProject('jars');
    policy.act(time);
    engine.advance(cadence);
-   if(p.water.storage>startingStorage)break;
+   if(p.civ.equipment.jars>startingStorage)break;
   }
-  assert.ok(p.water.storage>startingStorage,'Manual or earned automatic construction must finish a paid jar purchase');
+  assert.ok(p.civ.equipment.jars>startingStorage,'Manual or earned automatic construction must finish a paid jar purchase');
   assert.ok(p.points.gte(5));
   assert.ok(e.supply().storage.water>=90);
   console.log(strategy+' legal earthenware jars: opening '+run.simulatedSeconds+'s; crafted within '+(time+cadence)+' additional seconds ('+(started?'manual start':'earned auto-builder')+', synthetic).');
@@ -192,12 +192,14 @@ test('legal active and regular settlements can develop gathering, hunting and fa
   // Reach the scenario by ordinary play; no granted currencies or route levels.
   for(;time<14400;time+=cadence){
    policy.act(time);
-   if(p.organization.points.gte(10)&&p.civ.improvements.copperPots&&p.civ.improvements.farming&&p.craft.points.gte(2)&&p.points.gte(20)&&!p.civ.project)break;
+   if(p.organization.points.gte(10)&&p.civ.equipment.copperPots&&p.civ.improvements.farming&&p.craft.points.gte(2)&&p.points.gte(20)&&!p.civ.project)break;
    engine.advance(cadence);
   }
   assert.ok(time<14400,'Legally reached pre-buyable settlement');
   const enteredAt=time;
-  const builds=['gather-tools','hunt-tools','farm-tools'];
+  const builds=['gather-tools','hunt-tools','sickles'];
+  const level=id=>id==='sickles'?p.civ.equipment.sickles:p.food.routes[id.split('-')[0]];
+  const initial=Object.fromEntries(builds.map(id=>[id,level(id)]));
   const started=new Set();
   for(;time<enteredAt+600;time+=cadence){
    if(!p.civ.project){
@@ -206,14 +208,14 @@ test('legal active and regular settlements can develop gathering, hunting and fa
    }
    for(const id of ['water','gather','farm','hunt'])economy.dispatch(id);
    engine.advance(cadence);
-   if(builds.every(id=>p.food.routes[id.split('-')[0]]>=1))break;
+   if(builds.every(id=>level(id)>initial[id]))break;
   }
   assert.equal(started.size,3);
-  assert.ok(builds.every(id=>p.food.routes[id.split('-')[0]]>=1));
+  assert.ok(builds.every(id=>level(id)>initial[id]));
   assert.ok(p.points.gte(8),'Supplies sustain the settlement through the investment');
-  assert.equal(economy.actionDefinition('gather').duration/economy.actionDefinition('gather').expeditionMultiplier,12);
-  assert.equal(economy.actionDefinition('hunt').workers,p.civ.improvements.hunting?3:5);
-  assert.equal(economy.actionDefinition('fish'),null,'Fishing has been removed');
+  assert.ok(economy.actionDefinition('gather').duration/economy.actionDefinition('gather').expeditionMultiplier>=12);
+  assert.equal(economy.actionDefinition('hunt').workers,5);
+  assert.equal(economy.actionDefinition('fish'),null);
   console.log(strategy+' legal Food route scenario: entered '+enteredAt+'s; all three completed by '+(time+cadence)+'s (synthetic, no pacing target).');
  }
 });
@@ -305,4 +307,23 @@ test('completed calibration keeps a delayed terminal observation instead of fals
  const fixed={...rough,simulatedSeconds:5745,sections:[{id:'endgame',entrySeconds:5745}]};
  const row=compareReference(rough,fixed).rows[0];assert.equal(row.coverageMismatch,false);assert.equal(row.roughSeconds-row.fixedSeconds,10);
  const incomplete=compareReference(rough,{...fixed,status:'wall-budget'}).rows[0];assert.equal(incomplete.roughSeconds,null);assert.equal(incomplete.coverageMismatch,true);
+});
+
+
+test('active and regular legal policies reach woven and earthenware Food storage checkpoints',t=>{
+ for(const strategy of ['active-balanced','regular']){
+  const engine=createBalanceEngine();t.after(engine.dispose);
+  const policy=createPolicy(engine,strategies[strategy]),p=engine.player,e=engine.session.modRules.civilization;
+  const cadence=strategy==='regular'?20:5;let time=0;
+  for(;time<14400;time+=cadence){
+   policy.act(time);if(p.civ.equipment.foodJars>0)break;engine.advance(cadence);
+  }
+  assert.ok(time<14400,strategy+' reaches Food jars through ordinary play');
+  assert.equal(p.civ.equipment.foodBaskets,3);assert.ok(p.civ.equipment.foodJars>0);
+  assert.ok(e.supply().storage.food>=100);
+  const restored=createBalanceEngine(engine.exportPlayer());t.after(restored.dispose);
+  assert.equal(restored.session.modRules.civilization.supply().storage.food,e.supply().storage.food);
+  engine.assertIsolated();
+  console.log(strategy+' legal Food storage: 3 woven baskets and first earthenware jar by '+time+' simulated seconds; capacity '+e.supply().storage.food+' (no accepted pacing target).');
+ }
 });

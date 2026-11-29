@@ -1,0 +1,26 @@
+const {test,expect}=require('@playwright/test');
+test('Settings restarts at zero or seven milestones through confirmation, persistence and keyboard controls',async({page})=>{
+    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    await page.goto('/');await expect(page.locator('#app')).toBeVisible();
+    await page.evaluate(()=>{gameUI.session.runtimeServices.gameRuntime.stop();gameUI.session.saveState.player.craft.points=new Decimal(123);gameUI.commands.save();});
+    await page.getByRole('button',{name:'Settings',exact:true}).click();
+    const advanced=page.getByRole('button',{name:'Restart at 7 Organization milestones',exact:true});
+    await expect(advanced).toBeVisible();await expect(page.locator('#settings')).toContainText('Materials and equipment start unpurchased');
+    page.once('dialog',async dialog=>{expect(dialog.message()).toContain('7 Organization milestones');await dialog.dismiss();});
+    await advanced.click();expect(await page.evaluate(()=>gameUI.session.saveState.player.craft.points.toNumber())).toBe(123);
+    await page.setViewportSize({width:390,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.screenshot({path:'test-results/restart-settings-390.png',fullPage:true});
+    page.once('dialog',dialog=>dialog.accept());await advanced.focus();
+    await Promise.all([page.waitForEvent('load'),page.keyboard.press('Enter')]);
+    await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
+    const state=await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;return {population:p.points.toNumber(),food:p.food.points.toNumber(),water:p.water.points.toNumber(),organization:p.organization.points.toNumber(),milestones:s.modRules.civilization.organizationMilestones().filter(m=>m.earned).length,craft:p.craft.points.toNumber(),equipment:Object.values(p.civ.equipment),overseer:p.civ.improvements.overseer};});
+    expect(state).toMatchObject({population:5,organization:7,milestones:7,craft:0,overseer:true});
+    expect(state.food).toBeGreaterThan(9);expect(state.water).toBeGreaterThan(9);expect(state.equipment.every(count=>count===0)).toBe(true);
+    await page.getByRole('button',{name:'Settings',exact:true}).click();page.once('dialog',dialog=>dialog.accept());
+    await Promise.all([page.waitForEvent('load'),page.getByRole('button',{name:'Restart at 0 Organization milestones',exact:true}).click()]);
+    await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(0);
+    expect(await page.evaluate(()=>gameUI.session.modRules.civilization.organizationMilestones().filter(m=>m.earned).length)).toBe(0);
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.improvements.overseer)).toBe(false);
+    expect(errors).toEqual([]);
+});

@@ -114,6 +114,27 @@ function newSave() {
 	return true;
 }
 
+/** Restart only the selected settlement. Persist before replacing live state. */
+function restartSettlement(organizationMilestones = 0) {
+	if (![0, 7].includes(organizationMilestones)) return false;
+	let candidate = saveCommands.currentSaveCollection();
+	if (!candidate) return false;
+	const milestoneText = organizationMilestones === 7 ? "7 Organization milestones" : "0 Organization milestones";
+	if (!effects.confirm("Restart this settlement at " + milestoneText + "? Its progress will be replaced with 5 Population, 10 Food and 10 Water. Materials and equipment start unpurchased. Other settlements are kept.")) return false;
+	const replacement = saveCommands.getStartPlayer();
+	if (organizationMilestones === 7) {
+		for (const field of ["points", "best", "total"]) replacement.organization[field] = new Decimal(7);
+		replacement.organization.unlocked = true;
+		replacement.civ.improvements.overseer = true;
+		replacement.civ.improvements.hutForeman = true;
+		replacement.civ.message = "Restarted with 7 Organization milestones. Materials and equipment are ready to develop.";
+	}
+	candidate[candidate.set] = replacement;
+	if (!saveCommands.persistSaveCollection(candidate)) return false;
+	effects.window.location.reload();
+	return true;
+}
+
 function renameSave(name) {
 	let candidate = saveCommands.currentSaveCollection();
 	if (!candidate || name === "set" || !Object.prototype.hasOwnProperty.call(candidate, name)) return false;
@@ -294,6 +315,7 @@ const saveCommands = {
  loadSave,
  promptSaveName,
  newSave,
+ restartSettlement,
  renameSave,
  deleteSave,
  moveSave,
