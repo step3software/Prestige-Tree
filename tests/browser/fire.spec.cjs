@@ -50,9 +50,9 @@ test('Clay jars are repeatable Craft equipment with upfront Fire and a builder',
  });
  await page.getByRole('button',{name:/^Water,/}).click();
  const jar=page.getByTestId('water-buyables').getByRole('button',{name:/^Earthenware jars/});
- await expect(jar).toContainText('1 Craft');await expect(jar).toContainText('0.5 Fire');await jar.click();
+ await expect(jar).toContainText('2 Craft');await expect(jar).toContainText('0.5 Fire');await jar.click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(9.5);
- await page.evaluate(()=>gameUI.session.advance(20));await expect(jar).toContainText('Level 1');await expect(jar).toContainText('1 Craft');
+ await page.evaluate(()=>gameUI.session.advance(20));await expect(jar).toContainText('Level 1');await expect(jar).toContainText('2 Craft');
  await expect(page.locator('.storage-line')).toContainText('/ 100');await expect(page.locator('.action-stats').filter({hasText:/44 Water/})).toBeVisible();
  await jar.click();await page.evaluate(()=>gameUI.session.advance(25));await expect(jar).toContainText('Level 2');
  await expect(page.locator('.storage-line')).toContainText('/ 120');await expect(page.locator('.action-stats').filter({hasText:/44 Water/})).toBeVisible();expect(errors).toEqual([]);

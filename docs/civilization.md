@@ -89,26 +89,26 @@ Each Wooden spear copy multiplies hunting speed by 1.2 and Food yield by 1.5, wi
 
 ## Materials and equipment
 
-Buyables are purchased through one stack button per family on its resource tab. Each tier allows three completed copies. The next purchase is always the earliest unfinished tier; learning a material never skips unused cheaper slots or improves completed copies. First tiers consume construction work only: no Craft, Fire, Food or Water payment. Later tiers cost their zero-based tier index in Craft per copy, paid once at start. Material knowledge is bought only on Craft: Crafting costs 10 Craft, Clay 20 and Copper working 30, once each, and remains learned on prestige.
+Buyables are purchased through one stack button per family on its resource tab. Each tier allows three completed copies. The next purchase is always the earliest unfinished tier; learning a material never skips unused cheaper slots or improves completed copies. Every copy uses its material price: Crafting 0 Craft, Clay 2 Craft and Copper 3 Craft, paid once at start, regardless of its position within a family. Basic huts remain work-only. The three-copy caps, work, prerequisites and separate jar firing recipes remain. Material knowledge is bought only on Craft: Crafting costs 10 Craft, Clay 20 and Copper working 30, once each, and remains learned on prestige.
 
-| Location / stack | First tier: three work-only copies | Next tiers: three copies each |
+| Location / stack | Initial tier: three copies | Next tiers: three copies each |
 | --- | --- | --- |
-| Shelter / Housing | Basic huts, after Organization 1: +4 housing each | Crafting: thatched huts, 1 Craft and +5 housing each; Clay: brick huts, 2 Craft and +6 each |
-| Food / Food storage | Crafting: Woven food baskets, +10 Food storage each | Clay: Earthenware food jars, 1 Craft and +20 Food storage each |
-| Water / Water containers | Crafting: Tightly woven baskets, +10 storage each; first also +10 manual collection | Clay: Earthenware jars, 1 Craft and +20 storage each; first also +20 manual collection |
-| Fire panel / Cooking vessels | Clay and Cooking: Clay cooking pots, fuel use ×0.75 each | Copper: Copper pots, 1 Craft, fuel use ×0.75 and +25% Food-upkeep divisor bonus each |
+| Shelter / Housing | Basic huts, after Organization 1: +4 housing each | Crafting: thatched huts, work-only and +5 housing each; Clay: brick huts, 2 Craft and +6 each |
+| Food / Food storage | Crafting: Woven food baskets, work-only and +20 Food storage each | Clay: Earthenware food jars, 2 Craft and +40 Food storage each |
+| Water / Water containers | Crafting: Tightly woven baskets, +10 storage each; first also +10 manual collection | Clay: Earthenware jars, 2 Craft and +20 storage each; first also +20 manual collection |
+| Fire panel / Cooking vessels | Clay and Fire: Clay cooking pots, 2 Craft and fuel use ×0.75 each | Copper: Copper pots, 3 Craft, fuel use ×0.75 and +25% Food-upkeep divisor bonus each |
 | Food / Wooden spears | Crafting: each copy multiplies hunting speed by 1.2 and yield by 1.5; crew unchanged | No further tier yet |
 | Food / Digging sticks | Crafting: Gather yield ×1.25 each | No further tier yet |
-| Water / Fired-clay pipes | Clay and Fire access: spring flow ×2 each | No further tier yet |
-| Shelter / Copper axes | Copper: hut construction speed ×2 each | No further tier yet |
-| Food / Copper knives | Copper: Hunt yield ×1.5 each | No further tier yet |
-| Food / Copper sickles | Copper and Farming: new Farming duration ×0.75 each | No further tier yet |
+| Water / Fired-clay pipes | Clay and Fire access: 2 Craft and spring flow ×2 each | No further tier yet |
+| Shelter / Copper axes | Copper: 3 Craft and hut construction speed ×2 each | No further tier yet |
+| Food / Copper knives | Copper: 3 Craft and Hunt yield ×1.5 each | No further tier yet |
+| Food / Copper sickles | Copper and Farming: 3 Craft and new Farming duration ×0.75 each | No further tier yet |
 
-Housing capacity is `8 + 4*basicHuts + 5*thatchedHuts + 6*brickHuts`. Three basic huts give 20 capacity, then three thatched huts give 35, then three brick huts give 53. Copy payments total 0, 3 and 9 Craft respectively, excluding the separate material unlocks. At full Population these stages yield 5, 12 and 21 Craft on prestige. No thatch/brick purchase applies a global housing multiplier. Huts keep `16 * 1.35^totalHuts` work (or 1.25 scaling with existing Cord lashings); material learning cannot change an active hut's tier or required work.
+Housing capacity is `8 + 4*basicHuts + 5*thatchedHuts + 6*brickHuts`. Three basic huts give 20 capacity, then three thatched huts give 35, then three brick huts give 53. Copy payments total 0, 0 and 6 Craft respectively, excluding the separate material unlocks. At full Population these stages yield 5, 12 and 21 Craft on prestige. No thatch/brick purchase applies a global housing multiplier. Huts keep `16 * 1.35^totalHuts` work (or 1.25 scaling with existing Cord lashings); material learning cannot change an active hut's tier or required work.
 
 Other stack purchases require `12 * 1.35^completedCopiesInFamily` work with one builder. Baskets remain +10 carrying when jars become available; clay vessels retain their own effects when copper vessels unlock. Raw Collect water load is `14 + (baskets > 0 ? 10 : 0) + (jars > 0 ? 20 : 0)`, and storage is `50 + 10*baskets + 20*jars`. Three of each gives a 44-Water base trip and 140 storage. Existing Knowledge still scales trip output. Jars retain their firing recipe of `0.5 * 1.5^completedJars` Fire at start and require Fire access. Pipes' first tier has no Fire payment. Three copies of a tier must be completed before the next tier can be purchased.
 
-Food capacity is `50 + 10*foodBaskets + 20*foodJars + hearthStorage`; three woven baskets and three Food jars give 140 before hearths. Food and Water containers have separate counts. Food jars use the same `0.5 * 1.5^completedFoodJars` Fire recipe and require Fire access. Learning Clay does not replace the baskets or grant jar capacity.
+Food capacity is `100 + 20*foodBaskets + 40*foodJars + hearthStorage`; three woven baskets and three Food jars give 280 before hearths. Food and Water containers have separate counts. Food jars use the same `0.5 * 1.5^completedFoodJars` Fire recipe and require Fire access. Learning Clay does not replace the baskets or grant jar capacity.
 
 Once a family is visible, its locked next tier keeps a disabled button containing only the precise unlock requirement. Names, effects, prices and future tier counts remain hidden until unlocked. Unaffordable or busy unlocked tiers retain their normal details. Completed families show only “All tiers complete.”
 
@@ -246,3 +246,9 @@ The Energy rebase uses save version **0.95**. Both published 0.94 layouts are ac
 Baskets and jars retain the parent's three-copy tier gates, fixed work/Craft recipes and paid construction snapshots. The first basket adds +10 manual collection; the first jar adds +20. Each completed basket adds +10 Water storage and each jar +20. Thus `manual load = 14 + (baskets > 0 ? 10 : 0) + (jars > 0 ? 20 : 0)` and `storage = 50 + 10*baskets + 20*jars`. Three of each provide 44 base Water per trip and 140 storage. Dispatch snapshots and Knowledge multipliers remain intact. Food baskets/jars remain independent.
 
 New jobs contain one reward and no Cooking bonus field. At detached ingress, pre-0.96 **prod** saves validate accrued Cooking credits and fold them into the paid job reward once; **dev** follows its existing removed-content policy and drops that retired field. Both produce the same current schema. Preserve the parent's historical over-cap equipment and paid in-flight work; new purchases still stop at three copies. Malformed retained state rejects atomically. Reload never replays a bonus or purchase.
+
+### Consistent material prices and doubled Food capacity
+
+`materialDefinitions[].craftPerCopy` is the single current buyable-price setting: Crafting 0, Clay 2, Copper 3. Every copy in the material uses that price; a family starting at Clay/Copper is not free. Thatched huts share Crafting's free price while still providing 5 housing; brick huts still provide 6 for 2 Craft. Material-knowledge prices remain 10/20/30. Existing saved copies, balances and paid construction are not repriced or charged on reload/completion.
+
+Every Food capacity source is doubled: base 50→100, baskets +10→+20, jars +20→+40 and Shared hearths +25→+50 per ten people. At 25 people, three baskets, three jars and hearths give 380 capacity. Capacity derives from existing counts, so existing saves gain room without generating Food or changing saved stocks. Water capacity, trip payouts, upkeep and hearth Food income keep their own rules. The earlier proposed increase to base Food consumption remains a proposal.

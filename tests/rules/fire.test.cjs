@@ -58,7 +58,7 @@ test('actual PR12 codec export migrates once without retroactive fuel charges or
  assert.equal(p.civ.fire,0);assert.equal(p.civ.fireTenders,0);assert.equal(p.civ.cooks,0);
  assert.equal(p.civ.project,'water-storage');assert.equal(p.civ.projectWork,raw.civ.projectWork);
  assert.equal(p.civ.actions.gather.reward,raw.civ.actions.gather.reward);assert.equal(p.civ.actions.gather.remaining,raw.civ.actions.gather.remaining);assert.equal(Object.hasOwn(p.civ.actions.gather,'cookingBonus'),false);
- assert.equal(p.civ.improvements.hearth,true);assert.equal(e.supply().storage.food,100);assert.equal(e.supply().passiveProduction.food,0);
+ assert.equal(p.civ.improvements.hearth,true);assert.equal(e.supply().storage.food,200);assert.equal(e.supply().passiveProduction.food,0);
  engine.advance(10);assert.equal(p.civ.equipment["water-storage"],1);assert.equal(p.civ.fire,0);game(t,engine.exportPlayer());
 });
 

@@ -37,7 +37,7 @@ test('fresh play retains eight-person hut bootstrap and unlocks hunting at Organ
 test('material equipment and retained Organization upgrades charge their actual currencies once',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);p.craft.points=new D(100);e.buyUpgrade('crafting');e.buyUpgrade('clay');e.buyUpgrade('copper');
  const buy=(id,currency,cost)=>{const before=p[currency].points.toNumber(),total=p.organization.total.toNumber();assert.equal(e.buyUpgrade(id),true);assert.equal(p[currency].points.toNumber(),before-cost);assert.equal(p.organization.total.toNumber(),total);assert.equal(e.buyUpgrade(id),false);if(Object.hasOwn(p.civ.equipment,id))engine.advance(12);};
- buy('copperAxes','craft',0);buy('digging','craft',0);buy('hunting','craft',0);buy('butchery','craft',0);
+ buy('copperAxes','craft',3);buy('digging','craft',0);buy('hunting','craft',0);buy('butchery','craft',3);
  assert.equal(e.actionDefinition('gather').reward,7.5);assert.equal(e.actionDefinition('hunt').reward,54);assert.equal(e.actionDefinition('hunt').workers,3);
  for(const id of ['preparedMaterials','extendedExpeditions','workRosters'])buy(id,'organization',0);
 });

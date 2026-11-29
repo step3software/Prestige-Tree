@@ -20,7 +20,7 @@ test('holding or spending Craft never changes expedition yields or gravity flow'
         assert.deepEqual(routes.map(id=>e.actionDefinition(id).reward),yields);
         assert.equal(e.supply().production.water,flow);
     }
-    p.craft.points=new Decimal(1);
+    p.craft.points=new Decimal(2);
     assert.equal(e.startProject('jars'),true);
     assert.equal(p.craft.points.toNumber(),0);
     assert.deepEqual(routes.map(id=>e.actionDefinition(id).reward),yields);
@@ -74,7 +74,7 @@ test('five queued Food repeats decrement once per successful start and stop at z
 
 test('full stores, missing crews and active manual jobs never consume queued Food repeats',t=>{
     const {engine,p,e}=game(t);
-    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);p.food.points=new Decimal(50);
+    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);p.food.points=new Decimal(100);
     e.setRepeat('hunt',5);engine.advance(1);
     assert.equal(p.civ.actions.hunt.repeat,5,'Full storage waits');
     e.dispatch('water');e.startProject('food-site');

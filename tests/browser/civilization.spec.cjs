@@ -135,7 +135,7 @@ test('abundance shows independent supply and Shelter bonuses and still pauses fo
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;
         p.shelter.homes=11;p.shelter.points=new Decimal(52);
-        p.food.points=new Decimal(50);p.water.points=new Decimal(50);
+        p.food.points=new Decimal(100);p.water.points=new Decimal(50);
         s.derivedState.updateTemp();
     });
     const growth=page.locator('.growth-help');
@@ -165,7 +165,7 @@ test('abundance shows independent supply and Shelter bonuses and still pauses fo
     await expect(page.getByTestId('population')).toHaveText('5');
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;
-        p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.civ.growth=0;
+        p.food.points=new Decimal(100);p.water.points=new Decimal(50);p.civ.growth=0;
         s.advance(12);
     });
     await expect(page.getByTestId('population')).toHaveText('15');
@@ -183,7 +183,7 @@ test('Shared hearths buys with Fire and displays fullness-scaled Food without ch
     await node(page,'Energy').click();
     const hearths=page.getByRole('button',{name:/^Shared hearths/});
     await expect(hearths).toBeDisabled();
-    await expect(hearths).toContainText('+25 Food storage');
+    await expect(hearths).toContainText('+50 Food storage');
     await expect(hearths).toContainText('3 Fire');
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;
@@ -196,11 +196,11 @@ test('Shared hearths buys with Fire and displays fullness-scaled Food without ch
     await node(page,'Food').click();
     await expect(page.getByTestId('hearth-benefits')).toContainText('+0 Food storage');
     await page.evaluate(()=>gameUI.session.advance(12));
-    await expect(page.getByTestId('hearth-benefits')).toContainText('+25 Food storage');
+    await expect(page.getByTestId('hearth-benefits')).toContainText('+50 Food storage');
     await expect(page.getByTestId('hearth-benefits')).toContainText('+3 Food/min');
     expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().support)).toBe(12);
     await node(page,'Food').click();
-    await expect(page.locator('.storage-line')).toContainText('/ 75');
+    await expect(page.locator('.storage-line')).toContainText('/ 150');
     const demand=await page.evaluate(()=>gameUI.session.modRules.civilization.supply().demand);
     const before=await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber());
     await page.evaluate(()=>gameUI.session.advance(1));

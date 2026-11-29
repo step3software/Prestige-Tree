@@ -176,13 +176,13 @@ test('legal active and regular play earn hearths and scale their Food benefits t
    if(p.points.gte(20))break;
   }
   assert.ok(p.points.gte(20));
-  assert.equal(e.supply().hearth.foodStorage,50);
+  assert.equal(e.supply().hearth.foodStorage,100);
   assert.ok(Math.abs(e.supply().passiveProduction.food-8*e.fireStatus().fill)<1e-8);
   assert.ok(e.supply().passiveProduction.food<e.supply().demand,'Hearths supplement staffed Food routes');
   assert.ok(p.food.points.gt(0)&&p.water.points.gt(0));
   assert.ok(p.civ.actions.gather.completed>0);
   engine.assertIsolated();
-  console.log(strategy+' legal hearths: ten people by '+enteredAt+'s, twenty by '+(time+cadence)+'s; +50 storage/up to +8 Food per minute with Fire fullness.');
+  console.log(strategy+' legal hearths: ten people by '+enteredAt+'s, twenty by '+(time+cadence)+'s; +100 storage/up to +8 Food per minute with Fire fullness.');
   // Use this legally earned settlement to staff Cooks through real commands.
   for(const id of ['water','gather','hunt','farm'])e.recall(id);
   e.setHutRepeat(0);e.cancelProject();e.setFireTenders(0);
@@ -393,7 +393,7 @@ test('active and regular legal policies reach woven and earthenware Food storage
   }
   assert.ok(time<14400,strategy+' reaches Food jars through ordinary play');
   assert.equal(p.civ.equipment.foodBaskets,3);assert.ok(p.civ.equipment.foodJars>0);
-  assert.ok(e.supply().storage.food>=100);
+  assert.ok(e.supply().storage.food>=200);
   const restored=createBalanceEngine(engine.exportPlayer());t.after(restored.dispose);
   assert.equal(restored.session.modRules.civilization.supply().storage.food,e.supply().storage.food);
   engine.assertIsolated();

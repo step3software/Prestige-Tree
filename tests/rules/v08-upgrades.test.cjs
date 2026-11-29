@@ -22,7 +22,7 @@ test('Abundance is unavailable before milestone eight and free in Shelter after 
 
 test('stock and housing cannot accelerate growth until Abundance is purchased',t=>{
     const {engine,p,e}=game(t);
-    p.civ.improvements.hearth=true;p.civ.improvements.crafting=true;p.civ.equipment["water-storage"]=2;p.food.points=new Decimal(130);p.water.points=new Decimal(130);
+    p.civ.improvements.hearth=true;p.civ.improvements.crafting=true;p.civ.equipment["water-storage"]=2;p.food.points=new Decimal(260);p.water.points=new Decimal(130);
     p.shelter.homes=11;p.shelter.points=new Decimal(52);
     assert.equal(e.supply().abundance.enabled,false);assert.equal(e.supply().abundance.multiplier,1);
     engine.advance(12);assert.equal(p.points.toNumber(),6);

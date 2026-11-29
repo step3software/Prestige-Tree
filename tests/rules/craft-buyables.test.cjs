@@ -41,7 +41,7 @@ test('both prestiges reset every equipment cost even at milestone ten, then surv
         assert.equal(g.p.shelter.homes,9);assert.equal(g.p.shelter.points.toNumber(),53);
         assert.ok(equipment.filter(id=>!['roofs','bricks'].includes(id)).every(id=>g.p.civ.equipment[id]===0));
         const loaded=game(t,g.engine.exportPlayer());
-        assert.deepEqual(loaded.e.equipmentProjects(true).map(item=>item.craftCost),[0,0,0,0,0,0,0,0,0]);
+        assert.deepEqual(loaded.e.equipmentProjects(true).map(item=>item.craftCost),[0,0,2,0,0,2,3,3,3]);
         assert.ok(['crafting','clay','copper'].every(id=>loaded.p.civ.improvements[id]));
         finish(loaded,'water-storage');assert.equal(loaded.p.civ.equipment['water-storage'],1);
     }
@@ -63,7 +63,7 @@ test('only expedition exceptions unlock at milestone two; huts remain at one and
 test('denied and busy purchases never charge; canceled paid jar work loses payment without raising its count',t=>{
     const g=game(t);fund(g);g.p.civ.equipment['water-storage']=3;g.p.craft.points=new g.D(0);
     const before=g.engine.exportPlayer();assert.equal(g.e.startProject('jars'),false);assert.equal(g.engine.exportPlayer(),before);
-    g.p.craft.points=new g.D(1);assert.equal(g.e.startProject('jars'),true);assert.equal(g.p.craft.points.toNumber(),0);
+    g.p.craft.points=new g.D(2);assert.equal(g.e.startProject('jars'),true);assert.equal(g.p.craft.points.toNumber(),0);
     assert.equal(g.e.startProject('jars'),false);assert.equal(g.p.civ.equipment.jars,0);
     g.e.cancelProject();assert.equal(g.p.civ.equipment.jars,0);assert.equal(g.p.craft.points.toNumber(),0);
     g.p.craft.points=new g.D(100);g.p.civ.fire=.49;

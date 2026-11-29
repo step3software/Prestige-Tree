@@ -15,14 +15,14 @@ function finish(g,id){
     for(let tick=0;g.p.civ.project&&tick<10000;tick++)g.engine.advance(1);
     assert.equal(g.p.civ.project,'',id+' completed');
 }
-test('housing builds three of each future-only tier for 53 capacity and nine Craft in copy costs',t=>{
+test('housing builds three of each future-only tier for 53 capacity and six Craft in copy costs',t=>{
     const g=game(t);fund(g);const {p,e,D}=g;
     p.craft.points=new D(0);
     for(let i=0;i<3;i++)finish(g,'shelter-home');
     assert.equal(p.shelter.points.toNumber(),20);p.points=new D(20);assert.equal(e.prestigeGain('craft'),5);
     assert.equal(e.startProject('shelter-home'),false);p.craft.points=new D(10);assert.equal(e.buyUpgrade('crafting'),true);
-    assert.equal(p.shelter.points.toNumber(),20);assert.equal(e.startProject('shelter-home'),false);
-    p.craft.points=new D(3);for(let i=0;i<3;i++)finish(g,'shelter-home');
+    assert.equal(p.shelter.points.toNumber(),20);assert.equal(e.startProject('shelter-home'),true);e.cancelProject();
+    p.craft.points=new D(0);for(let i=0;i<3;i++)finish(g,'shelter-home');
     assert.equal(p.craft.points.toNumber(),0);assert.equal(p.shelter.points.toNumber(),35);
     p.points=new D(35);assert.equal(e.prestigeGain('craft'),12);
     p.craft.points=new D(20);assert.equal(e.buyUpgrade('clay'),true);assert.equal(p.shelter.points.toNumber(),35);
@@ -32,7 +32,7 @@ test('housing builds three of each future-only tier for 53 capacity and nine Cra
     p.points=new D(53);assert.equal(e.prestigeGain('craft'),21);assert.equal(e.startProject('shelter-home'),false);
     assert.equal(e.projects('shelter')[0].requirement,'All tiers complete.');g.engine.exportPlayer();
 });
-test('materials reveal nine resource stacks and first tiers consume only work with exact three-copy caps',t=>{
+test('materials reveal nine resource stacks and copies use their material prices with exact three-copy caps',t=>{
     const g=game(t);fund(g);const {e,p}=g;
     for(const material of ['crafting','clay','copper'])assert.equal(e.buyUpgrade(material),true);
     assert.equal(e.equipmentProjects().length,9);assert.equal(e.projects('craft').length,0);
@@ -40,7 +40,7 @@ test('materials reveal nine resource stacks and first tiers consume only work wi
     for(const id of ['hunting','digging','pipes','copperAxes','butchery']){
         const craft=p.craft.points.toNumber(),fire=p.civ.fire;
         for(let i=0;i<3;i++)finish(g,id);
-        assert.equal(p.craft.points.toNumber(),craft,id);assert.ok(p.civ.fire<fire&&p.civ.fire>=0,id+" pays natural burnout during construction");assert.equal(e.startProject(id),false,id);
+        assert.equal(p.craft.points.toNumber(),craft-3*({hunting:0,digging:0,pipes:2,copperAxes:3,butchery:3}[id]),id);assert.ok(p.civ.fire<fire&&p.civ.fire>=0,id+" pays natural burnout during construction");assert.equal(e.startProject(id),false,id);
     }
     assert.equal(e.startProject('roofs'),false);assert.equal(e.startProject('bricks'),false);g.engine.exportPlayer();
 });
@@ -52,7 +52,7 @@ test('water stack keeps three baskets and then adds three jars without upgrading
     assert.equal(e.projects('water')[0].id,'jars');assert.equal(e.startProject('water-storage'),false);assert.equal(e.startProject('jars'),false);
     e.buyUpgrade('clay');assert.equal(e.actionDefinition('water').reward,24);assert.equal(e.supply().storage.water,80);
     const craft=p.craft.points.toNumber();for(let i=0;i<3;i++)finish(g,'jars');
-    assert.equal(p.craft.points.toNumber(),craft-3);assert.equal(e.actionDefinition('water').reward,44);
+    assert.equal(p.craft.points.toNumber(),craft-6);assert.equal(e.actionDefinition('water').reward,44);
     assert.equal(e.supply().storage.water,140);assert.equal(e.startProject('jars'),false);g.engine.exportPlayer();
 });
 test('new copper vessels retain their own fuel discount while old clay vessels keep their original effect',t=>{

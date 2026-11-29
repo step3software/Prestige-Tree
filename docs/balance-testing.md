@@ -212,3 +212,7 @@ A constructed section fixture grants MS8, nine lifetime Organization, Work roste
 ## Cooking upkeep and reserves (0.96)
 
 The bounded section in `balance-simulation.test.cjs` grants MS4, eight people, full Fire and 40 Food/Water. It staffs five cooks without expeditions, adds one tender after 20 seconds, releases cooks after 40, and compares exact 60-second saves across 5/20-second active/regular checks and 1/5-second fixed/rough advancement. A codec reload at 40 seconds must preserve parity. The legal fresh-game policies separately reach the opening and exercise staffed Cooking as an upkeep saving. Timber's MS3 section now keeps one of five huts and rebuilds to two. No human pacing target is accepted; synthetic outcomes remain observations.
+
+## Material prices and Food capacity follow-up
+
+The owner restored per-copy prices by material (Crafting 0, Clay 2, Copper 3), and doubled every Food capacity source (100 base, 20/40 containers, 50 hearth storage per ten people). The legal policy now banks a 24-Craft equipment budget before beginning ordinary equipment, covering three Clay pots and one of each other priced family required by its endpoint. It still uses real commands and actual affordability guards. Housing capacity/work and the Food-consumption formula are unchanged. The existing active/regular reachability, fixed/rough calibration, stored-load, Food-container and growth scenarios measure the combined change; no new pacing target is accepted.
