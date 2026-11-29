@@ -263,3 +263,14 @@ exact catalog. Shared hashes and selected source document hashes (Git bytes):
 
 The retained registry/manifest `master` conflict remains disclosed in README;
 AGENTS/README select main, and the owner-requested existing UI is pinned to #20.
+
+Validation on runtime commit `64b19e23c624cde7895d27de4037009ad7584cee`:
+all **52 Chromium journeys pass**, including the base-style comparison, purchase
+commands, earned states, costs, saves, keyboard/touch help, viewport budgets and
+unchanged feedback bounds. Build/package (five real templates), syntax and static
+boundary checks pass. Inspected upgrade and buyable renders at 1280 and 320 CSS px;
+the fit check also covers 768/390. Locked, available and bought states stay distinct.
+The color assertion waits for the base transition to settle before comparing.
+All six changed files were inspected. Rule suites were not rerun: there are no
+rule/save/JS changes, and affected purchases execute in the real browser journeys.
+These are synthetic Chromium checks, not human-player or cross-browser validation.
