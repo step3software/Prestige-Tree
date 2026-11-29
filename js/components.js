@@ -59,6 +59,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             if (binding.player.offTime && binding.player.offTime.remain >= 1) return 'Offline progress: ' + Math.ceil(binding.player.offTime.remain) + 's';
             if ((this.selected.id === 'food' && this.civ.foodOrdersPaused) || (this.selected.id === 'shelter' && this.civ.hutOrdersPaused)) return 'Orders paused: waiting for supervisors · repeats kept';
             const message = binding.player.civ.message;
+            if (message.startsWith('Reduce ')) return 'Worker scale unchanged · reduce assignments first';
             return message.startsWith('Send a Food expedition') ? '' : message.split('. ')[0];
         },
         player() { return binding.player; }, allSaves() { return binding.allSaves; },

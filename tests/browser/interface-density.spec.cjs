@@ -131,6 +131,15 @@ test('touch help and narrow reflow preserve controls without accidental orders',
             await expect(page.locator('#repeat-huts').getByRole('checkbox').first()).toBeVisible();
             await expect(page.getByRole('button',{name:/^Build a new hut/})).toBeVisible();
         }
+        await page.evaluate(()=>{
+            const p=gameUI.session.saveState.player;
+            p.organization.total=new Decimal(9);p.civ.councilScale=2;
+            p.civ.overseers.food=6;p.civ.actions.gather.repeat=30;
+        });
+        await page.locator('#worker-scale input[value="1"]').tap();
+        await page.getByRole('button',{name:'Help: Council feedback',exact:true}).tap();
+        await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 5'})).toBeVisible();
+        expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.councilScale)).toBe(2);
         expect(errors).toEqual([]);
     }finally{await context.close();}
 });
@@ -180,9 +189,12 @@ test('Energy and Council reuse compact rows and rejected staffing never moves co
             await expect(feedback).toBeVisible();
             expect(await bounds()).toEqual(initial);
             await page.evaluate(()=>gameUI.session.saveState.player.points=new Decimal(50));
+            // A population change can reflow real header facts on narrow screens.
+            // Compare feedback clearing against that state, not the old population.
+            const recovery=await bounds();
             await page.locator('#'+id+' input[value="1"]').press('Space');
             expect(await page.evaluate(key=>gameUI.session.saveState.player.civ[key],key)).toBe(1);
-            expect(await bounds()).toEqual(initial);
+            expect(await bounds()).toEqual(recovery);
         }
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     }

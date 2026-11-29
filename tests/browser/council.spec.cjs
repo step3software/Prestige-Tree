@@ -38,7 +38,9 @@ test('Council of Elders shares Energy controls, keeps independent staffing and r
  await expect(page.getByTestId('worker-ledger')).toContainText('18 workers available');await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'2 Cooks'})).toBeVisible();await page.keyboard.press('Escape');
  await resource(page,'Food').click();await expect(page.getByLabel('Gather expedition length').locator('option')).toHaveCount(5);
  await keyboardStep(page,'worker-scale',1);await expect(checked).toHaveCount(5);
- await expect(page.locator('.event-log')).toContainText('Food overseers to 5');await expect(page.locator('.event-log')).toContainText('Hut repeats to 25');
+ await expect(page.locator('.event-log')).toContainText('Worker scale unchanged');
+ await page.getByLabel('Council feedback',{exact:true}).focus();
+ await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 5'})).toContainText('Hut repeats to 25');await page.keyboard.press('Escape');
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
  await expect(checked).toHaveCount(5);await expect(food).toHaveValue('25');await expect(gather).toHaveValue('125');
  await resource(page,'Energy').click();await expect(fire).toHaveValue('25');await expect(page.locator('#cooks').getByRole('checkbox',{checked:true})).toHaveCount(2);
