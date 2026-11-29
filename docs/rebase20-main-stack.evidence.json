@@ -75,11 +75,23 @@
         "static boundaries",
         "static sensitivity",
         "real-prestige sensitivity"
-      ]
+      ],
+      "candidate": "0214c67f7b614364a06ba855b625d42ad209230e"
     }
   },
   "writer": "Retained exact owner/fence through intentional history rewrite; checked physical checkout, branch and new parent ancestry separately, with original head retained in backup. No other claims changed.",
   "tested_files": {
+    "js/civilization.js": "31c95d99f5f3bfd3a1d07ae617182bf5649fbacfbd187ddfada91e114b81bcee",
+    "js/components.js": "9bfb9d0e79f9b5adde01f1a0db9f05b21075607e6ee7a4dc80afe1623b0b749c",
+    "index.html": "4f20b36128c369373a0220afff905e7fd2e89c6a2b5269697885db866a34a4f1",
+    "civ.css": "843c44d743cfb92a92397da8eb067bdf11e8122ee302a40ccf2a734d0fd607fb",
+    "js/mod.js": "74c1921e68ce41a441fcc96cee7a0a8e75d9915ec7b4502880e0cb12c4dbc58f",
+    "js/save-codec.js": "6877efc96c8a8c44b3a93676079fc9ee2012227205d686c5a575e3aaa1222b11",
+    "js/saves.js": "efd749ac90935a56ce45ff210861bdc792fc3172eecff44be4bc7303f6d1f49a",
+    "tests/browser/interface-density.spec.cjs": "7285edcbbad08909e24ed3c366a307b0aaa786b556b52dc64149341540a15452"
+  },
+  "result": "The compact-interface commits were replayed onto the published Council head.\nMain's three-copy families, work-only first tiers, paid-work snapshots, exact\nhousing and source-selected dev/prod save policy remain. Compact stack buttons\nkeep current prices/counts/effects and requirement-only locked tiers. Shared\ncontextual help and fixed feedback slots retain the interface-density contract.\nSave version 0.95 and the parent migrations remain unchanged.\nExisting tier-count text is retained to identify purchased housing capacity and\nthe next tier's cap. The geometry fixture now has three basic huts and one\nthatched hut (25 capacity); viewport and feedback bounds were not relaxed.\nNon-spending Organization requirements stay visible before purchase. The compact\nActivity status retains its complete migration-cancellation detail in keyboard\naccessible help; the browser check verifies both the summary and that detail.\nDeveloper trace: README \u2192 developer guide/interface density \u2192 index.html/civ.css\nand display metadata \u2192 interface-density and materials Chromium journeys.",
+  "before_rate_layout_tested_files": {
     "js/civilization.js": "31c95d99f5f3bfd3a1d07ae617182bf5649fbacfbd187ddfada91e114b81bcee",
     "js/components.js": "9bfb9d0e79f9b5adde01f1a0db9f05b21075607e6ee7a4dc80afe1623b0b749c",
     "index.html": "53db3bbf7235e6f108b26575ed93ce44554a2b1c34dfaa117309db245513c825",
@@ -88,5 +100,19 @@
     "js/save-codec.js": "6877efc96c8a8c44b3a93676079fc9ee2012227205d686c5a575e3aaa1222b11",
     "js/saves.js": "efd749ac90935a56ce45ff210861bdc792fc3172eecff44be4bc7303f6d1f49a"
   },
-  "result": "The compact-interface commits were replayed onto the published Council head.\nMain's three-copy families, work-only first tiers, paid-work snapshots, exact\nhousing and source-selected dev/prod save policy remain. Compact stack buttons\nkeep current prices/counts/effects and requirement-only locked tiers. Shared\ncontextual help and fixed feedback slots retain the interface-density contract.\nSave version 0.95 and the parent migrations remain unchanged.\nExisting tier-count text is retained to identify purchased housing capacity and\nthe next tier's cap. The geometry fixture now has three basic huts and one\nthatched hut (25 capacity); viewport and feedback bounds were not relaxed.\nNon-spending Organization requirements stay visible before purchase. The compact\nActivity status retains its complete migration-cancellation detail in keyboard\naccessible help; the browser check verifies both the summary and that detail.\nDeveloper trace: README \u2192 developer guide/interface density \u2192 index.html/civ.css\nand display metadata \u2192 interface-density and materials Chromium journeys."
+  "rate_layout_followup": {
+    "trigger": {
+      "run": 46223742221,
+      "head": "0214c67f7b614364a06ba855b625d42ad209230e",
+      "result": "Linux CI: 228 rules and 50/51 Chromium passed; exact geometry assertion observed 19px movement after successful Fire tending."
+    },
+    "correction": "Stable three-column label/value cells for Fire rates, with tabular numbers and inline full-state label; no geometry tolerances relaxed. Existing geometry journey also uses 14px rate text.",
+    "local_checks": [
+      "build/package/Vue templates",
+      "syntax",
+      "static boundaries",
+      "51/51 Chromium journeys"
+    ],
+    "unchanged": "All JavaScript rules, commands, save model and migrations; the prior 228 rule results remain applicable."
+  }
 }

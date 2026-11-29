@@ -29,3 +29,19 @@ Orcha main revision/catalog document hashes, local contract revisions/hashes,
 exact parent/original head, tested file hashes and writer/publication provenance.
 Only this session's exclusive fence is released after remote verification.
 The PR remains unmerged and undeployed; no permission, lifecycle or activation change.
+
+## Linux CI rate-row correction
+
+Initial published head `0214c67` passed the complete Windows suite above. Linux
+[CI run 46223742221](https://github.com/step3software/Prestige-Tree/actions/runs/46223742221)
+passed all 228 rule cases and 50/51 browser journeys, but observed 19px movement
+after successful Fire tending in the exact geometry assertion. Rate text could
+wrap differently as zero changed to a fractional rate.
+
+Fire rates now use three stable label/value cells and tabular numbers, with the
+full-storage state in the Net label. The geometry assertion remains exact and also
+exercises 14px rate text. All 51 Chromium journeys, build/package/Vue templates,
+syntax and static boundaries pass locally after this correction. JavaScript game
+rules, commands, codec and migration bytes are unchanged, so the previous 228 rule
+passes remain applicable. The evidence JSON preserves both source-hash snapshots;
+the PR records the final GitHub CI outcome on the follow-up commit.

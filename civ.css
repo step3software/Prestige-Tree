@@ -233,3 +233,8 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 @media (max-width: 600px) { .fire-controls { grid-template-columns: 1fr; } .fire-controls > .help-anchor:nth-child(n) { grid-column: 1; grid-row: auto; } }
 
 .project-button.requirement-only:disabled { background: #30343a; color: #f5f5f5; opacity: 1; }
+
+/* Rate values change during staffing; fixed cells keep controls stationary. */
+.fire-rates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.fire-rates > span { min-width: 0; white-space: nowrap; }
+.fire-rates strong { display: block; font: inherit; font-variant-numeric: tabular-nums; }

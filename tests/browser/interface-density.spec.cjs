@@ -147,6 +147,8 @@ test('touch help and narrow reflow preserve controls without accidental orders',
 
 test('Energy and Council reuse compact rows and rejected staffing never moves controls',async({page})=>{
     const errors=await open(page,true);
+    // Exercise the larger rate-text metrics that exposed wrapping on Linux CI.
+    await page.addStyleTag({content:'[data-testid=fire-rates] { font-size: 14px; }'});
     await page.evaluate(()=>{
         const p=gameUI.session.saveState.player;
         p.organization.total=new Decimal(9);p.organization.best=new Decimal(8);
