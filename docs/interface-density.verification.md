@@ -185,8 +185,32 @@ against its catalog using canonical Git bytes. Governing hashes:
 | Parent #21 `docs/civilization.md` | `02f9339622fcbf64336e37a58dedbcb47370579e794488ef7f385a0c867c3fce` |
 | Parent #21 `index.html` | `70a14df2c336c17c345fba3df1498e3d6ffb8dbc1ed6ded4a3f6e051344fae31` |
 
-Verification in progress: 32 focused Energy/Cooks/Council/equipment/save rules
-passed. The first updated-content Chromium run passed 18/19; its new bounds check
-exposed the 32/36 px native-range/checkbox difference, corrected by a common 36 px
-minimum. Final candidate checks are recorded below after completion. Historical
-validation above applies only to the source revisions explicitly named there.
+Final runtime candidate: `42718681318c6dd15d6432989dd7b00c2cdb84d8`.
+All 189 current rule/save/runtime/balance cases and all 48 Chromium journeys pass.
+Build/package (five real templates), static contracts, syntax (21 shipped/63
+test/config scripts), static sensitivity and real-prestige mutation checks pass.
+Rendered review covered desktop/narrow Energy, Council, equipment and shortage
+states with fresh synthetic contexts; no real player save/profile was read.
+
+The new geometry check first exposed the 32/36 px native-range/checkbox difference,
+then a conditional prestige hint moving Council. Controls now share a 36 px minimum;
+hints occupy the existing node gap outside flow. The check compares feedback
+before/during/after at the same population; a separate population change may
+legitimately wrap actual header facts on narrow screens. It also verifies touch
+access to the full Council denial while preserving its rejected selected value.
+Desktop Population remains at most 40 px, masthead at most 44 px and gameplay top
+at most 96 px, with Gather/Build fully in view. Desktop/narrow denial slots leave
+permanent control bounds unchanged. No new mechanic paragraphs remain in Council;
+Energy retains one numeric rate row. Shared help is keyboard/Escape/touch accessible.
+
+All 13 changed paths against #21 were inspected: composition/styles and display
+metadata; shared view/save feedback; local contract/evidence; six affected browser
+suites. Normal CI runs the full browser glob, including density checks. Game rule
+decisions and save/migration boundaries remain the parent's bytes apart from the
+display metadata fields. Historical checks above apply only to their named refs.
+
+Orcha #440 remains open/unmerged. Its broad CI failed only
+`IntegrationServiceTests.test_cancellation_during_push_cannot_remove_publication_protection`
+at `entered.wait(timeout=15)`. The same focused test passes locally at its exact
+head `8326fcf` (one test, 18.852 s). No unrelated timing-test or runtime changes
+were made; this is not a claim that the failed broad CI is green.
