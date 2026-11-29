@@ -600,6 +600,7 @@ function createCivilizationRules({ saveState }) {
             available, craftCost, fireCost: 0, remaining: Math.max(0, 3 - counts[selectedTier]),
             tierCounts: [["basic", "Basic huts"], ["roofs", "Thatched huts"], ["bricks", "Brick huts"]]
                 .filter(([id]) => id === selectedTier || counts[id] > 0).map(([id, label]) => label + ": " + counts[id] + "/3").join(" · "),
+            effect: "+" + (4 + craftCost) + " housing for this hut",
             description: "+" + (4 + craftCost) + " housing for this hut. Existing huts keep their capacity. Owned: " + p.shelter.homes + ".",
             requirement: available ? "" : counts[selectedTier] >= 3 ? "All tiers complete." : material ? "Learn " + improvementDefinitions[material].name + " in Craft." : "Needs Organization milestone 1.",
             work: 16 * Math.pow(owns("lashings") ? 1.25 : 1.35, p.shelter.homes) * (p.civ.preparedHut && p.civ.project === "shelter-home" ? 0.75 : 1)};

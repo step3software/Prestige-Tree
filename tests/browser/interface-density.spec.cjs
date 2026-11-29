@@ -9,7 +9,8 @@ async function open(page, established=false) {
         const s=gameUI.session,p=s.saveState.player;
         s.runtimeServices.gameRuntime.stop();
         if(established){
-            p.points=new Decimal(20);p.shelter.homes=4;p.shelter.points=new Decimal(32);
+            p.points=new Decimal(20);p.shelter.homes=4;p.shelter.points=new Decimal(25);
+            p.civ.equipment.roofs=1;p.civ.improvements.crafting=true;
             p.food.points=new Decimal(50);p.water.points=new Decimal(50);
             p.organization.points=new Decimal(10);p.organization.total=new Decimal(10);
             p.craft.points=new Decimal(30);
@@ -46,7 +47,7 @@ test('desktop keeps all population status in one compact row and primary actions
             expect(geometry.rowChildren.every(Boolean)).toBe(true);
             await expect(page.getByRole('button',{name:'Send Gather',exact:true})).toBeInViewport({ratio:1});
             await node(page,'Shelter').click();await page.evaluate(()=>scrollTo(0,0));
-            await expect(page.getByRole('button',{name:/^Build a new hut/})).toBeInViewport({ratio:1});
+            await expect(page.getByRole('button',{name:/^Build a thatched hut/})).toBeInViewport({ratio:1});
         }
         await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(20);});
         await node(page,'Craft').click();
@@ -129,7 +130,7 @@ test('touch help and narrow reflow preserve controls without accidental orders',
             await page.setViewportSize({width,height:844});
             expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
             await expect(page.locator('#repeat-huts').getByRole('checkbox').first()).toBeVisible();
-            await expect(page.getByRole('button',{name:/^Build a new hut/})).toBeVisible();
+            await expect(page.getByRole('button',{name:/^Build a thatched hut/})).toBeVisible();
         }
         await page.evaluate(()=>{
             const p=gameUI.session.saveState.player;

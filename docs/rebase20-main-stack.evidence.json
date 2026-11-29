@@ -1,0 +1,92 @@
+{
+  "orcha_main": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+  "head_before": "e516369e1ca5e978e93ac67d03cb0ec67b97606d",
+  "documents": [
+    {
+      "path": "docs/pr-development-coordination.md",
+      "sha256": "939b59a53584e981798733a2292b3318f00d15ee01f230cb63a87f2eaf22bf0e"
+    },
+    {
+      "path": "docs/agent-workflows/intent-routing.md",
+      "sha256": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed"
+    },
+    {
+      "path": "docs/agent-workflows/fix.md",
+      "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6"
+    },
+    {
+      "path": "docs/standards/no-legacy-modes.md",
+      "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+    },
+    {
+      "path": "docs/standards/readable-code.md",
+      "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+    }
+  ],
+  "project_documents": [
+    {
+      "path": "AGENTS.md",
+      "revision": "e516369e1ca5e978e93ac67d03cb0ec67b97606d",
+      "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+    },
+    {
+      "path": ".orcha/repository.json",
+      "revision": "e516369e1ca5e978e93ac67d03cb0ec67b97606d",
+      "sha256": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585"
+    },
+    {
+      "path": "README.md",
+      "revision": "e516369e1ca5e978e93ac67d03cb0ec67b97606d",
+      "sha256": "eb2e336e4b764c1b57737964778019d89419fe13a21ec780bf1b88f3f2e81453"
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "revision": "e516369e1ca5e978e93ac67d03cb0ec67b97606d",
+      "sha256": "f3d517c0f71c516d50a208a115692a2fce4cf7035a9a5ebbd372eed23b72378e"
+    },
+    {
+      "path": "docs/!general-info.md",
+      "revision": "e516369e1ca5e978e93ac67d03cb0ec67b97606d",
+      "sha256": "cb43c339d4d4846066e850fabd4e223d3342f64aeb2ad00c5795a001004f80bd"
+    },
+    {
+      "path": "docs/civilization.md",
+      "revision": "e516369e1ca5e978e93ac67d03cb0ec67b97606d",
+      "sha256": "02f9339622fcbf64336e37a58dedbcb47370579e794488ef7f385a0c867c3fce"
+    },
+    {
+      "path": "docs/balance-testing.md",
+      "revision": "e516369e1ca5e978e93ac67d03cb0ec67b97606d",
+      "sha256": "45f3946ec8a336eef787fdc477c0e16f8c6bf7ed094d177a982fdc5bd8b87370"
+    }
+  ],
+  "base_branch": "codex/settlement-council",
+  "base_revision": "4c93c63e31896857d216799f4dc5e16f036af74a",
+  "original_head": "e516369e1ca5e978e93ac67d03cb0ec67b97606d",
+  "backup_ref": "backup/compact-before-main-stack-rebase-20261128",
+  "checks": {
+    "npm test": {
+      "rules": 228,
+      "chromium": 51,
+      "result": "passed",
+      "includes": [
+        "build/package/Vue templates",
+        "syntax",
+        "static boundaries",
+        "static sensitivity",
+        "real-prestige sensitivity"
+      ]
+    }
+  },
+  "writer": "Retained exact owner/fence through intentional history rewrite; checked physical checkout, branch and new parent ancestry separately, with original head retained in backup. No other claims changed.",
+  "tested_files": {
+    "js/civilization.js": "31c95d99f5f3bfd3a1d07ae617182bf5649fbacfbd187ddfada91e114b81bcee",
+    "js/components.js": "9bfb9d0e79f9b5adde01f1a0db9f05b21075607e6ee7a4dc80afe1623b0b749c",
+    "index.html": "53db3bbf7235e6f108b26575ed93ce44554a2b1c34dfaa117309db245513c825",
+    "civ.css": "a7fc3c9dde40f35af8e145a60fbe28e89c918d657541689144d7133ed9896beb",
+    "js/mod.js": "74c1921e68ce41a441fcc96cee7a0a8e75d9915ec7b4502880e0cb12c4dbc58f",
+    "js/save-codec.js": "6877efc96c8a8c44b3a93676079fc9ee2012227205d686c5a575e3aaa1222b11",
+    "js/saves.js": "efd749ac90935a56ce45ff210861bdc792fc3172eecff44be4bc7303f6d1f49a"
+  },
+  "result": "The compact-interface commits were replayed onto the published Council head.\nMain's three-copy families, work-only first tiers, paid-work snapshots, exact\nhousing and source-selected dev/prod save policy remain. Compact stack buttons\nkeep current prices/counts/effects and requirement-only locked tiers. Shared\ncontextual help and fixed feedback slots retain the interface-density contract.\nSave version 0.95 and the parent migrations remain unchanged.\nExisting tier-count text is retained to identify purchased housing capacity and\nthe next tier's cap. The geometry fixture now has three basic huts and one\nthatched hut (25 capacity); viewport and feedback bounds were not relaxed.\nNon-spending Organization requirements stay visible before purchase. The compact\nActivity status retains its complete migration-cancellation detail in keyboard\naccessible help; the browser check verifies both the summary and that detail.\nDeveloper trace: README \u2192 developer guide/interface density \u2192 index.html/civ.css\nand display metadata \u2192 interface-density and materials Chromium journeys."
+}

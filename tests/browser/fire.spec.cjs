@@ -52,10 +52,10 @@ test('Clay jars are repeatable Craft equipment with upfront Fire and a builder',
  const jar=page.getByTestId('water-buyables').getByRole('button',{name:/^Earthenware jars/});
  await expect(jar).toContainText('1 Craft');await expect(jar).toContainText('0.5 Fire');await jar.click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(9.5);
- await page.evaluate(()=>gameUI.session.advance(20));await expect(jar).toContainText('Owned level: 1');await expect(jar).toContainText('1 Craft');
- await expect(page.locator('.storage-line')).toContainText('/ 70');await expect(page.getByText(/64 base Water/)).toBeVisible();
- await jar.click();await page.evaluate(()=>gameUI.session.advance(25));await expect(jar).toContainText('Owned level: 2');
- await expect(page.locator('.storage-line')).toContainText('/ 90');await expect(page.getByText(/84 base Water/)).toBeVisible();expect(errors).toEqual([]);
+ await page.evaluate(()=>gameUI.session.advance(20));await expect(jar).toContainText('Level 1');await expect(jar).toContainText('1 Craft');
+ await expect(page.locator('.storage-line')).toContainText('/ 70');await expect(page.locator('.action-stats').filter({hasText:/64 Water/})).toBeVisible();
+ await jar.click();await page.evaluate(()=>gameUI.session.advance(25));await expect(jar).toContainText('Level 2');
+ await expect(page.locator('.storage-line')).toContainText('/ 90');await expect(page.locator('.action-stats').filter({hasText:/84 Water/})).toBeVisible();expect(errors).toEqual([]);
 });
 
 test('empty Fire leaves Food running, rejected staffing restores the indicators and prestige explains its reset',async({page})=>{

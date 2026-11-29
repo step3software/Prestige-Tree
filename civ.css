@@ -231,3 +231,5 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 .fire-panel .fire-upgrades, .cooking-vessels { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); }
 .fire-panel .project-button small { display: block; font-size: 12px; margin: 0; }
 @media (max-width: 600px) { .fire-controls { grid-template-columns: 1fr; } .fire-controls > .help-anchor:nth-child(n) { grid-column: 1; grid-row: auto; } }
+
+.project-button.requirement-only:disabled { background: #30343a; color: #f5f5f5; opacity: 1; }
