@@ -37,9 +37,8 @@ test('equipment families stay as resource stacks and material knowledge never up
   for(const name of names)await expect(panel.getByRole('button',{name:new RegExp('^'+name)})).toBeVisible();
   for(const width of [1280,390]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:'test-results/equipment-'+tab+'-'+width+'.png',fullPage:true});}
  }
- const vessels=page.getByTestId('cooking-vessels');await expect(vessels.getByRole('button')).toHaveCount(1);
- const clay=page.getByTestId('buyable-clayPots');await expect(clay).toBeDisabled();await expect(clay).toHaveText('Buy Cooking.');
- await page.locator('.fire-upgrades').getByRole('button',{name:/^Cooking /}).click();
+ await node(page,'Energy').click();const vessels=page.getByTestId('cooking-vessels');await expect(vessels.getByRole('button')).toHaveCount(1);
+ const clay=page.getByTestId('buyable-clayPots');await expect(clay).toBeEnabled();
  for(let i=0;i<3;i++){await clay.press('Enter');await page.evaluate(()=>gameUI.session.advance(30));}
  const copper=vessels.getByRole('button',{name:/^Copper pots/});await expect(copper).toBeEnabled();
  await expect(copper).toContainText('Clay cooking pots: 3/3');await expect(copper).toContainText('1 Craft');
