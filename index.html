@@ -73,7 +73,7 @@
             </div>
         </section>
         <section v-if="civ.councilAvailable" class="fire-panel" aria-labelledby="council-title" data-testid="council-panel">
-            <h2 id="council-title">Settlement Council</h2>
+            <h2 id="council-title">Council of Elders</h2>
             <div class="fire-controls"><label for="worker-scale">Worker scale: {{player.civ.councilScale}}× · {{player.civ.councilScale}} Council workers
                 <range-control id="worker-scale" :label="'Worker scale: ' + player.civ.councilScale + '× · ' + player.civ.councilScale + ' Council workers'" :value="player.civ.councilScale" :min="1" :max="5" color="#e34b42" :disabled="frozen" @change="setCouncilScale($event)"></range-control>
             </div>

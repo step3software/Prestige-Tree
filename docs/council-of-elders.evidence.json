@@ -86,7 +86,7 @@
         "council": [
           {
             "id": "council",
-            "name": "Settlement Council unlocked",
+            "name": "Council of Elders unlocked",
             "status": "reached",
             "entrySeconds": 865,
             "entryWindowSeconds": [
@@ -128,7 +128,7 @@
         "council": [
           {
             "id": "council",
-            "name": "Settlement Council unlocked",
+            "name": "Council of Elders unlocked",
             "status": "reached",
             "entrySeconds": 940,
             "entryWindowSeconds": [
@@ -578,5 +578,29 @@
       "uniqueCurrentCasesCovered": 171
     },
     "ci": "Verify on published PR head"
+  },
+  "rename": {
+    "orcha_revision": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+    "documents": {
+      "docs/pr-development-coordination.md": "939b59a53584e981798733a2292b3318f00d15ee01f230cb63a87f2eaf22bf0e",
+      "docs/agent-workflows/intent-routing.md": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed",
+      "docs/agent-workflows/refactor.md": "6c736d463a7ca9d3f0410220b41429d76433d41b721a734940262486627d3e42",
+      "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+      "AGENTS.md": "6f832fe94b7a9b1a77560bf811bf6aef76da2567009db5e9d815a33f720d1888",
+      "README.md": "847dab7c34dcee9a575ca90d5b50ac383b4fde239d97145fa79dd562be6d28e5",
+      "config/repositories.json": "18cf54987abcdec4b58089eaa6091fc636e94e2f18bfeec149fb836e9a782e86",
+      "standards/catalog.json": "5850f5eb70397db5dccede9b9dbbf5de27861a8cfcb8676cda6337b608532651"
+    },
+    "project_revision": "c51589dc12ae33335f102e08b6d69cfaa3405a63",
+    "project_documents": {
+      "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+      ".orcha/repository.json": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585",
+      "README.md": "2d88fd7f8cadf67d1fddc7e2069f068f17cddd91101fc512b95704e7bc9545c5",
+      "docs/developer-guide.md": "4f0889e6546716874340a4e6dc30f9253da8e9f069fa324520fc84c20540446e",
+      "docs/!general-info.md": "cb43c339d4d4846066e850fabd4e223d3342f64aeb2ad00c5795a001004f80bd",
+      "docs/civilization.md": "d60081d0d1b8b0fb33ba65392b16ee97f24249856f7b1035e7fd3784fb4b8cf4"
+    },
+    "scope": "Rename feature labels, owning docs, file names and references to Council of Elders. No saved-field, save-version, codec or behavior changes; no migration.",
+    "historicalEvidence": "Earlier source/path hashes, checkpoint identities and timings describe their recorded revisions; display labels use Council of Elders. The PR branch identity remains unchanged."
   }
 }

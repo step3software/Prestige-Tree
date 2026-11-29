@@ -18,6 +18,7 @@ test('Council reveals at lifetime nine; keyboard scale, real independent staffin
  const errors=await open(page);await expect(page.getByTestId('council-panel')).toHaveCount(0);
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(8);p.organization.best=new Decimal(8);});
  await expect(page.getByTestId('council-panel')).toHaveCount(0);await stage(page);
+ await expect(page.getByRole('heading',{name:'Council of Elders',exact:true})).toBeVisible();
  const scale=page.getByLabel('Worker scale:');await expect(scale).toHaveValue('1');await expect(scale).toHaveAttribute('max','5');
  await scale.focus();await page.keyboard.press('ArrowRight');await expect(scale).toHaveValue('2');
  await expect(page.locator('#fire-tenders')).toHaveAttribute('max','10');

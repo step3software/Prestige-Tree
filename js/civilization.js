@@ -121,7 +121,7 @@ function createCivilizationRules({ saveState }) {
         {id: "well-records", requirement: 6, name: "Community records", upgrades: [], retains: "", reward: "Equipment levels and their costs reset on prestige."},
         {id: "gathering-records", requirement: 7, name: "Abundance", upgrades: ["abundance"], retains: "gather-tools", reward: "Unlock free Abundance. Keep exploration levels."},
         {id: "hunting-records", requirement: 8, name: "Irrigation", upgrades: ["sluice", "rationing", "relief"], retains: "hunt-tools", reward: "Irrigate Farming cycles. Unlock Emergency rations and Mutual aid. Keep bigger-game levels."},
-        {id: "irrigation", requirement: 9, name: "Settlement Council", upgrades: [], retains: "", reward: "At nine lifetime Organization, automatically reveal Worker scale (1-5×). Reserve 1-5 Council workers to raise Food/Hut overseer and Fire tender limits."},
+        {id: "irrigation", requirement: 9, name: "Council of Elders", upgrades: [], retains: "", reward: "At nine lifetime Organization, automatically reveal Worker scale (1-5×). Reserve 1-5 Council workers to raise Food/Hut overseer and Fire tender limits."},
         {id: "settlement-orders", requirement: 10, name: "Settlement orders", upgrades: ["autonomousFood"], retains: "shelter-home", reward: "Unlock auto-building. Keep huts."},
     ];
     function organizationProgress(held = amount("organization")) {
@@ -152,7 +152,7 @@ function createCivilizationRules({ saveState }) {
     }
     function councilScaleProblem(scale) {
         if (!Number.isInteger(scale) || scale < 1 || scale > 5) return "Worker scale must be a whole number from 1 to 5.";
-        if (!councilAvailable()) return "Settlement Council requires nine lifetime Organization.";
+        if (!councilAvailable()) return "Council of Elders requires nine lifetime Organization.";
         const p = player(), civ = p.civ, limit = workerLimit(5, p, scale), blockers = [];
         for (const [kind, name] of [["food", "Food overseers"], ["huts", "Hut overseers"]]) {
             if (civ.overseers[kind] > limit) blockers.push(name + " to " + limit + " or fewer");

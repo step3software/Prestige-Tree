@@ -89,7 +89,7 @@ test('progression exposes Farming, Abundance, Irrigation and Council at the plan
  p.organization.best=new D(7);assert.equal(e.upgrades('shelter').some(x=>x.id==='abundance'),true);assert.equal(e.summary().irrigationAvailable,false);
  p.organization.best=new D(8);assert.equal(e.summary().irrigationAvailable,true);assert.equal(e.councilAvailable(),false);
  p.organization.total=new D(9);assert.equal(e.councilAvailable(),true);
- assert.deepEqual(e.organizationMilestones().slice(3,9).map(x=>x.name),['Fire','Gravity-fed spring','Farming','Abundance','Irrigation','Settlement Council']);
+ assert.deepEqual(e.organizationMilestones().slice(3,9).map(x=>x.name),['Fire','Gravity-fed spring','Farming','Abundance','Irrigation','Council of Elders']);
 });
 
 test('lifetime Council does not bypass the Fire gate in commands or detached save validation',t=>{

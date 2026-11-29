@@ -99,7 +99,7 @@ test('lifetime Organization unlocks only Council when no held milestone was reco
     r.run('p.organization.total=new Decimal(10);p.organization.points=new Decimal(10);p.organization.points=new Decimal(0);p.food.routes.gather=2;gameUI.commands.save()');
     const restored=open(t,{storage:Object.fromEntries(r.data)});
     assert.equal(restored.run('e.organizationMilestones().filter(m=>m.earned).length'),1);
-    assert.equal(restored.run('e.organizationMilestones().find(m=>m.earned).name'),'Settlement Council');
+    assert.equal(restored.run('e.organizationMilestones().find(m=>m.earned).name'),'Council of Elders');
     assert.equal(restored.run('e.prestigePreview("craft").kept["shelter-home"]'),false);
     assert.equal(restored.run('p.food.routes.gather'),2);
     assert.equal(restored.run('e.summary().autoAvailable'),false);

@@ -116,7 +116,7 @@ Busy, locked, capped, unstaffed and unaffordable commands have no effects. Cance
 
 Ordinary equipment counts and all their purchase slots reset on both prestiges, even at milestone 10. Learned materials remain, so previously unlocked families reappear at their work-only first tier. Physical huts retain only the counts protected by Timber frames or milestone 10; retained huts keep their exact tiers and capacity, with oldest/basic tiers retained first. Their retained counts continue to occupy those slots. No Water-container, well or Fire retention rule protects ordinary equipment prices.
 
-## Settlement Council
+## Council of Elders
 
 At nine lifetime Organization (`organization.total`), Council unlocks automatically, including after spending or prestige. It costs no currency and has no upgrades or passive production bonus. Other milestone gates and specific retention still use peak held Organization. The progression is Craft equipment, MS1 Huts, MS2 Hunting (its unfinished Craft integration stays unchanged), MS3 Overseers, MS4 Fire, MS5 spring, MS6 Farming, MS7 Abundance, MS8 Irrigation, MS9 Council.
 
@@ -126,7 +126,7 @@ Council staffing yields to existing crews, construction, Fire tenders and superv
 
 Reductions reject before mutation if any Food/Hut assignment, Fire tender count or repeat queue would exceed the proposed cap. The message names each assignment/order and its allowed amount. Lower queues first, then their supervisors/tenders, then Worker scale. Active jobs and paid construction retain their snapshots and work. Missing old-save scale hydrates to 1; present nonintegers, values outside 1–5, locked scales above 1, excessive staffing and repeat counts reject the detached save candidate without replacing live or durable data. There is one current runtime and no alternate save mode.
 
-The single `workerLimit()` helper in `js/civilization.js` supplies commands, summary/UI ranges and detached save validation. Focused verification: `node --test tests/rules/settlement-council.test.cjs` and `npx playwright test tests/browser/council.spec.cjs`. [Balance coverage](balance-testing.md#settlement-council-section) exercises legal entry and finite repeat exhaustion.
+The single `workerLimit()` helper in `js/civilization.js` supplies commands, summary/UI ranges and detached save validation. Focused verification: `node --test tests/rules/council-of-elders.test.cjs` and `npx playwright test tests/browser/council.spec.cjs`. [Balance coverage](balance-testing.md#council-of-elders-section) exercises legal entry and finite repeat exhaustion.
 
 ## Early Organization milestones
 

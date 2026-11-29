@@ -1,4 +1,4 @@
-# Settlement Council verification
+# Council of Elders verification
 
 Owner scope: implement Organization milestone 9, integrate the supplied progression,
 preserve earlier unfinished features and other writers, publish an unmerged draft.
@@ -26,7 +26,7 @@ mask the result. This changes verification only.
 
 Current Orcha main and document hashes were verified through `standards_resolver`;
 the exact source, catalog, local contracts and final source hashes are recorded in
-[evidence](settlement-council.evidence.json). The installed fenced writer protocol
+[evidence](council-of-elders.evidence.json). The installed fenced writer protocol
 protected this exact branch/checkout through development and publication. No
 default-off coordinator, service or automation was activated.
 
@@ -94,3 +94,7 @@ The review covers all changed application, balance, test and documentation paths
 no confirmed in-scope defect remains after corrections and verification. Preserved
 research changes are parent history, outside this feature diff. Unfinished earlier
 features, additional Council mechanics, merging and deployment remain excluded.
+
+## Council of Elders rename
+
+The owner requested a naming refactor with no migration. Feature headings, milestone/error text, balance labels, documentation anchors and owning test/evidence filenames now use Council of Elders. Saved `councilScale`, command names, storage identity, save version and economic rules are unchanged. Baseline and renamed focused rule/save suites each passed 17 cases; the two keyboard/reload browser journeys passed with an explicit renamed heading check. Build/package/Vue compilation and static checks passed. The current-main refactor workflow and local document hashes are appended under `rename` in the evidence file; earlier source hashes remain historical provenance.
