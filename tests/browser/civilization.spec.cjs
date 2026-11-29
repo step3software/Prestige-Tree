@@ -359,7 +359,7 @@ test('Civ retains the actual base theme and component styling',async({page})=>{
     expect(styles.family).toContain('monospace');
     expect(styles.radius).toBe('50%');
     expect(styles.style).toBe('style.css');
-    await expect(page.getByRole('button',{name:/Explore farther afield/})).toHaveClass(/upg/);
+    await expect(page.getByRole('button',{name:/Explore farther afield/})).toHaveClass(/buyable/);
 });
 
 test('reloading the selected player invalidates every derived UI summary',async({page})=>{

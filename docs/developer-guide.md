@@ -108,6 +108,12 @@ For the main/Energy save cutover: README → this guide → `migrateData()` → 
 
 ## Interface density
 
+Keep the base Prestige Tree visual language: repeat purchases use `.buyable`,
+one-time knowledge/upgrades use `.upg`, and prestige uses `.reset`. Preserve their
+percentage-rounded corners, borders and available/locked/bought color cues from
+`style.css`. Fit compact, distinct sizes in wrapping grids; do not turn all types
+into full-width cards or add explanation rows. Keep feedback slots stationary.
+
 Gameplay is an operating surface. Default to no new text row: omit redundant text,
 reuse an existing label/status/action row, or attach short hover/focus/tap help to
 the relevant control. A necessary separate row needs a task-specific rationale in
