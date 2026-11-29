@@ -36,19 +36,13 @@ progress { display: block; width: 100%; height: 7px; border: 1px solid var(--col
 .fire-controls label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; }
 .fire-controls .help-anchor { width: 100%; margin: 4px 0; }
 .fire-upgrades, .fire-buyables { display: grid; gap: 6px; margin: 8px 0; }
-.fire-panel .project-button.upg { min-height: 64px; font-size: 11px; background: #9f392f; color: #fff; }
-.fire-panel .project-button:disabled { background: #3d2926; }
 .material-rows { margin: 12px 0; }
 .material-rows h3 { font-size: 15px; margin: 0 0 6px; }
 .material-row { padding: 8px 0; border-top: 1px solid #777; }
 .material-row > .help-anchor { width: 100%; }
-.material-row .material-unlock { min-height: 48px; }
 .material-items { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; margin-top: 6px; }
 .material-items .help-anchor { width: 100%; }
 .material-items > .help-anchor { margin: 0; align-self: stretch; }
-.material-row .project-button { overflow-wrap: anywhere; background: #292f34; color: #f3f5f6; }
-.material-row .project-button.can { background: #655020; color: #fff; }
-.material-row .project-button.bought { background: #35502c; }
 .resource-tree { margin: 0; }
 .resource-tier { padding: 0 0 20px; }
 .node-row { display: flex; justify-content: center; align-items: flex-start; gap: 12px; }
@@ -85,9 +79,23 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .current-blocker { font-size: 12px; }
 .projects { margin-top: 14px; }
 .projects h3, .organization-milestones h3 { display: block; font-size: 15px; margin: 0 0 8px; }
-.project-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 8px; }
+.project-grid { display: grid; grid-template-columns: repeat(auto-fit,180px); justify-content: start; align-items: start; gap: 8px; }
 .project-grid > .help-anchor { width: 100%; margin: 0; align-self: stretch; }
-.project-button.upg { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 5px; width: 100%; height: auto; min-height: 80px; border-radius: 14px; margin: 0; padding: 10px 12px; font-size: 12px; }
+/* Keep base .upg/.buyable percentage corners, borders and state colors.
+ * Compact dimensions preserve their smaller/larger purchase silhouettes. */
+.project-button { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; height: auto; margin: 0; padding: 16px; font-size: 12px; line-height: 1.35; color: #000; overflow-wrap: anywhere; }
+.project-button, .project-button * { text-align: center; }
+.project-button.upg { width: 144px; min-height: 144px; }
+.project-button.buyable { width: 180px; min-height: 180px; }
+.project-button.can { background: var(--purchase-color, var(--points)); }
+.project-button:disabled { opacity: 1; }
+.project-button:hover { transform: none; }
+.upgrades .project-grid { grid-template-columns: repeat(auto-fit,144px); }
+.material-rows { display: flex; flex-wrap: wrap; gap: 8px; }
+.material-rows h3 { flex-basis: 100%; }
+.material-row { margin: 0; padding: 0; border: 0; }
+.material-row > .help-anchor { width: auto; }
+.fire-panel .project-button { --purchase-color: #e34b42; }
 .project-button strong { font-size: 13px; margin: 0; }
 .project-button.upg:hover { transform: none; }
 .project-button span { margin: 0; }
@@ -103,7 +111,6 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .reset-preview dt { width: 60px; flex-shrink: 0; margin: 0; }
 .reset-preview dd { margin: 0; }
 .primary.reset { display: inline-block; width: auto; height: auto; min-height: 36px; padding: 6px 12px; font-size: 14px; margin: 4px 0; }
-.material-row .project-button.material-unlock { min-height: 40px; flex-direction: row; justify-content: space-between; align-items: center; }
 .organization-milestones { margin-top: 14px; }
 .organization-milestones h3 small { font-size: 12px; margin-left: 10px; }
 .organization-milestones .milestone { width: 100%; max-width: 100%; height: auto; min-height: 0; margin: 4px 0; padding: 8px; font-size: 12px; }
@@ -172,7 +179,7 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
     select { min-height: 36px; font-size: 16px; }
     .resource-summary { gap: 8px; }
     .storage-line { width: 100%; margin: 0; }
-    .project-grid { grid-template-columns: 1fr; }
+    .project-grid { grid-template-columns: repeat(auto-fit,180px); }
     .material-items { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .save-row { flex-direction: column; }
     .inline-help .help-content { position: fixed; left: 12px; top: 150px; }
@@ -228,11 +235,11 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 .council-panel > .help-anchor { width: 100%; }
 .council-panel .range-control { justify-content: flex-start; }
 .foundation-nodes .resource-node.treeNode { max-width: 60px; }
-.fire-panel .fire-upgrades, .cooking-vessels { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); }
+.fire-panel .fire-upgrades { display: grid; grid-template-columns: repeat(auto-fit,144px); gap: 8px; }
+.fire-panel .cooking-vessels { display: grid; grid-template-columns: repeat(auto-fit,180px); gap: 8px; }
 .fire-panel .project-button small { display: block; font-size: 12px; margin: 0; }
 @media (max-width: 600px) { .fire-controls { grid-template-columns: 1fr; } .fire-controls > .help-anchor:nth-child(n) { grid-column: 1; grid-row: auto; } }
 
-.project-button.requirement-only:disabled { background: #30343a; color: #f5f5f5; opacity: 1; }
 
 /* Rate values change during staffing; fixed cells keep controls stationary. */
 .fire-rates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }

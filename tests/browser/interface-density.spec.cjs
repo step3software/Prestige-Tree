@@ -22,6 +22,40 @@ async function open(page, established=false) {
 }
 const node=(page,name)=>page.getByRole('button',{name:new RegExp('^'+name+',')});
 
+test('base purchase silhouettes and locked/owned colors remain recognizable without wide cards',async({page})=>{
+    const errors=await open(page,true);
+    await page.evaluate(()=>{
+        const p=gameUI.session.saveState.player;
+        p.civ.improvements.crafting=false;p.craft.points=new Decimal(10);
+    });
+    await node(page,'Craft').click();
+    const upgrade=page.getByTestId('material-crafting').locator('.material-unlock');
+    await expect(upgrade).toHaveClass(/upg/);await upgrade.press('Enter');
+    await expect(upgrade).toHaveClass(/bought/);
+    const comparison=await upgrade.evaluate(el=>{
+        const reference=document.createElement('button');reference.className='upg bought';document.body.append(reference);
+        const actual=getComputedStyle(el),base=getComputedStyle(reference);
+        const result={radius:actual.borderRadius,baseRadius:base.borderRadius,border:actual.borderWidth,baseBorder:base.borderWidth,owned:actual.backgroundColor,baseOwned:base.backgroundColor};
+        reference.remove();return result;
+    });
+    expect(comparison.radius).toBe(comparison.baseRadius);expect(comparison.border).toBe(comparison.baseBorder);
+    await expect(upgrade).toHaveCSS('background-color',comparison.baseOwned);
+    await expect(page.getByTestId('material-clay').locator('.material-unlock')).toHaveCSS('background-color','rgb(191, 143, 143)');
+    const upgradeSize=await upgrade.boundingBox();
+    await page.screenshot({path:'test-results/base-upgrades-1280.png'});
+    await node(page,'Shelter').click();
+    const buyable=page.getByRole('button',{name:/^Build a thatched hut/});
+    await expect(buyable).toHaveClass(/buyable/);await expect(buyable).toHaveCSS('border-radius',comparison.baseRadius);
+    const buyableSize=await buyable.boundingBox();expect(buyableSize.width).toBeGreaterThan(upgradeSize.width);expect(buyableSize.height).toBeGreaterThan(upgradeSize.height);
+    for(const width of [1280,768,390,320]){
+        await page.setViewportSize({width,height:800});
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+        expect(await page.locator('.project-button').evaluateAll(buttons=>buttons.every(el=>el.scrollHeight<=el.clientHeight&&el.scrollWidth<=el.clientWidth))).toBe(true);
+        await page.screenshot({path:'test-results/base-buyables-'+width+'.png',fullPage:true});
+    }
+    expect(errors).toEqual([]);
+});
+
 test('desktop keeps all population status in one compact row and primary actions in view',async({page})=>{
     const errors=await open(page,true);
     for(const viewport of [{width:1280,height:720},{width:1280,height:800},{width:1920,height:1080}]){

@@ -214,3 +214,52 @@ Orcha #440 remains open/unmerged. Its broad CI failed only
 at `entered.wait(timeout=15)`. The same focused test passes locally at its exact
 head `8326fcf` (one test, 18.852 s). No unrelated timing-test or runtime changes
 were made; this is not a claim that the failed broad CI is green.
+
+
+## Base purchase styling restored (2026-11-29)
+
+Owner request: keep the compact premise, but return to recognizable Prestige Tree
+button types and shapes. Source #20: `fb48f2edc629abfda2d9d4bea5ac0d68eed3fc8c`.
+Its active rebase writer remains protected. This isolated follow-up branch stacks
+on #20 without changing its branch, main, game decisions, saves or existing scope.
+
+Repeatable construction and equipment now use the original `.buyable` class;
+one-time upgrades/material knowledge use `.upg`; prestige retains `.reset`.
+`style.css` remains the owner of 25% corners, borders and locked/bought colors.
+Available purchases retain their resource color and base hover glow. Compact
+144 px upgrades and 180 px buyables preserve the smaller/larger silhouettes;
+content may grow without clipping. Wrapping grids replace stretched full-width
+cards. Material knowledge groups horizontally. Existing cost, effect, cap,
+prerequisite and reset information is preserved; no product text rows were added.
+Hover scaling stays disabled on operating buttons to protect adjacent controls.
+
+The developer guide now requires these class/type distinctions for future content.
+The density suite compares real purchase corners/borders and settled owned color
+against a base stylesheet reference, checks locked state and relative type size,
+and captures text fit/reflow at 1280/768/390/320. Existing viewport and feedback
+checks remain unchanged. The original theme journey now expects a repeatable
+exploration purchase to be a buyable. No unrelated styling or mechanics rewrite.
+
+Current Orcha main: `cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78`.
+`standards_resolver.selected_documents` verified current fix contracts against that
+exact catalog. Shared hashes and selected source document hashes (Git bytes):
+
+| Source/path | SHA-256 |
+| --- | --- |
+| Orcha `docs/pr-development-coordination.md` | `939b59a53584e981798733a2292b3318f00d15ee01f230cb63a87f2eaf22bf0e` |
+| Orcha `docs/agent-workflows/intent-routing.md` | `3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed` |
+| Orcha `docs/agent-workflows/fix.md` | `5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6` |
+| Orcha `docs/standards/no-legacy-modes.md` | `913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156` |
+| Orcha `docs/standards/readable-code.md` | `fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e` |
+| #20 `AGENTS.md` | `aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6` |
+| #20 `.orcha/repository.json` | `d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585` |
+| #20 `README.md` | `a6a39f86e5d71433eef4699db13e2d4674636fcb795881cb842221bd21c01ed9` |
+| #20 `docs/developer-guide.md` | `55a5c68ccb8def5468a0e5ffca8eec5e4b3aa720741cb8808868361fb3e16ae7` |
+| #20 `docs/!general-info.md` | `b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36` |
+| #20 `style.css` | `c3066ee514007f885333d4bdaf3f49c8351a1bfc216b8e957a1fc5c72706f113` |
+| #20 `interface.css` | `a0cd050e14dc480339afb868dd696e7e7e5ea7a9624b887edff2c3605ee8b125` |
+| #20 `civ.css` | `9856fac064cc319de3405900000909f2a4ab2badb0a49c248dc244e0a5aa067b` |
+| #20 `index.html` | `d2c0e94d5824e52c2716da961bf8bda6484f2750edf40fcd9e97c1053f518d60` |
+
+The retained registry/manifest `master` conflict remains disclosed in README;
+AGENTS/README select main, and the owner-requested existing UI is pinned to #20.
