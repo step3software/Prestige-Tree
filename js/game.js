@@ -370,13 +370,7 @@ function gameLoop(diff) {
 }
 
 function hardReset() {
-	if (!effects.confirm("Are you sure you want to do this? You will lose all your progress!")) return false;
-	let candidate = saveCommands.currentSaveCollection();
-	if (!candidate) return false;
-	candidate[candidate.set] = saveCommands.getStartPlayer();
-	if (!saveCommands.persistSaveCollection(candidate)) return false;
-	effects.window.location.reload();
-	return true;
+	return saveCommands.restartSettlement(0);
 }
 
 let ticking = false

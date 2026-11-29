@@ -29,6 +29,7 @@ Verify dev command configuration and build-before-serve ordering without startin
 | Deterministic advancement | `advanceGame(session,seconds)` -> `js/game.js` -> Food layer update -> civilization rules | Economy/runtime suites |
 | Saved defaults, validation and hydration | `js/save-codec.js` -> content validation in `civilization.validateData` | Save suite |
 | Atomic persistence and recovery | `js/saves.js` -> `js/save-storage.js`; only storage adapter reads/writes | Save suite and Chromium recovery journey |
+| Restart selected settlement at zero/seven Organization milestones | Settings -> `reset(milestones)` in `js/components.js` -> `saveCommands.restartSettlement()` in `js/saves.js`; existing hard reset delegates to zero | `node --test tests/rules/restart-settlement.test.cjs` and `npx playwright test tests/browser/restart-settlement.spec.cjs` |
 | Clock, offline bank, timers and disposal | `js/game-runtime.js` | Runtime suite |
 | Rendered view and controls | `index.html`, `js/components.js`; unchanged `style.css` / `interface.css` with `civ.css` layout adaptations | `npx playwright test tests/browser/civilization.spec.cjs` |
 | Shared integer selections | `index.html` -> `range-control` / `createRangeControl()` in `js/components.js`; `civ.css` owns its presentation | `npx playwright test tests/browser/range-control.spec.cjs tests/browser/fire.spec.cjs tests/browser/civilization.spec.cjs` |

@@ -154,6 +154,8 @@ One construction job runs at a time for new queued work. Other buyables retain t
 
 ## Prestige and later resources
 
+Settings provides **Restart at 0 Organization milestones** and **Restart at 7 Organization milestones**. Both replace only the selected settlement with the founding 5 Population, 10 Food, 10 Water and 8 housing; materials, physical equipment, jobs and other purchases start empty. The seven-milestone preset sets held/best/lifetime Organization to 7 and enables the automatic Expedition overseer/Hut foreman unlocks. Milestones 1–7 are earned, while their optional upgrades still require purchase. The zero preset is a completely fresh start. Both require confirmation, preserve other settlement slots and persist the validated replacement before activating it or reloading. Cancellation, blocked recovery/runtime state and failed storage writes leave the existing game and durable bytes unchanged.
+
 Craft requires only Population: 12 gives 1 Craft, 14 gives 2, 16 gives 3, and every additional two people add one Craft. It has no Food, Water or housing eligibility requirement.
 
 Organization requires only current Population: the next point needs `8 + 4 × current Organization held` people. The sequence is 8, 12, 16, 20 and onward. It grants exactly one point per action even with excess Population; spending Organization immediately lowers the next requirement. Extra empty housing alone cannot qualify, and stocks/housing do not otherwise gate the prestige command.

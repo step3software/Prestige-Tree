@@ -105,7 +105,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         save() { return saveCommands.save(); },
         exportSave() { return saveCommands.exportSave(); },
         importSave() { return saveCommands.importSave(); },
-        reset() { return gameRules.hardReset(); },
+        reset(organizationMilestones = 0) { return saveCommands.restartSettlement(organizationMilestones); },
         openSaves() { saveCommands.showAllSaves(); },
         newSave() { return saveCommands.newSave(); },
         loadSave(name) { return saveCommands.loadSave(name); },

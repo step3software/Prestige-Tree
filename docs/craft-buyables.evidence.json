@@ -381,5 +381,81 @@
         }
       ]
     }
+  },
+  "restart_followup": {
+    "parent_head": "efa304bc11ee9a7a1196aff6771c3b5a3b409daf",
+    "source_revision": "77732ea52b25b9e51c805dc22c30cf67a0270984",
+    "request": "Add restart buttons for 0 and 7 Organization milestones. User explicitly requested pushing the changes.",
+    "standards_revision": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+    "verified_documents": [
+      {
+        "module": "intent-routing",
+        "path": "docs/agent-workflows/intent-routing.md",
+        "sha256": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed"
+      },
+      {
+        "module": "intent-routing",
+        "path": "docs/agent-workflows/feature.md",
+        "sha256": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+        "workflow": "feature"
+      },
+      {
+        "module": "data-migration",
+        "path": "docs/standards/no-legacy-modes.md",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      },
+      {
+        "module": "readable-code",
+        "path": "docs/standards/readable-code.md",
+        "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+      }
+    ],
+    "governing_documents": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+      },
+      {
+        "path": ".orcha/repository.json",
+        "sha256": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585"
+      },
+      {
+        "path": "README.md",
+        "sha256": "ee2575dcd89e614f70be9eb621500d2c4e2b5e53c90c3dfa5f4ba9a8cf5d305b"
+      },
+      {
+        "path": "docs/developer-guide.md",
+        "sha256": "8795030260e4dc0b1219ad2fc2f960f87c7d614cc956ea9a9b10749d81019312"
+      },
+      {
+        "path": "docs/!general-info.md",
+        "sha256": "b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36"
+      },
+      {
+        "path": "docs/civilization.md",
+        "sha256": "96d58b9341ca3ff00a2699590caa03514484bb4c56e30263b992c23ef65a3ae3"
+      }
+    ],
+    "presets": {
+      "0": "Fresh defaults",
+      "7": "Fresh defaults plus held/best/total Organization 7 and automatic overseer unlocks"
+    },
+    "owner": "saveCommands.restartSettlement; hardReset delegates to zero; Settings calls the same command",
+    "save_schema_changed": false,
+    "verification": {
+      "focused_save_runtime_restart_cases_passed": 19,
+      "rule_cases_passed": 192,
+      "chromium_journeys_passed": 36,
+      "checks": [
+        "build",
+        "package identity and Vue template compilation",
+        "syntax",
+        "checked JavaScript/static boundaries",
+        "negative static sensitivity",
+        "real Population-reset mutation",
+        "390px Settings screenshot inspection"
+      ],
+      "browser_port": 4185
+    }
   }
 }
