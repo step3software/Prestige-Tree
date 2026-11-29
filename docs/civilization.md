@@ -4,7 +4,7 @@ Population is the base resource. Food, Water and Shelter are the opening nodes, 
 
 ## First minutes
 
-Start with 5 Population, 10 Food, 10 Water and housing for 8. Send Gather and Collect water; their crews return automatically with the yield. Earn the first Organization point at 8 Population to unlock hut construction; buy Crafting for 10 Craft to reveal repeatable equipment, then build Wooden spears to unlock hunting. The two expedition buyables arrive at Organization 2 and both overseer queues at 3. Materials are purchased in Craft; equipment buyables stay on their resource tabs. Fishing and river traps remain removed. Dispatching a busy route or overbooking workers fails without spending anything.
+Start with 5 Population, 10 Food, 10 Water and housing for 8. Send Gather and Collect water; their crews return automatically with the yield. Earn the first Organization point at 8 Population to unlock hut construction; buy Crafting for 10 Craft to reveal repeatable equipment. Hunt unlocks permanently at Organization 2 without Craft or equipment. Wooden spears improve later hunts. The two expedition buyables arrive at Organization 2 and both overseer queues at 3. Materials are purchased in Craft; equipment buyables stay on their resource tabs. Fishing and river traps remain removed. Dispatching a busy route or overbooking workers fails without spending anything.
 
 Food and Water are consumed continuously. Normal growth takes 12 supported game seconds per person. After purchasing Abundance, a free Shelter upgrade unlocked at Organization milestone 8, independent Food, Water and Shelter bonuses can raise the rate to 10 times normal. Before purchase, growth remains at the base rate. Growth still needs housing plus a reserve of each supply equal to max(3, a quarter-minute of the next population's upkeep). An empty Food or Water stockpile starts the shortage countdown described below. Shared hearths adds a small continuous Food supplement through the same economy update as upkeep; expeditions remain the main Food source.
 
@@ -83,9 +83,9 @@ Each loss recalculates the shared labor budget. Construction can pause with its 
 
 Each route saves its active job snapshot separately from a remaining-repeat counter capped at five per assigned overseer. Each successful automatic start dispatches one job and decrements the counter by exactly one. Busy routes, full storage and unavailable crews do not consume repeats. At zero, no further job starts; an active final job still finishes normally. Changing or clearing a repeat selection leaves current work unchanged. Recall cancels active work and clears its queue. New equipment/irrigation affects the next dispatch; saved snapshots retain their remaining time, crew and reward. Existing multi-job snapshots still finish without duplicating yield.
 
-The two expedition buyables unlock at Organization milestone 2 and retain the trip tradeoffs and per-level requirements described below. Removed Provisioning, Food baskets, river traps and Farming tools no longer have purchase paths or ongoing effects. Their migrated active trips retain their saved contracts.
+The two expedition buyables unlock at Organization milestone 2 and retain the trip tradeoffs and per-level prices described below. Removed Provisioning, Food baskets, river traps and Farming tools no longer have purchase paths or ongoing effects. Their migrated active trips retain their saved contracts.
 
-Spear hunting reduces the base crew from 3 to 2 before bigger-game scaling. Digging sticks adds 25% Gather yield; Butchery tools adds 50% Hunt yield. Food crews remain staffed. Cultivated fields becomes available at Organization 7 and retains its existing Food/Water/Craft/Organization costs. Autonomous food production and Automatic sluice still require inaccessible later resources; older purchased effects remain usable. See the early milestone contract below for queue unlocks and staffing.
+Each Wooden spear copy multiplies hunting speed by 1.2 and Food yield by 1.5, without reducing the three-worker base crew. Digging sticks adds 25% Gather yield; Butchery tools adds 50% Hunt yield. Food crews remain staffed. Cultivated fields becomes available at Organization 7 and retains its Food/Water/Craft costs and requires 2 current Organization without spending it. Autonomous food production and Automatic sluice still require inaccessible later resources; older purchased effects remain usable. See the early milestone contract below for queue unlocks and staffing.
 
 ## Materials and equipment
 
@@ -96,7 +96,7 @@ Buyables are purchased through one stack button per family on its resource tab. 
 | Shelter / Housing | Basic huts, after Organization 1: +4 housing each | Crafting: thatched huts, 1 Craft and +5 housing each; Clay: brick huts, 2 Craft and +6 each |
 | Water / Water containers | Crafting: Tightly woven baskets, +10 manual carrying each | Clay: Earthenware jars, 1 Craft, +20 manual carrying and +20 storage each |
 | Fire panel / Cooking vessels | Clay and Cooking: Clay cooking pots, fuel use ×0.75 each | Copper: Copper pots, 1 Craft, fuel use ×0.75 and +25% fueled Cooking bonus each |
-| Food / Wooden spears | Crafting: first copy unlocks hunting with two workers; later copies add 25% base hunting yield each | No further tier yet |
+| Food / Wooden spears | Crafting: each copy multiplies hunting speed by 1.2 and yield by 1.5; crew unchanged | No further tier yet |
 | Food / Digging sticks | Crafting: Gather yield ×1.25 each | No further tier yet |
 | Water / Fired-clay pipes | Clay and Fire access: spring flow ×2 each | No further tier yet |
 | Shelter / Copper axes | Copper: hut construction speed ×2 each | No further tier yet |
@@ -113,9 +113,9 @@ Ordinary equipment counts and all their purchase slots reset on both prestiges, 
 
 ## Early Organization milestones
 
-Huts unlock permanently at Organization milestone 1, allowing the eight-person founding settlement to reach the first Craft threshold at twelve. Explore farther afield and Hunt bigger game unlock at milestone 2, independently of Crafting; each next level requires `2 + current route level` held Organization, without spending it. Their normal work is `14 * 1.35^level`. Explore multiplies duration by 1.2 and yield by 1.5 per level. Bigger game multiplies yield by 2 and rounds the crew upward after each 1.5 multiplier.
+Huts unlock permanently at Organization milestone 1, allowing the eight-person founding settlement to reach the first Craft threshold at twelve. Explore farther afield and Hunt bigger game unlock at milestone 2, independently of Crafting; each next level spends `2 + current route level` Organization when construction starts. Rejected starts spend nothing; cancellation does not refund the price. Paid work resumes after reload without another charge. Their normal work is `14 * 1.35^level`. Explore multiplies duration by 1.2 and yield by 1.5 per level. Bigger game multiplies yield by 2 and rounds the crew upward after each 1.5 multiplier.
 
-Food and hut orders unlock at 3. Prepared materials (1 Organization), Extended expeditions (2) and Work rosters (3) keep their existing effects. The first Organization point needs 8 Population; later points need `8 + 4 * current Organization`. Earned milestone access survives spending through the saved peak held balance. Payment and current Organization requirements still use the live balance.
+Food and hut orders unlock at 3. Prepared materials requires 1 current Organization, Extended expeditions 2 and Work rosters 3; none spends Organization. Existing milestone unlocks and other resource costs still apply. Mutual aid requires 1 current Organization and Cultivated fields requires 2, also without spending it. The first Organization point needs 8 Population; later points need `8 + 4 * current Organization`. Earned milestone access survives spending through the saved peak held balance. Payment and current Organization requirements still use the live balance.
 
 Fire remains at 4, spring at 5, Farming at 7, Abundance at 8, Farming-only irrigation at 9, and hut retention/auto-building at 10. Milestone 6 no longer retains the removed well. Exploration retention stays at 7 and bigger-game retention at 8. Removed base buyables are Provisioning, Food baskets, Improve the well, river traps and Farming tools. Their commands and purchase controls are gone.
 
@@ -137,7 +137,7 @@ Cooking settings stay at 1–5. Fuel and bonus accrue during active Food work; o
 
 Collect water remains available after purchasing Gravity-fed spring, with its normal crew and active-job guards. There is no automatic Water repeat queue. Equipment in Craft owns Water capacity; the Water panel has no base infrastructure buyables.
 
-Spring remains a milestone-5 permanent upgrade costing 2 Craft, 1 Organization and 30 Food. With actual per-person upkeep `u`, passive Water/min is `u * 8 * knowledgeEffect * 2^pipeLevels`. With no pipes or Knowledge it sustains exactly eight people at any Organization balance. Hauling supplements it above that level. Removed wells no longer alter manual collection or spring flow. Previously bought Carrying yokes still has its existing effect.
+Spring remains a milestone-5 permanent upgrade costing 2 Craft and 30 Food, requiring 1 current Organization without spending it. With actual per-person upkeep `u`, passive Water/min is `u * 8 * knowledgeEffect * 2^pipeLevels`. With no pipes or Knowledge it sustains exactly eight people at any Organization balance. Hauling supplements it above that level. Removed wells no longer alter manual collection or spring flow. Previously bought Carrying yokes still has its existing effect.
 
 Irrigation keeps its milestone-9/Farming gate, 20 surplus Water payment, protected household reserve, 35% new Farming yield bonus and 45-second duration. It does not change existing dispatched snapshots.
 
@@ -150,7 +150,7 @@ There are no building slots and no Shelter milestone track.
 
 There is no domestic work or household labor reservation. Every person can join a crew or build. The ledger counts active crews, the shared Food Overseer, the hut foreman, Fire tenders and every reserved builder once. Only whole available workers can join a crew.
 
-One construction job runs at a time for new queued work. Other buyables retain their single builder. Existing saved multi-hut snapshots keep their work and builders until completion. Population loss can pause construction without losing progress; it resumes when enough builders are available. Organization and Construction tools still affect construction work. Canceling releases builders and clears progress; spent Craft and Fire are not refunded. Canceling current construction does not consume another queued repeat; set the repeat selection to zero to stop further automatic starts.
+One construction job runs at a time for new queued work. Other buyables retain their single builder. Existing saved multi-hut snapshots keep their work and builders until completion. Population loss can pause construction without losing progress; it resumes when enough builders are available. Organization and Construction tools still affect construction work. Canceling releases builders and clears progress; spent Organization, Craft and Fire are not refunded. Canceling current construction does not consume another queued repeat; set the repeat selection to zero to stop further automatic starts.
 
 ## Prestige and later resources
 
@@ -169,7 +169,7 @@ New games can view the three material unlocks in Craft. Material spending owns e
 | Highest held Organization | Feature / upgrades | Specific buyable retained |
 | --- | --- | --- |
 | 1 | Basic huts, Timber frames | None |
-| 2 | Explore farther afield, Hunt bigger game | None |
+| 2 | Hunt expeditions, Explore farther afield, Hunt bigger game | None |
 | 3 | Overseer queues and Organization upgrades | None |
 | 4 | Fire, Cooking, Shared hearths | None |
 | 5 | Gravity-fed spring, Emergency cistern | None |

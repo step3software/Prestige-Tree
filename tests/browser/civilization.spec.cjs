@@ -41,26 +41,36 @@ test('Timber frames previews exact retained huts and cancel, confirm and reload 
  expect(errors).toEqual([]);
 });
 
-test('spending Organization retains milestones while lowering Population requirements through reload',async({page})=>{
+test('route costs and upgrade requirements keep distinct Organization behavior through reload',async({page})=>{
  const errors=await open(page,false);
- await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(50);p.organization.points=new Decimal(3);p.points=new Decimal(20);p.shelter.homes=3;p.shelter.points=new Decimal(20);p.civ.improvements.overseer=true;p.civ.improvements.hutForeman=true;});
+ await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(50);p.organization.points=new Decimal(3);p.points=new Decimal(20);p.shelter.homes=3;p.shelter.points=new Decimal(20);});
+ await node(page,'Shelter').click();
+ const prepared=page.getByRole('button',{name:/^Prepared materials/});
+ await expect(prepared).toContainText('Requires 1 current Organization (not spent)');
+ await prepared.click();
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(3);
+ await node(page,'Food').click();
+ const explore=page.getByRole('button',{name:/^Explore farther afield/});
+ await expect(explore).toContainText('2 Organization');
+ await expect(explore).not.toContainText('Requires');
+ await explore.click();
  await node(page,'Organization').click();
- await expect(page.getByText(/20 Population; gain exactly 1 Organization/)).toBeVisible();
+ await expect(page.getByText(/12 Population; gain exactly 1 Organization/)).toBeVisible();
  await expect(page.getByText('3 Organization · Overseers · Active',{exact:true})).toBeVisible();
- await node(page,'Shelter').click();await page.getByRole('button',{name:/^Prepared materials/}).click();
- await node(page,'Organization').click();
- await expect(page.getByText(/16 Population; gain exactly 1 Organization/)).toBeVisible();
- await expect(page.getByText('3 Organization · Overseers · Active',{exact:true})).toBeVisible();
- await expect(page.getByText(/2 Coordination held/)).toBeVisible();
+ await expect(page.getByText(/1 Coordination held/)).toBeVisible();
+ const rosters=page.getByRole('button',{name:/^Work rosters/});
+ await expect(rosters).toContainText('Requires 3 current Organization (not spent)');
+ await expect(rosters).toBeDisabled();
  await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=new Decimal(3);});
- await page.getByRole('button',{name:/^Work rosters/}).click();
- await expect(page.getByText(/8 Population; gain exactly 1 Organization/)).toBeVisible();
- await expect(page.getByText(/0 Coordination held/)).toBeVisible();
+ await rosters.click();
+ await expect(page.getByText(/20 Population; gain exactly 1 Organization/)).toBeVisible();
+ await expect(page.getByText(/3 Coordination held/)).toBeVisible();
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
- await expect(page.getByText(/8 Population; gain exactly 1 Organization/)).toBeVisible();
- await expect(page.getByText(/0 Coordination held/)).toBeVisible();
+ await expect(page.getByText(/20 Population; gain exactly 1 Organization/)).toBeVisible();
+ await expect(page.getByText(/3 Coordination held/)).toBeVisible();
  await expect(page.getByText('3 Organization · Overseers · Active',{exact:true})).toBeVisible();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.total.toNumber())).toBe(50);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.project)).toBe('gather-tools');
  expect(errors).toEqual([]);
 });
 
@@ -70,7 +80,7 @@ test('Organization upgrades drive expedition length and separate 25/10 overseer 
  await page.getByRole('button',{name:/^Extended expeditions/}).click();
  await node(page,'Organization').click();await page.getByRole('button',{name:/^Work rosters/}).click();
  await node(page,'Shelter').click();await page.getByRole('button',{name:/^Prepared materials/}).click();
- expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(3);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(9);
  const foreman=page.locator('#overseer-workers-shelter');
  await expect(foreman.getByRole('checkbox')).toHaveCount(5);
  await foreman.locator('input[value="2"]').focus();await page.keyboard.press('Space');
@@ -272,19 +282,26 @@ test('Organization previews exact buyable protection earned by the next mileston
     expect(errors).toEqual([]);
 });
 
-test('fresh milestones retain huts and overseers while Craft spending reveals hunting',async({page})=>{
+test('Hunt unlocks at Organization two without Craft and survives route spending',async({page})=>{
  const errors=await open(page,false);await node(page,'Shelter').click();await expect(page.getByRole('button',{name:/Build a new hut/})).toHaveCount(0);
  await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(1);gameUI.session.saveState.player.organization.points=new Decimal(1);});
  await expect(page.getByRole('button',{name:/Build a new hut/})).toBeVisible();
- await node(page,'Food').click();await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(2);gameUI.session.saveState.player.organization.points=new Decimal(2);});
- await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toHaveCount(0);
- await node(page,'Craft').click();await page.evaluate(()=>{gameUI.session.saveState.player.craft.points=new Decimal(11);});
- await page.getByTestId('material-crafting').locator('.material-unlock').click();await node(page,'Food').click();await page.getByRole('button',{name:/^Wooden spears/}).click();await page.evaluate(()=>gameUI.session.advance(12));
- await node(page,'Food').click();await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toBeVisible();
+ await node(page,'Food').click();await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toHaveCount(0);await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(2);gameUI.session.saveState.player.organization.points=new Decimal(2);});
+ await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.craft.points.toNumber())).toBe(0);
+ await page.getByRole('button',{name:'Send Hunt',exact:true}).click();
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.hunt.workers)).toBe(3);
+ await page.getByRole('button',{name:/^Explore farther afield/}).click();
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(0);
+ await page.evaluate(()=>gameUI.commands.save());await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
+ await expect(page.getByRole('button',{name:'Recall Hunt',exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.best.toNumber())).toBe(2);
+ await page.getByRole('button',{name:'Recall Hunt',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toBeVisible();
  await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(3);gameUI.session.saveState.player.organization.points=new Decimal(3);});
- await expect(page.locator('#repeat-gather')).toBeVisible();await expect(page.getByRole('button',{name:/^Extended expeditions/})).toContainText('2 Organization');
- await node(page,'Shelter').click();await expect(page.locator('#repeat-huts')).toBeVisible();await expect(page.getByRole('button',{name:/^Prepared materials/})).toContainText('1 Organization');
- await node(page,'Organization').click();await expect(page.getByRole('button',{name:/^Work rosters/})).toContainText('3 Organization');expect(errors).toEqual([]);
+ await expect(page.locator('#repeat-gather')).toBeVisible();await expect(page.getByRole('button',{name:/^Extended expeditions/})).toContainText('Requires 2 current Organization (not spent)');
+ await node(page,'Shelter').click();await expect(page.locator('#repeat-huts')).toBeVisible();await expect(page.getByRole('button',{name:/^Prepared materials/})).toContainText('Requires 1 current Organization (not spent)');
+ await node(page,'Organization').click();await expect(page.getByRole('button',{name:/^Work rosters/})).toContainText('Requires 3 current Organization (not spent)');expect(errors).toEqual([]);
 });
 
 test('save, reload, native save dialog and denied import preserve progress',async({page})=>{
