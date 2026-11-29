@@ -274,3 +274,61 @@ The color assertion waits for the base transition to settle before comparing.
 All six changed files were inspected. Rule suites were not rerun: there are no
 rule/save/JS changes, and affected purchases execute in the real browser journeys.
 These are synthetic Chromium checks, not human-player or cross-browser validation.
+
+
+## Layout clarity restored (2026-11-29)
+
+Owner clarification: the compact premise is sound, but compression removed useful
+visual structure. Brief headers and small descriptions are permitted. Source #20:
+`27799f03dad4e3f8ddba9c8beae603a0d7655ce9` (includes merged button-styling #29).
+The bounded correction retains the compact Population row and stationary feedback.
+
+Restored a divided tree/resource composition, larger resource titles and totals,
+short resource descriptions, distinct expedition/work-order/build/upgrade/material
+sections, and spacing between different decisions. Staffing and hut-repeat controls
+share a Work orders section after primary expeditions. Cooking vessels are named
+as their own group. Base purchase classes/shapes/colors remain intact. Shortened
+only display descriptions in the rule owner; no command, calculation, save field,
+price, work snapshot or migration changes. Existing prestige consequences remain.
+
+New row rationale: tree heading identifies navigation; each resource's short purpose
+line identifies the panel; expedition purpose distinguishes dispatch/return work;
+Work orders groups supervisors with queues; Buyables explains one active paid
+construction; Upgrades distinguishes permanent one-time purchases; Materials
+explains knowledge unlocks; Staffing and Cooking vessels identify Energy groups.
+These are brief orientation and grouping, not reinstated rule paragraphs. They
+reuse section heading areas. Detailed mechanics stay attached to controls. No
+Population/masthead explainer rows were added. Body spacing supports recognition
+while existing first-action/header budgets and denial/recovery checks still apply.
+
+The developer guide now explicitly protects hierarchy and permits useful short
+descriptions. Companion Orcha #440 applies the same correction to shared ID-01,
+ID-02 and review/ID-04: inspect over-compression as well as excess copy; a passing
+height budget alone does not prove a clear interface. This remains a proposed
+shared amendment until published to main, not already adopted shared authority.
+
+Refreshed Orcha main is `cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78`.
+The existing resolver verified current fix documents against its exact catalog.
+Selected shared hashes are captured in preparation; source-document Git hashes:
+
+| Source #20 path | SHA-256 |
+| --- | --- |
+| `AGENTS.md` | `aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6` |
+| `README.md` | `a6a39f86e5d71433eef4699db13e2d4674636fcb795881cb842221bd21c01ed9` |
+| `.orcha/repository.json` | `d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585` |
+| `docs/developer-guide.md` | `9b3f55277eac789aa56ed2e88d6d9dc78735c36deb61ac545aee950e37786d11` |
+| `docs/!general-info.md` | `b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36` |
+| `index.html` | `a8903ab54b9489e0a1a905a620957157343571fbe57264ea726881b08622ee6e` |
+| `civ.css` | `19a1de38a2adc75a01dca60727cb2d77fd31ad63629b6dbe49647ddc45d3b895` |
+| `js/civilization.js` | `1eb3ba379a0f4275b8993eeccb506e3e03f1f64f395c9cf08ea1ea6d2ddc6696` |
+
+Validation: all 53 Chromium journeys passed after the layout changes, including
+three desktop header/first-action viewports, 320/390 reflow, purchase/save journeys,
+keyboard/touch help and before/during/after warning geometry. Build/package (five
+real templates), static contracts and syntax passed. A new journey visits six
+resource panels at 1280/390/320, checking visible short orientation, readable type
+and section ordering. Rendered Food/Shelter/Craft/Energy fixtures were inspected.
+No game-rule suite rerun was required for display-only metadata and composition.
+All six changed product paths were inspected; synthetic Chromium evidence does
+not claim human-player or cross-browser validation. Screenshots normalize scroll
+to avoid full-page capture artifacts from the off-screen fixed skip link.

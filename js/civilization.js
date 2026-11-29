@@ -5,11 +5,11 @@ function createCivilizationRules({ saveState }) {
     const names = {food: "Food", water: "Water", shelter: "Shelter", craft: "Craft",
         organization: "Organization", money: "Money", freeTime: "Time", education: "Education", culture: "Culture"};
     const descriptions = {
-        food: "Gather Food, unlock hunting at Organization 2, then plan expeditions with overseers at Organization 3.",
-        water: "Haul Water into woven baskets and jars; a spring supplements manual collection.",
-        shelter: "Organization milestone 1 unlocks huts. Build more homes to make room for growth; later milestones preserve your huts.",
-        craft: "Turn a well-supplied community into better tools and more productive work.",
-        organization: "Coordinate shared labor. Keep useful knowledge and automate rebuilding.",
+        food: "Send expeditions to bring Food home.",
+        water: "Collect Water for your settlement.",
+        shelter: "Build huts to make room for more people.",
+        craft: "Develop materials and tools.",
+        organization: "Coordinate workers and automate shared tasks.",
         money: "Exchange the output of specialized work and invest in the settlement.",
         freeTime: "Productivity creates free hours after essential work is done.",
         education: "Invest money and free time in knowledge that improves every worker.",
@@ -952,7 +952,7 @@ function createCivilizationRules({ saveState }) {
         const unlocked = isEnergy || resourceAvailable(id) && (tier(id) === 0 || isPrestige || p[id].unlocked);
         const colors = {energy:"#f2cf54",food:"#4BDC13",water:"#31aeb0",shelter:"#c79b58",craft:"#f5b942",organization:"#b16fd6",money:"#f2cf54",freeTime:"#64d4f0",education:"#698df0",culture:"#e776b4"};
         const symbols = {energy:"E",food:"F",water:"W",shelter:"S",craft:"C",organization:"O",money:"$",freeTime:"T",education:"E",culture:"Cu"};
-        return {id, name: isEnergy ? "Energy" : names[id], color:colors[id], symbol:symbols[id], tier: tier(id), icon: icons[id], description: isEnergy ? "Manage Fire, Cooking and fuel infrastructure." : descriptions[id], unlocked,
+        return {id, name: isEnergy ? "Energy" : names[id], color:colors[id], symbol:symbols[id], tier: tier(id), icon: icons[id], description: isEnergy ? "Manage Fire, Cooks and fuel." : descriptions[id], unlocked,
             value: isEnergy ? new Decimal(p.civ.fire) : p[id].points, unit: isEnergy ? "Fire" : id === "shelter" ? "housing" : id === "freeTime" ? "free hours" :
                 id === "organization" ? "coordination" : id === "education" ? "knowledge" : id === "culture" ? "influence" : "",
             requirement: isEnergy ? "Reach Organization 4 to unlock Fire." : isPrestige ? prestigeRequirements(id) : tier(id) === 2 ? "Earn Craft and Organization" : "Earn 5 Money and 3 free hours in total",

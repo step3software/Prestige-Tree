@@ -22,6 +22,32 @@ async function open(page, established=false) {
 }
 const node=(page,name)=>page.getByRole('button',{name:new RegExp('^'+name+',')});
 
+test('resource panes retain clear section headers and brief orientation at desktop and narrow widths',async({page})=>{
+    const errors=await open(page,true);
+    for(const width of [1280,390,320]){
+        await page.setViewportSize({width,height:844});
+        for(const name of ['Food','Water','Shelter','Craft','Organization','Energy']){
+            await node(page,name).click();
+            await expect(page.locator('.resource-description')).toBeVisible();
+            expect((await page.locator('.resource-description').textContent()).length).toBeLessThanOrEqual(90);
+            expect(await page.locator('.resource-description').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
+            expect(await page.locator('#resource-title').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(20);
+            const purposeFits=await page.locator('.section-description').evaluateAll(rows=>rows.every(el=>el.textContent.length<=90&&el.getBoundingClientRect().height<=parseFloat(getComputedStyle(el).lineHeight)*2+1));
+            expect(purposeFits).toBe(true);
+            expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+            if(name==='Food'){
+                await expect(page.getByRole('heading',{name:'Expeditions',exact:true})).toBeVisible();
+                expect(await page.locator('.work-orders').evaluate(el=>el.compareDocumentPosition(document.querySelector('.expeditions'))&Node.DOCUMENT_POSITION_PRECEDING)).toBeTruthy();
+            }
+            if(['Food','Shelter','Craft','Energy'].includes(name)){
+                await page.evaluate(()=>scrollTo(0,0));
+                await page.screenshot({path:'test-results/clarity-'+name+'-'+width+'.png',fullPage:true});
+            }
+        }
+    }
+    expect(errors).toEqual([]);
+});
+
 test('base purchase silhouettes and locked/owned colors remain recognizable without wide cards',async({page})=>{
     const errors=await open(page,true);
     await page.evaluate(()=>{

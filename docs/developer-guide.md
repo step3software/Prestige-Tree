@@ -112,12 +112,20 @@ Keep the base Prestige Tree visual language: repeat purchases use `.buyable`,
 one-time knowledge/upgrades use `.upg`, and prestige uses `.reset`. Preserve their
 percentage-rounded corners, borders and available/locked/bought color cues from
 `style.css`. Fit compact, distinct sizes in wrapping grids; do not turn all types
-into full-width cards or add explanation rows. Keep feedback slots stationary.
+into full-width cards. Keep feedback slots stationary.
+
+Preserve the base tree/resource panes and clear sections within the selected
+resource. Brief headers and small purpose descriptions are permitted when they
+help players identify a group or decide where to act. Use readable type, meaningful
+spacing and visible resource totals. Density is a constraint, not a reason to
+flatten hierarchy or turn every control into an unexplained row. Keep descriptions
+to one short sentence; put detailed mechanics on their controls.
 
 Gameplay is an operating surface. Default to no new text row: omit redundant text,
 reuse an existing label/status/action row, or attach short hover/focus/tap help to
-the relevant control. A necessary separate row needs a task-specific rationale in
-the PR. Keep prices, effects, current blockers, and actual losses before commitment.
+the relevant control. A separate description should earn its space through clarity;
+reuse the section heading area before adding another explanation. Record that
+rationale in the PR. Keep prices, effects, current blockers, and actual losses before commitment.
 Do not hide essential actions or reduce readability to pack the screen.
 
 At 1280×720/800 and 1920×1080, keep all Population/capacity, growth, unlocked
