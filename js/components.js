@@ -10,8 +10,7 @@ function createRangeControl() {
         emits: ['change'],
         methods: {
             choose(value, event) {
-                if (this.disabled || value < this.min || value > this.max) return;
-                this.$emit('change', value);
+                if (!this.disabled && value >= this.min && value <= this.max) this.$emit('change', value);
                 // A command can reject without changing props; restore native input state too.
                 this.$nextTick(() => {
                     if (event.target.type === 'checkbox') event.target.checked = Number(event.target.value) <= this.value;
@@ -31,8 +30,9 @@ function createRangeControl() {
                         :aria-label="label + ': set ' + level" @change="toggle(level, $event)">
                 </label>
             </div>
-            <input v-else type="range" :min="min" :max="max" step="1" :value="value" :disabled="disabled"
-                :aria-labelledby="id + '-label'" @change="choose(Number($event.target.value), $event)">
+            <!-- Keep the physical scale at zero; min constrains choices, not the displayed count. -->
+            <input v-else type="range" min="0" :max="max" step="1" :value="value" :disabled="disabled"
+                :aria-labelledby="id + '-label'" @change="choose(Number($event.target.value), $event)" @keydown.home.prevent="choose(min, $event)">
         </div>`,
     };
 }
@@ -85,11 +85,10 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const food = this.selected.id === 'food';
             const kind = food ? 'food' : 'huts';
             const repeats = food ? Math.max(...Object.values(this.player.civ.actions).map(action => action.repeat)) : this.player.civ.hutRepeat;
-            const occupied = food ? this.civ.overseerWorkers : this.civ.foremanWorkers;
             const workers = this.player.civ.overseers[kind];
             return {kind, name: food ? 'Expedition planner' : 'Hut foreman', workers,
                 min: Math.max(1, Math.ceil(repeats / 5)),
-                max: occupied ? Math.min(this.civ.workerLimit, occupied + this.civ.availableWorkers) : this.civ.workerLimit};
+                max: this.civ.workerLimit};
         },
         rows() { return [0,1,2,3].map(tier => this.civ.nodes.filter(node => node.tier === tier)); },
         frozen() { return binding.ruleStatus.gameEnded || gameRules.tickFaulted; },

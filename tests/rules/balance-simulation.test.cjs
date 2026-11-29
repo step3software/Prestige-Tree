@@ -352,7 +352,7 @@ test('Council supports exactly 125 finite repeats with 25 paid supervisors acros
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
  p.organization.total=new D(9);p.organization.best=new D(8);p.organization.points=new D(3);
- p.civ.improvements.workRosters=true;p.points=new D(40);p.shelter.homes=8;p.shelter.points=new D(40);
+ p.points=new D(40);p.shelter.homes=8;p.shelter.points=new D(40);
  p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.civ.improvements.gravity=true;p.civ.equipment.pipes=3;p.food.points=new D(6);p.water.points=new D(50);
  assert.equal(e.setCouncilScale(5),true);assert.equal(e.setOverseers('food',25),true);
  assert.equal(e.setRepeat('gather',125),true);assert.equal(e.setRepeat('gather',126),false);

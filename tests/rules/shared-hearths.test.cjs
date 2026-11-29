@@ -55,7 +55,7 @@ test('hearths and partial Cooking remain deterministic across save and offline c
 });
 
 test('hearth-adjusted Food capacity changes only its abundance curve and cannot fake stored reserves',t=>{
- const {p,e}=game(t);p.organization.total=new Decimal(8);p.organization.points=new Decimal(8);e.buyUpgrade('abundance');p.points=new Decimal(20);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.shelter.homes=12;p.shelter.points=new Decimal(56);p.civ.fire=34;
+ const {p,e}=game(t);p.organization.total=new Decimal(8);p.organization.points=new Decimal(8);p.points=new Decimal(20);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.shelter.homes=12;p.shelter.points=new Decimal(56);p.civ.fire=34;
  const before=e.supply().abundance;p.civ.improvements.hearth=true;const after=e.supply();
  assert.equal(after.storage.food,200);near(after.passiveProduction.food,8);assert.equal(after.abundance.water.bonus,before.water.bonus);assert.equal(after.abundance.shelter.bonus,before.shelter.bonus);assert.ok(after.abundance.food.bonus<before.food.bonus);
  p.food.points=new Decimal(0);assert.equal(e.supply().abundance.food.bonus,0);assert.equal(e.supply().growing,false);near(e.supply().passiveProduction.food,8);

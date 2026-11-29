@@ -41,13 +41,12 @@ test('Timber frames previews exact retained huts and cancel, confirm and reload 
  expect(errors).toEqual([]);
 });
 
-test('route costs and upgrade requirements keep distinct Organization behavior through reload',async({page})=>{
+test('route spending preserves automatic milestone benefits through reload',async({page})=>{
  const errors=await open(page,false);
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(50);p.organization.points=new Decimal(3);p.points=new Decimal(20);p.shelter.homes=3;p.shelter.points=new Decimal(20);});
  await node(page,'Shelter').click();
  const prepared=page.getByRole('button',{name:/^Prepared materials/});
- await expect(prepared).toContainText('Requires 1 current Organization (not spent)');
- await prepared.click();
+ await expect(prepared).toHaveCount(0);
  expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(3);
  await node(page,'Food').click();
  const explore=page.getByRole('button',{name:/^Explore farther afield/});
@@ -59,10 +58,9 @@ test('route costs and upgrade requirements keep distinct Organization behavior t
  await expect(page.getByText('3 Organization · Overseers · Active',{exact:true})).toBeVisible();
  await expect(page.getByText(/1 Coordination held/)).toBeVisible();
  const rosters=page.getByRole('button',{name:/^Work rosters/});
- await expect(rosters).toContainText('Requires 3 current Organization (not spent)');
- await expect(rosters).toBeDisabled();
+ await expect(rosters).toHaveCount(0);
+ expect(await page.evaluate(()=>gameUI.session.modRules.civilization.summary().rostersAvailable)).toBe(true);
  await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=new Decimal(3);});
- await rosters.click();
  await expect(page.getByText(/20 Population; gain exactly 1 Organization/)).toBeVisible();
  await expect(page.getByText(/3 Coordination held/)).toBeVisible();
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
@@ -74,12 +72,12 @@ test('route costs and upgrade requirements keep distinct Organization behavior t
  expect(errors).toEqual([]);
 });
 
-test('Organization upgrades drive expedition length and separate 25/10 overseer caps through reload',async({page})=>{
+test('Automatic milestone benefits enable expedition length and separate 25/10 overseer caps through reload',async({page})=>{
  const errors=await open(page,false);
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(9);p.organization.points=new Decimal(9);p.points=new Decimal(30);p.shelter.homes=6;p.shelter.points=new Decimal(32);p.civ.improvements.crafting=true;p.craft.points=new Decimal(10);p.food.points=new Decimal(50);p.water.points=new Decimal(50);});
- await page.getByRole('button',{name:/^Extended expeditions/}).click();
- await node(page,'Organization').click();await page.getByRole('button',{name:/^Work rosters/}).click();
- await node(page,'Shelter').click();await page.getByRole('button',{name:/^Prepared materials/}).click();
+ await expect(page.getByRole('button',{name:/^Extended expeditions/})).toHaveCount(0);
+ await node(page,'Organization').click();await expect(page.getByRole('button',{name:/^Work rosters/})).toHaveCount(0);
+ await node(page,'Shelter').click();await expect(page.getByRole('button',{name:/^Prepared materials/})).toHaveCount(0);
  expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(9);
  const foreman=page.locator('#overseer-workers-shelter');
  await expect(foreman.getByRole('checkbox')).toHaveCount(5);
@@ -111,11 +109,12 @@ test('Organization upgrades drive expedition length and separate 25/10 overseer 
  await expect(page.locator('#repeat-gather').getByRole('checkbox')).toHaveCount(5);
  // Active queues cannot increase staffing beyond the shared free labor budget.
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.civ.actions.gather.repeat=1;p.points=new Decimal(6);});
- await expect(planner.getByRole('checkbox')).toHaveCount(2);
+ await expect(planner.getByRole('checkbox')).toHaveCount(5);
  await planner.locator('input[value="2"]').click();await expect(planner.getByRole('checkbox',{checked:true})).toHaveCount(2);
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().availableWorkers)).toBe(0);
+ await planner.locator('input[value="3"]').click();await expect(planner.getByRole('checkbox',{checked:true})).toHaveCount(2);
  await node(page,'Shelter').click();await expect(foreman.getByRole('checkbox',{checked:true})).toHaveCount(2);
- await expect(foreman.getByRole('checkbox')).toHaveCount(2);
+ await expect(foreman.getByRole('checkbox')).toHaveCount(5);
  await expect(foreman.locator('input[value="1"]')).toBeDisabled();
  await foreman.locator('input[value="2"]').click();await expect(foreman.getByRole('checkbox',{checked:true})).toHaveCount(2);
  for(const panel of ['Food','Shelter']){
@@ -146,9 +145,7 @@ test('abundance shows independent supply and Shelter bonuses and still pauses fo
     await node(page,'Shelter').click();
     await expect(page.getByRole('button',{name:/^Abundance/})).toHaveCount(0);
     await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(8);gameUI.session.saveState.player.organization.points=new Decimal(8);gameUI.session.derivedState.updateTemp();});
-    const abundance=page.getByRole('button',{name:/^Abundance/});
-    await expect(abundance).toContainText('Free');
-    await abundance.click();
+    await expect(page.getByRole('button',{name:/^Abundance/})).toHaveCount(0);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.craft.points.toNumber())).toBe(0);
     await growth.hover();
     await expect(growthHelp).toContainText('Abundance: 10× growth');
@@ -306,9 +303,9 @@ test('Hunt unlocks at Organization two without Craft and survives route spending
  await page.getByRole('button',{name:'Recall Hunt',exact:true}).click();
  await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toBeVisible();
  await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(3);gameUI.session.saveState.player.organization.points=new Decimal(3);});
- await expect(page.locator('#repeat-gather')).toBeVisible();await expect(page.getByRole('button',{name:/^Extended expeditions/})).toContainText('Requires 2 current Organization (not spent)');
- await node(page,'Shelter').click();await expect(page.locator('#repeat-huts')).toBeVisible();await expect(page.getByRole('button',{name:/^Prepared materials/})).toContainText('Requires 1 current Organization (not spent)');
- await node(page,'Organization').click();await expect(page.getByRole('button',{name:/^Work rosters/})).toContainText('Requires 3 current Organization (not spent)');expect(errors).toEqual([]);
+ await expect(page.locator('#repeat-gather')).toBeVisible();await expect(page.getByRole('button',{name:/^Extended expeditions/})).toHaveCount(0);await expect(page.getByLabel('Gather expedition length')).toBeVisible();
+ await node(page,'Shelter').click();await expect(page.locator('#repeat-huts')).toBeVisible();await expect(page.getByRole('button',{name:/^Prepared materials/})).toHaveCount(0);
+ await node(page,'Organization').click();await expect(page.getByRole('button',{name:/^Work rosters/})).toHaveCount(0);expect(errors).toEqual([]);
 });
 
 test('save, reload, native save dialog and denied import preserve progress',async({page})=>{
@@ -541,7 +538,7 @@ for(const version of ['v06','v07']){
     const errors=await open(page);
     await page.getByRole('button',{name:'About & credits'}).click();await expect(page.locator('.chapter')).toContainText('v0.9');
     await expect(page.locator('#save-recovery')).toBeHidden();
-    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('0.96');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('0.97');
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'fishing'))).toBe(false);
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'wellLining'))).toBe(false);
     expect(errors).toEqual([]);

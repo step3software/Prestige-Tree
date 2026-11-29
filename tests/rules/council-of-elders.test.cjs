@@ -5,7 +5,7 @@ function game(t,save){const engine=createBalanceEngine(save);t.after(engine.disp
 function stage(p,D){
  p.organization.total=new D(9);p.organization.best=new D(8);p.organization.points=new D(3);
  p.points=new D(100);p.shelter.homes=23;p.shelter.points=new D(100);
- p.civ.improvements.workRosters=true;p.civ.improvements.crafting=true;
+ p.civ.improvements.crafting=true;
 }
 test('Council alone unlocks automatically at nine lifetime Organization, independent of spending',t=>{
  const {p,e,D}=game(t);assert.equal(p.civ.councilScale,1);
@@ -17,7 +17,7 @@ test('Council alone unlocks automatically at nine lifetime Organization, indepen
  assert.equal(e.workerLimit(),5);
 });
 test('every scale raises real-worker limits without assigning staff or changing multiplier controls',t=>{
- const {p,e,D}=game(t);stage(p,D);p.civ.improvements.extendedExpeditions=true;
+ const {p,e,D}=game(t);stage(p,D);
  for(let scale=1;scale<=5;scale++){
   assert.equal(e.setCouncilScale(scale),true);assert.equal(e.workerLimit(),scale*5);
   assert.equal(e.summary().workerLimit,scale*5);assert.equal(e.supply().councilWorkers,scale);
@@ -32,9 +32,8 @@ test('every scale raises real-worker limits without assigning staff or changing 
   assert.equal(e.setExpeditionMultiplier('gather',6),false);assert.equal(e.setCooks(6),false);
   e.setRepeat('gather',0);e.setHutRepeat(0);e.setOverseers('food',1);e.setOverseers('huts',1);e.setFireTenders(0);
  }
- p.civ.improvements.workRosters=false;
- assert.equal(e.setOverseers('food',2),false);assert.equal(e.setOverseers('huts',2),false);
- assert.equal(e.summary().foodRepeatCap,5);assert.equal(e.setCouncilScale(6),false);
+ assert.equal(e.summary().rostersAvailable,true);assert.equal(e.setOverseers('food',2),true);
+ assert.equal(e.summary().foodRepeatCap,10);assert.equal(e.setCouncilScale(6),false);
 });
 test('unsafe reductions explain each assignment and queue, reject atomically, and preserve snapshots',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);e.setCouncilScale(5);
@@ -84,9 +83,9 @@ test('progression exposes Farming, Abundance, Irrigation and Council at the plan
  const {p,e,D}=game(t);
  p.organization.best=new D(5);assert.equal(e.upgrades('food').some(x=>x.id==='farming'),false);
  p.organization.best=new D(7);assert.equal(e.upgrades('food').some(x=>x.id==='farming'),true);
- assert.equal(e.upgrades('shelter').some(x=>x.id==='abundance'),true);
+ assert.equal(e.supply().abundance.enabled,true);
  p.civ.improvements.farming=true;
- p.organization.best=new D(7);assert.equal(e.upgrades('shelter').some(x=>x.id==='abundance'),true);assert.equal(e.summary().irrigationAvailable,false);
+ p.organization.best=new D(7);assert.equal(e.supply().abundance.enabled,true);assert.equal(e.summary().irrigationAvailable,false);
  p.organization.best=new D(8);assert.equal(e.summary().irrigationAvailable,true);assert.equal(e.councilAvailable(),false);
  p.organization.total=new D(9);assert.equal(e.councilAvailable(),true);
  assert.deepEqual(e.organizationMilestones().slice(3,9).map(x=>x.name),['Fire','Abundance','Gravity-fed spring','Farming','Irrigation','Council of Elders']);

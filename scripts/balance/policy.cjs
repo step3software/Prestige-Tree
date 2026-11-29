@@ -15,7 +15,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
   }
   function act(time){
     const p=engine.player;
-    for(const id of ['crafting','clay','copper','preparedMaterials','extendedExpeditions','workRosters','abundance','waterReserves','rationing','gravity','farming','hearth','relief','sluice','autonomousFood']){
+    for(const id of ['crafting','clay','copper','waterReserves','rationing','gravity','farming','hearth','relief','sluice','autonomousFood']){
       if(economy.buyUpgrade(id))record('upgrade',id,time);
     }
     const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0);
@@ -57,13 +57,13 @@ function createPolicy(engine,settings,onAction=()=>{}){
       const scale=Math.min(5,1+Math.floor(p.points.toNumber()/15));
       if(scale>p.civ.councilScale && economy.setCouncilScale(scale))record('council-scale','organization',time);
     }
-    if(p.civ.improvements.workRosters){
+    if(economy.summary().rostersAvailable){
       const workers=Math.max(1,Math.min(economy.workerLimit(),Math.floor(p.points.toNumber()/6)));
       if(economy.setOverseers('food',workers))record('staffing','food',time);
     }
     for(const id of ['gather','hunt','farm']){
       const action=economy.actionDefinition(id);
-      if(action.unlocked && p.civ.improvements.extendedExpeditions){
+      if(action.unlocked && action.extendedAvailable){
         const ledger=economy.supply(),baseDuration=action.duration/action.expeditionMultiplier,baseYield=action.reward/action.expeditionMultiplier;
         const affordableDuration=Math.max(0,p.food.points.toNumber()-ledger.reserve)*60/ledger.demand;
         const multiplier=Math.max(1,Math.min(5,Math.floor(affordableDuration/baseDuration),Math.floor(ledger.storage.food/baseYield)));

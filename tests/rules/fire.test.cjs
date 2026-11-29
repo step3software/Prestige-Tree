@@ -11,7 +11,7 @@ test('Fire unlocks at four with Cooking/hearths while jar access moves to Clay',
  assert.equal(e.buyUpgrade('jars'),false);
  for(const [id,cost] of [['hearth',3]]){p.civ.fire=cost;assert.equal(e.buyUpgrade(id),true);assert.equal(p.civ.fire,0);assert.equal(e.buyUpgrade(id),false);}
  assert.deepEqual(e.projects('water'),[]);p.craft.points=new D(10);assert.equal(e.buyUpgrade('crafting'),true);assert.ok(e.projects('water').length>0);
- assert.equal(e.buyUpgrade('abundance'),false);p.organization.total=new D(8);p.organization.points=new D(8);assert.equal(e.buyUpgrade('abundance'),true);
+ assert.equal(e.supply().abundance.enabled,false);p.organization.total=new D(8);p.organization.points=new D(8);assert.equal(e.supply().abundance.enabled,true);
 });
 
 test('tending uses shared whole workers, accepts zero and preserves hut-based Fire capacity',t=>{

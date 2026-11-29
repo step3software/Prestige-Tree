@@ -101,7 +101,7 @@ test('five queued huts use one builder, decrement on start and stop even with ge
     engine.advance(1);
     assert.equal(p.civ.hutRepeat,4);assert.equal(p.civ.projectWorkers,1);
     assert.equal(p.civ.projectJobs,1);
-    assert.equal(e.summary().project.work,16);
+    assert.equal(e.summary().project.work,12,'Milestone 3 automatically discounts supervised hut work');
     for(let i=0;i<300&&p.shelter.homes<5;i++)engine.advance(1);
     assert.equal(p.shelter.homes,5);assert.equal(p.civ.hutRepeat,0);
     assert.equal(e.supply().foremanWorkers,0);assert.equal(p.civ.project,'');

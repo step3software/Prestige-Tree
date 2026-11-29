@@ -66,8 +66,8 @@ test('retention, upgrades, irrigation and auto-building remain unlocked after sp
     p.craft.points = new D(15); p.food.points = new D(50); p.water.points = new D(50);
     assert.equal(e.buyUpgrade('crafting'),true);
     assert.equal(e.buyUpgrade('hunting'),true);engine.advance(12);
-    assert.equal(e.buyUpgrade('workRosters'),false,'unlocked upgrades still require current Organization');
-    assert.equal(e.buyUpgrade('abundance'),true);
+    assert.equal(e.summary().rostersAvailable,true,'earned free benefits do not require held Organization');
+    assert.equal(e.supply().abundance.enabled,true);
     assert.equal(e.startProject('shelter-home'),true);
     assert.equal(e.dispatch('hunt'),true);
     assert.equal(e.summary().autoAvailable,true);
@@ -105,8 +105,7 @@ test('previously paused orders wait for supervisors without discarding paid crew
 
 test('permanent upgrades require held Organization without spending it or bypassing other prices', t => {
     const cases = [
-        ['preparedMaterials','shelter',3,1,{}], ['extendedExpeditions','food',3,2,{}],
-        ['workRosters','organization',3,3,{}], ['gravity','water',6,1,{food:30,craft:2}],
+        ['gravity','water',6,1,{food:30,craft:2}],
         ['relief','shelter',8,1,{craft:3}], ['farming','food',7,2,{food:45,water:25,craft:3}],
     ];
     for (const [id,resource,milestone,required,costs] of cases) {

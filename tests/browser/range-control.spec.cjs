@@ -43,10 +43,16 @@ test('shared range fills checkboxes, preserves bounds and switches at six with c
     await page.evaluate(()=>{window.rangeExample.max=6;window.rangeExample.disabled=false;window.rangeExample.accept=true;});
     const slider=control.getByRole('slider',{name:'Example selection with a long visible label'});
     await expect(control.getByRole('checkbox')).toHaveCount(0);
-    await expect(slider).toHaveAttribute('max','6');await expect(slider).toHaveAttribute('min','3');
+    await expect(slider).toHaveAttribute('max','6');await expect(slider).toHaveAttribute('min','0');
     await expect(slider).toHaveValue('3');await slider.focus();await page.keyboard.press('End');await expect(slider).toHaveValue('6');
     await page.evaluate(()=>window.rangeExample.accept=false);
     await page.keyboard.press('Home');await expect(slider).toHaveValue('6');
+    await page.evaluate(()=>window.rangeExample.accept=true);
+    await page.keyboard.press('Home');await expect(slider).toHaveValue('3');
+    await page.keyboard.press('ArrowLeft');await expect(slider).toHaveValue('3');
+    await page.evaluate(()=>window.rangeExample.value=2);
+    await expect(slider).toHaveValue('2');
+    await page.evaluate(()=>window.rangeExample.value=3);
     await page.evaluate(()=>{window.rangeExample.disabled=true;window.rangeExample.color='#e34b42';});
     await expect(slider).toBeDisabled();
     await expect(slider).toHaveCSS('accent-color','rgb(227, 75, 66)');

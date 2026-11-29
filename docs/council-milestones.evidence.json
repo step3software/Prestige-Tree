@@ -1,0 +1,121 @@
+{
+  "action": "authorized Council relocation, shared worker range correction and automatic milestone rewards",
+  "repository": "step3software/Prestige-Tree",
+  "branch": "codex/fire-burnout",
+  "baseline": "fdff042aa5284a97e9c926987eb5201e852d5b68",
+  "parent_pr": 20,
+  "parent_sha": "5c5a55756ca1cf0cbe68ad5b4b86a3818711154c",
+  "standards_revision": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+  "standards_sha256": {
+    "docs/agent-workflows/intent-routing.md": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/pr-development-coordination.md": "939b59a53584e981798733a2292b3318f00d15ee01f230cb63a87f2eaf22bf0e",
+    "docs/agent-workflows/fix.md": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+    "AGENTS.md": "6f832fe94b7a9b1a77560bf811bf6aef76da2567009db5e9d815a33f720d1888",
+    "README.md": "847dab7c34dcee9a575ca90d5b50ac383b4fde239d97145fa79dd562be6d28e5",
+    "config/repositories.json": "18cf54987abcdec4b58089eaa6091fc636e94e2f18bfeec149fb836e9a782e86",
+    "standards/catalog.json": "5850f5eb70397db5dccede9b9dbbf5de27861a8cfcb8676cda6337b608532651",
+    "docs/development-workflow.md": "efee35a23b01792973ac212ef21c304610baefa23bc21b1575e6670f25fa55b6"
+  },
+  "project_main_revision": "062f11814f6c7d6fe36721a1a73782f7e4019480",
+  "project_main_contract_sha256": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585",
+    "README.md": "a6a39f86e5d71433eef4699db13e2d4674636fcb795881cb842221bd21c01ed9",
+    "docs/developer-guide.md": "c3ce2491bba3cbdf65a7e9db8cf3062c82bf028f359307b1d6dbb36f7170c235",
+    "docs/!general-info.md": "b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36",
+    "docs/civilization.md": "8a6829fd80de2513b7ef129985ea67dafa9999ddf1d7abb8003a3eac9eef903e",
+    "docs/balance-testing.md": "0ebe199489101cfefd1bcd9d258af79fa84ee55a7072f45ba51700b1327ca8c2"
+  },
+  "project_baseline_contract_sha256": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585",
+    "README.md": "5a617eb5b6510b6dbf0e12b1218c83e9dbbf013901a150a63fecf0d2a1cfb908",
+    "docs/developer-guide.md": "b53e1a6978956c3aa68b6aa753b5dd3c69a8c6f1f3d5786c094b0c6ec2898145",
+    "docs/!general-info.md": "b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36",
+    "docs/civilization.md": "16157b750f63ee92655633ca13b2ae74060aa3e5643cfa7c7021544e43006a88",
+    "docs/balance-testing.md": "6d97158990f274ffc04cba8e6d6a9737bac89c631bd78b0cd1b5bf364a0aec11"
+  },
+  "candidate_file_sha256": {
+    "README.md": "4465f98beacf024bc229d0c3de7369aa2c947e9ab6401d495cbabab88aa6b556",
+    "docs/balance-testing.md": "9c1f06c1dcdc75516d55adb45d99196d2fb1750339d4a289d897215b05882218",
+    "docs/civilization.md": "351e009bc83845ad5077e323dfd8fea6efd18ff1c4f90e07cf116fe035a22c26",
+    "docs/developer-guide.md": "735ef590d2db7f20011ea28101ba42d28fed6b2db2ec962822fe8ccd45af022b",
+    "docs/fire.verification.md": "ceb8e12712a6c261e2a4f6d73ac210cf3d317f52e60133ae2193b47a875142e6",
+    "index.html": "9a88dba40c24db4f4f06a9caec6767a0904f765787c30c40ebe7a86a58f1f27b",
+    "js/civilization.js": "cc0d6704e958e7d765572fa60e3b67c89bd06f345887be3e41d66fcd12e891f7",
+    "js/components.js": "96e1884ffbc41991661e16e986c3a12f48a07b64cfbd5470fa4cee512b49b851",
+    "js/mod.js": "68d3c791cc6baad5ceabc263cc106d53f964ebcf7d0defacd248b41fbf906b0f",
+    "scripts/balance/policy.cjs": "fab62925b2d6cb8744228f6b6459f72b6ca78ebb1e7f9e24fd89bfb370126711",
+    "tests/browser/civilization.spec.cjs": "9e09b9de1408040a94659ac823dc8eeebafdf10627ae2513d94c50ecbe3f3c14",
+    "tests/browser/council.spec.cjs": "6a21874113aeb8e8ea4a1a5fe1dd912544561d18b5821b7cb96129ca7bdc95b8",
+    "tests/browser/energy-craft-compatibility.spec.cjs": "3ed94dca4f90bcc63e166df02d1162ad6869da67fb1607e4ab88a78f65e0905d",
+    "tests/browser/fire.spec.cjs": "2029f53c91843492b8e294ee43f76f176c422a06c838a79f9e1936fac2a071ae",
+    "tests/browser/interface-density.spec.cjs": "c2cd0d37da8e40541a0a16f4bb6ad63b38ba210dcc80a61df6d610f1bad830d9",
+    "tests/browser/range-control.spec.cjs": "a9b3b8d4ca298185f45665855feafdf3fcf9f30a8eb7311292a7988b4631cbd9",
+    "tests/browser/remove-fishing.spec.cjs": "584b526d81146b0ca0d34fedd1efad143c383df44685af1e30218bca029022d2",
+    "tests/rules/abundance-growth.test.cjs": "143981da01dd2331da1dc89851ef781c96aa4d05fc15ac23283893cfa0d427dd",
+    "tests/rules/balance-simulation.test.cjs": "07d7d880eaa8ade1901fab83228c38b29a8756eaff092ef334a7f98a6c56260f",
+    "tests/rules/cooks-migration.test.cjs": "9a80c4542450b3cf6d4f2435b4bbf5b68172feffebef54390284ce0815395313",
+    "tests/rules/council-of-elders.test.cjs": "989cc3f25abe673c9e8c98ddd334a5bac5d9c5d7267d94f0db2d60e5a99132da",
+    "tests/rules/craft-buyables.test.cjs": "38936efd5f846f3a4ac22a8661ffaa66d55d5892a749ce1bbbb0b6880d6f969f",
+    "tests/rules/current-coordination.test.cjs": "4e5c2001c095a86494e14c7bd58cf367a77d19f4d21d566b8e3768551e8b4bf4",
+    "tests/rules/early-milestones.test.cjs": "db08d72742361bcfeabf5a969fba92747b0472bb718ea25e6cb706fe88bd707f",
+    "tests/rules/energy-craft-compatibility.test.cjs": "9ae5a54825e0b25d993b9d86ab24e5973fe55d1f819eecc148900b91eab27933",
+    "tests/rules/energy-main-rebase.test.cjs": "1d327c057ad2835aedab943027ad0cade435a7b0e11ec3e7cdee45cf18cd62bf",
+    "tests/rules/fire.test.cjs": "1b92bcaf1ca41e22aff3f72637b9f3cfd1e80a3c5e0157be2b0b9ad9e23b9279",
+    "tests/rules/food-upkeep.test.cjs": "019e2a0a90ac6449cf71b7f48b2192a8201bc034aa77570209599adf4ba52d26",
+    "tests/rules/milestone-benefits.test.cjs": "f9e233db1de5937493837c5a3cc54939b0cafa67cb92dc1a355eeb31d5eb2bf5",
+    "tests/rules/organization-progression.test.cjs": "4b7b75f1f7e6141658532ce065c4909c2f46e436f5f16255c581ff332ac564ac",
+    "tests/rules/remove-fishing.test.cjs": "47c55bc16b7e2987416ed9cff9cfcffdf7d4b468ae0251e1c44207ba831646a4",
+    "tests/rules/save-migration-modes.test.cjs": "63f0e087121772f90a3ba35ff9f5b7b75e5c77aa9da2e7eae043070bb7ca5db0",
+    "tests/rules/shared-hearths.test.cjs": "8f29d0d7606c55800e3a79b42535e5a489d64b1a3b5820f08f3692b31303b3a1",
+    "tests/rules/stack-buyables.test.cjs": "dd05c683e41d721f6cf02aa807f1a86da0251a7ebee7bde0a04a1694b39b3c76",
+    "tests/rules/survival.test.cjs": "a3bd4ae5cfbe565e223465102f449f2c460b9c49cacdd9c7b3a22e2861061e79",
+    "tests/rules/timber-frames.test.cjs": "80cac55d96f198c0d91b6e639d025fa08e7ebee2dcdebb9574b196903e6cd983",
+    "tests/rules/v08-upgrades.test.cjs": "fcf63879b10dd4c0496c0237bb4ec188b751170a93bbfcca2facf8794dd39e7a",
+    "tests/rules/work-orders.test.cjs": "1a86ae4945652766eb82b0b1ff5c9fcbfe07718236e87fa99fdf5fbbdc6b46bc"
+  },
+  "checks": {
+    "baselineSharedRangeRegression": "failed as expected: native minimum 3 instead of zero",
+    "finalRules": {
+      "passed": 240,
+      "failed": 0
+    },
+    "finalChromium": {
+      "passed": 56,
+      "failed": 0
+    },
+    "build": "passed",
+    "packageAndTemplates": "passed",
+    "syntax": "passed",
+    "static": "passed",
+    "staticSensitivity": "passed",
+    "prestigeMutationSensitivity": "passed",
+    "diffWhitespace": "passed"
+  },
+  "current_save_version": "0.97",
+  "automatic_benefits": {
+    "3": [
+      "preparedMaterials",
+      "extendedExpeditions",
+      "workRosters"
+    ],
+    "5": [
+      "abundance"
+    ]
+  },
+  "worker_scale": {
+    "display": "zero through the full worker limit",
+    "minimum": "constrains accepted choices only",
+    "home": "chooses current allowed minimum",
+    "rejections": "restore canonical value"
+  },
+  "limitations": [
+    "Automated/synthetic and rendered evidence only; no actual-user or assistive-technology acceptance",
+    "Chromium only",
+    "Unmerged draft PR; parent dependency integration and deployment outside scope"
+  ]
+}

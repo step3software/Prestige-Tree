@@ -1,0 +1,76 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
+
+function game(t, save, migrationMode = 'prod') {
+    const engine = createBalanceEngine(save, {migrationMode}); t.after(engine.dispose);
+    const p = engine.player;
+    return {engine, p, rules: engine.session.modRules.civilization, D: p.points.constructor};
+}
+const benefits = ['preparedMaterials', 'extendedExpeditions', 'workRosters', 'abundance'];
+
+test('free milestone benefits activate immediately, survive spending and cannot be purchased', t => {
+    const {engine, p, rules, D} = game(t);
+    p.organization.best = new D(2);
+    assert.equal(rules.summary().rostersAvailable, false);
+    assert.equal(rules.setExpeditionMultiplier('gather', 2), false);
+    p.organization.best = new D(3);
+    assert.equal(rules.summary().rostersAvailable, true);
+    assert.equal(rules.setOverseers('food', 3), true);
+    assert.equal(rules.setExpeditionMultiplier('gather', 2), true);
+    assert.equal(rules.supply().abundance.enabled, false);
+    p.organization.best = new D(5);
+    assert.equal(rules.supply().abundance.enabled, true);
+    assert.equal(p.organization.points.toNumber(), 0, 'No held balance or payment required');
+    const before = engine.exportPlayer();
+    for (const id of benefits) {
+        assert.equal(rules.buyUpgrade(id), false);
+        assert.equal(Object.hasOwn(p.civ.improvements, id), false);
+        for (const resource of ['food', 'shelter', 'organization']) assert.equal(rules.upgrades(resource).some(u => u.id === id), false);
+    }
+    assert.equal(engine.exportPlayer(), before, 'No purchase commands or view reads mutate state');
+    p.points = new D(12);
+    assert.equal(rules.startProject('shelter-home'), true);
+    const manualWork = rules.summary().project.work;
+    rules.cancelProject(); rules.setHutRepeat(1); engine.advance(1);
+    assert.equal(p.civ.preparedHut, true);
+    assert.equal(rules.summary().project.work, manualWork * 0.75);
+    const loaded = game(t, engine.exportPlayer());
+    assert.equal(loaded.rules.summary().rostersAvailable, true);
+    assert.equal(loaded.rules.supply().abundance.enabled, true);
+    assert.equal(loaded.p.civ.projectRequiredWork, p.civ.projectRequiredWork);
+    assert.equal(rules.prestige('craft'), true);
+    assert.equal(rules.supply().abundance.enabled, true);
+});
+
+test('0.96 benefit purchase flags retire once while milestones, stocks and paid work survive', t => {
+    for (const mode of ['prod', 'dev']) for (const purchased of [false, true]) {
+        const {engine, p, rules, D} = game(t);
+        p.organization.best = new D(5); p.civ.improvements.crafting = true;
+        assert.equal(rules.startProject('foodBaskets'), true); engine.advance(2);
+        const raw = JSON.parse(atob(engine.exportPlayer())); raw.version = '0.96';
+        for (const id of benefits) raw.civ.improvements[id] = purchased;
+        const loaded = game(t, btoa(JSON.stringify(raw)), mode);
+        for (const id of benefits) assert.equal(Object.hasOwn(loaded.p.civ.improvements, id), false);
+        assert.equal(loaded.rules.summary().rostersAvailable, true);
+        assert.equal(loaded.rules.supply().abundance.enabled, true);
+        assert.equal(loaded.p.food.points.toString(), p.food.points.toString());
+        assert.equal(loaded.p.craft.points.toString(), p.craft.points.toString());
+        assert.equal(loaded.p.civ.projectWork, p.civ.projectWork);
+        assert.equal(loaded.p.civ.projectRequiredWork, p.civ.projectRequiredWork);
+        const current = loaded.engine.exportPlayer();
+        assert.equal(game(t, current, mode).engine.exportPlayer(), current);
+    }
+});
+
+test('malformed historical benefit flags and current retired keys reject atomically in prod', t => {
+    const {engine, p} = game(t);
+    const before = engine.exportPlayer();
+    for (const [version, value] of [['0.96', 1], ['0.97', true]]) {
+        const raw = JSON.parse(atob(before)); raw.version = version;
+        raw.civ.improvements.abundance = value;
+        assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(raw))).ok, false);
+        assert.equal(engine.exportPlayer(), before);
+        assert.equal(engine.player, p);
+    }
+});

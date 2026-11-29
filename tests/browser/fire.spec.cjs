@@ -21,7 +21,7 @@ test('MS4 reveals a red Fire bar, exact upgrades and separate keyboard tending/C
  await page.evaluate(()=>gameUI.session.advance(40));
  await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'3 Fire tenders'})).toBeVisible();await page.keyboard.press('Escape');
  const cooking=page.locator('#cooks');await cooking.locator('input[value="5"]').press('Space');await expect(cooking.getByRole('checkbox',{checked:true})).toHaveCount(5);
- await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.civ.improvements.extendedExpeditions=true;});
+ await page.evaluate(()=>{const p=gameUI.session.saveState.player;});
  await page.getByRole('button',{name:/^Food,/}).click();await page.getByLabel('Gather expedition length').selectOption('5');
  await page.getByRole('button',{name:'Send Gather',exact:true}).click();await page.evaluate(()=>gameUI.session.advance(2));
  await page.getByRole('button',{name:/^Energy,/}).click();
