@@ -1,5 +1,8 @@
 # Council of Elders verification
 
+The original feature and rename observations below retain their recorded revisions.
+The [PR #19 stack verification](#pr-19-stack-verification) owns the current combined model.
+
 Owner scope: implement Organization milestone 9, integrate the supplied progression,
 preserve earlier unfinished features and other writers, publish an unmerged draft.
 PR #17 was already merged. The isolated `codex/settlement-council` branch starts
@@ -98,3 +101,43 @@ features, additional Council mechanics, merging and deployment remain excluded.
 ## Council of Elders rename
 
 The owner requested a naming refactor with no migration. Feature headings, milestone/error text, balance labels, documentation anchors and owning test/evidence filenames now use Council of Elders. Saved `councilScale`, command names, storage identity, save version and economic rules are unchanged. Baseline and renamed focused rule/save suites each passed 17 cases; the two keyboard/reload browser journeys passed with an explicit renamed heading check. Build/package/Vue compilation and static checks passed. The current-main refactor workflow and local document hashes are appended under `rename` in the evidence file; earlier source hashes remain historical provenance.
+
+## PR #19 stack verification
+
+The owner next requested stacking this branch on PR #19. The rename was committed
+first as `184bc14`; `backup/council-before-energy-stack-20261128` preserves that
+complete pre-stack history. The existing PR branch was rebased onto Energy
+`a9a6c8387cbe1b7e9db160319d62e96ece3fdc73` and targets `codex/energy-tab`.
+The parent branch and its writer were not modified.
+
+The combined model retains Energy's yellow E node, Fire placement, shared Cooks,
+repeatable equipment, removed fishing and current 0.94 save model. Council limits
+still affect Food overseers, Hut overseers and Fire tenders. Council's 1–5 selector
+uses the parent's shared range component: keyboard-accessible glowing indicators
+through five, sliders above five. Cooks retain their separate 0–5 workers / 1–5×
+Cooking control and count in the same labor ledger. Council yields to existing
+Cooks along with other paid work. No additional currency, purchase or bonus was added.
+
+The Council save key remains `councilScale`. The parent's complete migration
+function block, codec/storage modules and save version are unchanged against
+the pinned Energy parent. Both actual 0.93 Energy/Craft fixtures pass through the
+parent's existing ingress and save/reload; the rename adds no migration logic.
+The existing retired-fishing test now checks Irrigation at eight and Council at
+nine, with its zero-lifetime historical fixture correctly leaving Council locked.
+
+Local verification: all 42 Chromium journeys passed, including Council keyboard,
+Energy/Cooks shared staffing, 125-repeat queues, denied reduction, current-save
+reload and desktop/narrow reflow. The broad rule suite passed 188/189; its sole
+failure was the inherited milestone-nine Irrigation assertion, corrected above.
+All 18 focused Council, actual-codec and retired-fishing cases then passed, and
+the 28-case integration boundary run passed. Build/package/Vue compilation,
+syntax, static boundaries and both sensitivity checks passed. Current source
+hashes and matched four-hour balance calibration are recorded under `stack` in
+the evidence file; earlier figures above remain historical.
+
+The 125-repeat fixture now uses current equipment: 40 people, eight huts, 6 Food,
+50 Water, gravity flow and three pipe levels with Clay knowledge. It grants that
+section context, skips the prefix, and checks identical saves for 1s/5s steps at
+5/20-second cadences through 1,280 seconds and reload at 700. Exactly 125 jobs
+complete and release 25 supervisors without Population loss. Fresh legal policies
+separately establish entry and completion; no timing target is invented.

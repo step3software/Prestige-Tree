@@ -602,5 +602,544 @@
     },
     "scope": "Rename feature labels, owning docs, file names and references to Council of Elders. No saved-field, save-version, codec or behavior changes; no migration.",
     "historicalEvidence": "Earlier source/path hashes, checkpoint identities and timings describe their recorded revisions; display labels use Council of Elders. The PR branch identity remains unchanged."
+  },
+  "stack": {
+    "request": "After the rename, stack this branch on PR 19",
+    "parent_pr": "https://github.com/step3software/Prestige-Tree/pull/19",
+    "parent_ref": "codex/energy-tab",
+    "parent_revision": "a9a6c8387cbe1b7e9db160319d62e96ece3fdc73",
+    "source_revision": "60b95ec5bca10cf290f3d3ac7c07c69ec80b0e74",
+    "pre_stack_revision": "184bc14",
+    "backup_ref": "backup/council-before-energy-stack-20261128",
+    "orcha_revision": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+    "standards": {
+      "docs/pr-development-coordination.md": "939b59a53584e981798733a2292b3318f00d15ee01f230cb63a87f2eaf22bf0e",
+      "docs/agent-workflows/intent-routing.md": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed",
+      "docs/agent-workflows/refactor.md": "6c736d463a7ca9d3f0410220b41429d76433d41b721a734940262486627d3e42",
+      "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+      "AGENTS.md": "6f832fe94b7a9b1a77560bf811bf6aef76da2567009db5e9d815a33f720d1888",
+      "README.md": "847dab7c34dcee9a575ca90d5b50ac383b4fde239d97145fa79dd562be6d28e5",
+      "config/repositories.json": "18cf54987abcdec4b58089eaa6091fc636e94e2f18bfeec149fb836e9a782e86",
+      "standards/catalog.json": "5850f5eb70397db5dccede9b9dbbf5de27861a8cfcb8676cda6337b608532651"
+    },
+    "parent_documents": {
+      "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+      ".orcha/repository.json": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585",
+      "docs/!general-info.md": "cb43c339d4d4846066e850fabd4e223d3342f64aeb2ad00c5795a001004f80bd",
+      "docs/developer-guide.md": "2542337fe085d852a3114f65fd9ce1ece5a9a764bb790fe4e2ffb6434236d765",
+      "docs/civilization.md": "1b1261d361958f7d52778de902db8e05337ec0e08ff719998bb876c65b79ed98",
+      "docs/energy-craft-compatibility.verification.md": "4ad88f2418181039ebc33e360d9a5add23fa3ec7ed611cba97645701ae25d6c2"
+    },
+    "migration_block_sha256": "0e8b46aeee977f9e95d690585c51b1c2e6a38d6d83798201a8abcf827d565b43",
+    "migration_and_version": "Identical to parent; no new migration",
+    "checks": {
+      "browser": 42,
+      "focused_boundaries": 28,
+      "focused_council_codec_retired_fishing": 18,
+      "full_rule_run": {
+        "passed": 188,
+        "total": 189,
+        "correction": "Inherited Irrigation-at-nine assertion updated to Irrigation eight / Council nine; focused retry passed"
+      },
+      "build": "passed",
+      "package": "passed",
+      "syntax": "passed",
+      "static": "passed",
+      "sensitivity": "passed"
+    },
+    "changed_files": [
+      "README.md",
+      "docs/balance-testing.md",
+      "docs/civilization.md",
+      "docs/council-of-elders.evidence.json",
+      "docs/council-of-elders.verification.md",
+      "docs/developer-guide.md",
+      "index.html",
+      "js/civilization.js",
+      "js/components.js",
+      "scripts/balance/policy.cjs",
+      "scripts/balance/sections.cjs",
+      "tests/browser/council.spec.cjs",
+      "tests/browser/fire.spec.cjs",
+      "tests/rules/balance-simulation.test.cjs",
+      "tests/rules/civ-saves.test.cjs",
+      "tests/rules/council-of-elders.test.cjs",
+      "tests/rules/current-coordination.test.cjs",
+      "tests/rules/materials.test.cjs",
+      "tests/rules/remove-fishing.test.cjs"
+    ],
+    "normalized_git_source_hashes": {
+      "README.md": "eb2e336e4b764c1b57737964778019d89419fe13a21ec780bf1b88f3f2e81453",
+      "docs/balance-testing.md": "45f3946ec8a336eef787fdc477c0e16f8c6bf7ed094d177a982fdc5bd8b87370",
+      "docs/civilization.md": "02f9339622fcbf64336e37a58dedbcb47370579e794488ef7f385a0c867c3fce",
+      "docs/council-of-elders.verification.md": "dae7ca729fcfbcfb9a49d3ae47ff9bcbcaf2df0d32afc6e9924ed09c2b65e56b",
+      "docs/developer-guide.md": "36aba8ee4f54c994e4266ef0346ff47698e5c5b4d9682206369673bbd55dbf58",
+      "index.html": "70a14df2c336c17c345fba3df1498e3d6ffb8dbc1ed6ded4a3f6e051344fae31",
+      "js/civilization.js": "b5dfa4e853d9391f4b80d3331d0443b40074c1945485d2d85b1885529bb11db7",
+      "js/components.js": "b3904584fe7705b7ad804b4778a465cf92ae4448c59e6672df885bae98d80b17",
+      "scripts/balance/policy.cjs": "2084af2a2b1004d3831366cee09259f9b826ad9e8cce1d7b703004224a5bc388",
+      "scripts/balance/sections.cjs": "87d7467e9a33cee0ef322abf7ac002297c795a06d7b757a0583800a765b66994",
+      "tests/browser/council.spec.cjs": "a939e1d1047214e828a9501395aad6d63522a24fda94216adfddefe4a504208d",
+      "tests/browser/fire.spec.cjs": "f98e18f63ce3384a9931c7753ea35fc33f15b6eb7892bca9d096dadc0cce8eed",
+      "tests/rules/balance-simulation.test.cjs": "f6c6c33b7c7449f5db5b7a93adf0d9a53e82a3414ab93b53e067ad7eb8544648",
+      "tests/rules/civ-saves.test.cjs": "b93bf230134480a1201f462661e59c2ffc1fca5e76539df05b35331f4c76c26e",
+      "tests/rules/council-of-elders.test.cjs": "f7977e1fed84119eea978895cb8d894936fc81fbcee9dcc422c15902f09b2d4b",
+      "tests/rules/current-coordination.test.cjs": "81ea617c3cdc7f2554c3532bd7fb018803a4fc50cb80b1dc5e96bf9eaa8042ba",
+      "tests/rules/materials.test.cjs": "9eeb756799d21bb896eab46de68319bf1947171d1b9bfc2feb6b39c0d5618c67",
+      "tests/rules/remove-fishing.test.cjs": "00e354877f6ec527d9da1c8c2fb18286d2357bf186ffd018f8b4fa0e881ad22c"
+    },
+    "balance": {
+      "sourceRevision": "60b95ec5bca10cf290f3d3ac7c07c69ec80b0e74",
+      "engineSources": {
+        "js/technical/break_eternity.js": "668d5024e41c64a9557cf7895e948ad14f5638297277a0714599ceee773a3e49",
+        "js/technical/layerSupport.js": "698faf660627e427a64326054c888e8ee3bc3f048ffc3e4fbae14cec0e734477",
+        "js/tree.js": "c0b1df0c0ce7143db9ec76c523e16ee6c58af2ed0fce24437da2737fb939d6ae",
+        "js/sc.js": "0559e2c61e0aa8a2eda2b2b8b37accd61ad625d2526a9ad1e5acb1290bc8bfa5",
+        "js/help.js": "9133bfb065e426d214c1eeb78a6ec44fc2525f729aecca85a04ea8896b225c52",
+        "js/civilization.js": "13d56c76bf3304f474fc35b581cdd9ccf14bf927eecce42a09692405b58f7f68",
+        "js/layers/resources.js": "1e757a41b16cf4b776a991373167f3ccd7e2424e26be5ae495504765c4fb78c3",
+        "js/layers/manifest.js": "f4c9e6a25028f9e5ada12b3921817b20554745074f3aa65337c2941bc9ff58df",
+        "js/mod.js": "0d49aff0ba0c9bac422f5ff04501955884da4dc723ea109a1fde5c822953cfda",
+        "js/technical/temp.js": "01e91e32b487aa00f29ba255fee2afcaf7a3d38db5aac034955da2d4a3c1ed23",
+        "js/game.js": "77c2b6c612a690f54cbb2858bb77826eacf1a2bcb55e3d1bc0c390b29b3d1087",
+        "js/utils.js": "a77fcda8989fb4cad57cd97e1a7243a0c579ef91ac56006de6a51ed820847944",
+        "js/save-codec.js": "00493a4719c674c86af2ca31aa4b28156aef983d2548700c5596d16879e9ea7c",
+        "js/save-storage.js": "208e9273a69d465409dbdd3c7bda79182da978f6f45bc2f917ad322dbbe0e0ca",
+        "js/saves.js": "c65a3df88631a74906f4edd8de74398b7a6493832ef4a6146972a27a9c09bb29",
+        "js/components.js": "8800a5ffd7a25659dfb9f692a5b640dd2fc0a5a54e48996908610a1ad74a1b3e",
+        "js/technical/canvas.js": "d7d40693968d5770958ece8ab8287925fed252d361f99b7c1103444023ae3b4f",
+        "js/game-runtime.js": "aae182a1d8e1214dea5b93f1572fd59d772d3bc2287a80c983bff11169a0f3e5",
+        "js/game-session.js": "c1f85137c6bf3b0154e8d12648786815428bd9c651b01772a8f491ea73efdc6c",
+        "js/contracts.js": "5fb774ae31d1ca392f85c67d8da0e0d5fce00877ff9ae102f116ddac680b56eb",
+        "js/browser-entry.js": "0347b1bf64d62231d2b87ba8009955f819eb69e723f6b87c4678fa5e9931ef79"
+      },
+      "toolSources": {
+        "engine.cjs": "1277165d68a01c0b4f8b7ed8606742cf954432d54a8b249ab3cb6f28f4072049",
+        "policy.cjs": "6ab7abc6edee54bf49ea1839f8f227044753a934804d70bdfbffc539fb2f4432",
+        "report.cjs": "d96bec69c916e484f15a852604d1d375842e09451cbe0e39c6ca586fb8c5f183",
+        "rough.cjs": "f5f118a43f2b2562ebd237423cc92118c61bba6c8b52b561cc62747ed624ef48",
+        "run.cjs": "459f370603ef9d1f569600157aba63b94b88c10e8444eecd2ade482b9684f529",
+        "sections.cjs": "0347b50555c61fa0825358d9878961b323ef491986082b0c19c3c73416278e05",
+        "simulate.cjs": "d3d465c2c9cee3950aa581cf7a0105150a24d9d12084ee975d24ed497a0dd908"
+      },
+      "runs": [
+        {
+          "strategy": "active-balanced",
+          "status": "endgame",
+          "seconds": 7115,
+          "actions": {
+            "dispatch": 486,
+            "prestige": 37,
+            "construction": 171,
+            "automation": 319,
+            "upgrade": 13,
+            "expedition-length": 85,
+            "staffing": 1300,
+            "council-scale": 2,
+            "fire-tending": 72
+          },
+          "council": [
+            {
+              "id": "council",
+              "name": "Council of Elders unlocked",
+              "status": "reached",
+              "entrySeconds": 865,
+              "entryWindowSeconds": [
+                865,
+                865
+              ],
+              "sectionSeconds": 120,
+              "censored": false
+            },
+            {
+              "id": "council-staffed",
+              "name": "Council scale raised with actual workers",
+              "status": "reached",
+              "entrySeconds": 985,
+              "entryWindowSeconds": [
+                985,
+                985
+              ],
+              "sectionSeconds": 6130,
+              "censored": false
+            }
+          ]
+        },
+        {
+          "strategy": "regular",
+          "status": "endgame",
+          "seconds": 7915,
+          "actions": {
+            "dispatch": 371,
+            "prestige": 37,
+            "construction": 171,
+            "automation": 287,
+            "upgrade": 13,
+            "expedition-length": 25,
+            "staffing": 362,
+            "council-scale": 4,
+            "fire-tending": 47
+          },
+          "council": [
+            {
+              "id": "council",
+              "name": "Council of Elders unlocked",
+              "status": "reached",
+              "entrySeconds": 940,
+              "entryWindowSeconds": [
+                940,
+                940
+              ],
+              "sectionSeconds": 120,
+              "censored": false
+            },
+            {
+              "id": "council-staffed",
+              "name": "Council scale raised with actual workers",
+              "status": "reached",
+              "entrySeconds": 1060,
+              "entryWindowSeconds": [
+                1060,
+                1060
+              ],
+              "sectionSeconds": 6855,
+              "censored": false
+            }
+          ]
+        }
+      ],
+      "calibration": [
+        {
+          "strategy": "active-balanced",
+          "horizonSeconds": 14400,
+          "roughStatus": "endgame",
+          "fixedStatus": "endgame",
+          "roughWallSeconds": 4.253520000000001,
+          "fixedWallSeconds": 4.535494400000001,
+          "speedup": null,
+          "rows": [
+            {
+              "id": "supported-eight",
+              "roughSeconds": 40,
+              "fixedSeconds": 40,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-1",
+              "roughSeconds": 40,
+              "fixedSeconds": 40,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-2",
+              "roughSeconds": 210,
+              "fixedSeconds": 210,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-3",
+              "roughSeconds": 345,
+              "fixedSeconds": 345,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-4",
+              "roughSeconds": 1505,
+              "fixedSeconds": 1505,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-5",
+              "roughSeconds": 4495,
+              "fixedSeconds": 4495,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-6",
+              "roughSeconds": 5010,
+              "fixedSeconds": 5010,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-7",
+              "roughSeconds": 6075,
+              "fixedSeconds": 6075,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-8",
+              "roughSeconds": 6255,
+              "fixedSeconds": 6255,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-9",
+              "roughSeconds": 6755,
+              "fixedSeconds": 6755,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-10",
+              "roughSeconds": 7060,
+              "fixedSeconds": 7060,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "overseer",
+              "roughSeconds": 345,
+              "fixedSeconds": 345,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "water-flow",
+              "roughSeconds": 4545,
+              "fixedSeconds": 4545,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "farming",
+              "roughSeconds": 5100,
+              "fixedSeconds": 5100,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "craft",
+              "roughSeconds": 125,
+              "fixedSeconds": 125,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization",
+              "roughSeconds": 40,
+              "fixedSeconds": 40,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "material-crafting",
+              "roughSeconds": 1330,
+              "fixedSeconds": 1330,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "material-clay",
+              "roughSeconds": 2200,
+              "fixedSeconds": 2200,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "material-copper",
+              "roughSeconds": 3120,
+              "fixedSeconds": 3120,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "council",
+              "roughSeconds": 865,
+              "fixedSeconds": 865,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "council-staffed",
+              "roughSeconds": 985,
+              "fixedSeconds": 985,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "endgame",
+              "roughSeconds": 7115,
+              "fixedSeconds": 7115,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            }
+          ]
+        },
+        {
+          "strategy": "regular",
+          "horizonSeconds": 14400,
+          "roughStatus": "endgame",
+          "fixedStatus": "endgame",
+          "roughWallSeconds": 1.6327368999999998,
+          "fixedWallSeconds": 1.184319199999998,
+          "speedup": null,
+          "rows": [
+            {
+              "id": "supported-eight",
+              "roughSeconds": 40,
+              "fixedSeconds": 40,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-1",
+              "roughSeconds": 40,
+              "fixedSeconds": 40,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-2",
+              "roughSeconds": 240,
+              "fixedSeconds": 240,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-3",
+              "roughSeconds": 380,
+              "fixedSeconds": 380,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-4",
+              "roughSeconds": 1600,
+              "fixedSeconds": 1600,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-5",
+              "roughSeconds": 4720,
+              "fixedSeconds": 4720,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-6",
+              "roughSeconds": 5260,
+              "fixedSeconds": 5260,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-7",
+              "roughSeconds": 6360,
+              "fixedSeconds": 6360,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-8",
+              "roughSeconds": 6600,
+              "fixedSeconds": 6600,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-9",
+              "roughSeconds": 7280,
+              "fixedSeconds": 7280,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization-10",
+              "roughSeconds": 7680,
+              "fixedSeconds": 7680,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "overseer",
+              "roughSeconds": 380,
+              "fixedSeconds": 380,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "water-flow",
+              "roughSeconds": 4740,
+              "fixedSeconds": 4740,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "farming",
+              "roughSeconds": 5360,
+              "fixedSeconds": 5360,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "craft",
+              "roughSeconds": 140,
+              "fixedSeconds": 140,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "organization",
+              "roughSeconds": 40,
+              "fixedSeconds": 40,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "material-crafting",
+              "roughSeconds": 1440,
+              "fixedSeconds": 1440,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "material-clay",
+              "roughSeconds": 2340,
+              "fixedSeconds": 2340,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "material-copper",
+              "roughSeconds": 3300,
+              "fixedSeconds": 3300,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "council",
+              "roughSeconds": 940,
+              "fixedSeconds": 940,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "council-staffed",
+              "roughSeconds": 1060,
+              "fixedSeconds": 1060,
+              "relativeDifference": 0,
+              "coverageMismatch": false
+            },
+            {
+              "id": "endgame",
+              "roughSeconds": 7915,
+              "fixedSeconds": 7905,
+              "relativeDifference": 0.001265022137887413,
+              "coverageMismatch": false
+            }
+          ]
+        }
+      ]
+    }
   }
 }
