@@ -19,7 +19,7 @@ test('MS4 reveals a red Fire bar, exact upgrades and separate keyboard tending/C
  await tenders.locator('input[value="3"]').press('Space');
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fireTenders)).toBe(3);
  await page.evaluate(()=>gameUI.session.advance(40));
- await expect(page.getByTestId('worker-ledger')).toContainText('3 Fire tenders');
+ await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'3 Fire tenders'})).toBeVisible();await page.keyboard.press('Escape');
  const cooking=page.locator('#cooks');await cooking.locator('input[value="5"]').press('Space');await expect(cooking.getByRole('checkbox',{checked:true})).toHaveCount(5);
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.civ.improvements.extendedExpeditions=true;});
  await page.getByRole('button',{name:/^Food,/}).click();await page.getByLabel('Gather expedition length').selectOption('5');
@@ -74,7 +74,7 @@ test('empty Fire leaves Food running, rejected staffing restores the indicators 
  await page.getByRole('button',{name:/^Energy,/}).click();
  const cooks=page.locator('#cooks');await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(0);
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
- await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(0);await expect(page.getByTestId('worker-ledger')).toContainText('0 Cooks');
+ await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(0);await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'0 Cooks'})).toBeVisible();await page.keyboard.press('Escape');
  expect(errors).toEqual([]);
 });
 
@@ -85,7 +85,7 @@ test('Cooks reject unavailable staffing visibly and release before survival crew
  })).toBe(true);
  const cooks=page.locator('#cooks');await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(4);await cooks.locator('input[value="5"]').press('Space');await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(4);
  await expect(page.locator('.event-log')).toContainText('Cooks need available workers');
- await expect(page.getByTestId('worker-ledger')).toContainText('4 Cooks');
+ await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'4 Cooks'})).toBeVisible();await page.keyboard.press('Escape');
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.food.points=new Decimal(0);p.water.points=new Decimal(0);gameUI.session.advance(10);});
  await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(3);await expect(page.locator('#fire-tenders').getByRole('checkbox',{checked:true})).toHaveCount(1);
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.hunt.workers)).toBe(3);expect(errors).toEqual([]);

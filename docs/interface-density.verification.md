@@ -132,3 +132,61 @@ Craft action at 40 px. Learned/owned material prices are omitted; repeatable
 construction still shows its current work, builder and currency costs.
 After those final visual corrections, all ten affected Fire/material/density
 journeys passed again, including the new Craft-button height assertion.
+
+
+## PR #21 stack and forward enforcement (2026-11-28)
+
+The owner requested rebasing #20 onto #21 and extending these rules to its new
+content. Parent: `codex/settlement-council` at
+`724d4c45584a4406d80dd557d953f343c87f0566`, itself stacked on Energy #19.
+Preserved the original #20 head `374a7f4` at local backup ref
+`backup/compact-before-pr21-20261128`; rebased the three UI commits onto the parent.
+Neither parent branch, game rules, migrations nor the 0.94 save schema is changed.
+The only `civilization.js` changes against the parent are display metadata.
+
+Energy owns Fire/Cooks; Craft owns material knowledge; repeatable equipment stays
+beside Food/Water/Shelter/Cooking work. Council lives in the existing tree sidebar
+so it remains available across resource tabs without expanding the page header.
+Its selected scale, staffing state and assignment limit help replace two prose
+paragraphs. Cooks/Fire use the parent's shared range control. Prices, levels,
+effects, prerequisites, work, crew and actual reset losses remain at commitment.
+Staffing errors reserve space below controls; full corrective detail is attached
+hover/focus help. Paused-order feedback reuses the existing activity slot.
+
+Added rows: Council's actual scale control and current staffing value are new
+decisions/state, placed in the existing sidebar. Denial slots reserve 28 px below
+the three affected controls to prevent displacement. No standalone mechanic
+explanations remain. Essential construction and prestige consequences remain.
+`docs/developer-guide.md#interface-density` applies this to every future content
+PR and blocks a clean review for avoidable rows, failed budgets, moved controls,
+or missing rendered proof. The normal browser/CI glob includes the density suite;
+the new Energy/Council regression checks actual control bounds before/during/after
+denial and recovery at 1280/390/320, alongside the existing header/action budgets.
+Shared process enforcement remains proposed in unmerged Orcha #440; no claim that
+it is already published to main or automatically enforces unrelated repositories.
+
+Refreshed Orcha main is `cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78`.
+`standards_resolver.selected_documents` verified current fix/review selections
+against its catalog using canonical Git bytes. Governing hashes:
+
+| Source/path | SHA-256 |
+| --- | --- |
+| Orcha `docs/pr-development-coordination.md` | `939b59a53584e981798733a2292b3318f00d15ee01f230cb63a87f2eaf22bf0e` |
+| Orcha `docs/agent-workflows/intent-routing.md` | `3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed` |
+| Orcha `docs/agent-workflows/fix.md` | `5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6` |
+| Orcha `docs/standards/no-legacy-modes.md` | `913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156` |
+| Orcha `docs/standards/readable-code.md` | `fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e` |
+| Orcha `docs/agent-workflows/review.md` | `d0a6df1eb01857876d799cc1997dc3c021ec59e0b377fa207ae4187067d9c05b` |
+| Parent #21 `AGENTS.md` | `aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6` |
+| Parent #21 `README.md` | `eb2e336e4b764c1b57737964778019d89419fe13a21ec780bf1b88f3f2e81453` |
+| Parent #21 `.orcha/repository.json` | `d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585` |
+| Parent #21 `docs/developer-guide.md` | `36aba8ee4f54c994e4266ef0346ff47698e5c5b4d9682206369673bbd55dbf58` |
+| Parent #21 `docs/!general-info.md` | `cb43c339d4d4846066e850fabd4e223d3342f64aeb2ad00c5795a001004f80bd` |
+| Parent #21 `docs/civilization.md` | `02f9339622fcbf64336e37a58dedbcb47370579e794488ef7f385a0c867c3fce` |
+| Parent #21 `index.html` | `70a14df2c336c17c345fba3df1498e3d6ffb8dbc1ed6ded4a3f6e051344fae31` |
+
+Verification in progress: 32 focused Energy/Cooks/Council/equipment/save rules
+passed. The first updated-content Chromium run passed 18/19; its new bounds check
+exposed the 32/36 px native-range/checkbox difference, corrected by a common 36 px
+minimum. Final candidate checks are recorded below after completion. Historical
+validation above applies only to the source revisions explicitly named there.

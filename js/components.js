@@ -42,7 +42,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let app;
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({settings: false, about: false});
+    const ui = effects.observe({settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: ""});
     function bind() {
         binding.player = saveState.player;
         binding.allSaves = saveState.allSaves;
@@ -57,6 +57,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         saveFeedback() { return saveCommands.saveStatus; },
         eventSummary() {
             if (binding.player.offTime && binding.player.offTime.remain >= 1) return 'Offline progress: ' + Math.ceil(binding.player.offTime.remain) + 's';
+            if ((this.selected.id === 'food' && this.civ.foodOrdersPaused) || (this.selected.id === 'shelter' && this.civ.hutOrdersPaused)) return 'Orders paused: waiting for supervisors · repeats kept';
             const message = binding.player.civ.message;
             return message.startsWith('Send a Food expedition') ? '' : message.split('. ')[0];
         },
@@ -89,18 +90,21 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         setRepeat(id, value) { return actionable(() => modRules.civilization.setRepeat(id, value)); },
         setFireTenders(value) {
             const changed = actionable(() => modRules.civilization.setFireTenders(value));
-            if (!changed) saveState.player.civ.message = "Fire tending needs available workers. Release a crew or choose fewer tenders.";
+            ui.fireFeedback = changed ? "" : "Fire tending needs available workers. Release a crew or choose fewer tenders.";
+            if (!changed) saveState.player.civ.message = ui.fireFeedback;
             return changed;
         },
         setCouncilScale(scale) {
             const problem = modRules.civilization.councilScaleProblem(scale);
             const changed = actionable(() => modRules.civilization.setCouncilScale(scale));
+            ui.councilFeedback = changed ? "" : problem;
             if (!changed && problem) saveState.player.civ.message = problem;
             return changed;
         },
         setCooks(value) {
             const changed = actionable(() => modRules.civilization.setCooks(value));
-            if (!changed) saveState.player.civ.message = "Cooks need available workers. Release a crew or choose fewer cooks.";
+            ui.cooksFeedback = changed ? "" : "Cooks need available workers. Release a crew or choose fewer cooks.";
+            if (!changed) saveState.player.civ.message = ui.cooksFeedback;
             return changed;
         },
         setHutRepeat(value) { return actionable(() => modRules.civilization.setHutRepeat(value)); },

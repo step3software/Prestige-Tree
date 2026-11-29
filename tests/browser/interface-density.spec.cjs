@@ -102,16 +102,16 @@ test('worker warning uses space below the button without displacing permanent co
 
 test('repeat help is attached, dismissible and does not change the finite-queue command',async({page})=>{
     const errors=await open(page,true);await node(page,'Shelter').click();
-    const slider=page.getByRole('slider',{name:'Hut repeats remaining:'});
+    const slider=page.locator('#repeat-huts input[value="5"]');
     const before=await page.locator('.game-layout').evaluate(e=>e.getBoundingClientRect().top);
     await slider.focus();
     await expect(page.getByRole('tooltip').filter({hasText:'0 stops new huts'})).toBeVisible();
     expect(await page.locator('.game-layout').evaluate(e=>e.getBoundingClientRect().top)).toBe(before);
     await page.keyboard.press('Escape');await expect(page.getByRole('tooltip')).toBeHidden();
-    await page.keyboard.press('End');await expect(slider).toHaveValue('5');
+    await page.keyboard.press('Space');await expect(page.locator('#repeat-huts').getByRole('checkbox',{checked:true})).toHaveCount(5);
     await page.evaluate(()=>gameUI.session.advance(1));
-    await expect(slider).toHaveValue('4');
-    await page.keyboard.press('Home');await expect(slider).toHaveValue('0');
+    await expect(page.locator('#repeat-huts').getByRole('checkbox',{checked:true})).toHaveCount(4);
+    await page.locator('#repeat-huts input[value="1"]').press('Space');await page.locator('#repeat-huts input[value="1"]').press('Space');await expect(page.locator('#repeat-huts').getByRole('checkbox',{checked:true})).toHaveCount(0);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.project)).toBe('shelter-home');
     expect(errors).toEqual([]);
 });
@@ -128,9 +128,63 @@ test('touch help and narrow reflow preserve controls without accidental orders',
         for(const width of [390,320]){
             await page.setViewportSize({width,height:844});
             expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-            await expect(page.getByRole('slider',{name:'Hut repeats remaining:'})).toBeVisible();
+            await expect(page.locator('#repeat-huts').getByRole('checkbox').first()).toBeVisible();
             await expect(page.getByRole('button',{name:/^Build a new hut/})).toBeVisible();
         }
         expect(errors).toEqual([]);
     }finally{await context.close();}
+});
+
+test('Energy and Council reuse compact rows and rejected staffing never moves controls',async({page})=>{
+    const errors=await open(page,true);
+    await page.evaluate(()=>{
+        const p=gameUI.session.saveState.player;
+        p.organization.total=new Decimal(9);p.organization.best=new Decimal(8);
+        p.organization.points=new Decimal(3);p.points=new Decimal(50);
+    });
+    await node(page,'Energy').click();
+    await expect(page.getByTestId('council-panel').locator('p')).toHaveCount(0);
+    await expect(page.getByTestId('fire-panel').locator('.small-note')).toHaveCount(1);
+    const bounds=async()=>{
+        await page.evaluate(()=>scrollTo(0,0));
+        return page.evaluate(()=>['.population-banner','#resource-title','#worker-scale','#fire-tenders','#cooks'].map(selector=>{
+            const {x,y,width,height}=document.querySelector(selector).getBoundingClientRect();
+            return {x,y,width,height};
+        }));
+    };
+    for(const width of [1280,390,320]){
+        await page.setViewportSize({width,height:844});
+        await page.evaluate(()=>{
+            const p=gameUI.session.saveState.player;
+            p.points=new Decimal(50);p.civ.councilScale=2;
+            p.civ.overseers.food=6;p.civ.actions.gather.repeat=30;
+        });
+        const before=await bounds();
+        await page.locator('#worker-scale input[value="1"]').press('Space');
+        await expect(page.getByLabel('Council feedback',{exact:true})).toContainText('Reduce assignments first');
+        expect(await bounds()).toEqual(before);
+        await page.getByLabel('Council feedback',{exact:true}).focus();
+        await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 5'})).toBeVisible();
+        expect(await bounds()).toEqual(before);
+        await page.keyboard.press('Escape');
+        await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.civ.actions.gather.repeat=0;p.civ.overseers.food=1;});
+        await page.locator('#worker-scale input[value="1"]').press('Space');
+        await expect(page.getByLabel('Council feedback',{exact:true})).toBeEmpty();
+        expect(await bounds()).toEqual(before);
+        for(const [id,key] of [['fire-tenders','fireTenders'],['cooks','cooks']]){
+            await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(2);p.civ.fireTenders=0;p.civ.cooks=0;});
+            const initial=await bounds();
+            await page.locator('#'+id+' input[value="5"]').press('Space');
+            await expect(page.locator('#'+id).locator('input:checked')).toHaveCount(0);
+            const feedback=page.locator('#'+id).locator('..').locator('..').locator('.control-feedback').filter({hasText:'Needs free workers'});
+            await expect(feedback).toBeVisible();
+            expect(await bounds()).toEqual(initial);
+            await page.evaluate(()=>gameUI.session.saveState.player.points=new Decimal(50));
+            await page.locator('#'+id+' input[value="1"]').press('Space');
+            expect(await page.evaluate(key=>gameUI.session.saveState.player.civ[key],key)).toBe(1);
+            expect(await bounds()).toEqual(initial);
+        }
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
+    expect(errors).toEqual([]);
 });

@@ -27,7 +27,7 @@ test('Council of Elders shares Energy controls, keeps independent staffing and r
  await keyboardStep(page,'worker-scale',2);await expect(checked).toHaveCount(2);
  await resource(page,'Energy').click();await expect(slider(page,'fire-tenders')).toHaveAttribute('max','10');
  await keyboardStep(page,'worker-scale',5);await expect(checked).toHaveCount(5);
- await expect(page.getByTestId('council-staffing')).toContainText('5 Council workers reserved');
+ await expect(page.getByTestId('council-staffing')).toContainText('5 reserved');
  await resource(page,'Food').click();const food=slider(page,'overseer-workers-food');await end(page,food);await expect(food).toHaveValue('25');
  const gather=slider(page,'repeat-gather');await end(page,gather);await expect(gather).toHaveValue('125');
  await resource(page,'Shelter').click();const huts=slider(page,'overseer-workers-shelter');await expect(huts).toHaveValue('1');await end(page,huts);
@@ -35,7 +35,7 @@ test('Council of Elders shares Energy controls, keeps independent staffing and r
  await resource(page,'Energy').click();const fire=slider(page,'fire-tenders');await end(page,fire);await expect(fire).toHaveValue('25');
  await expect(page.getByTestId('worker-ledger')).toContainText('20 workers available');
  await expect(page.locator('#cooks').getByRole('checkbox')).toHaveCount(5);await keyboardStep(page,'cooks',2);
- await expect(page.getByTestId('worker-ledger')).toContainText('18 workers available');await expect(page.getByTestId('worker-ledger')).toContainText('2 Cooks');
+ await expect(page.getByTestId('worker-ledger')).toContainText('18 workers available');await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'2 Cooks'})).toBeVisible();await page.keyboard.press('Escape');
  await resource(page,'Food').click();await expect(page.getByLabel('Gather expedition length').locator('option')).toHaveCount(5);
  await keyboardStep(page,'worker-scale',1);await expect(checked).toHaveCount(5);
  await expect(page.locator('.event-log')).toContainText('Food overseers to 5');await expect(page.locator('.event-log')).toContainText('Hut repeats to 25');
