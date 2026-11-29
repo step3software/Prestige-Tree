@@ -27,10 +27,10 @@ test('twenty-five repeats exhaust once each with five overseers, including a mid
  assert.equal(e.supply().overseerWorkers,0);assert.equal(engine.exportPlayer(),loaded.engine.exportPlayer());
 });
 
-test('fresh play retains eight-person hut bootstrap and moves hunting to Craft spending',t=>{
+test('fresh play retains eight-person hut bootstrap and unlocks hunting at Organization two without Craft',t=>{
  const {engine,p,e,D}=game(t);assert.deepEqual(e.projects('shelter'),[]);assert.equal(e.dispatch('hunt'),false);
  engine.advance(36);assert.equal(e.prestige('organization'),true);assert.equal(e.startProject('shelter-home'),true);e.cancelProject();
- p.organization.total=new D(2);p.organization.points=new D(2);assert.equal(e.dispatch('hunt'),false);p.craft.points=new D(11);assert.equal(e.buyUpgrade('crafting'),true);assert.equal(e.buyUpgrade('hunting'),true);engine.advance(12);assert.equal(e.dispatch('hunt'),true);e.recall('hunt');
+ p.organization.total=new D(2);p.organization.points=new D(2);assert.equal(p.craft.points.toNumber(),0);assert.equal(e.dispatch('hunt'),true);assert.equal(p.civ.actions.hunt.workers,3);e.recall('hunt');p.craft.points=new D(10);assert.equal(e.buyUpgrade('crafting'),true);assert.equal(e.buyUpgrade('hunting'),true);engine.advance(12);assert.equal(e.dispatch('hunt'),true);assert.equal(p.civ.actions.hunt.workers,3);e.recall('hunt');
  p.organization.total=new D(3);p.organization.points=new D(3);assert.equal(e.setRepeat('gather',5),true);assert.equal(e.setHutRepeat(5),true);engine.exportPlayer();
 });
 
@@ -38,8 +38,8 @@ test('material equipment and retained Organization upgrades charge their actual 
  const {engine,p,e,D}=game(t);stage(p,D);p.craft.points=new D(100);e.buyUpgrade('crafting');e.buyUpgrade('clay');e.buyUpgrade('copper');
  const buy=(id,currency,cost)=>{const before=p[currency].points.toNumber(),total=p.organization.total.toNumber();assert.equal(e.buyUpgrade(id),true);assert.equal(p[currency].points.toNumber(),before-cost);assert.equal(p.organization.total.toNumber(),total);assert.equal(e.buyUpgrade(id),false);if(Object.hasOwn(p.civ.equipment,id))engine.advance(12);};
  buy('copperAxes','craft',0);buy('digging','craft',0);buy('hunting','craft',0);buy('butchery','craft',0);
- assert.equal(e.actionDefinition('gather').reward,7.5);assert.equal(e.actionDefinition('hunt').reward,36);assert.equal(e.actionDefinition('hunt').workers,2);
- for(const [id,cost] of [['preparedMaterials',1],['extendedExpeditions',2],['workRosters',3]])buy(id,'organization',cost);
+ assert.equal(e.actionDefinition('gather').reward,7.5);assert.equal(e.actionDefinition('hunt').reward,54);assert.equal(e.actionDefinition('hunt').workers,3);
+ for(const id of ['preparedMaterials','extendedExpeditions','workRosters'])buy(id,'organization',0);
 });
 
 test('extended expeditions snapshot 1-5x time and yield, unchanged crews and one repeat',t=>{
