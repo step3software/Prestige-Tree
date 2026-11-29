@@ -1,0 +1,94 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
+const previous=require('../fixtures/food-storage-parent-v094.json');
+
+function game(t,encoded,mode='prod') {
+    const engine=createBalanceEngine(encoded,{migrationMode:mode});t.after(engine.dispose);
+    const p=engine.player;
+    return {engine,p,e:engine.session.modRules.civilization,D:p.points.constructor};
+}
+function finish(g,id) {
+    assert.equal(g.e.startProject(id),true,id);
+    for(let tick=0;g.p.civ.project && tick<1000;tick++)g.engine.advance(1);
+    assert.equal(g.p.civ.project,'',id+' completes');
+}
+function funded(t) {
+    const g=game(t),{p,e,D}=g;
+    p.organization.points=new D(4);p.organization.best=new D(4);p.craft.points=new D(100);
+    p.food.points=new D(50);p.water.points=new D(50);p.civ.fire=10;
+    assert.equal(e.buyUpgrade('crafting'),true);
+    return g;
+}
+
+test('Food containers add completed capacity through three woven and three earthenware copies',t=>{
+    const g=funded(t),{p,e,engine}=g;
+    const originalWater=e.actionDefinition('water').reward;
+    const craft=p.craft.points.toNumber();
+    for(let copy=1;copy<=3;copy++) {
+        assert.equal(e.supply().storage.food,50+10*(copy-1));
+        assert.equal(e.startProject('foodBaskets'),true);
+        assert.equal(e.supply().storage.food,50+10*(copy-1),'work in progress adds no capacity');
+        for(let tick=0;p.civ.project&&tick<1000;tick++)engine.advance(1);
+        assert.equal(e.supply().storage.food,50+10*copy);
+    }
+    assert.equal(p.craft.points.toNumber(),craft,'woven tier costs work only');
+    assert.equal(e.startProject('foodBaskets'),false);
+    const locked=e.projects('food').find(project=>project.id==='foodJars');
+    assert.equal(locked.available,false);assert.equal(locked.requirement,'Learn Clay in Craft.');
+    assert.equal(e.buyUpgrade('clay'),true);assert.equal(e.supply().storage.food,80);
+    const clayCraft=p.craft.points.toNumber();
+    for(let copy=1;copy<=3;copy++) {
+        const project=e.projects('food').find(item=>item.id==='foodJars');
+        assert.equal(project.craftCost,1);assert.equal(project.fireCost,0.5*1.5**(copy-1));
+        finish(g,'foodJars');assert.equal(e.supply().storage.food,80+20*copy);
+    }
+    assert.equal(p.craft.points.toNumber(),clayCraft-3);
+    assert.equal(e.startProject('foodJars'),false);assert.equal(e.supply().storage.water,50);
+    assert.equal(e.actionDefinition('water').reward,originalWater);
+    const restored=game(t,engine.exportPlayer());assert.equal(restored.e.supply().storage.food,140);
+    assert.equal(restored.p.civ.equipment.foodBaskets,3);assert.equal(restored.p.civ.equipment.foodJars,3);
+});
+
+test('Food jars guard predecessor, Fire access and payment; canceled work does not add storage',t=>{
+    const g=funded(t),{p,e,D,engine}=g;e.buyUpgrade('clay');
+    assert.equal(e.startProject('foodJars'),false);
+    assert.equal(e.equipmentProjects(true).find(item=>item.id==='foodBaskets').tierCounts.includes('Earthenware'),false);
+    p.civ.equipment.foodBaskets=3;p.organization.points=new D(3);p.organization.best=new D(3);
+    const locked=e.projects('food').find(item=>item.id==='foodJars');
+    assert.equal(locked.requirement,'Reach Organization milestone 4 to unlock Fire.');
+    assert.equal(e.startProject('foodJars'),false);
+    p.organization.best=new D(4);p.civ.fire=0;
+    const before=engine.exportPlayer();assert.equal(e.startProject('foodJars'),false);assert.equal(engine.exportPlayer(),before);
+    p.civ.fire=1;const craft=p.craft.points.toNumber();
+    assert.equal(e.startProject('foodJars'),true);assert.equal(p.civ.fire,0.5);assert.equal(p.craft.points.toNumber(),craft-1);
+    assert.equal(e.startProject('foodJars'),false);e.cancelProject();
+    assert.equal(e.supply().storage.food,80);assert.equal(p.civ.equipment.foodJars,0);
+    assert.equal(p.civ.fire,0.5);assert.equal(p.craft.points.toNumber(),craft-1);
+});
+
+test('the actual old 0.94 save gains zero Food counters without changing paid work, stocks or trips',t=>{
+    const old=JSON.parse(atob(previous.encoded));
+    assert.equal(Object.hasOwn(old.civ.equipment,'foodBaskets'),false);
+    for(const mode of ['dev','prod']) {
+        const {engine,p}=game(t,previous.encoded,mode);
+        assert.equal(p.civ.equipment.foodBaskets,0);assert.equal(p.civ.equipment.foodJars,0);
+        for(const id of ['food','water','craft','organization'])assert.equal(p[id].points.toString(),String(old[id].points),mode+' '+id);
+        for(const key of ['project','projectWork','projectTier','projectRequiredWork'])assert.equal(p.civ[key],old.civ[key],mode+' '+key);
+        assert.deepEqual(p.civ.actions.hunt,old.civ.actions.hunt);
+        const encoded=engine.exportPlayer(),restored=game(t,encoded,mode);
+        assert.equal(restored.engine.exportPlayer(),encoded);
+    }
+});
+
+test('malformed new counters reject atomically and hearth storage remains additive',t=>{
+    const {engine,p,e,D}=funded(t),before=engine.exportPlayer();
+    for(const id of ['foodBaskets','foodJars'])for(const value of [-1,0.5,'invalid',null]) {
+        const raw=JSON.parse(atob(before));raw.civ.equipment[id]=value;
+        assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(raw))).ok,false,id+' '+value);
+        assert.equal(engine.exportPlayer(),before);
+    }
+    p.civ.equipment.foodBaskets=3;p.civ.equipment.foodJars=3;p.civ.improvements.clay=true;
+    p.civ.improvements.hearth=true;p.points=new D(10);p.civ.fire=0;
+    assert.equal(e.supply().storage.food,165,'physical containers and hearth storage add together');
+});
