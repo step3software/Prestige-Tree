@@ -11,7 +11,6 @@
       "Explicit separate prestige lifetimes, save/reload/offline/recovery, compact UI and legal balance coverage"
     ],
     "exclude": [
-      "Implementation during this planning task",
       "Superseded Interest and any separate Leisure currency",
       "Luxury rations and optional extra supply families in the first slice",
       "Education/Culture, weather or seasonal production penalties",
@@ -218,9 +217,13 @@
       ]
     }
   ],
-  "implementation_authorization": null,
+  "implementation_authorization": {
+    "source": "Current owner request in this Codex conversation",
+    "request": "Full development cycle on https://github.com/step3software/Prestige-Tree/pull/30. Stack it off the latest branch",
+    "scope": "Resolve plan, prepare, implement, verify, review and fix TIER01 on PR #30; preserve unresolved owner choices and stop before merge/deployment."
+  },
   "artifact_status": "planning_draft_with_open_decisions",
-  "source_revision": "062f11814f6c7d6fe36721a1a73782f7e4019480",
+  "source_revision": "4dee768dd216040bc267ad9988d3e3378ad0c3ad",
   "source_branch": "main",
   "working_branch": "docs/trade-time-plan",
   "delivery_sequence": [
@@ -263,15 +266,25 @@
       "Content-linked balance workflow"
     ],
     "defects": [
-      "Manifest canonical_source still says master while current registry and AGENTS select main",
       "Some balance prose retains removed Fire-buyable completion assumptions"
     ],
     "improvements": "Record these discrepancies and recheck in preparation; this planning task does not change authority or overhaul old documentation.",
-    "measurement": "Source-backed qualitative assessment; no invented timing/token savings."
+    "measurement": "Source-backed qualitative assessment; no invented timing/token savings.",
+    "resolved_defects": [
+      "Merged PR #32 corrects manifest and canonical branch references to main."
+    ]
   },
   "verification_strategy": [
     "Validate draft fields, owner provenance, all question alternatives, criteria correspondence and relative links",
     "Preparation specifies exact new rules/save/browser/balance files and updates canonical design/developer routes",
     "Implementation runs focused new checks and repository-required npm test; all runtime checks are presently not run"
-  ]
+  ],
+  "previous_source_revision": "062f11814f6c7d6fe36721a1a73782f7e4019480",
+  "integration_worktree_branch": "codex/trade-time-cycle",
+  "stack_parent": {
+    "pr": 31,
+    "branch": "codex/keyboard-focus-fix",
+    "revision": "2b83f5685f4d6ff3e73928a7171d2195534e94a1"
+  },
+  "preparation_findings": "docs/milestones/TIER01.preparation.md"
 }

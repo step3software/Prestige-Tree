@@ -176,8 +176,9 @@
     "docs/milestones/TIER01.evidence.json"
   ],
   "artifacts": {
-    "docs/milestones/TIER01.md": "958a309e33bf07f80ea3522d55a2634088825f446ca9be86926aa9b50caba8b3",
-    "docs/milestones/TIER01.plan.json": "a23f25a4f7e171df755fab6443a04eefd99faf70ef334b50df197ba9cde38a44"
+    "docs/milestones/TIER01.md": "0acfdd73f1cd477d1a13e71399551afe4e9bb1653cc6b40ce9664bf5d062b961",
+    "docs/milestones/TIER01.plan.json": "5f97a0d2b95d96e42f46462dadce490a89e52793aaa7396e0ae571276eca69e7",
+    "docs/milestones/TIER01.preparation.md": "2e5d5eaec19280113614c73a4b90905f40c8f353fd6026ac2d51c74f73eb2395"
   },
   "validation": {
     "draft_structure": "passed",
@@ -204,5 +205,166 @@
       },
       "verified_catalog_documents": 8
     }
-  ]
+  ],
+  "development_cycle": {
+    "date": "2026-12-01",
+    "request": {
+      "source": "Current owner request in this Codex conversation",
+      "request": "Full development cycle on https://github.com/step3software/Prestige-Tree/pull/30. Stack it off the latest branch",
+      "scope": "Resolve plan, prepare, implement, verify, review and fix TIER01 on PR #30; preserve unresolved owner choices and stop before merge/deployment."
+    },
+    "source_revision": "4dee768dd216040bc267ad9988d3e3378ad0c3ad",
+    "initial_plan_head": "261991a84db69c19a97d0843babd18e438aa8b0b",
+    "stack_parent": {
+      "pr": 31,
+      "branch": "codex/keyboard-focus-fix",
+      "revision": "2b83f5685f4d6ff3e73928a7171d2195534e94a1"
+    },
+    "stacked_candidate": "fd78c02c02c0dfcae90f5ccfdfbc114a71360d3c",
+    "integration_worktree_branch": "codex/trade-time-cycle",
+    "publication_branch": "docs/trade-time-plan",
+    "intended_target": "main",
+    "source_documents": [
+      {
+        "path": "AGENTS.md",
+        "blob_sha": "e46dba2fddafb8c9c19dd838ef799d103b6c169b",
+        "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+      },
+      {
+        "path": ".orcha/repository.json",
+        "blob_sha": "175a49b57e7144952b237f038dead77111dc0eb3",
+        "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+      },
+      {
+        "path": "README.md",
+        "blob_sha": "55f77ccbde7bda12dad69c7a70cd8d84470eb3a5",
+        "sha256": "b759e550ab70e42e75358db426b660f40757a6a4645eb6d3a2615a44f7b813b2"
+      },
+      {
+        "path": "docs/developer-guide.md",
+        "blob_sha": "12b136ae909d260861855a7dc3c8c5e365b8ff14",
+        "sha256": "c3ce2491bba3cbdf65a7e9db8cf3062c82bf028f359307b1d6dbb36f7170c235"
+      },
+      {
+        "path": "docs/!general-info.md",
+        "blob_sha": "060f047fb327a7d5c4f30353a35e26cc9ae84884",
+        "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+      },
+      {
+        "path": "docs/civilization.md",
+        "blob_sha": "eba91b425446bb1eed985448a53b8f5b23d54432",
+        "sha256": "8a6829fd80de2513b7ef129985ea67dafa9999ddf1d7abb8003a3eac9eef903e"
+      },
+      {
+        "path": "docs/balance-testing.md",
+        "blob_sha": "a3a24303a0c42b05f88b8aadf610d1c27dec3638",
+        "sha256": "0ebe199489101cfefd1bcd9d258af79fa84ee55a7072f45ba51700b1327ca8c2"
+      }
+    ],
+    "orcha_revision": "586790248887386372f7d1562de25c13df8be9f5",
+    "orcha_documents": [
+      {
+        "path": "docs/milestone-file-conventions.md",
+        "sha256": "e630986b67fa044151c11c36ee31ca49a87aa73920e77ac1c8591ddd8ce6db32"
+      },
+      {
+        "path": "docs/repository-milestones.md",
+        "sha256": "e2d82bc7e158cb297ae521a8c863e5ebc194c42a3de8e860831a800cfd11b1f9"
+      },
+      {
+        "path": "docs/development-workflow.md",
+        "sha256": "de91ce43fc450281883a99653627ecdf088b837e4541278abad086e452daed6d"
+      },
+      {
+        "path": "docs/agent-workflows/intent-routing.md",
+        "sha256": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0"
+      },
+      {
+        "path": "docs/agent-workflows/plan.md",
+        "sha256": "18ecc20ef89c50ae94c224ef137bb4ff286b8955dd0ab5ab467fe3e3d19049ec"
+      },
+      {
+        "path": "docs/standards/no-legacy-modes.md",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      },
+      {
+        "path": "docs/standards/readable-code.md",
+        "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+      },
+      {
+        "path": "docs/standards/interface-density.md",
+        "sha256": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a"
+      },
+      {
+        "path": "docs/agent-workflows/prepare.md",
+        "sha256": "64ee006ee55d6ef2b3ca3a9f7fe04872c22548e266fc57921f23dad8e32f3c4f"
+      },
+      {
+        "path": "docs/pr-development-coordination.md",
+        "sha256": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+      },
+      {
+        "path": "docs/agent-workflows/implement.md",
+        "sha256": "9bd4392a297021de951c2df0d4bcb7ec51ceb6fced7a44b08e68992a852466ca"
+      },
+      {
+        "path": "docs/agent-workflows/review.md",
+        "sha256": "379555aac41b4e83472f3fc188904e77769c3497bc93585b3b5e50b101f8539d"
+      },
+      {
+        "path": "docs/agent-workflows/fix.md",
+        "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6"
+      },
+      {
+        "path": "AGENTS.md",
+        "sha256": "c6e4f56e500c2dcfaebc88fa4e21add295a16744842f406e4a96403a64b3267e"
+      },
+      {
+        "path": "README.md",
+        "sha256": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648"
+      },
+      {
+        "path": "standards/catalog.json",
+        "sha256": "aba97b707171c2ef9a53040705c19e32ddf6d797bcc36999cfde15169db44d1f"
+      },
+      {
+        "path": "config/repositories.json",
+        "sha256": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82"
+      },
+      {
+        "path": "docs/delivery-principles.md",
+        "sha256": "47e00f64ba28a304c7bc110421330e54aeb0cf14a7ccfaac31a1f63714a38f52"
+      }
+    ],
+    "writer": "Installed branch_writers fence 29 protects the isolated candidate and original PR publication ref; private receipts remain outside source. Default-off coordinator and queue remain off.",
+    "checks": {
+      "build": "passed: 33 assets, bundled Vue 3.5.46",
+      "package": "passed: identity and four actual templates",
+      "syntax": "passed: 21 shipped and 69 test/config/demo scripts",
+      "static": "passed: lexical/global and JS boundary contracts",
+      "focused_browser": "passed: 3 Chromium keyboard-focus journeys at 1280, 640 and 320 pixels, 21.5 seconds",
+      "rendered": "320px Abundance focus screenshot inspected; visible white outline and narrow reflow",
+      "full_npm_test": "not run; Trade/Time implementation is blocked",
+      "trade_time_runtime": "not run: no gameplay implementation written",
+      "draft_validation": "passed: structure, question alternatives, 14 criterion IDs, artifact hashes, relative file links and three-parent ancestry; validate_plan correctly rejects unresolved D2-D5"
+    },
+    "review": {
+      "disposition": "incomplete: consequential decisions D2-D5 remain open; no clean implementation claim",
+      "coverage": {
+        "stack": "original plan, main correction and keyboard focus parents retained; existing PR fast-forwarded; no parent branch rewritten",
+        "planning": "all fourteen criterion IDs retained; new full-cycle request recorded without inventing answers",
+        "source": "current main and shared standards hashes verified; manifest discrepancy resolved by merged #32",
+        "preparation": "candidate file and criterion/outcome mapping saved; not an executable handoff",
+        "runtime": "inherited focus change verified; Trade/Time criteria AC01-AC14 remain unimplemented/unverified",
+        "ui_standards": "no new operational UI rows in this continuation; future ID-01-05 evidence remains planned"
+      }
+    },
+    "unresolved_decisions": [
+      "D2",
+      "D3",
+      "D4",
+      "D5"
+    ],
+    "next_action": "Record answers to the two consolidated gameplay questions, resolve tables, validate plan and exact-file handoff, then continue authorized implementation/review/fix."
+  }
 }

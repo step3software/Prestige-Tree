@@ -1,10 +1,18 @@
 # TIER01 — Trade and Time prestige runs
 
-**Status:** Planning draft; unresolved rules are listed below. No implementation or lifecycle enrollment is authorized by this plan.
+**Status:** Planning draft; full development cycle requested, with D2–D5 still unresolved. No lifecycle enrollment or stage advancement is claimed.
 **Repository:** `step3software/Prestige-Tree`.
 **Owner origin:** This conversation: the planning request, the separate Money/Time prestige clarification, and the latest correction that milestone 10 offers both branches with another choice on the next milestone 10.
-**Source:** Published `main`, `062f11814f6c7d6fe36721a1a73782f7e4019480`, observed 2026-11-30. Current Orcha registry selects `main`; project AGENTS and README agree. The retained manifest still says `master`; preserve it and record the discrepancy rather than changing authority in this task.
+**Initial planning source:** Published `main`, `062f11814f6c7d6fe36721a1a73782f7e4019480`, observed 2026-11-30. Orcha registry, project AGENTS and README selected `main`; the manifest still named `master` at that revision. The current development source is recorded below.
 **Companions:** [Structured plan](TIER01.plan.json), [source and standards evidence](TIER01.evidence.json).
+
+The current owner request is “Full development cycle on PR #30. Stack it off the
+latest branch.” The existing PR now includes published `main@4dee768` and the
+latest open development branch, keyboard-focus PR #31 at `2b83f56`. The manifest
+source discrepancy above was resolved by merged PR #32. See the
+[preparation findings](TIER01.preparation.md) for the reconciled source, candidate
+files, verification map and two consolidated questions covering D2–D5. Full-cycle
+authorization is present; the unanswered gameplay decisions block implementation.
 
 ## Objective
 
@@ -137,6 +145,11 @@ The hard technical baseline is the published session/economy/save/control/balanc
 
 Exclude Education/Culture unlocks, a replacement survival economy, Interest, separate Leisure, weather simulation, luxury rations, new paid services, orchestration activation, native milestone enrollment, permission changes, merging and deployment. The two named new prestige actions are required; do not reduce this work to bonuses attached to the existing two prestiges.
 
-Documentation navigation is usable through README → civilization design/developer guide. The engine index is supplemental. Findings to preserve in preparation: stale `master` in the manifest and some README historical wording; balance prose mentions removed Fire buyables. This plan adds one README link and one canonical proposal rather than rewriting live gameplay documentation or reopening unrelated historical milestones.
+Documentation navigation is usable through README → civilization design/developer guide. The engine index is supplemental. PR #32 resolved the manifest and historical README branch references; balance prose still mentions removed Fire buyables. This plan adds one README link and one canonical proposal rather than rewriting live gameplay documentation or reopening unrelated historical milestones.
 
-This task delivers docs-only planning commits and a draft PR. Draft structural validation is distinct from advancement to Planned: D1 is resolved by the owner; D2–D5 remain open, exact-file preparation is absent, and `implementation_authorization` is null. No model result or documentation publication creates owner approval, a native stage receipt or permission to implement.
+The original task delivered docs-only planning commits and a draft PR. The current
+request authorizes preparation, implementation, review and in-scope fixes on that
+PR, stopping before merge or deployment. Draft structural validation remains
+distinct from advancement to Planned: D1 is resolved, D2–D5 remain open and a
+validated executable handoff is still absent. No unanswered recommendation is an
+owner decision, and no model result or publication creates a native stage receipt.
