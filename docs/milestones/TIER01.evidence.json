@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30",
-  "request": "Write out a plan for the Trade/Time design discussed in this conversation; latest owner reply makes Fund expedition Money prestige and Hold festival Time prestige and selects growth speed.",
+  "request": "Write out a plan for the Trade/Time design discussed in this conversation; latest owner reply makes Fund expedition Money prestige and Hold festival Time prestige and selects growth speed. Latest revision removes the expensive second unlock: milestone 10 offers both, one choice now and another at the next milestone 10.",
   "action": "plan",
   "milestone_id": "step3software/Prestige-Tree#TIER01",
   "source": {
@@ -176,14 +176,13 @@
     "docs/milestones/TIER01.evidence.json"
   ],
   "artifacts": {
-    "docs/milestones/TIER01.md": "eb3bef19683ba5b52a5fd9f8ff44d082c222c8a2246508e601648fb8c2103365",
-    "docs/milestones/TIER01.plan.json": "2ad6c0c15c90bdfefe1d17f7ff04651efb9a5e1b8f4588e3aaa2e11fa8b6a8c6"
+    "docs/milestones/TIER01.md": "958a309e33bf07f80ea3522d55a2634088825f446ca9be86926aa9b50caba8b3",
+    "docs/milestones/TIER01.plan.json": "a23f25a4f7e171df755fab6443a04eefd99faf70ef334b50df197ba9cde38a44"
   },
   "validation": {
     "draft_structure": "passed",
     "acceptance_criteria_count": 14,
     "open_decisions": [
-      "D1",
       "D2",
       "D3",
       "D4",
@@ -193,5 +192,17 @@
     "application_tests": "not run; docs-only draft",
     "implementation_authorization": null,
     "runtime_claims": "No implementation, pacing, usability or live-provider results claimed."
-  }
+  },
+  "revisions": [
+    {
+      "parent_commit": "43298770e90c31efd3b1a193031dbdec89d813f1",
+      "owner_reference": "Latest owner correction: 'Leave off 1 Milestone 10 unlocks both and you have to choose which to do first but next milestone 10 you can choose the other'.",
+      "change": "Resolved D1; replaced second-unlock pricing with repeatable milestone-10 opportunities; retained D2 reset-boundary clarification.",
+      "fresh_refs": {
+        "project_main": "062f11814f6c7d6fe36721a1a73782f7e4019480",
+        "orcha_main": "586790248887386372f7d1562de25c13df8be9f5"
+      },
+      "verified_catalog_documents": 8
+    }
+  ]
 }

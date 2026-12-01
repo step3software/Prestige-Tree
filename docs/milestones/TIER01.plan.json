@@ -3,7 +3,7 @@
   "objective": "Add Trade and Time as alternative milestone-10 branches with caravan income, Money prestige supplies, worker-generated Time and Festival prestige growth bonuses strengthened by faster challenges.",
   "scope": {
     "include": [
-      "Milestone-10 first-branch choice and expensive second unlock",
+      "Milestone 10 offers both branches; one choice per opportunity and the other available at the next milestone 10",
       "Money/Trade node, 1–5 Merchants, caravan income and highest-funded expedition milestones",
       "Money purchase sliders for next-run buyable caps and worker speed; Fund expedition prestige",
       "Single Time resource from unoccupied workers; Hold festival prestige and next-run Population growth",
@@ -19,7 +19,7 @@
     ]
   },
   "acceptance_criteria": [
-    "TIER01-AC01: At earned Organization milestone 10, the player can choose exactly one initial Trade/Time unlock. The saved first choice changes the second price according to D1; no earlier unlock or double-free choice is possible. Existing milestone-10 rewards follow the resolved D1 rule.",
+    "TIER01-AC01: Milestone 10 offers both Trade and Time, with one saved selection per opportunity. Reaching the next applicable run's milestone 10 permits choosing the other without an increased unlock price. Reload, spending or recrossing the threshold within the same run cannot duplicate the opportunity. Existing auto-building and hut-retention rewards remain intact.",
     "TIER01-AC02: Trade exposes Money and a 1–5 Merchant control. Legal caravans reserve actual workers, pay the resolved provision cost once and return the contracted Money once. Busy, locked, unaffordable and overstaffed starts mutate nothing; return/reload/offline do not duplicate income.",
     "TIER01-AC03: Money supply sliders show quantity, total price and next-run effect. Only confirmed affordable purchases spend Money; they alter pending supplies without improving the current run.",
     "TIER01-AC04: Fund expedition is Money prestige. It rotates only the matching supply lifecycle: old active supplies expire and paid pending supplies activate once. Its preview and command share the resolved D2 reset contract; cancel/failure preserves current state.",
@@ -30,7 +30,7 @@
     "TIER01-AC09: The initial challenge sequence contains seasons followed by Month, Week, Day, Hour, Minute and Second. Each has an explicit game-time deadline, qualifying Festival rule and permanent improvement. Completion is idempotent; failure/retry and exact deadline behavior follow D5.",
     "TIER01-AC10: Both branches, their prestige boundaries, challenge clocks and active/pending effects obey the resolved D2 matrix through lower-tier prestige, cross-branch prestige, reload and offline advancement. Pending purchases cannot be spent or activated twice.",
     "TIER01-AC11: Current and newly extended saves use one validated model. Missing new fields acquire truthful defaults without fabricated choice/rewards; malformed balances, assignments, manifests or clock state fail atomically. Existing settlement slots and original `ptr` saves remain isolated.",
-    "TIER01-AC12: Both Trade-first and Time-first routes legally reach their first new prestige and the costly second unlock. Active/regular section policies exercise the new commands, include stalls/stop reasons and compare rough/fixed timing through each affected transition. No arbitrary grant proves fresh-game reachability.",
+    "TIER01-AC12: Both Trade-first and Time-first routes legally reach their first new prestige, then reach the next milestone 10 and choose the other branch. Active/regular section policies exercise the new commands, include stalls/stop reasons and compare rough/fixed timing through each affected transition. No arbitrary grant proves fresh-game reachability.",
     "TIER01-AC13: Rendered journeys prove labels, costs, pending/current distinction, keyboard/touch use, stable feedback and useful first-action placement at the proposed viewports. Existing Food/Water/Craft/Organization, Council, material, retention and recovery checks remain valid.",
     "TIER01-AC14: An implementation candidate passes focused new rules/save/browser/balance checks, repository-required `npm test`, and updated canonical design/developer navigation. Evidence names exact source/candidate, commands, results and unverified claims. Planning checks cannot satisfy implementation acceptance."
   ],
@@ -45,10 +45,12 @@
     {
       "id": "OWNER-TIER",
       "question": "How does the next tier unlock?",
-      "answer": "At the tenth Organization milestone choose Money/Trade or Time; the other becomes much more expensive.",
+      "answer": "Milestone 10 offers both Trade and Time. Choose which to pursue first; the next milestone 10 permits choosing the other. No increased-price second unlock.",
       "requires_owner": true,
       "decided_by": "user",
-      "evidence_reference": "Conversation: 'I want the tenth milestone to let you choose one. The other then becomes way more expensive.'"
+      "evidence_reference": "Latest owner correction: 'Leave off 1 Milestone 10 unlocks both and you have to choose which to do first but next milestone 10 you can choose the other'.",
+      "superseded_answer": "At the tenth Organization milestone choose Money/Trade or Time; the other becomes much more expensive.",
+      "superseded_evidence_reference": "Conversation: 'I want the tenth milestone to let you choose one. The other then becomes way more expensive.'"
     },
     {
       "id": "OWNER-CARAVANS",
@@ -122,6 +124,14 @@
       "decided_by": "architect",
       "rationale": "The source already owns economy, worker commitments, prestige and validation in one rules owner. freeTime avoids collision with the runtime timestamp player.time.",
       "evidence_reference": "Published main 062f118: docs/developer-guide.md#state-and-ownership; js/civilization.js occupiedWorkers/step/prestigePreview/validateData; js/layers/manifest.js."
+    },
+    {
+      "id": "D1",
+      "question": "Is a costly second unlock required?",
+      "answer": "Milestone 10 offers both Trade and Time. Choose which to pursue first; the next milestone 10 permits choosing the other. No increased-price second unlock.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Latest owner correction: 'Leave off 1 Milestone 10 unlocks both and you have to choose which to do first but next milestone 10 you can choose the other'."
     }
   ],
   "dependencies": [
@@ -149,33 +159,20 @@
   "source_specification": "https://github.com/step3software/Prestige-Tree/blob/docs/trade-time-plan/docs/milestones/TIER01.md",
   "open_questions": [
     {
-      "id": "D1",
-      "question": "How should milestone 10 retain its existing rewards and price the second branch?",
-      "options": [
-        "Keep auto-building and hut retention; add first choice and a costly common-resource second unlock",
-        "Replace part of milestone 10 with the choice and redesign its old rewards"
-      ],
-      "recommended_default": "Keep auto-building and hut retention; add first choice and a costly common-resource second unlock",
-      "consequences": "The default preserves current progression. Exact second-unlock currency/price and intended delay still need authored balance values.",
-      "blocks": [
-        "Milestone-10 reward contract",
-        "Second-unlock pricing"
-      ]
-    },
-    {
       "id": "D2",
-      "question": "What is each new prestige's complete reset matrix, including cross-branch benefits and physical inventory?",
+      "question": "What is each new prestige's complete reset matrix, including cross-branch benefits and physical inventory? Which reset starts the next milestone-10 choice opportunity?",
       "options": [
         "Each benefit lasts until its matching prestige; specify other reset depth separately and preserve valid retained physical inventory",
         "A new prestige clears both branches' active benefits and follows a shared deeper reset"
       ],
       "recommended_default": "Each benefit lasts until its matching prestige; specify other reset depth separately and preserve valid retained physical inventory",
-      "consequences": "Owner settled the activating actions, not every lower-layer/currency/job reset. List balances, assignments, jobs, pending supplies, active benefits, caps and clocks for all four prestige actions before coding.",
+      "consequences": "Owner settled the activating actions, not every lower-layer/currency/job reset. List balances, assignments, jobs, pending supplies, active benefits, caps and clocks for all four prestige actions before coding. Preserve existing earned rewards and define one new choice per applicable run; spending or reloading cannot grant another.",
       "blocks": [
         "Prestige reset depth",
         "Currency retention",
         "Cap expiry and retained jobs",
-        "Cross-branch runs"
+        "Cross-branch runs",
+        "Next-run milestone-10 eligibility"
       ]
     },
     {
@@ -228,10 +225,10 @@
   "working_branch": "docs/trade-time-plan",
   "delivery_sequence": [
     "Resolve run/reset/pricing/challenge contracts",
-    "Implement branch choice and separate bonus lifetimes",
+    "Implement milestone-10 choice and its next-run opportunity plus separate bonus lifetimes",
     "Complete Trade purchase-to-prestige loop",
     "Complete Time Festival and challenge loop",
-    "Exercise both starts/second unlock and tune through legal policies"
+    "Exercise both starting choices, next milestone-10 opportunity and the other branch through legal policies"
   ],
   "user_outcome_evidence": {
     "start": "Player has reached Organization milestone 10 through the current settlement economy.",
@@ -243,7 +240,8 @@
       "Shortages and active paid jobs",
       "Challenge failure/retry",
       "Reload/offline/switching settlements",
-      "Malformed imports and denied storage preserve original state"
+      "Malformed imports and denied storage preserve original state",
+      "Duplicate milestone-10 choice after reload or threshold recrossing"
     ],
     "quality": "Planned rule/save/balance/Chromium evidence; keyboard/touch and stable feedback. Actual usability and performance unmeasured.",
     "viewports": [
