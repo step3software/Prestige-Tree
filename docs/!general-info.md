@@ -22,6 +22,8 @@ While reading this documentation, the following key will be used when describing
 
 ## Table of Contents
 
+Current source and PR target: `step3software/Prestige-Tree` `main`; see [AGENTS](../AGENTS.md) and the [manifest](../.orcha/repository.json). Older milestone artifacts and verification/evidence files describe their recorded runs, including former branch selections and hashes. Use them as historical evidence, not as current source-routing instructions.
+
 ### General
 
 - [Civilization research index](research/README.md): Source editions, local/repository addresses, chapter/project lookup, and reproducible EPUB/PDF citations.

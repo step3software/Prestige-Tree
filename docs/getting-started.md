@@ -2,6 +2,8 @@
 
 Welcome to The Modding Tree!
 
+For Civ Prestige Tree, develop in `step3software/Prestige-Tree` from `main`, using a dedicated feature branch/worktree and a PR targeting `main`. Start with the [developer guide](developer-guide.md) for this repository's build and checks. The tutorial below describes creating a separate mod; it does not change this project's source or publication rules.
+
 Using the Modding Tree, at its simplest level, just requires getting a copy of it onto your computer. However, if you do it the right way, it will help in many ways.
 
 Don't let the word "Github" scare you away. It's actually much easier to use than most people think, especially because most people use it the hard way. The key is Github Desktop, which lets you do everything you need to, without even touching the command line. 
@@ -39,10 +41,10 @@ The benefits of using Github:
 
 5. Go back to Github Desktop. It's time to save your changes into the git system by making a "commit". This basically saves your work and creates a snapshot of what your code looks like at this moment, allowing you to look back at it later.
 
-6. At the bottom right corner, add a summary of your changes, and then click "commit to master".
+6. At the bottom right corner, add a summary of your changes, and then commit to your dedicated feature branch created from `main`.
 
 7. Finally, at the top middle, click "push origin" to push your changes out onto the online repository.
 
-8. You can view your project on line, or share it with others, by going to https://raw.githack.com/[YOUR-GITHUB-USERNAME]/The-Modding-Tree/master/index.html
+8. For Civ Prestige Tree, publish a PR targeting `main`. After an authorized merge, the source is at https://github.com/step3software/Prestige-Tree/tree/main. Build and preview it using the [developer guide](developer-guide.md); merge and deployment require their own authorization.
 
 And now, you have successfully used Github! You can look at the [documentation](!general-info.md) to see how The Modding Tree's system works and to make your mod a reality.
