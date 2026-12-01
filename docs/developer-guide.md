@@ -110,8 +110,11 @@ For the main/Energy save cutover: README → this guide → `migrateData()` → 
 
 Keep the base Prestige Tree visual language: repeat purchases use `.buyable`,
 one-time knowledge/upgrades use `.upg`, and prestige uses `.reset`. Preserve their
-percentage-rounded corners, borders and available/locked/bought color cues from
-`style.css`. Fit compact, distinct sizes in wrapping grids; do not turn all types
+base borders and available/locked/bought color cues from `style.css`. Upgrades have
+square corners; buyables retain rounded corners. Every purchase button uses the
+single `--purchase-height` value (200 CSS px), including locked and owned states;
+content must fit without clipping or changing the height. Fit distinct widths in
+wrapping grids; do not turn all types
 into full-width cards. Keep feedback slots stationary.
 
 Preserve the base tree/resource panes and clear sections within the selected

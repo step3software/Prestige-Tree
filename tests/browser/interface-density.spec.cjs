@@ -24,6 +24,10 @@ const node=(page,name)=>page.getByRole('button',{name:new RegExp('^'+name+',')})
 
 test('resource panes retain clear section headers and brief orientation at desktop and narrow widths',async({page})=>{
     const errors=await open(page,true);
+    await page.evaluate(()=>{
+        const p=gameUI.session.saveState.player;
+        for(const id of ['clay','copper','farming'])p.civ.improvements[id]=true;
+    });
     for(const width of [1280,390,320]){
         await page.setViewportSize({width,height:844});
         for(const name of ['Food','Water','Shelter','Craft','Organization','Energy']){
@@ -35,6 +39,16 @@ test('resource panes retain clear section headers and brief orientation at deskt
             const purposeFits=await page.locator('.section-description').evaluateAll(rows=>rows.every(el=>el.textContent.length<=90&&el.getBoundingClientRect().height<=parseFloat(getComputedStyle(el).lineHeight)*2+1));
             expect(purposeFits).toBe(true);
             expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+            const purchases=await page.locator('.project-button').evaluateAll(buttons=>buttons.map(el=>{
+                const r=el.getBoundingClientRect();
+                return {name:el.textContent,height:r.height,radius:getComputedStyle(el).borderRadius,
+                    upgrade:el.classList.contains('upg'),fits:el.scrollHeight<=el.clientHeight&&el.scrollWidth<=el.clientWidth&&[...el.children].every(child=>{const c=child.getBoundingClientRect();return c.top>=r.top&&c.bottom<=r.bottom;})};
+            }));
+            for(const purchase of purchases){
+                expect(purchase.height,purchase.name).toBe(200);
+                expect(purchase.fits,purchase.name).toBe(true);
+                expect(purchase.radius,purchase.name).toBe(purchase.upgrade?'0px':'25%');
+            }
             if(name==='Food'){
                 await expect(page.getByRole('heading',{name:'Expeditions',exact:true})).toBeVisible();
                 expect(await page.locator('.work-orders').evaluate(el=>el.compareDocumentPosition(document.querySelector('.expeditions'))&Node.DOCUMENT_POSITION_PRECEDING)).toBeTruthy();
@@ -48,7 +62,7 @@ test('resource panes retain clear section headers and brief orientation at deskt
     expect(errors).toEqual([]);
 });
 
-test('base purchase silhouettes and locked/owned colors remain recognizable without wide cards',async({page})=>{
+test('square upgrades and rounded buyables share one height and retain base state colors',async({page})=>{
     const errors=await open(page,true);
     await page.evaluate(()=>{
         const p=gameUI.session.saveState.player;
@@ -64,7 +78,7 @@ test('base purchase silhouettes and locked/owned colors remain recognizable with
         const result={radius:actual.borderRadius,baseRadius:base.borderRadius,border:actual.borderWidth,baseBorder:base.borderWidth,owned:actual.backgroundColor,baseOwned:base.backgroundColor};
         reference.remove();return result;
     });
-    expect(comparison.radius).toBe(comparison.baseRadius);expect(comparison.border).toBe(comparison.baseBorder);
+    expect(comparison.radius).toBe('0px');expect(comparison.border).toBe(comparison.baseBorder);
     await expect(upgrade).toHaveCSS('background-color',comparison.baseOwned);
     await expect(page.getByTestId('material-clay').locator('.material-unlock')).toHaveCSS('background-color','rgb(191, 143, 143)');
     const upgradeSize=await upgrade.boundingBox();
@@ -72,7 +86,7 @@ test('base purchase silhouettes and locked/owned colors remain recognizable with
     await node(page,'Shelter').click();
     const buyable=page.getByRole('button',{name:/^Build a thatched hut/});
     await expect(buyable).toHaveClass(/buyable/);await expect(buyable).toHaveCSS('border-radius',comparison.baseRadius);
-    const buyableSize=await buyable.boundingBox();expect(buyableSize.width).toBeGreaterThan(upgradeSize.width);expect(buyableSize.height).toBeGreaterThan(upgradeSize.height);
+    const buyableSize=await buyable.boundingBox();expect(buyableSize.width).toBeGreaterThan(upgradeSize.width);expect(buyableSize.height).toBe(upgradeSize.height);
     for(const width of [1280,768,390,320]){
         await page.setViewportSize({width,height:800});
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

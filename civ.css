@@ -82,12 +82,12 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .projects h3, .organization-milestones h3 { display: block; font-size: 19px; margin: 0 0 8px; }
 .project-grid { display: grid; grid-template-columns: repeat(auto-fit,180px); justify-content: start; align-items: start; gap: 8px; }
 .project-grid > .help-anchor { width: 100%; margin: 0; align-self: start; }
-/* Keep base .upg/.buyable percentage corners, borders and state colors.
- * Compact dimensions preserve their smaller/larger purchase silhouettes. */
-.project-button { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; height: auto; margin: 0; padding: 16px; font-size: 12px; line-height: 1.35; color: #000; overflow-wrap: anywhere; }
+/* One purchase height; square upgrades and rounded buyables retain distinct types. */
+.resource-panel { --purchase-height: 200px; }
+.project-button { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; height: var(--purchase-height); margin: 0; padding: 12px; font-size: 12px; line-height: 1.3; color: #000; overflow-wrap: anywhere; }
 .project-button, .project-button * { text-align: center; }
-.project-button.upg { width: 144px; min-height: 144px; }
-.project-button.buyable { width: 180px; min-height: 180px; }
+.project-button.upg { width: 144px; border-radius: 0; }
+.project-button.buyable { width: 180px; }
 .project-button.can { background: var(--purchase-color, var(--points)); }
 .project-button:disabled { opacity: 1; }
 .project-button:hover { transform: none; }

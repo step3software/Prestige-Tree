@@ -332,3 +332,34 @@ No game-rule suite rerun was required for display-only metadata and composition.
 All six changed product paths were inspected; synthetic Chromium evidence does
 not claim human-player or cross-browser validation. Screenshots normalize scroll
 to avoid full-page capture artifacts from the off-screen fixed skip link.
+
+
+## Square upgrades and fixed purchase height
+
+Owner requested square upgrade corners and standardized height. All purchase
+buttons now use one --purchase-height value: 200 CSS px. Upgrade and material
+knowledge buttons have square corners; buyables retain their base rounded corners.
+Widths, prices, effects, caps and purchase behavior remain unchanged. Twelve-pixel
+padding leaves room for the longest current labels without shrinking type or
+clipping costs. The developer guide records this as the current UI contract.
+
+Eight focused Chromium journeys pass. The expanded geometry/text-fit check visits
+six resource panels at 1280/390/320 with Clay, Copper and Farming unlocked; every
+visible purchase must be exactly 200 px high, have its correct corner style, and
+keep all text inside its bounds. Locked and owned colors, header/first-action
+budgets, save/denial recovery and stable worker-warning placement still pass.
+Build/package (five real templates) and syntax checks pass. Full rule/browser
+suites were not rerun for this CSS-only change; no game state or mechanics changed.
+
+Source #20: 888cea6205fd28374415bb31d436ad0d291cbfb2. Fresh shared Orcha main:
+586790248887386372f7d1562de25c13df8be9f5; the resolver verified these selected
+current catalog documents using exact Git bytes:
+
+| Document | SHA-256 |
+| --- | --- |
+| docs/pr-development-coordination.md | 348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849 |
+| docs/agent-workflows/intent-routing.md | c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0 |
+| docs/agent-workflows/fix.md | 5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6 |
+| docs/standards/no-legacy-modes.md | 913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156 |
+| docs/standards/readable-code.md | fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e |
+| docs/standards/interface-density.md | 7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a |
