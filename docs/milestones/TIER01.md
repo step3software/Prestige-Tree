@@ -1,0 +1,143 @@
+# TIER01 — Trade and Time prestige runs
+
+**Status:** Planning draft; unresolved rules are listed below. No implementation or lifecycle enrollment is authorized by this plan.
+**Repository:** `step3software/Prestige-Tree`.
+**Owner origin:** This conversation, ending with “Write out a plan for this work” and the subsequent clarification that Fund expedition is Money prestige and Hold festival is Time prestige.
+**Source:** Published `main`, `062f11814f6c7d6fe36721a1a73782f7e4019480`, observed 2026-11-30. Current Orcha registry selects `main`; project AGENTS and README agree. The retained manifest still says `master`; preserve it and record the discrepancy rather than changing authority in this task.
+**Companions:** [Structured plan](TIER01.plan.json), [source and standards evidence](TIER01.evidence.json).
+
+## Objective
+
+Extend the settlement beyond Craft and Organization with two alternative tier-three starts. Trade earns Money through caravans and purchases supplies for the next Money run. Time accumulates automatically from unoccupied workers and funds a Festival for the next Time run. Their own prestige actions activate their respective temporary benefits. Permanent milestones make subsequent runs stronger.
+
+The player reaches Organization milestone 10, chooses a branch, builds its economy, previews a prestige and sees the funded benefit take effect. Later they can afford the substantially more expensive second branch. The player must be able to distinguish current effects, preparations for the next run and permanent progression.
+
+## Confirmed direction
+
+| Topic | Owner direction |
+| --- | --- |
+| Tier entry | Organization milestone 10 offers Money/Trade or Time. Choosing one makes the other much more expensive. |
+| Trade identity | The resource is Money; its node is Trade. Caravans return Money during play. |
+| Merchants | Provide the requested 1–5 Merchant staffing control. Merchants share settlement workers. Exact dispatch/staffing behavior remains a proposal below. |
+| Money spending | Spend Money now on supplies for the next Money run. Buyable-cap increases and worker-speed improvements are initial supply families. |
+| Money prestige | **Fund expedition** activates the purchased next-run supplies and replaces the previous Money run's supplies. |
+| Trade progression | Permanent expedition milestones use the highest amount funded into one expedition and unlock features/upgrades. |
+| Time production | Time is the only resource in this branch. Once its node is unlocked, unoccupied workers automatically accumulate Time. No separately stored Leisure or Interest resource. |
+| Time prestige | **Hold festival** spends accumulated Time, activates the next Festival bonus and replaces the previous Festival bonus. The initial effect is Population growth speed. |
+| Time progression | Faster-Festival challenges permanently improve the Festival bonus. Begin with seasons, then Month, Week, Day, Hour, Minute and Second. |
+| Later possibility | Luxury rations are a possible future addition, outside the initial implementation. |
+
+The owner's latest correction supersedes the earlier assistant suggestion that Craft or Organization prestige activates these bonuses. Fund expedition and Hold festival are prestige actions; sending an ordinary income caravan does not implicitly perform either action. Food-consumption-generated Interest belongs to the superseded design.
+
+## Proposed playable rules
+
+These recommendations make the design concrete enough to prepare. They remain proposals where listed as open decisions; no prices, multipliers or challenge lengths have been owner-approved.
+
+### Milestone 10 and branch choice
+
+Offer the two branches together, with each branch's purpose and the consequence for the second unlock visible before selection. Save the first choice and both unlocks permanently. Old settlements already at milestone 10 should receive an unchosen state, never a silently selected branch. Keep existing auto-building and hut retention at milestone 10 unless the owner chooses to replace those rewards (D1).
+
+Price the second unlock using already accessible resources, avoiding a requirement to earn a locked branch's currency. Preparation must propose and measure a substantial price jump; a nominal multiplier without a meaningful progression interval is insufficient. Exact currency, price and intended delay are open (D1).
+
+### Trade, caravans and expedition funding
+
+Start with one active income caravan, a visible cargo/provision cost, a fixed trip snapshot and a deterministic Money return. The Merchant control selects 1–5 actual workers. Recommend permitting an off state when no caravan is active; retain the requested active 1–5 range. Do not multiply this limit through Council without a separate design decision.
+
+Recommended starter dispatch model: reserve the selected Merchants for the trip, debit provisions once on launch, and release the crew on return. Lock the active crew snapshot; changing the setting affects the next launch. No workers or provisions means no launch and no charge. Departure/return, shortages, recall and any recall loss need the same truthful preview and shared labor checks as existing actions. Cargo type and the relationship between normal caravans and the funded prestige expedition remain open (D3).
+
+Money returned by caravans is immediately spendable. Supply sliders select purchase quantities/levels, show the total price and require an explicit purchase. Sliding alone spends nothing. A purchase adds to the pending Money-run supply manifest; it has no current-run effect. Initial families are extra purchase slots for named buyable families and worker speed. Proposed later families are carrying capacity, starting reserves and repeat-order capacity; they are optional, not required for the first slice.
+
+**Fund expedition** previews funding, Money spent, outgoing supplies, incoming supplies, milestone progress and reset effects. On successful prestige, the old active supply manifest expires and the paid pending manifest becomes active exactly once. Rejected or cancelled prestige changes nothing. Permanent expedition milestones never disappear when Money is spent. Define the funding unit and payment explicitly before implementation: preferably Money actually committed to this prestige, with no counting of cancelled previews, lifetime sums or the same supply purchase twice (D3).
+
+### Time, Festivals and faster challenges
+
+After unlock, integrate Time from genuinely unoccupied workers through the existing economy update. The starter relationship is `Time gain = unoccupied workers × configured rate × elapsed game time`; the unit/rate are tuning proposals. All existing crews, builders, tenders, cooks, overseers, Council and new Merchants must be counted once before deriving unoccupied workers. Time generation never reserves a second crew and stops when no workers are free.
+
+**Hold festival** spends Time and performs Time prestige. Its preview shows Time spent, old/new growth bonus, any challenge reward and the full reset. It replaces the active Festival bonus rather than adding a permanent growth multiplier every click. The initial bonus improves growth speed while keeping Food/Water eligibility, housing limits and shortages meaningful. Specify whether bonus strength scales with Time spent or uses a fixed threshold before implementation (D4).
+
+Use a sequence of shorter Festival deadlines for the first challenge version. Do not add weather, seasonal production penalties or another season currency. Successful challenges permanently strengthen the Festival bonus. Store completion once per challenge; repeat success must not multiply a one-time reward. Failed targets retain earlier completions and permit another attempt.
+
+Recommended timing model: a fresh Time-prestige run has a saved elapsed-game-time clock; a challenge selected before that run starts measures from its beginning to the next qualifying Festival. First unlock needs an equivalent clean starting rule. Time carried from an earlier run must not bypass the deadline. The calendar labels are progression names until concrete game-time thresholds are authored, not a requirement to wait real months. Define the season order, minimum qualifying Festival, exact deadline boundary, repeat/retry rules and offline treatment in D5. Minute and Second targets need dedicated precision tests because the current economy integrates whole seconds with a saved subsecond remainder.
+
+### Separate prestige lifetimes
+
+The two new prestiges are distinct from Craft and Organization. Only the matching new prestige activates/replaces its branch's prepared bonus. Do not consume pending Trade purchases on Craft/Organization prestige or activate a Festival bonus by caravan return.
+
+Recommend retaining active Trade supplies until the next Money prestige and the active Festival bonus until the next Time prestige, including across the other branch's prestige and lower-tier prestiges. That yields two explicit run boundaries. Reset depth, currency retention, caravan treatment, challenge clocks and cross-branch survival need a complete reset matrix before coding (D2). Do not infer wholesale lower-layer resets from tree position.
+
+Keep physical inventory separate from temporary purchase caps. Recommended cap-expiry rule: expiring a slot bonus removes permission to buy additional copies, but does not delete legitimately retained completed equipment or invalidate a save merely because owned copies exceed the current cap. Such copies still occupy purchase slots. Retention and any protected paid work must be reconciled with the existing hut/material contracts (D2).
+
+## Delivery sequence
+
+These are implementation slices of TIER01, not separately enrolled milestones. Every shipped slice includes its rules, saves, UI, documentation and focused balance coverage.
+
+1. **Resolve run contracts.** Settle D1–D5, produce exact Money/Time/Craft/Organization reset tables and author the initial prices/rewards/deadlines. Refresh current source, open PRs and exact-file preparation before any implementation.
+2. **Add branch entry and bonus lifetimes.** Implement milestone-10 selection, the expensive second unlock, canonical active/pending bonuses and previews. Prove bonus replacement once, cancellation/no-op behavior and save/reload independently of balancing.
+3. **Complete Trade end to end.** Merchant control, real caravan dispatch/return, Money purchasing sliders, Fund expedition prestige and highest-funded milestones. Prove the purchase → pending → prestige → active → next matching prestige expiry journey.
+4. **Complete Time end to end.** Automatic unoccupied-worker Time, Hold festival prestige, growth effect and the season-to-Second challenge sequence. Prove zero/partial/free staffing, deadline boundaries, challenge persistence and repeated Time runs.
+5. **Exercise both routes and tune.** Reach milestone 10 legally from a fresh game, play Trade-first and Time-first through their first prestige and second unlock, then exercise simultaneous branch progression. Calibrate each new section rather than extrapolating the opening. Publish implementation evidence in an unmerged PR only after separately authorized implementation.
+
+## Architecture and integration
+
+| Concern | Existing owner to extend during preparation |
+| --- | --- |
+| Economy, commands, labor, prestige, growth, effects and validation | `js/civilization.js`, `createCivilizationRules`; reuse `occupiedWorkers`, `step`, `prestigePreview`, `prestige`, project/action snapshots and growth guards |
+| Layer/node identity | `js/layers/manifest.js`, `js/layers/resources.js`; display Trade while keeping Money as its resource |
+| Time balance | Existing `player.freeTime` record; `player.time` remains the runtime timestamp |
+| UI and staffing/purchase controls | `index.html`, `js/components.js`, existing shared range control, `civ.css` where required |
+| Detached defaults, validation and atomic recovery | `js/civilization.js`, `js/save-codec.js`, `js/saves.js`, `js/save-storage.js`; one current save model |
+| Time and offline semantics | `js/game-runtime.js`, `js/game-session.js`, registered Food update; no parallel browser timer for production or challenges |
+| Balance reachability and calibration | `scripts/balance/sections.cjs`, `policy.cjs`, `rough.cjs`, `tests/rules/balance-simulation.test.cjs` |
+
+Keep canonical balances, assignments, unlock choice, active caravan contract, highest funded amount, pending/active supplies, Festival benefit and completed challenges in session-owned data. Derive prices, availability and UI summaries from their owning definitions. Save the run/challenge clock needed for deterministic resumption; do not store an independently maintained UI copy.
+
+This is not an exact-file implementation handoff. Preparation must reconcile validator assumptions about three-copy equipment caps, later-resource visibility and existing equipment/hut retention. Use the current dev migration policy: defaults for new fields and removal of retired content without compensation; no invented historical Trade/Time rewards. Existing later-resource balances require an explicit treatment because those records already exist while hidden. Malformed current state and failed loads preserve original live/durable data. Prod requires its own explicit tested preservation rules; do not switch policy here.
+
+## Interface and player journeys
+
+Reuse the node panel, native button treatments, range control, existing status row and prestige preview. Keep current balance/rate, staffing or cargo, price/affordability, current bonus and incoming bonus visible at their decision points. Put optional formula explanations in attached hover/focus/tap help. No permanent paragraph per mechanic. Merchant indicators may reuse the shared 1–5 control; a literal native slider versus that existing treatment is a routine preparation choice if its active values remain 1–5.
+
+Proposed rendered checks: 1280×800 desktop and 390×844 narrow. At desktop, the first useful action for each selected node should be visible without scrolling; at narrow width, keep it after at most one viewport of intentional scrolling with no nested scroll trap. Record actual header/first-action geometry and text-row rationale during implementation. Temporary success, rejection or shortage feedback must not displace controls.
+
+Journeys cover unchosen milestone-10 entry; expensive second unlock; no available workers; caravan in flight; unaffordable supply purchase; pending versus active effects; prestige preview/cancel/confirm; empty Time; Festival deadline success/failure; save/reload/offline; and storage failure. Verify keyboard/touch access, visible disabled reasons, recoverable failure, desktop/narrow layouts and recognizable grouping. These are proposed checks, not claimed usability results.
+
+## Acceptance criteria
+
+- **TIER01-AC01:** At earned Organization milestone 10, the player can choose exactly one initial Trade/Time unlock. The saved first choice changes the second price according to D1; no earlier unlock or double-free choice is possible. Existing milestone-10 rewards follow the resolved D1 rule.
+- **TIER01-AC02:** Trade exposes Money and a 1–5 Merchant control. Legal caravans reserve actual workers, pay the resolved provision cost once and return the contracted Money once. Busy, locked, unaffordable and overstaffed starts mutate nothing; return/reload/offline do not duplicate income.
+- **TIER01-AC03:** Money supply sliders show quantity, total price and next-run effect. Only confirmed affordable purchases spend Money; they alter pending supplies without improving the current run.
+- **TIER01-AC04:** Fund expedition is Money prestige. It rotates only the matching supply lifecycle: old active supplies expire and paid pending supplies activate once. Its preview and command share the resolved D2 reset contract; cancel/failure preserves current state.
+- **TIER01-AC05:** The highest successfully funded single expedition controls permanent Trade milestones. Spending, smaller expeditions and reload cannot reduce it; rejected/cancelled funding never advances it. Each initial milestone unlock has an observable implemented feature or upgrade.
+- **TIER01-AC06:** Extra buyable slots and worker-speed supplies have measurable effects only during their Money-run lifetime. The resolved retained-inventory/active-work rules prevent lost paid work, illegal counts or retroactive trip repricing at bonus expiry.
+- **TIER01-AC07:** Only unlocked Time accumulates from actual unoccupied labor. Assigned workers contribute zero; reassignment and crew return change the rate without double counting. There is one Time balance and no separate Leisure or Interest balance.
+- **TIER01-AC08:** Hold festival is Time prestige, spends the resolved Time amount and replaces its own Festival benefit once. The initial effect increases Population growth speed without bypassing housing/supply eligibility. Craft/Organization prestige never activates a pending Festival benefit.
+- **TIER01-AC09:** The initial challenge sequence contains seasons followed by Month, Week, Day, Hour, Minute and Second. Each has an explicit game-time deadline, qualifying Festival rule and permanent improvement. Completion is idempotent; failure/retry and exact deadline behavior follow D5.
+- **TIER01-AC10:** Both branches, their prestige boundaries, challenge clocks and active/pending effects obey the resolved D2 matrix through lower-tier prestige, cross-branch prestige, reload and offline advancement. Pending purchases cannot be spent or activated twice.
+- **TIER01-AC11:** Current and newly extended saves use one validated model. Missing new fields acquire truthful defaults without fabricated choice/rewards; malformed balances, assignments, manifests or clock state fail atomically. Existing settlement slots and original `ptr` saves remain isolated.
+- **TIER01-AC12:** Both Trade-first and Time-first routes legally reach their first new prestige and the costly second unlock. Active/regular section policies exercise the new commands, include stalls/stop reasons and compare rough/fixed timing through each affected transition. No arbitrary grant proves fresh-game reachability.
+- **TIER01-AC13:** Rendered journeys prove labels, costs, pending/current distinction, keyboard/touch use, stable feedback and useful first-action placement at the proposed viewports. Existing Food/Water/Craft/Organization, Council, material, retention and recovery checks remain valid.
+- **TIER01-AC14:** An implementation candidate passes focused new rules/save/browser/balance checks, repository-required `npm test`, and updated canonical design/developer navigation. Evidence names exact source/candidate, commands, results and unverified claims. Planning checks cannot satisfy implementation acceptance.
+
+## Decisions still needed
+
+Recommendations below do not prevent delivery of this draft. They prevent claiming a resolved implementation plan for the affected mechanics. Exact tuning is to be proposed with section evidence before implementation, not invented as an owner-approved target.
+
+| ID | Decision and alternatives | Recommended starting point |
+| --- | --- | --- |
+| D1 | Add branch choice alongside auto-building/hut retention, or replace part of milestone 10? Which common-resource price makes the second unlock substantially more expensive? | Keep existing rewards; first choice is the milestone reward; second is a substantial common-resource purchase, measured on both routes. |
+| D2 | What does each new prestige reset beyond its own benefit? Do active benefits survive the other prestige and Craft/Organization? What happens to balances, active caravans, paid work, retained inventory and clocks? | Separate matching bonus lifetimes; preserve permanent unlocks/milestones; retain valid physical inventory above expired purchase caps. Author the complete reset matrix before selecting currency/reset depth. |
+| D3 | What funds a prestige expedition, how is highest funding measured, and how does it relate to income caravans? Are Merchants staffed continuously or reserved per trip? | Income caravans use Food provisions and trip crews; Fund expedition is a distinct Money-funded prestige with a Money-denominated high-water mark. Do not count supplies twice. |
+| D4 | Is a Festival fixed-cost/fixed-benefit or does Time spent scale its growth benefit? Can the player fund more than one preparation before prestige? | One Hold festival action spends a selected affordable Time amount and immediately prestiges; diminishing returns determine the new run's growth bonus. No pending Festival stockpile. |
+| D5 | Which seasons/deadlines, clock origin, minimum Festival, retry and offline rules define the faster challenges? Does unspent Time survive Time prestige? | Select a target for a fresh Time run, count simulated elapsed time including offline progression, require newly earned Time, reset the challenge clock at Time prestige, and reward each target once. Set concrete thresholds from playable section runs. |
+
+## Verification, dependencies and limits
+
+Use focused new rule cases for tier choice, caravan snapshots, Money purchases/prestige, Time accounting/Festival and challenge boundaries. Extend the existing save suite with current defaults, pending/active manifests, in-flight return, idempotent milestones, independent settlements and rejection recovery. Add real Chromium journeys using the repository's existing test structure. Integrate balance coverage with each new content slice and run the normal final package/static/rules/browser checks; no application tests are required merely to validate this docs-only draft.
+
+The hard technical baseline is the published session/economy/save/control/balance architecture at the source above, already present. Open PR 28 (`codex/fire-burnout`, head `9d34f8260a856b658c2d62b8d56363c608b7625c`) proposes Fire/Cooking/settlement changes; PR 20 (`codex/compact-gameplay-ui`, head `888cea6205fd28374415bb31d436ad0d291cbfb2`) proposes UI changes. Both target `main`. They are soft integration dependencies and review material, not adopted contracts. Refresh their outcomes before preparation and preserve their writers. No cross-repository implementation dependency is required.
+
+Exclude Education/Culture unlocks, a replacement survival economy, Interest, separate Leisure, weather simulation, luxury rations, new paid services, orchestration activation, native milestone enrollment, permission changes, merging and deployment. The two named new prestige actions are required; do not reduce this work to bonuses attached to the existing two prestiges.
+
+Documentation navigation is usable through README → civilization design/developer guide. The engine index is supplemental. Findings to preserve in preparation: stale `master` in the manifest and some README historical wording; balance prose mentions removed Fire buyables. This plan adds one README link and one canonical proposal rather than rewriting live gameplay documentation or reopening unrelated historical milestones.
+
+This task delivers a docs-only planning commit and draft PR. Draft structural validation is distinct from advancement to Planned: D1–D5 remain open, exact-file preparation is absent, and `implementation_authorization` is null. No model result or documentation publication creates owner approval, a native stage receipt or permission to implement.

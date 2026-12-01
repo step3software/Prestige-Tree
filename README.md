@@ -31,6 +31,7 @@ Run `npm test` for package integrity, syntax, lexical/type boundaries, sensitivi
 
 ## Find and change the rules
 
+- [Trade and Time planning draft](docs/milestones/TIER01.md): milestone-10 branch choice, caravans, Money/Time prestiges, one-run supplies and Festival challenges; unresolved decisions are recorded in the plan.
 - [Craft materials and Water implementation plan](docs/milestones/MAT01.md): material rows, costs, research and migration; see the verification companion for implementation evidence.
 - [Civilization design](docs/civilization.md): resource relationships, pacing coefficients, reset consequences and save isolation.
 - [Developer guide](docs/developer-guide.md): actual owners, commands and focused checks.
