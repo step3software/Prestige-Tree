@@ -176,9 +176,9 @@
     "docs/milestones/TIER01.evidence.json"
   ],
   "artifacts": {
-    "docs/milestones/TIER01.md": "0acfdd73f1cd477d1a13e71399551afe4e9bb1653cc6b40ce9664bf5d062b961",
-    "docs/milestones/TIER01.plan.json": "5f97a0d2b95d96e42f46462dadce490a89e52793aaa7396e0ae571276eca69e7",
-    "docs/milestones/TIER01.preparation.md": "2e5d5eaec19280113614c73a4b90905f40c8f353fd6026ac2d51c74f73eb2395"
+    "docs/milestones/TIER01.md": "aeb77d7e80d3825ba60ec7a435bf63931f652ef3f5a206d80a94a63fbdea1e8c",
+    "docs/milestones/TIER01.plan.json": "a93151528eb2f0091c6b7173f3c9ee36704d69db6ce7a5102e767bda77c9377b",
+    "docs/milestones/TIER01.preparation.md": "59b370ead938d9273976468a8610e271bff9e65d2e55796e58bc4e956017511c"
   },
   "validation": {
     "draft_structure": "passed",
@@ -204,6 +204,30 @@
         "orcha_main": "586790248887386372f7d1562de25c13df8be9f5"
       },
       "verified_catalog_documents": 8
+    },
+    {
+      "parent_commit": "6deab14d0f6e5cff80c00a651ee6c3d5febd18ae",
+      "date": "2026-12-01",
+      "owner_reference": "New prestiges initially reset everything in the layers below. Craft/Organization amounts as well as upgrades and milestones",
+      "change": "Resolved full initial lower-layer reset and superseded preservation proposal. Updated Markdown/JSON criteria AC01 and AC06, reset matrix, preparation owners and expected regressions. D2 now covers only remaining same-tier lifetimes; D3-D5 stay unanswered.",
+      "fresh_refs": {
+        "project_main": "4dee768dd216040bc267ad9988d3e3378ad0c3ad",
+        "orcha_main": "586790248887386372f7d1562de25c13df8be9f5",
+        "pr30_head_before_update": "6deab14d0f6e5cff80c00a651ee6c3d5febd18ae"
+      },
+      "standards": "Fresh GitHub main observation matches the captured revision; all 18 retained document hashes reverified. No standards changes or new applicability.",
+      "source_trace": [
+        "js/civilization.js: organizationProgress uses organization.best; councilAvailable uses organization.total",
+        "js/layers/resources.js: startData owns lower-layer points/best/total and physical defaults",
+        "js/civilization.js: defaults owns shared lower-layer upgrades/equipment/work/staffing"
+      ],
+      "verification": {
+        "draft_structure": "passed: 14 matching criteria, stable owner decision provenance, distinct question alternatives and narrowed D2",
+        "planned_gate": "still correctly blocked by D2 same-tier details and D3-D5",
+        "hashes_links_whitespace": "passed",
+        "application_tests": "not run: documentation-only owner decision; no gameplay implementation or runtime claim"
+      },
+      "writer": "Installed owned branch-writer fence 30; private receipt outside source; no coordinator or queue activated."
     }
   ],
   "development_cycle": {
@@ -366,5 +390,18 @@
       "D5"
     ],
     "next_action": "Record answers to the two consolidated gameplay questions, resolve tables, validate plan and exact-file handoff, then continue authorized implementation/review/fix."
+  },
+  "current_decision_state": {
+    "resolved": [
+      "D1",
+      "D2-LOWER-RESET"
+    ],
+    "remaining": [
+      "D2 same-tier currency/bonus, caravan and challenge-clock lifetimes",
+      "D3",
+      "D4",
+      "D5"
+    ],
+    "implementation": "Not started; full-cycle authorization retained; gameplay choices still open."
   }
 }

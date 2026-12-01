@@ -18,12 +18,12 @@
     ]
   },
   "acceptance_criteria": [
-    "TIER01-AC01: Milestone 10 offers both Trade and Time, with one saved selection per opportunity. Reaching the next applicable run's milestone 10 permits choosing the other without an increased unlock price. Reload, spending or recrossing the threshold within the same run cannot duplicate the opportunity. Existing auto-building and hut-retention rewards remain intact.",
+    "TIER01-AC01: Milestone 10 offers both Trade and Time, with one saved selection per opportunity. Either new prestige fully resets the lower layers, including Craft/Organization balances, upgrades, milestones and historical counters; milestone 10 must be earned again to choose the other without an increased unlock price. Reload, spending or recrossing the threshold within the same run cannot duplicate the opportunity. Existing auto-building and hut-retention rules remain for Craft/Organization resets only.",
     "TIER01-AC02: Trade exposes Money and a 1–5 Merchant control. Legal caravans reserve actual workers, pay the resolved provision cost once and return the contracted Money once. Busy, locked, unaffordable and overstaffed starts mutate nothing; return/reload/offline do not duplicate income.",
     "TIER01-AC03: Money supply sliders show quantity, total price and next-run effect. Only confirmed affordable purchases spend Money; they alter pending supplies without improving the current run.",
     "TIER01-AC04: Fund expedition is Money prestige. It rotates only the matching supply lifecycle: old active supplies expire and paid pending supplies activate once. Its preview and command share the resolved D2 reset contract; cancel/failure preserves current state.",
     "TIER01-AC05: The highest successfully funded single expedition controls permanent Trade milestones. Spending, smaller expeditions and reload cannot reduce it; rejected/cancelled funding never advances it. Each initial milestone unlock has an observable implemented feature or upgrade.",
-    "TIER01-AC06: Extra buyable slots and worker-speed supplies have measurable effects only during their Money-run lifetime. The resolved retained-inventory/active-work rules prevent lost paid work, illegal counts or retroactive trip repricing at bonus expiry.",
+    "TIER01-AC06: Extra buyable slots and worker-speed supplies have measurable effects only during their Money-run lifetime. Ordinary active work is not retroactively repriced. Both new prestiges explicitly clear all lower-layer equipment, huts and paid work, even if lower-tier retention would protect them; preview and confirmation disclose this and cancel/failure loses nothing. Saves and commands agree on valid counts.",
     "TIER01-AC07: Only unlocked Time accumulates from actual unoccupied labor. Assigned workers contribute zero; reassignment and crew return change the rate without double counting. There is one Time balance and no separate Leisure or Interest balance.",
     "TIER01-AC08: Hold festival is Time prestige, spends the resolved Time amount and replaces its own Festival benefit once. The initial effect increases Population growth speed without bypassing housing/supply eligibility. Craft/Organization prestige never activates a pending Festival benefit.",
     "TIER01-AC09: The initial challenge sequence contains seasons followed by Month, Week, Day, Hour, Minute and Second. Each has an explicit game-time deadline, qualifying Festival rule and permanent improvement. Completion is idempotent; failure/retry and exact deadline behavior follow D5.",
@@ -38,7 +38,8 @@
     "Fund expedition and Hold festival are distinct new prestige actions; do not attach activation to Craft/Organization instead",
     "One current session-owned data model and runtime; use freeTime rather than timestamp player.time",
     "All significant unresolved rules are proposals; no inferred owner answers or approved prices/pacing",
-    "Preserve current dev migration policy and atomic load/storage recovery; production cutover is separate"
+    "Preserve current dev migration policy and atomic load/storage recovery; production cutover is separate",
+    "Initially both new prestiges fully reset every lower layer, including upgrades, milestones, best/total history, equipment and paid work; no lower-tier retention exception survives. Craft/Organization prestiges retain their current contracts."
   ],
   "decisions": [
     {
@@ -131,6 +132,15 @@
       "requires_owner": true,
       "decided_by": "user",
       "evidence_reference": "Latest owner correction: 'Leave off 1 Milestone 10 unlocks both and you have to choose which to do first but next milestone 10 you can choose the other'."
+    },
+    {
+      "id": "D2-LOWER-RESET",
+      "question": "What do the new prestiges initially reset in the layers below?",
+      "answer": "Both Fund expedition and Hold festival initially fully reset all lower layers: founding Population/Food/Water/Shelter, zero Craft/Organization amounts and historical best/total, no lower upgrades/material knowledge, milestones, equipment/huts, paid work, crews, queues or automation. Existing Craft/Organization retention does not protect those lower layers from either new prestige. No initial retention exceptions or future softening rewards are implied.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Owner reply in this Codex conversation on 2026-12-01: New prestiges initially reset everything in the layers below. Craft/Organization amounts as well as upgrades and milestones",
+      "supersedes": "Prior assistant recommendation to preserve lower-layer upgrades/material knowledge, Organization milestones/history and protected equipment/huts on new prestige."
     }
   ],
   "dependencies": [
@@ -142,7 +152,7 @@
     {
       "id": "step3software/Prestige-Tree#MAT01",
       "kind": "hard",
-      "reason": "Build on the published stacked buyables and exact hut/material retention; temporary cap changes must respect physical inventory."
+      "reason": "Reuse published stacked buyables and exact material/hut representation. Existing lower-tier retention remains scoped to Craft/Organization; new higher-tier prestiges initially clear all lower inventory and upgrades."
     },
     {
       "id": "step3software/Prestige-Tree#PR28",
@@ -159,20 +169,22 @@
   "open_questions": [
     {
       "id": "D2",
-      "question": "What is each new prestige's complete reset matrix, including cross-branch benefits and physical inventory? Which reset starts the next milestone-10 choice opportunity?",
+      "question": "With full lower-layer reset settled, what happens to remaining same-branch currency, the other same-tier branch's currency/bonus, active caravans and challenge clocks?",
       "options": [
-        "Each benefit lasts until its matching prestige; specify other reset depth separately and preserve valid retained physical inventory",
-        "A new prestige clears both branches' active benefits and follows a shared deeper reset"
+        "Keep separate matching bonus lifetimes and the other same-tier branch's progression; define remaining currency, caravan and clock rules explicitly",
+        "Each new prestige also resets both same-tier branches' active benefits and currencies; retain only explicitly named permanent Trade/Time progression"
       ],
-      "recommended_default": "Each benefit lasts until its matching prestige; specify other reset depth separately and preserve valid retained physical inventory",
-      "consequences": "Owner settled the activating actions, not every lower-layer/currency/job reset. List balances, assignments, jobs, pending supplies, active benefits, caps and clocks for all four prestige actions before coding. Preserve existing earned rewards and define one new choice per applicable run; spending or reloading cannot grant another.",
+      "recommended_default": "Keep separate matching bonus lifetimes and the other same-tier branch's progression; define remaining currency, caravan and clock rules explicitly",
+      "consequences": "Lower-layer reset depth, lost equipment/huts/paid work and re-earned milestone 10 are owner-resolved and must not be reopened. The lower-layer instruction alone does not answer these same-tier resource/contract lifetimes.",
       "blocks": [
-        "Prestige reset depth",
-        "Currency retention",
-        "Cap expiry and retained jobs",
-        "Cross-branch runs",
-        "Next-run milestone-10 eligibility"
-      ]
+        "Same-tier currency/benefit lifetimes",
+        "Active caravan handling across resets",
+        "Cross-branch challenge clocks"
+      ],
+      "resolved_part": {
+        "decision_id": "D2-LOWER-RESET",
+        "answer": "Both Fund expedition and Hold festival initially fully reset all lower layers: founding Population/Food/Water/Shelter, zero Craft/Organization amounts and historical best/total, no lower upgrades/material knowledge, milestones, equipment/huts, paid work, crews, queues or automation. Existing Craft/Organization retention does not protect those lower layers from either new prestige. No initial retention exceptions or future softening rewards are implied."
+      }
     },
     {
       "id": "D3",
@@ -244,7 +256,8 @@
       "Challenge failure/retry",
       "Reload/offline/switching settlements",
       "Malformed imports and denied storage preserve original state",
-      "Duplicate milestone-10 choice after reload or threshold recrossing"
+      "Duplicate milestone-10 choice after reload or threshold recrossing",
+      "Successful higher prestige clears all lower progress and requires re-earning milestones; cancelled/rejected prestige leaves it unchanged"
     ],
     "quality": "Planned rule/save/balance/Chromium evidence; keyboard/touch and stable feedback. Actual usability and performance unmeasured.",
     "viewports": [

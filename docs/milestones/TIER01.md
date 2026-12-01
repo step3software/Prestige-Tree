@@ -1,6 +1,6 @@
 # TIER01 — Trade and Time prestige runs
 
-**Status:** Planning draft; full development cycle requested, with D2–D5 still unresolved. No lifecycle enrollment or stage advancement is claimed.
+**Status:** Planning draft; full development cycle requested. D2 lower-layer reset depth is owner-resolved; same-tier details and D3–D5 remain open. No lifecycle enrollment or stage advancement is claimed.
 **Repository:** `step3software/Prestige-Tree`.
 **Owner origin:** This conversation: the planning request, the separate Money/Time prestige clarification, and the latest correction that milestone 10 offers both branches with another choice on the next milestone 10.
 **Initial planning source:** Published `main`, `062f11814f6c7d6fe36721a1a73782f7e4019480`, observed 2026-11-30. Orcha registry, project AGENTS and README selected `main`; the manifest still named `master` at that revision. The current development source is recorded below.
@@ -13,6 +13,11 @@ source discrepancy above was resolved by merged PR #32. See the
 [preparation findings](TIER01.preparation.md) for the reconciled source, candidate
 files, verification map and two consolidated questions covering D2–D5. Full-cycle
 authorization is present; the unanswered gameplay decisions block implementation.
+
+The latest owner direction resolves lower-layer reset depth: “New prestiges
+initially reset everything in the layers below. Craft/Organization amounts as
+well as upgrades and milestones.” This supersedes the earlier recommendation to
+retain lower-layer knowledge, milestones and equipment on the new prestiges.
 
 ## Objective
 
@@ -32,6 +37,7 @@ The player reaches Organization milestone 10, which offers both Trade and Time, 
 | Trade progression | Permanent expedition milestones use the highest amount funded into one expedition and unlock features/upgrades. |
 | Time production | Time is the only resource in this branch. Once its node is unlocked, unoccupied workers automatically accumulate Time. No separately stored Leisure or Interest resource. |
 | Time prestige | **Hold festival** spends accumulated Time, activates the next Festival bonus and replaces the previous Festival bonus. The initial effect is Population growth speed. |
+| Initial higher-tier reset | Both new prestiges reset every lower layer, including Craft/Organization amounts, upgrades and milestones. Lower-layer equipment, retained huts and unfinished work also reset; there are initially no lower-layer retention exceptions. |
 | Time progression | Faster-Festival challenges permanently improve the Festival bonus. Begin with seasons, then Month, Week, Day, Hour, Minute and Second. |
 | Later possibility | Luxury rations are a possible future addition, outside the initial implementation. |
 
@@ -43,9 +49,9 @@ These recommendations make the design concrete enough to prepare. They remain pr
 
 ### Milestone 10 and branch choice
 
-Offer both branches at milestone 10 and let the player choose which to pursue in that opportunity. The next applicable run's milestone 10 offers the choice again, including the other branch. Save the current opportunity, its selection and progression history. Do not charge a premium to choose the other branch or allow both selections from the same opportunity. Old settlements already at milestone 10 receive an unchosen opportunity, never a silently selected branch. Existing auto-building and hut retention remain outside this requested change.
+Offer both branches at milestone 10 and let the player choose which to pursue in that opportunity. The next applicable run's milestone 10 offers the choice again, including the other branch. Save the current opportunity, its selection and progression history. Do not charge a premium to choose the other branch or allow both selections from the same opportunity. Old settlements already at milestone 10 receive an unchosen opportunity, never a silently selected branch. Existing auto-building and hut-retention rules continue on Craft/Organization resets; they do not protect lower layers from a new higher-tier prestige.
 
-Distinguish this recurring choice from the current permanently earned Organization rewards: spending, save/reload or recrossing a held-balance threshold within the same run cannot create another choice. D2 must define which new prestige begins the applicable run and how Organization reaches milestone 10 again, without silently deleting the existing peak-held reward history. No second-unlock price or delay target is needed. D1 is resolved by the owner's latest direction.
+Spending, save/reload or recrossing a held-balance threshold within the same run cannot create another choice. Either new prestige resets Organization progress and starts a new lower-layer run; milestone 10 must be earned again. Clear held, best and total Organization so old peak rewards and the lifetime Council gate cannot immediately reactivate. Historical same-run choice records cannot masquerade as another opportunity. No second-unlock price or delay target is needed.
 
 ### Trade, caravans and expedition funding
 
@@ -71,9 +77,23 @@ Recommended timing model: a fresh Time-prestige run has a saved elapsed-game-tim
 
 The two new prestiges are distinct from Craft and Organization. Only the matching new prestige activates/replaces its branch's prepared bonus. Do not consume pending Trade purchases on Craft/Organization prestige or activate a Festival bonus by caravan return.
 
-Recommend retaining active Trade supplies until the next Money prestige and the active Festival bonus until the next Time prestige, including across the other branch's prestige and lower-tier prestiges. That yields two explicit run boundaries. Reset depth, currency retention, caravan treatment, challenge clocks and cross-branch survival need a complete reset matrix before coding (D2). Do not infer wholesale lower-layer resets from tree position.
+The owner explicitly selected a full initial reset of every layer below Trade/Time. These are Food, Water, Shelter, Craft and Organization, together with Population and their shared settlement state. Reset their balances/statistics, discoveries, purchased upgrades/material knowledge, earned milestones, equipment, huts, projects, trips, queues, staffing and automation. Fire and its staffing reset too. Reuse valid founding defaults: 5 Population, 10 Food, 10 Water and 8 housing; Craft and Organization start at zero with no learned upgrades or milestones. This is an authorized gameplay reset, not a save migration or a reset of other settlement slots/settings.
 
-Keep physical inventory separate from temporary purchase caps. Recommended cap-expiry rule: expiring a slot bonus removes permission to buy additional copies, but does not delete legitimately retained completed equipment or invalidate a save merely because owned copies exceed the current cap. Such copies still occupy purchase slots. Retention and any protected paid work must be reconciled with the existing hut/material contracts (D2).
+No initial higher-tier exception preserves Timber frames huts, milestone-10 hut work, equipment or paid lower-layer construction. Their loss must appear in the same preview used by the command; rejected/cancelled prestige loses nothing. Active snapshots remain stable during ordinary work and the existing lower-tier retention rules still govern Craft/Organization prestige. Do not invent future milestone rewards that soften the new reset.
+
+| Lower-layer state | Craft/Organization prestige | Fund expedition / Hold festival initially |
+| --- | --- | --- |
+| Population, Food/Water, growth, shortages, Fire and staffing | Existing reset contract | Founding defaults; lower assignments and work cleared |
+| Held Craft/Organization | Existing gain/spending rules | Zero |
+| Craft/Organization best/total, milestone unlocks and discoveries | Existing retained history | Founding defaults; Council, auto-building and every Organization reward must be re-earned |
+| Material knowledge and purchased lower-layer upgrades | Retained under existing rules | Cleared |
+| Equipment, huts and paid construction | Existing exact milestone/Timber frames retention | Cleared; no initial retention exception |
+| Lower trips, repeats and automation | Existing snapshot/retention rules | Cleared with no deferred payout or refund |
+
+Trade and Time occupy the same tier. The instruction about lower layers does not
+settle their own remaining currency, cross-branch bonus/currency survival, active
+caravan contracts or challenge clocks. D2 remains open only for those details;
+the previous full lower-layer preservation recommendation is rejected.
 
 ## Delivery sequence
 
@@ -111,12 +131,12 @@ Journeys cover both milestone-10 choices, one selection per opportunity and choo
 
 ## Acceptance criteria
 
-- **TIER01-AC01:** Milestone 10 offers both Trade and Time, with one saved selection per opportunity. Reaching the next applicable run's milestone 10 permits choosing the other without an increased unlock price. Reload, spending or recrossing the threshold within the same run cannot duplicate the opportunity. Existing auto-building and hut-retention rewards remain intact.
+- **TIER01-AC01:** Milestone 10 offers both Trade and Time, with one saved selection per opportunity. Either new prestige fully resets the lower layers, including Craft/Organization balances, upgrades, milestones and historical counters; milestone 10 must be earned again to choose the other without an increased unlock price. Reload, spending or recrossing the threshold within the same run cannot duplicate the opportunity. Existing auto-building and hut-retention rules remain for Craft/Organization resets only.
 - **TIER01-AC02:** Trade exposes Money and a 1–5 Merchant control. Legal caravans reserve actual workers, pay the resolved provision cost once and return the contracted Money once. Busy, locked, unaffordable and overstaffed starts mutate nothing; return/reload/offline do not duplicate income.
 - **TIER01-AC03:** Money supply sliders show quantity, total price and next-run effect. Only confirmed affordable purchases spend Money; they alter pending supplies without improving the current run.
 - **TIER01-AC04:** Fund expedition is Money prestige. It rotates only the matching supply lifecycle: old active supplies expire and paid pending supplies activate once. Its preview and command share the resolved D2 reset contract; cancel/failure preserves current state.
 - **TIER01-AC05:** The highest successfully funded single expedition controls permanent Trade milestones. Spending, smaller expeditions and reload cannot reduce it; rejected/cancelled funding never advances it. Each initial milestone unlock has an observable implemented feature or upgrade.
-- **TIER01-AC06:** Extra buyable slots and worker-speed supplies have measurable effects only during their Money-run lifetime. The resolved retained-inventory/active-work rules prevent lost paid work, illegal counts or retroactive trip repricing at bonus expiry.
+- **TIER01-AC06:** Extra buyable slots and worker-speed supplies have measurable effects only during their Money-run lifetime. Ordinary active work is not retroactively repriced. Both new prestiges explicitly clear all lower-layer equipment, huts and paid work, even if lower-tier retention would protect them; preview and confirmation disclose this and cancel/failure loses nothing. Saves and commands agree on valid counts.
 - **TIER01-AC07:** Only unlocked Time accumulates from actual unoccupied labor. Assigned workers contribute zero; reassignment and crew return change the rate without double counting. There is one Time balance and no separate Leisure or Interest balance.
 - **TIER01-AC08:** Hold festival is Time prestige, spends the resolved Time amount and replaces its own Festival benefit once. The initial effect increases Population growth speed without bypassing housing/supply eligibility. Craft/Organization prestige never activates a pending Festival benefit.
 - **TIER01-AC09:** The initial challenge sequence contains seasons followed by Month, Week, Day, Hour, Minute and Second. Each has an explicit game-time deadline, qualifying Festival rule and permanent improvement. Completion is idempotent; failure/retry and exact deadline behavior follow D5.
@@ -132,7 +152,7 @@ Recommendations below do not prevent delivery of this draft. They prevent claimi
 
 | ID | Decision and alternatives | Recommended starting point |
 | --- | --- | --- |
-| D2 | What does each new prestige reset beyond its own benefit? Which reset starts the next milestone-10 choice opportunity? Do active benefits survive the other prestige and Craft/Organization? What happens to balances, active caravans, paid work, retained inventory and clocks? | Separate matching bonus lifetimes; preserve permanent milestone progress and valid retained physical inventory. Author the complete reset matrix and per-run milestone-10 eligibility before selecting currency/reset depth. |
+| D2 (remaining) | Full lower-layer reset is owner-resolved above. What remains of each new prestige's own currency, the other same-tier branch's currency/bonus, active caravans and challenge clocks? | Separate matching bonus lifetimes and preserve the other same-tier branch's progression, with explicit crew/clock rules. This recommendation does not preserve any lower-layer progress. |
 | D3 | What funds a prestige expedition, how is highest funding measured, and how does it relate to income caravans? Are Merchants staffed continuously or reserved per trip? | Income caravans use Food provisions and trip crews; Fund expedition is a distinct Money-funded prestige with a Money-denominated high-water mark. Do not count supplies twice. |
 | D4 | Is a Festival fixed-cost/fixed-benefit or does Time spent scale its growth benefit? Can the player fund more than one preparation before prestige? | One Hold festival action spends a selected affordable Time amount and immediately prestiges; diminishing returns determine the new run's growth bonus. No pending Festival stockpile. |
 | D5 | Which seasons/deadlines, clock origin, minimum Festival, retry and offline rules define the faster challenges? Does unspent Time survive Time prestige? | Select a target for a fresh Time run, count simulated elapsed time including offline progression, require newly earned Time, reset the challenge clock at Time prestige, and reward each target once. Set concrete thresholds from playable section runs. |
@@ -150,6 +170,6 @@ Documentation navigation is usable through README → civilization design/develo
 The original task delivered docs-only planning commits and a draft PR. The current
 request authorizes preparation, implementation, review and in-scope fixes on that
 PR, stopping before merge or deployment. Draft structural validation remains
-distinct from advancement to Planned: D1 is resolved, D2–D5 remain open and a
+distinct from advancement to Planned: D1 and D2 lower-layer reset depth are resolved; D2 same-tier details and D3–D5 remain open and a
 validated executable handoff is still absent. No unanswered recommendation is an
 owner decision, and no model result or publication creates a native stage receipt.
