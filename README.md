@@ -29,6 +29,7 @@ Run `npm test` for package integrity, syntax, lexical/type boundaries, sensitivi
 
 ## Find and change the rules
 
+- [Later-tier owner ideas](docs/progression-ideas.md): basic School-tier direction, Writing retention, escalating subject prices and the following Religion/Statecraft/Art/Philosophy tier; unspecified mechanics remain open.
 - [Craft materials and Water implementation plan](docs/milestones/MAT01.md): material rows, costs, research and migration; see the verification companion for implementation evidence.
 - [Civilization design](docs/civilization.md): resource relationships, pacing coefficients, reset consequences and save isolation.
 - [Developer guide](docs/developer-guide.md): actual owners, commands and focused checks.
