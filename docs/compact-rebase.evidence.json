@@ -89,5 +89,57 @@
     "Synthetic/automated and rendered evidence only",
     "Chromium only",
     "PR remains unmerged and undeployed"
-  ]
+  ],
+  "effective_parent": {
+    "branch": "codex/compact-gameplay-ui",
+    "sha": "7107e485336085f7dc70277114862c517225b6aa"
+  },
+  "final_follow_up": {
+    "previous_published_candidate": "7aa536888d5a00e92a4beb1065642d21b128ca89",
+    "verified_candidate": "7fd4803ca532dbf55ad01e8ad6d8b3953a52be2b",
+    "parent_contract_sha256": {
+      "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+      ".orcha/repository.json": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585",
+      "README.md": "a6a39f86e5d71433eef4699db13e2d4674636fcb795881cb842221bd21c01ed9",
+      "docs/developer-guide.md": "be018aec59592ce5aaf5e692462e7ded6f1ac7720701371ae0bdb204d9fdb246",
+      "docs/!general-info.md": "b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36",
+      "docs/civilization.md": "8a6829fd80de2513b7ef129985ea67dafa9999ddf1d7abb8003a3eac9eef903e",
+      "docs/balance-testing.md": "0ebe199489101cfefd1bcd9d258af79fa84ee55a7072f45ba51700b1327ca8c2"
+    },
+    "replayed_commits": [
+      "7c9060f15614138cfafb7bf68d37b7100c68c70e",
+      "36126a2f4d45833853f03d482f6298d2aba05755",
+      "d7de008e9ee32b040b9b8aceb54460995558db65",
+      "20fc865dd8f92d76e7210bf20fa12b49a4ed1010",
+      "7fd4803ca532dbf55ad01e8ad6d8b3953a52be2b"
+    ],
+    "mechanics_version_policy_sections": "byte-identical to previous candidate after line-ending normalization",
+    "css": "byte-identical to final parent after line-ending normalization",
+    "rule_tests": "unchanged from 223 passing rule cases",
+    "checks": {
+      "chromiumFull": {
+        "passed": 61,
+        "failed": 0
+      },
+      "build": "passed",
+      "packageAndTemplates": "passed",
+      "syntax": "passed",
+      "static": "passed",
+      "staticSensitivity": "passed",
+      "prestigeMutationSensitivity": "passed",
+      "whitespace": "passed",
+      "balance": "prior 17 passing cases retained, not rerun"
+    },
+    "publication_lease": "7aa536888d5a00e92a4beb1065642d21b128ca89",
+    "candidate_worktree_sha256": {
+      "civ.css": "851ef0a196685e6a3cf174f961eae82a3d552007a65037bd3c94690e38aff3f9",
+      "docs/developer-guide.md": "c39b5d8f34b658881ec6cc1cd3a53fbfa3208c0a55ca50e1ba42f6e4cd2ff060",
+      "docs/fire.verification.md": "821fbb690a1069bc2bc12c30037da11248776d1376644c6fb5a6daa613d9cf82",
+      "docs/interface-density.verification.md": "1217a7ba23e15a1500656527de472a38dea1526e5a32beb2fe4a86470349d3c1",
+      "index.html": "b27f4a6ec2f9ec6f2c2dc17b8cac78722b67af98850c780838c5783dbe368fde",
+      "js/components.js": "02fdf23cdebf1dd593cc36fa7546a92d1e202a46c1225dd6f350f25ac795bd9b",
+      "tests/browser/civilization.spec.cjs": "509c6602b90e6c413e7f57ab9619321192cf19ea508e0bfae77d2b345ce7f23a",
+      "tests/browser/interface-density.spec.cjs": "33d6642a1e00ae999ef9eb7530e14540979f1633a8a11adf54e5e0cfc1f0fccd"
+    }
+  }
 }
