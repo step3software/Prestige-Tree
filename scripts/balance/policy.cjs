@@ -20,9 +20,9 @@ function createPolicy(engine,settings,onAction=()=>{}){
     }
     const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0);
     const developingEquipment=p.organization.points.gte(10)&&p.civ.improvements.copper&&['foodBaskets','water-storage','clayPots','hunting','digging','pipes','copperAxes','butchery','sickles'].some(id=>p.civ.equipment[id]>0);
-    // Three Clay pots plus one of every other priced equipment family.
-    // Bank the whole 24-Craft section before purchases that reset on prestige.
-    const equipmentCraftReserve=24;
+    // Bank 24 Craft for the equipment section and four for the next Clay builds.
+    // Spending Organization on upgrades changes which Craft batches reach this point.
+    const equipmentCraftReserve=28;
     const nextMaterial=!p.civ.improvements.crafting?12:!p.civ.improvements.clay?25:!p.civ.improvements.copper?35:finishedEquipment?0:equipmentCraftReserve;
     // Before staffed orders, retain the original legal Organization/Craft bootstrap.
     // Later bank material purchases in bounded population cycles rather than

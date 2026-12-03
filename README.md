@@ -14,7 +14,7 @@ Timber frames is available in Shelter after Organization 1 for 2 Craft. It keeps
 
 Fishing has been removed. Version 0.9.2 cancels old fishing trips/orders and river-trap construction, releases their workers and removes trap levels without compensation. Other saved progress is preserved. See [save migration](docs/civilization.md) and the [developer route](docs/developer-guide.md).
 
-Prepared materials, Extended expeditions and Work rosters activate automatically at Organization 3. Abundance activates automatically at Organization 5. The spring unlocks at 6 and Farming at 7; milestones 8–10 stay in place. Baskets and jars each have three levels: only the first adds +10/+20 manual collection, while every level adds +10/+20 Water storage. Together they provide a 44-Water base load and up to 140 storage. Fire burns out at `0.1 + 0.9 * fullness²` per game minute while nonempty, with Cooking charged separately. See [verification](docs/fire.verification.md#cooking-upkeep-and-reserves-096).
+Route buyables require held Organization without spending it; paid upgrades spend their listed Organization cost. Prepared materials, Extended expeditions and Work rosters activate automatically at Organization 3. Abundance activates automatically at Organization 5. The spring unlocks at 6 and Farming at 7; milestones 8–10 stay in place. Baskets and jars each have three levels: only the first adds +10/+20 manual collection, while every level adds +10/+20 Water storage. Together they provide a 44-Water base load and up to 140 storage. Fire burns out at `0.1 + 0.9 * fullness²` per game minute while nonempty, with Cooking charged separately. See [verification](docs/fire.verification.md#cooking-upkeep-and-reserves-096).
 
 ## Play locally
 

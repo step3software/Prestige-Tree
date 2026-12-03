@@ -30,7 +30,7 @@ test('exploring farther trades longer trips for compounded yields and rising wor
     assert.equal(e.actionDefinition('hunt').reward, 24);
 });
 
-test('bigger game spends current Organization and rounds each successive crew', t => {
+test('bigger game requires current Organization and rounds each successive crew', t => {
  const {p,e}=game(t);
  assert.equal(p.organization.total.toNumber(),0);assert.equal(e.startProject('hunt-tools'),true);e.cancelProject();
  for(const [level,workers] of [[0,3],[1,5],[2,8],[3,12]]){p.food.routes.hunt=level;assert.equal(e.actionDefinition('hunt').workers,workers);assert.equal(e.actionDefinition('hunt').reward,24*2**level);}
@@ -40,31 +40,37 @@ test('bigger game spends current Organization and rounds each successive crew', 
  p.civ.improvements.autonomousFood=true;assert.equal(e.actionDefinition('hunt').workers,0);
 });
 
-test('both route buyables charge each level once and keep paid work across reload', t => {
+test('both route buyables require held Organization without spending and keep work across reload', t => {
     for (const [id,route] of [['gather-tools','gather'],['hunt-tools','hunt']]) {
         const {engine,p,e} = game(t);
         p.organization.best = new Decimal(10);
         p.organization.points = new Decimal(2);
-        assert.equal(e.projects('food').find(project=>project.id===id).organizationCost,2);
+        assert.equal(e.projects('food').find(project=>project.id===id).organizationRequired,2);
         assert.equal(e.startProject(id),true);
-        assert.equal(p.organization.points.toNumber(),0);
-        assert.equal(e.startProject(id),false,'busy starts cannot charge twice');
+        assert.equal(p.organization.points.toNumber(),2);
+        assert.equal(e.startProject(id),false,'busy starts preserve Organization');
+        const paid = createBalanceEngine(engine.exportPlayer()); t.after(paid.dispose);
+        paid.player.organization.points = new Decimal(0);
+        const resumed = createBalanceEngine(paid.exportPlayer()); t.after(resumed.dispose);
+        resumed.advance(14);
+        assert.equal(resumed.player.food.routes[route],1,'Existing construction finishes below the new start requirement');
+        assert.equal(resumed.player.organization.points.toNumber(),0,'No payment or refund on reload/completion');
         const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
         const restored = loaded.session.modRules.civilization;
-        assert.equal(loaded.player.organization.points.toNumber(),0);
+        assert.equal(loaded.player.organization.points.toNumber(),2);
         assert.equal(loaded.player.civ.project,id);
         loaded.advance(14);
         assert.equal(loaded.player.food.routes[route],1);
-        assert.equal(restored.projects('food').find(project=>project.id===id).organizationCost,3);
-        assert.equal(restored.startProject(id),false,'a saved peak cannot pay the next price');
+        assert.equal(restored.projects('food').find(project=>project.id===id).organizationRequired,3);
+        assert.equal(restored.startProject(id),false,'a saved peak cannot satisfy the next held requirement');
         loaded.player.organization.points = new Decimal(2);
         assert.equal(restored.startProject(id),false,'insufficient held Organization');
         assert.equal(loaded.player.organization.points.toNumber(),2);
         loaded.player.organization.points = new Decimal(3);
         assert.equal(restored.startProject(id),true);
-        assert.equal(loaded.player.organization.points.toNumber(),0);
+        assert.equal(loaded.player.organization.points.toNumber(),3);
         restored.cancelProject();
-        assert.equal(loaded.player.organization.points.toNumber(),0,'cancel does not refund');
+        assert.equal(loaded.player.organization.points.toNumber(),3,'cancel does not change Organization');
         assert.equal(loaded.player.food.routes[route],1,'cancel does not grant a level');
     }
 });
@@ -117,7 +123,7 @@ test('Hunt is a permanent Organization-two unlock, independent of Craft and disc
     assert.equal(p.civ.actions.hunt.workers,3);
     e.recall('hunt');
     assert.equal(e.startProject('gather-tools'),true);
-    assert.equal(p.organization.points.toNumber(),0);
+    assert.equal(p.organization.points.toNumber(),2);
     assert.equal(e.actionDefinition('hunt').unlocked,true);
     const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);
     assert.equal(loaded.session.modRules.civilization.actionDefinition('hunt').unlocked,true);

@@ -215,9 +215,14 @@ The bounded section in `balance-simulation.test.cjs` grants MS4, eight people, f
 
 ## Material prices and Food capacity follow-up
 
-The owner restored per-copy prices by material (Crafting 0, Clay 2, Copper 3), and doubled every Food capacity source (100 base, 20/40 containers, 50 hearth storage per ten people). The legal policy now banks a 24-Craft equipment budget before beginning ordinary equipment, covering three Clay pots and one of each other priced family required by its endpoint. It still uses real commands and actual affordability guards. Housing capacity/work and the Food-consumption formula are unchanged. The existing active/regular reachability, fixed/rough calibration, stored-load, Food-container and growth scenarios measure the combined change; no new pacing target is accepted.
+The owner restored per-copy prices by material (Crafting 0, Clay 2, Copper 3), and doubled every Food capacity source (100 base, 20/40 containers, 50 hearth storage per ten people). The legal policy banks a 28-Craft reserve before beginning ordinary equipment: 24 covers three Clay pots and one of each other priced family required by its endpoint, and four remains for the next Clay builds. It still uses real commands and actual affordability guards. Housing capacity/work and the Food-consumption formula are unchanged. The existing active/regular reachability, fixed/rough calibration, stored-load, Food-container and growth scenarios measure the combined change; no new pacing target is accepted.
 
 
 ## Automatic milestone benefits (0.97)
 
 The legal opening policy no longer buys Prepared materials, Extended expeditions, Work rosters or Abundance. It reads canonical action/summary availability after their milestones activate them. Keep the existing legal active/regular opening, actual starvation recovery, fixed/rough advancement and reload checks; the supervised hut section now receives its milestone-3 work discount automatically. Construction snapshots retain their exact paid work. No human pacing target is accepted.
+
+
+## Organization prices and requirements
+
+Route starts check held Organization without consuming it. The legal policy uses the actual upgrade prices, including 1 Organization for the spring/Mutual aid and 2 for Cultivated fields. Earn back spent Coordination through normal Population prestiges; peak milestones and lifetime Council remain earned. The 28-Craft policy reserve also funds follow-up construction despite the changed prestige batches. Keep legal active/regular openings, bounded sections and chunk/reload parity checks. Timings remain synthetic observations, not accepted pacing targets.
