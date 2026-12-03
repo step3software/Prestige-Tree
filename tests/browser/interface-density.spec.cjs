@@ -22,6 +22,48 @@ async function open(page, established=false) {
 }
 const node=(page,name)=>page.getByRole('button',{name:new RegExp('^'+name+',')});
 
+test('desktop expeditions align repeat controls with stats and dispatch without redundant copy',async({page})=>{
+    const errors=await open(page,true);
+    for(const width of [1024,1280,1920]){
+        await page.setViewportSize({width,height:800});
+        for(const overseers of [1,5]){
+            await page.evaluate(overseers=>{
+                const p=gameUI.session.saveState.player;
+                p.points=new Decimal(50);p.civ.overseers.food=overseers;
+                p.civ.improvements.extendedExpeditions=true;
+                p.food.routes.gather=3;p.food.routes.hunt=3;
+                p.civ.expeditionMultipliers.gather=5;p.civ.expeditionMultipliers.hunt=5;
+            },overseers);
+            const rows=page.locator('.expeditions .action-row').filter({has:page.locator('.action-stats')});
+            for(const row of await rows.all()){
+                const placement=await row.evaluate(el=>{
+                    const selectors=['h4','.action-stats','.route-controls','.action-controls button'];
+                    return selectors.map(selector=>{const r=el.querySelector(selector).getBoundingClientRect();return {x:r.x,right:r.right,center:r.y+r.height/2};});
+                });
+                expect(Math.max(...placement.map(r=>r.center))-Math.min(...placement.map(r=>r.center))).toBeLessThanOrEqual(2);
+                for(let i=1;i<placement.length;i++)expect(placement[i].x).toBeGreaterThanOrEqual(placement[i-1].right);
+                await expect(row.locator('.action-stats')).not.toContainText('cooked');
+                expect(await row.locator('.range-label').evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
+            }
+            const repeat=page.locator('#repeat-gather');
+            if(overseers===1){await repeat.locator('input[value="2"]').press('Space');await expect(repeat.getByRole('checkbox',{checked:true})).toHaveCount(2);await repeat.locator('input[value="1"]').press('Space');await repeat.locator('input[value="1"]').press('Space');}
+            else {const slider=repeat.getByRole('slider',{name:/Gather repeats remaining/});await slider.focus();await page.keyboard.press('End');await expect(slider).toHaveValue('25');await expect(repeat.locator('..').locator('.repeat-count')).toHaveText('25/25');await page.keyboard.press('Home');}
+            await page.keyboard.press('Escape');
+        }
+        const gatherRow=page.locator('.action-row').filter({has:page.getByRole('heading',{name:/^Gather/})});
+        const idleHeight=(await gatherRow.boundingBox()).height;
+        await page.getByRole('button',{name:'Send Gather',exact:true}).click();
+        await expect(gatherRow.getByRole('progressbar')).toBeVisible();
+        expect((await gatherRow.boundingBox()).height).toBe(idleHeight);
+        await page.getByRole('button',{name:'Recall Gather',exact:true}).click();
+        await page.keyboard.press('Escape');await page.mouse.move(0,0);
+        await page.evaluate(()=>scrollTo(0,0));
+        await page.screenshot({path:'test-results/expedition-row-'+width+'.png'});
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
+    expect(errors).toEqual([]);
+});
+
 test('resource panes retain clear section headers and brief orientation at desktop and narrow widths',async({page})=>{
     const errors=await open(page,true);
     await page.evaluate(()=>{
@@ -150,7 +192,7 @@ test('save success and storage failure reuse the header without shifting gamepla
     expect(errors).toEqual([]);
 });
 
-test('worker warning uses space below the button without displacing permanent controls',async({page})=>{
+test('disabled worker help and Recall warning stay out of flow without displacing controls',async({page})=>{
     const errors=await open(page);
     await page.evaluate(()=>gameUI.session.modRules.civilization.dispatch('gather'));
     await node(page,'Water').click();
@@ -158,20 +200,32 @@ test('worker warning uses space below the button without displacing permanent co
     const row=page.locator('.action-row').first();
     for(const width of [1280,390,320]){
         await page.setViewportSize({width,height:844});
+        await page.getByRole('button',{name:'Save',exact:true}).focus();
         await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(5);});
         const before={button:await button.boundingBox(),stats:await row.locator('.action-stats').boundingBox()};
         await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(2);});
         await expect(button).toBeDisabled();
-        const warning=row.locator('.current-blocker');
-        await expect(warning).toContainText('Needs');
+        const help=row.locator('.action-controls .help-anchor');
+        await help.hover();
+        await expect(page.getByRole('tooltip').filter({hasText:'Requires 2 free workers'})).toBeVisible();
+        await page.keyboard.press('Escape');
+        await help.focus();
+        await expect(page.getByRole('tooltip').filter({hasText:'Requires 2 free workers'})).toBeVisible();
+        await expect(row.locator('.current-blocker')).toHaveCount(0);
         const during={button:await button.boundingBox(),stats:await row.locator('.action-stats').boundingBox()};
         expect(during).toEqual(before);
-        expect((await warning.boundingBox()).y).toBeGreaterThanOrEqual(during.button.y+during.button.height);
+        await page.keyboard.press('Escape');
         await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(5);});
         await expect(button).toBeEnabled();
-        await expect(warning).toHaveCount(0);
+        await expect(page.getByRole('tooltip')).toBeHidden();
         expect({button:await button.boundingBox(),stats:await row.locator('.action-stats').boundingBox()}).toEqual(before);
     }
+    await button.click();
+    const recall=page.getByRole('button',{name:'Recall Collect water',exact:true});
+    await recall.focus();
+    await expect(page.getByRole('tooltip').filter({hasText:'forfeits the unfinished yield'})).toBeVisible();
+    await expect(row.locator('.current-blocker')).toHaveCount(0);
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.water.remaining)).toBeGreaterThan(0);
     expect(errors).toEqual([]);
 });
 
@@ -215,6 +269,22 @@ test('touch help and narrow reflow preserve controls without accidental orders',
         await page.getByRole('button',{name:'Help: Council feedback',exact:true}).tap();
         await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 5'})).toBeVisible();
         expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.councilScale)).toBe(2);
+        await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(2);p.civ.actions.gather.repeat=0;p.civ.overseers.food=1;});
+        await node(page,'Food').tap();
+        await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toBeDisabled();
+        await page.getByRole('button',{name:'Help: Send Hunt',exact:true}).tap();
+        await expect(page.getByRole('tooltip').filter({hasText:'Requires 3 free workers'})).toBeVisible();
+        expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.hunt.remaining)).toBe(0);
+        await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(5);gameUI.session.modRules.civilization.dispatch('gather');});
+        await node(page,'Water').tap();
+        const water=page.getByRole('button',{name:'Send Collect water',exact:true});
+        await water.scrollIntoViewIfNeeded();
+        const before=await water.boundingBox();
+        await page.evaluate(()=>gameUI.session.saveState.player.points=new Decimal(2));
+        await expect(water).toBeDisabled();expect(await water.boundingBox()).toEqual(before);
+        await page.getByRole('button',{name:'Help: Send Collect water',exact:true}).tap();
+        await expect(page.getByRole('tooltip').filter({hasText:'Requires 2 free workers'})).toBeVisible();
+        expect(await water.boundingBox()).toEqual(before);
         expect(errors).toEqual([]);
     }finally{await context.close();}
 });

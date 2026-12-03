@@ -117,6 +117,14 @@ content must fit without clipping or changing the height. Fit distinct widths in
 wrapping grids; do not turn all types
 into full-width cards. Keep feedback slots stationary.
 
+Desktop expedition rows keep route name, worker/time/yield stats, repeat checks
+and Send/Recall on one line. Do not repeat the route name in a visible repeat
+label or add a cooked-yield suffix to the stats. Retain full accessible control
+names and a compact exact count when the repeat control becomes a larger slider.
+An unavailable Send button stays disabled; its worker requirement is attached
+hover/focus/tap help. Recall's unfinished-yield warning uses the same help rather
+than a text row. Neither message displaces the controls. Narrow views may wrap.
+
 Preserve the base tree/resource panes and clear sections within the selected
 resource. Brief headers and small purpose descriptions are permitted when they
 help players identify a group or decide where to act. Use readable type, meaningful
@@ -136,8 +144,9 @@ Abundance, free workers and shortage status in one row (maximum 40 CSS px). Targ
 at most 96 px from page top to gameplay, with Gather/Water or Build fully in view.
 Save success reuses its header slot without moving play. Narrow views may wrap;
 put actions before the tree and preserve usable controls without horizontal overflow.
-Temporary feedback must never displace permanent elements. Worker warnings use
-reserved space below the action button. Compare button/field bounds before,
+Temporary feedback must never displace permanent elements. Expedition worker and
+Recall explanations use attached help; other temporary messages use reserved
+feedback space or non-obstructing overlays. Compare button/field bounds before,
 during and after feedback in both axes; message presence alone is insufficient.
 
 Apply this contract to every new content/control change, including Energy, Cooks,

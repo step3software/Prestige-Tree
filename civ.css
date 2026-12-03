@@ -66,16 +66,15 @@ progress { display: block; width: 100%; height: 7px; border: 1px solid var(--col
 .staffing-row, .route-controls label { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; }
 .staffing-row { margin: 8px 0 4px; }
 input[type="range"] { width: 140px; max-width: 100%; min-height: 24px; margin: 0; }
-.action-row { display: grid; grid-template-columns: 95px 1fr auto; gap: 10px 16px; align-items: center; padding: 16px 0; margin: 0; border-bottom: 1px solid #555; }
-.action-row h4 { font-size: 17px; margin: 0; }
+.action-row { position: relative; display: grid; grid-template-columns: 95px minmax(0,1fr) auto 170px; grid-template-areas: "name stats repeats action"; gap: 0 16px; align-items: start; padding: 16px 0; margin: 0; border-bottom: 1px solid #555; }
+.action-row h4 { grid-area: name; display: flex; align-items: center; min-height: 44px; font-size: 17px; margin: 0; white-space: nowrap; }
 .action-row > *, .help-anchor > label { margin: 0; }
-.action-stats { font-size: 14px; line-height: 1.5; }
-.action-controls { display: flex; position: relative; gap: 8px; align-items: flex-start; width: 170px; min-height: 72px; padding-bottom: 28px; margin: 0; }
-.action-controls > .current-blocker { position: absolute; left: 0; right: 0; bottom: 0; min-height: 26px; line-height: 13px; overflow-wrap: anywhere; }
+.action-stats { grid-area: stats; display: flex; align-items: center; min-height: 44px; font-size: 14px; line-height: 1.5; white-space: nowrap; }
+.action-controls { grid-area: action; display: flex; position: relative; gap: 8px; align-items: flex-start; width: 170px; min-height: 44px; margin: 0; }
 .action-controls .upg, .action-controls .tabButton { width: auto; height: auto; min-height: 44px; padding: 8px 12px; margin: 0; font-size: 13px; }
 .action-controls .upg:hover { transform: none; }
-.action-row > progress, .route-controls { grid-column: 2 / -1; }
-.route-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 0; }
+.action-row > progress { position: absolute; left: 0; bottom: 4px; width: 100%; }
+.route-controls { grid-area: repeats; display: flex; align-items: center; min-height: 44px; gap: 12px; flex-wrap: nowrap; margin: 0; }
 select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .current-blocker { font-size: 12px; }
 .projects { margin-top: 26px; }
@@ -256,7 +255,7 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 .order-controls { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 16px 24px; align-items: start; }
 .order-controls > *, .order-controls .staffing-row { width: 100%; margin: 0; }
 .order-controls .range-control { justify-content: flex-start; gap: 8px 14px; }
-.route-controls { padding-top: 2px; }
+.route-controls { padding-top: 0; }
 .fire-panel { padding-top: 18px; margin-top: 20px; }
 .fire-panel h2 { font-size: 20px; text-align: center; margin-bottom: 12px; }
 .fire-panel > .section-heading { margin-top: 20px; }
@@ -274,4 +273,30 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
     .order-controls { grid-template-columns: 1fr; }
     .resource-tree { display: block; }
     .resource-tier { padding-bottom: 28px; }
+}
+
+/* Expedition name, yield, repeat selection and dispatch share a desktop line. */
+.action-controls > .help-anchor { margin: 0; }
+.action-row.irrigation { display: flex; flex-wrap: wrap; gap: 12px; }
+.route-controls .range-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.route-controls .range-control { flex-wrap: nowrap; }
+.route-controls .range-control > input[type="range"] { width: 100px; }
+.repeat-count { font-size: 12px; white-space: nowrap; margin-right: 6px; }
+@media (hover: none) {
+    .action-controls > .help-anchor { width: 100%; padding-right: 32px; }
+    .action-controls .touch-help { position: absolute; right: 0; top: 6px; }
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+    .action-row { grid-template-columns: 85px minmax(0,1fr) auto 140px; column-gap: 12px; }
+    .action-stats { font-size: 13px; }
+    .action-controls { width: 140px; }
+    .route-controls { gap: 8px; }
+}
+@media (max-width: 900px) {
+    .action-row { grid-template-columns: minmax(0,1fr) 140px; grid-template-areas: "name action" "stats action" "repeats repeats"; gap: 0 12px; }
+    .action-row h4 { min-height: 24px; }
+    .action-stats { white-space: normal; min-height: 44px; font-size: 13px; }
+    .action-controls { grid-column: auto; width: 140px; }
+    .route-controls { grid-column: auto; flex-wrap: wrap; justify-content: flex-start; }
+    .action-row > progress { grid-column: auto; }
 }

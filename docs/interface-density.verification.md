@@ -363,3 +363,37 @@ current catalog documents using exact Git bytes:
 | docs/standards/no-legacy-modes.md | 913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156 |
 | docs/standards/readable-code.md | fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e |
 | docs/standards/interface-density.md | 7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a |
+
+
+## Single-line expedition controls
+
+Owner request: put expedition names, stats, repeat checks and Send on one desktop
+line; remove cooked-yield suffixes and repeated route/repeat labels. Later steering
+places Recall's lost-yield and unavailable-worker explanations in hover text,
+with Send disabled. This supersedes the earlier inline worker-warning treatment
+for expedition buttons only. Other reserved feedback slots remain intact.
+
+The route controls now precede the action in both visual and keyboard order.
+Full repeat names remain available to assistive technology; native sliders above
+five repeats retain a compact exact count. Progress occupies existing bottom
+spacing without changing row height. Narrow screens wrap readable groups. No
+new permanent text rows were added, and game rules, costs and saves are unchanged.
+Mouse/focus/tap help explains disabled Send and Recall; touch help has a reserved
+horizontal slot so appearing help cannot shrink or move the button.
+
+Source #20: `f6dc5777dc008497bde828f8c43c3d8de19abde1`. Fresh Orcha main remains
+`586790248887386372f7d1562de25c13df8be9f5`; the same six current fix contracts and
+hashes listed in the preceding section were reverified through the resolver.
+Exact local source-document hashes are captured in the run preparation.
+
+Validation: the full Chromium run passed 53 cases; the remaining touch-geometry
+fixture compared an off-screen button with its position after Playwright scrolled
+to the help control. The fixture now brings that button into view before measuring.
+The affected worker/Recall and touch journeys then both passed, including actual
+mouse hover, keyboard focus, disabled-state recovery, no accidental dispatch, and
+unchanged touch button bounds. Product code did not change between those runs.
+All 54 current journeys are covered by the full run and focused rerun. Build/package,
+static contracts and syntax pass. No game-rule suite rerun was needed for these
+template/styles-only changes. Inspected a fresh 1280px synthetic fixture matching
+the supplied screenshot: five repeat checks share each row with name/stats/Send,
+Hunt is natively disabled, and its requirement appears only in attached help.
