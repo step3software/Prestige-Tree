@@ -143,7 +143,10 @@ Do not hide essential actions or reduce readability to pack the screen.
 At 1280×720/800 and 1920×1080, keep Population/capacity, growth,
 free workers and shortage status in one row (maximum 40 CSS px). Abundance's live
 multiplier and breakdown belong in the growth bar's hover/focus/tap help.
-Construction uses a stable masthead percentage/bar slot, with project name,
+Construction uses a stable percentage/bar slot on the Population/Growth row,
+immediately after the Shelter growth blocker when present, never in the top
+title/Save row. Keep its desktop center aligned with Population and Growth.
+Project name,
 builder status and work totals in help. Keep a reachable Cancel control beside
 the bar, with the loss explained on that control. Idle, active and paused work
 must not displace the header or gameplay. Do not restore a construction text row

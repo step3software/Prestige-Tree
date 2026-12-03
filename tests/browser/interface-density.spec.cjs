@@ -22,12 +22,22 @@ async function open(page, established=false) {
 }
 const node=(page,name)=>page.getByRole('button',{name:new RegExp('^'+name+',')});
 
-test('header work percentage and growth help replace resource-pane status rows without shifting controls',async({page})=>{
+test('population row places work after Shelter and retains stable progress and growth help',async({page})=>{
     const errors=await open(page,true);
     const work=page.getByTestId('header-work');
     const bar=work.getByRole('progressbar',{name:'Construction progress'});
     const workHelp=work.locator('.help-anchor').first();
     const cancel=work.getByRole('button',{name:'Cancel project',exact:true});
+    await expect(page.locator('.masthead [data-testid="header-work"]')).toHaveCount(0);
+    await expect(page.locator('.population-banner > [data-testid="header-work"]')).toBeVisible();
+    await page.evaluate(()=>{const s=gameUI.session;s.saveState.player.points=new Decimal(s.modRules.civilization.summary().housing);});
+    const shelter=page.locator('.population-banner .growth-blocker');
+    await expect(shelter).toHaveText('Shelter');
+    expect(await work.evaluate(el=>el.previousElementSibling.classList.contains('growth-blocker'))).toBe(true);
+    const aligned=await page.evaluate(()=>['.population-banner h1','.growth-overview','.growth-blocker','.header-work'].map(selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {center:r.y+r.height/2,left:r.x,right:r.right};}));
+    expect(Math.max(...aligned.map(r=>r.center))-Math.min(...aligned.map(r=>r.center))).toBeLessThanOrEqual(2);
+    expect(aligned[3].left).toBeGreaterThan(aligned[2].right);
+    await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(20);});
     const geometry=()=>page.evaluate(()=>['.masthead','.masthead nav','.population-banner','.game-layout','.header-work progress'].map(selector=>{
         const {x,y,width,height}=document.querySelector(selector).getBoundingClientRect();return {x,y,width,height};
     }));

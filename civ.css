@@ -21,6 +21,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .population-banner h1 strong { font-size: 17px; }
 .population-banner h1 > span { font-size: 13px; }
 .growth-overview { display: inline-flex; align-items: center; gap: 7px; }
+.growth-percent { display: inline-block; width: 4ch; text-align: right; }
 progress { display: block; width: 100%; height: 7px; border: 1px solid var(--color); border-radius: 5px; overflow: hidden; background: var(--background); accent-color: var(--color); }
 .growth-overview progress { width: 60px; height: 6px; }
 .growth-help .control-tooltip { white-space: pre-line; }
@@ -163,8 +164,6 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 }
 @media (max-width: 900px) {
     #app { padding: 8px 12px; }
-    .masthead { flex-wrap: wrap; gap: 4px 12px; }
-    .masthead nav { margin-left: auto; }
     .population-banner { flex-wrap: wrap; gap: 4px 12px; padding: 4px 0; }
     .shortage-warning { margin-left: 0; flex-wrap: wrap; white-space: normal; }
     .game-layout { display: flex; flex-direction: column; gap: 0; }
@@ -179,11 +178,6 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 @media (max-width: 600px) {
     .masthead { flex-wrap: wrap; gap: 4px; }
     .masthead .game-title { font-size: 14px; }
-    .header-work { gap: 2px; }
-    .work-overview { gap: 4px; }
-    .work-overview > span { width: 4ch; }
-    .work-label { display: none; }
-    .work-overview progress { width: 48px; }
     .masthead nav { width: 100%; justify-content: space-between; gap: 2px; }
     .masthead .tabButton { font-size: 12px; }
     .action-controls .upg, .action-controls .tabButton { min-height: 40px; }

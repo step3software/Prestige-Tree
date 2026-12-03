@@ -442,3 +442,28 @@ syntax pass. Earlier iterations exposed a floating-point string assertion
 (corrected to a numeric comparison), touch dismissal, and a real 3.3px idle/active
 bar shift; the final focused run is clean. No rule-suite rerun was needed for this
 display/help-only change. The existing PR stays unmerged and undeployed.
+
+## Work placement corrected to the Population row
+
+Owner correction supersedes the masthead placement above: Work belongs on the
+Population/Growth status row immediately after Shelter when that blocker is
+present. The top title/Save row contains no work tracker. Source #20:
+`7107e485336085f7dc70277114862c517225b6aa`. Orcha main was freshly rechecked at
+`586790248887386372f7d1562de25c13df8be9f5`; the six selected fix-contract hashes
+remain those verified above. The new preparation records local source hashes.
+
+The existing tracker/help/Cancel controls move together; no text row is added.
+Masthead-specific responsive packing is removed. Growth percentages reserve
+their numeric width so advancing growth does not push the Work bar sideways.
+The developer contract now names the exact row and ordering, and the regression
+checks actual rendered Population/Growth/Shelter/Work centers and horizontal
+order, including absence from the title row. This corrects the earlier review's
+failure to verify the requested location rather than just its height.
+
+All 11 density journeys pass, including desktop/narrow geometry, idle/active/
+paused/completed/canceled work, keyboard and touch help. Build and package/template
+compilation pass; no JavaScript or game-rule changes were made. Inspected the
+1280px Shelter-blocked fixture: Work follows Shelter on the same line, the
+masthead is 32px and gameplay starts at y=88. At 320px the title row returns to
+its former 48px height and the status row wraps without horizontal overflow.
+Unmerged and undeployed.
