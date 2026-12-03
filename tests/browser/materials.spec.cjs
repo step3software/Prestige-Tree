@@ -16,16 +16,16 @@ test('Craft sells materials while Water equipment repeats and resets its display
  await expect(page.getByTestId('craft-buyables')).toHaveCount(0);
  await node(page,'Water').click();const baskets=page.getByTestId('water-buyables').getByRole('button',{name:/^Tightly woven baskets/});
  await expect(baskets).toContainText('Work only');await baskets.press('Enter');await expect(baskets).toBeDisabled();
- await page.evaluate(()=>gameUI.session.advance(12));await expect(baskets).toContainText('Owned level: 1');await expect(baskets).toContainText('Work only');
- await expect(page.getByText(/24 base Water/)).toBeVisible();await expect(page.locator('.storage-line')).toContainText('/ 50');
+ await page.evaluate(()=>gameUI.session.advance(12));await expect(baskets).toContainText('Level 1');await expect(baskets).toContainText('Work only');
+ await expect(page.locator('.action-stats').filter({hasText:/24 Water/})).toBeVisible();await expect(page.locator('.storage-line')).toContainText('/ 50');
  await expect(baskets).toBeEnabled();await baskets.click();await page.evaluate(()=>gameUI.session.advance(17));
- await expect(baskets).toContainText('Owned level: 2');await expect(baskets).toContainText('Work only');
- await expect(page.getByText(/34 base Water/)).toBeVisible();await expect(page.locator('.storage-line')).toContainText('/ 50');
+ await expect(baskets).toContainText('Level 2');await expect(baskets).toContainText('Work only');
+ await expect(page.locator('.action-stats').filter({hasText:/34 Water/})).toBeVisible();await expect(page.locator('.storage-line')).toContainText('/ 50');
  await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(48);});await node(page,'Organization').click();
  await expect(page.getByTestId('prestige-reset-preview')).toContainText('Tightly woven baskets');page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Develop Organization',exact:true}).click();await node(page,'Water').click();
- await expect(baskets).toContainText('Owned level: 0');await expect(baskets).toContainText('Work only');await expect(page.getByText(/14 base Water/)).toBeVisible();
- await page.evaluate(()=>gameUI.commands.save());await page.reload();await expect(baskets).toContainText('Owned level: 0');expect(errors).toEqual([]);
+ await expect(baskets).toContainText('Level 0');await expect(baskets).toContainText('Work only');await expect(page.locator('.action-stats').filter({hasText:/14 Water/})).toBeVisible();
+ await page.evaluate(()=>gameUI.commands.save());await page.reload();await expect(baskets).toContainText('Level 0');expect(errors).toEqual([]);
 });
 test('equipment families stay as resource stacks and material knowledge never upgrades existing copies',async({page})=>{
  const errors=[];page.on('pageerror',error=>errors.push(error.message));await settlement(page);
@@ -96,7 +96,7 @@ test('Food containers expand storage while locked next tiers reveal only their r
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(100);
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.water)).toBe(waterBefore);
  await page.evaluate(()=>gameUI.commands.save());await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
- await expect(jars).toContainText('Owned level: 1');
+ await expect(jars).toContainText('Level 1');
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(100);
  const sickles=page.getByTestId('buyable-sickles');
  await node(page,'Craft').click();await page.getByTestId('material-copper').locator('.material-unlock').click();await node(page,'Food').click();

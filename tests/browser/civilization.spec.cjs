@@ -17,7 +17,7 @@ test('Timber frames previews exact retained huts and cancel, confirm and reload 
  });
  await node(page,'Shelter').click();
  const timber=page.getByRole('button',{name:/^Timber frames/});
- await expect(timber).toContainText('Keep 1 built hut per earned Organization milestone');
+ await expect(timber).toContainText('Keep 1 hut per earned milestone');
  await expect(timber).toContainText('2 Craft');
  await timber.focus();await page.keyboard.press('Enter');
  await expect(timber).toBeDisabled();
@@ -138,7 +138,11 @@ test('abundance shows independent supply and Shelter bonuses and still pauses fo
         p.food.points=new Decimal(50);p.water.points=new Decimal(50);
         s.derivedState.updateTemp();
     });
-    await expect(page.getByTestId('abundance-growth')).toHaveCount(0);
+    const growth=page.locator('.growth-help');
+    const growthHelp=growth.getByRole('tooltip');
+    await growth.focus();
+    await expect(growthHelp).not.toContainText('Abundance:');
+    await page.keyboard.press('Escape');
     await node(page,'Shelter').click();
     await expect(page.getByRole('button',{name:/^Abundance/})).toHaveCount(0);
     await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(8);gameUI.session.saveState.player.organization.points=new Decimal(8);gameUI.session.derivedState.updateTemp();});
@@ -146,17 +150,18 @@ test('abundance shows independent supply and Shelter bonuses and still pauses fo
     await expect(abundance).toContainText('Free');
     await abundance.click();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.craft.points.toNumber())).toBe(0);
-    await expect(page.getByTestId('abundance-growth')).toHaveText('Abundance: 10× growth');
-    await page.getByTestId('abundance-details').locator('summary').click();
-    await expect(page.getByTestId('abundance-details')).toContainText('Food: +300%');
-    await expect(page.getByTestId('abundance-details')).toContainText('Water: +300%');
-    await expect(page.getByTestId('abundance-details')).toContainText('Shelter: +300%');
+    await growth.hover();
+    await expect(growthHelp).toContainText('Abundance: 10× growth');
+    await expect(growthHelp).toContainText('Food: +300%');
+    await expect(growthHelp).toContainText('Water: +300%');
+    await expect(growthHelp).toContainText('Shelter: +300%');
     await page.evaluate(()=>{const s=gameUI.session;s.saveState.player.food.points=new Decimal(s.modRules.civilization.supply().demand);s.derivedState.updateTemp();});
-    await expect(page.getByTestId('abundance-growth')).toHaveText('Abundance: 7× growth');
-    await expect(page.getByTestId('abundance-details')).toContainText('Food: +0%');
-    await expect(page.getByTestId('abundance-details')).toContainText('Water: +300%');
+    await expect(growthHelp).toContainText('Abundance: 7× growth');
+    await expect(growthHelp).toContainText('Food: +0%');
+    await expect(growthHelp).toContainText('Water: +300%');
     await page.evaluate(()=>{const s=gameUI.session;s.saveState.player.food.points=new Decimal(0);s.advance(1);});
-    await expect(page.getByTestId('abundance-growth')).toContainText('paused');
+    await expect(growthHelp).toContainText('Abundance: 7× growth · paused');
+    await expect(growth.locator('.growth-overview')).toContainText('Growth paused');
     await expect(page.getByTestId('population')).toHaveText('5');
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;
@@ -188,7 +193,7 @@ test('Shared hearths buys with Fire and displays fullness-scaled Food without ch
     await hearths.focus();await page.keyboard.press('Enter');
     await expect(hearths).toContainText('Owned');
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(9);
-    await node(page,'Shelter').click();
+    await node(page,'Food').click();
     await expect(page.getByTestId('hearth-benefits')).toContainText('+0 Food storage');
     await page.evaluate(()=>gameUI.session.advance(12));
     await expect(page.getByTestId('hearth-benefits')).toContainText('+25 Food storage');
@@ -218,7 +223,7 @@ test('fresh game renders the resource tree, shared labor and current growth cons
     await expect(page.getByText('Population upkeep',{exact:true})).toBeVisible();
     await page.evaluate(()=>gameUI.session.advance(60));
     await expect(page.getByTestId('population')).toHaveText('8');
-    await expect(page.getByText('Growth paused',{exact:true})).toBeVisible();
+    await expect(page.locator('.growth-overview').getByText(/Growth paused/)).toBeVisible();
     await page.getByRole('button',{name:'Shelter',exact:true}).click();
     await expect(page.locator('#resource-title')).toHaveText('Shelter');
     expect(errors).toEqual([]);
@@ -266,7 +271,7 @@ test('Organization previews exact buyable protection earned by the next mileston
     const errors=await open(page);
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(24);p.shelter.homes=4;p.shelter.points=new Decimal(24);p.food.routes.gather=2;p.civ.equipment["water-storage"]=2;p.organization.total=new Decimal(3);p.organization.points=new Decimal(3);p.food.points=new Decimal(50);p.water.points=new Decimal(50);});
     await node(page,'Organization').click();
-    await expect(page.getByRole('heading',{name:'Organization milestones',exact:true})).toBeVisible();
+    await expect(page.getByRole('heading',{name:/^Organization milestones/})).toBeVisible();
     await expect(page.getByTestId('prestige-reset-preview')).toContainText('Tightly woven baskets');
     await expect(page.getByTestId('prestige-keep-preview')).not.toContainText('Well improvements');
     await expect(page.getByTestId('prestige-reset-preview')).toContainText('Explore farther afield');
@@ -333,7 +338,8 @@ test('keyboard navigation and narrow reflow retain named, usable controls',async
         await expect(page.getByRole('button',{name:'Send Collect water',exact:true})).toBeVisible();
         expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1)).toBe(true);
     }
-    await page.selectOption('#priority','food');
+    await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.best=new Decimal(3);});
+    await node(page,'Food').click();await page.selectOption('#priority','food');await node(page,'Water').click();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.priority)).toBe('food');
     await page.emulateMedia({reducedMotion:'reduce'});
     await expect(page.getByRole('button',{name:'Send Collect water',exact:true})).toBeVisible();
@@ -358,7 +364,7 @@ test('Civ retains the actual base theme and component styling',async({page})=>{
     expect(styles.family).toContain('monospace');
     expect(styles.radius).toBe('50%');
     expect(styles.style).toBe('style.css');
-    await expect(page.getByRole('button',{name:/Explore farther afield/})).toHaveClass(/upg/);
+    await expect(page.getByRole('button',{name:/Explore farther afield/})).toHaveClass(/buyable/);
 });
 
 test('reloading the selected player invalidates every derived UI summary',async({page})=>{
@@ -383,7 +389,8 @@ test('runtime faults disable the visible economy and retain the last durable sav
         s.layerRegistry.layers.food.update=()=>{throw new Error('Synthetic rule fault');};
         s.runtimeServices.gameRuntime.start();
     });
-    await expect(page.locator('#save-status')).toContainText(/Reload/i);
+    await expect(page.locator('#save-status')).toHaveText('Unsaved');
+    await page.getByLabel('Save status',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:/Reload/i})).toBeVisible();
     await expect(page.locator('main')).toHaveAttribute('inert','');
     expect(await page.evaluate(()=>localStorage.getItem('civ-prestige-tree'))).toBe(durable);
 });
@@ -427,10 +434,10 @@ test('overseer controls repeat staffed trips and Water upgrades remove hauling w
 test('shortage warning counts down grace, shows accelerating loss and clears on resupply',async({page})=>{
     const errors=await open(page);
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(10);p.food.points=new Decimal(0);p.water.points=new Decimal(50);gameUI.session.advance(9);});
-    await expect(page.getByTestId('shortage-warning')).toContainText('Grace period: 1s');
+    await expect(page.getByTestId('shortage-warning')).toContainText('1s · 0 lost');
     await page.evaluate(()=>gameUI.session.advance(1));
     await expect(page.getByTestId('population')).toHaveText('9');
-    await expect(page.getByTestId('shortage-warning')).toContainText('Next population loss: 8s');
+    await expect(page.getByTestId('shortage-warning')).toContainText('8s · 1 lost');
     await page.evaluate(()=>{gameUI.session.saveState.player.food.points=new Decimal(50);gameUI.session.advance(1);});
     await expect(page.getByTestId('shortage-warning')).toHaveCount(0);
     expect(errors).toEqual([]);
@@ -520,7 +527,7 @@ test('Organization uses Population in its requirement, eligibility and exact nex
 test('Craft panel describes spending without an automatic production bonus',async({page})=>{
     const errors=await open(page);
     await node(page,'Craft').click();
-    await expect(page.getByText('Craft is spent on upgrades and construction. Holding Craft does not increase production.',{exact:true})).toBeVisible();
+    await page.locator('.prestige-box .help-anchor').focus();await expect(page.getByRole('tooltip').filter({hasText:'Holding Craft does not increase production'})).toBeVisible();
     await expect(page.getByText(/Each Craft adds 18%/)).toHaveCount(0);
     expect(errors).toEqual([]);
 });
@@ -531,7 +538,7 @@ for(const version of ['v06','v07']){
     const input=require('../fixtures/civ-v08-migration.json')[version];
     await page.addInitScript(encoded=>localStorage.setItem('civ-prestige-tree',encoded),input);
     const errors=await open(page);
-    await expect(page.locator('.chapter')).toContainText('v0.9');
+    await page.getByRole('button',{name:'About & credits'}).click();await expect(page.locator('.chapter')).toContainText('v0.9');
     await expect(page.locator('#save-recovery')).toBeHidden();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('0.95');
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'fishing'))).toBe(false);

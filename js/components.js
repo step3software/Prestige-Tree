@@ -40,8 +40,9 @@ function createRangeControl() {
 /** The Civ view observes the session's canonical player; it owns only UI state. */
 function createGameView({derivedState, effects, gameHelpers, gameRules, helpContent, layerRegistry, modRules, saveCommands, saveState, runtimeServices}) {
     let app;
+    let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({settings: false, about: false});
+    const ui = effects.observe({settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: ""});
     function bind() {
         binding.player = saveState.player;
         binding.allSaves = saveState.allSaves;
@@ -53,6 +54,30 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     }
     const computed = {
         version() { return modRules.VERSION; },
+        saveFeedback() { return saveCommands.saveStatus; },
+        workHelp() {
+            const project = this.civ.project;
+            if (!project) return 'No active construction.';
+            const staffing = project.paused ? 'Paused: needs workers' : project.workers + ' builder';
+            return project.name + ' · ' + staffing + ' · ' + this.number(this.player.civ.projectWork) + ' / ' + this.number(project.work) + ' work. Canceling loses work and paid resources.';
+        },
+        growthHelp() {
+            const status = this.civ.growing ? 'Progress toward the next person.' : this.civ.bottleneck + ' limits growth.';
+            const abundance = this.civ.abundance;
+            if (!abundance.enabled) return status;
+            return [status, 'Abundance: ' + this.number(abundance.multiplier, 2) + '× growth' + (this.civ.growing ? '' : ' · paused'),
+                'Food: +' + this.number(abundance.food.bonus * 100, 0) + '% · ' + this.number(abundance.food.coverageSeconds, 0) + 's reserve',
+                'Water: +' + this.number(abundance.water.bonus * 100, 0) + '% · ' + this.number(abundance.water.coverageSeconds, 0) + 's reserve',
+                'Shelter: +' + this.number(abundance.shelter.bonus * 100, 0) + '% · ' + this.number(abundance.shelter.freePlaces, 0) + ' spaces',
+                'Potential multiplier; supplies and housing must still support growth.'].join('\n');
+        },
+        eventSummary() {
+            if (binding.player.offTime && binding.player.offTime.remain >= 1) return 'Offline progress: ' + Math.ceil(binding.player.offTime.remain) + 's';
+            if ((this.selected.id === 'food' && this.civ.foodOrdersPaused) || (this.selected.id === 'shelter' && this.civ.hutOrdersPaused)) return 'Orders paused: waiting for supervisors · repeats kept';
+            const message = binding.player.civ.message;
+            if (message.startsWith('Reduce ')) return 'Worker scale unchanged · reduce assignments first';
+            return message.startsWith('Send a Food expedition') ? '' : message.split('. ')[0];
+        },
         player() { return binding.player; }, allSaves() { return binding.allSaves; },
         civ() { return binding.player && modRules.civilization.summary(); },
         selected() { return modRules.civilization.node(binding.player.tab); },
@@ -82,18 +107,21 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         setRepeat(id, value) { return actionable(() => modRules.civilization.setRepeat(id, value)); },
         setFireTenders(value) {
             const changed = actionable(() => modRules.civilization.setFireTenders(value));
-            if (!changed) saveState.player.civ.message = "Fire tending needs available workers. Release a crew or choose fewer tenders.";
+            ui.fireFeedback = changed ? "" : "Fire tending needs available workers. Release a crew or choose fewer tenders.";
+            if (!changed) saveState.player.civ.message = ui.fireFeedback;
             return changed;
         },
         setCouncilScale(scale) {
             const problem = modRules.civilization.councilScaleProblem(scale);
             const changed = actionable(() => modRules.civilization.setCouncilScale(scale));
+            ui.councilFeedback = changed ? "" : problem;
             if (!changed && problem) saveState.player.civ.message = problem;
             return changed;
         },
         setCooks(value) {
             const changed = actionable(() => modRules.civilization.setCooks(value));
-            if (!changed) saveState.player.civ.message = "Cooks need available workers. Release a crew or choose fewer cooks.";
+            ui.cooksFeedback = changed ? "" : "Cooks need available workers. Release a crew or choose fewer cooks.";
+            if (!changed) saveState.player.civ.message = ui.cooksFeedback;
             return changed;
         },
         setHutRepeat(value) { return actionable(() => modRules.civilization.setHutRepeat(value)); },
@@ -133,6 +161,43 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             try { runtimeServices.disposeAll(); }
             finally { runtimeServices.reportRuntimeFault(error); }
         };
+        application.component('help-tip', {
+            props: ['text', 'label'],
+            data: () => ({open: false, left: 12, top: 12, helpId: 'control-help-' + helpSequence++}),
+            mounted() {
+                this.syncControls();
+                effects.window.addEventListener('resize', this.hide);
+            },
+            beforeUnmount() { effects.window.removeEventListener('resize', this.hide); },
+            updated() { this.syncControls(); },
+            methods: {
+                syncControls() {
+                    // Controls already in the tab order need no additional stop.
+                    const controls = this.$el.querySelectorAll('button:not(.touch-help), input, select');
+                    for (const control of controls) control.setAttribute('aria-describedby', this.helpId);
+                    this.$el.tabIndex = this.$el.querySelector('button:not(:disabled):not(.touch-help), input:not(:disabled), select:not(:disabled)') ? -1 : 0;
+                },
+                show(event) {
+                    if (!this.text || event?.pointerType === 'touch' || event?.target?.classList?.contains('touch-help')) return;
+                    this.open = true;
+                    this.$nextTick(() => {
+                        const bounds = this.$el.getBoundingClientRect();
+                        const tip = this.$refs.tip;
+                        this.left = Math.max(12, Math.min(bounds.left, effects.window.innerWidth - tip.offsetWidth - 12));
+                        this.top = bounds.top >= tip.offsetHeight + 12 ? bounds.top - tip.offsetHeight - 4 : Math.min(effects.window.innerHeight - tip.offsetHeight - 8, bounds.bottom + 4);
+                    });
+                },
+                hide(event) {
+                    // Touch leaves the anchor before its click toggles help.
+                    if (event?.type === 'pointerleave' && event.pointerType === 'touch') return;
+                    if (event?.type === 'focusout' && this.$el.contains(event.relatedTarget)) return;
+                    if (event?.type === 'pointerleave' && this.$el.contains(effects.document.activeElement)) return;
+                    this.open = false;
+                },
+                toggle() { if (this.open) this.open = false; else this.show(); },
+            },
+            template: `<span class="help-anchor" :aria-label="label" :aria-describedby="helpId" @pointerenter="show" @pointerleave="hide" @focusin="show" @focusout="hide" @keydown.esc.stop.prevent="open = false"><slot></slot><button v-if="text" type="button" class="touch-help" :aria-label="'Help: '+label" :aria-expanded="open" @pointerdown.prevent @click.stop="toggle">?</button><span v-show="open && text" :id="helpId" ref="tip" class="control-tooltip" role="tooltip" :style="{left:left+'px',top:top+'px'}">{{text}}</span></span>`,
+        });
         application.component('resource-icon', {props: ['path'], template:
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="path"/></svg>'});
         application.component('save-files', {
@@ -143,7 +208,6 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             }},
             template: `<dialog ref="dialog" aria-labelledby="save-files-title" @close="closeSaves" @cancel="closeSaves">
                 <div class="dialog-heading"><h2 id="save-files-title">Your settlements</h2><button @click="closeSaves">Close</button></div>
-                <p>Each settlement has its own Population and resource tree.</p>
                 <div class="save-row" v-for="name in Object.keys(allSaves).filter(name => name !== 'set')" :key="name">
                     <strong>{{name}} <small v-if="allSaves.set === name">Current</small></strong>
                     <div><button @click="loadSave(name)">Load</button><button @click="renameSave(name)">Rename</button><button @click="deleteSave(name)">Delete</button></div>
