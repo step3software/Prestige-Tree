@@ -112,7 +112,6 @@ test('desktop expeditions align repeat controls with stats and dispatch without 
             await page.evaluate(overseers=>{
                 const p=gameUI.session.saveState.player;
                 p.points=new Decimal(50);p.civ.overseers.food=overseers;
-                p.civ.improvements.extendedExpeditions=true;
                 p.food.routes.gather=3;p.food.routes.hunt=3;
                 p.civ.expeditionMultipliers.gather=5;p.civ.expeditionMultipliers.hunt=5;
             },overseers);

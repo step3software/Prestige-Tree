@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+const {installPausedClock}=require('../support/paused-clock.cjs');
 async function open(page,established=true){
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
@@ -311,6 +312,7 @@ test('Hunt unlocks at Organization two without Craft and route work leaves Organ
 });
 
 test('save, reload, native save dialog and denied import preserve progress',async({page})=>{
+    await installPausedClock(page);
     const errors=await open(page);
     await page.evaluate(()=>{gameUI.session.advance(30);localStorage.setItem('ptr','keep-original');});
     await page.getByRole('button',{name:'Save',exact:true}).click();
