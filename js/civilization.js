@@ -565,7 +565,7 @@ function createCivilizationRules({ saveState }) {
             pipes: "Spring flow ×2 per level.", copperAxes: "Hut building speed ×2 per level.",
             sickles: "New Farming trip time ×0.75 per level.",
         };
-        const fireCost = ["jars", "foodJars"].includes(id) ? 0.5 * Math.pow(1.5, level) : 0;
+        const fireCost = ["jars", "foodJars"].includes(id) ? 0.5 * Math.pow(1.5, level) : id === "pipes" ? definition.costs.fire : 0;
         const available = level < 3 && stack.tiers.slice(0, tier).every(previous => equipmentLevel(previous) >= 3) && upgradeRequirementMet(id);
         const resource = ["water-storage", "jars"].includes(id) ? "water" : definition.resource;
         const completed = stack.tiers.reduce((total, item) => total + equipmentLevel(item), 0);

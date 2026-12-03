@@ -65,3 +65,41 @@ test('housing follows material prices while preserving 4/5/6 capacity and existi
     assert.equal(loaded.player.civ.equipment.copperAxes, 1);
     assert.equal(loaded.player.craft.points.toNumber(), 0, 'Saved paid construction is not repriced');
 });
+
+test('each Fired-clay pipe pays two Fire once, rejects shortages atomically and retains paid work on reload', t => {
+    const {engine, p, D, rules} = game(t);
+    p.craft.points = new D(10);
+    for (let copy = 1; copy <= 3; copy++) {
+        assert.equal(rules.projects('water').find(item => item.id === 'pipes').fireCost, 2);
+        p.civ.fire = 1.99;
+        const before = engine.exportPlayer();
+        assert.equal(rules.canStartProject('pipes'), false);
+        assert.equal(rules.startProject('pipes'), false);
+        assert.equal(engine.exportPlayer(), before, 'Insufficient Fire spends nothing and reserves no builder');
+        p.civ.fire = 2;
+        const craft = p.craft.points.toNumber();
+        assert.equal(rules.startProject('pipes'), true);
+        assert.equal(p.civ.fire, 0);
+        assert.equal(p.craft.points.toNumber(), craft - 2);
+        if (copy === 1) {
+            const loaded = createBalanceEngine(engine.exportPlayer(), {migrationMode: 'prod'}); t.after(loaded.dispose);
+            assert.equal(loaded.player.civ.fire, 0);
+            loaded.advance(Math.ceil(loaded.player.civ.projectRequiredWork));
+            assert.equal(loaded.player.civ.equipment.pipes, 1, 'Paid work completes with no Fire remaining');
+            assert.equal(loaded.player.craft.points.toNumber(), craft - 2);
+            assert.equal(loaded.player.civ.fire, 0);
+        }
+        engine.advance(Math.ceil(p.civ.projectRequiredWork));
+        assert.equal(p.civ.equipment.pipes, copy);
+        assert.equal(p.civ.fire, 0);
+        assert.equal(p.craft.points.toNumber(), craft - 2);
+    }
+    assert.equal(rules.startProject('pipes'), false, 'Three-copy cap is unchanged');
+
+    p.civ.equipment.pipes = 0; p.civ.fire = 2;
+    assert.equal(rules.startProject('pipes'), true);
+    const paidCraft = p.craft.points.toNumber();
+    rules.cancelProject();
+    assert.equal(p.civ.fire, 0, 'Cancellation does not refund firing');
+    assert.equal(p.craft.points.toNumber(), paidCraft);
+});

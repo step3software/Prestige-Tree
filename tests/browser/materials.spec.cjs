@@ -9,6 +9,25 @@ async function settlement(page){
  });
  await node(page,'Craft').click();
 }
+
+test('Fired-clay pipes show and charge Fire, blocking construction below the price',async({page})=>{
+ await settlement(page);
+ await page.getByTestId('material-crafting').locator('.material-unlock').click();
+ await page.getByTestId('material-clay').locator('.material-unlock').click();
+ await node(page,'Water').click();
+ const pipes=page.getByTestId('buyable-pipes');
+ await expect(pipes).toContainText('2 Craft');await expect(pipes).toContainText('2 Fire');
+ await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=1.99;});
+ await expect(pipes).toBeDisabled();
+ await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=2;});
+ await expect(pipes).toBeEnabled();await pipes.click();
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(0);
+ await page.evaluate(()=>{gameUI.commands.save();});await page.reload();
+ await page.evaluate(()=>{gameUI.session.runtimeServices.gameRuntime.stop();gameUI.session.advance(30);});
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.equipment.pipes)).toBe(1);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(0);
+ await expect(pipes).toContainText('2 Fire');await expect(pipes).toBeDisabled();
+});
 test('Craft sells materials while Water equipment repeats and resets its displayed price through reload',async({page})=>{
  const errors=[];page.on('pageerror',error=>errors.push(error.message));await settlement(page);
  await page.getByTestId('material-crafting').locator('.material-unlock').press('Enter');
