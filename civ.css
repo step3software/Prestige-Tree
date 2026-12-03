@@ -23,6 +23,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .growth-overview { display: inline-flex; align-items: center; gap: 7px; }
 progress { display: block; width: 100%; height: 7px; border: 1px solid var(--color); border-radius: 5px; overflow: hidden; background: var(--background); accent-color: var(--color); }
 .growth-overview progress { width: 60px; height: 6px; }
+.growth-help .control-tooltip { white-space: pre-line; }
+.header-work { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; font-size: 12px; }
+.header-work > .help-anchor { margin: 0; }
+.work-overview { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.work-overview > span { width: 9ch; flex-shrink: 0; text-align: right; }
+.work-overview progress { width: 80px; height: 6px; }
+#app .cancel-project { width: 28px; min-height: 30px; padding: 2px; font-size: 20px; text-decoration: none; }
+.cancel-project:disabled { opacity: .4; }
 .shortage-warning { display: inline-flex; align-items: center; gap: 6px; color: #ff8f8f; margin-left: auto; white-space: nowrap; }
 .shortage-warning .text-button { color: var(--color); }
 .text-button { background: transparent; color: var(--color); border: 0; text-decoration: underline; cursor: pointer; }
@@ -100,9 +108,6 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .project-button.upg:hover { transform: none; }
 .project-button span { margin: 0; }
 .project-cost { font-size: 12px; }
-.workbench { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 0; font-size: 12px; border-bottom: 1px solid #555; }
-.workbench > * { margin: 0; }
-.workbench progress { width: 80px; }
 .prestige-box { margin: 24px 0; padding: 18px 0; border-top: 1px solid #555; border-bottom: 1px solid #555; text-align: center; }
 .prestige-box h3 { display: block; font-size: 21px; margin: 0 0 8px; text-align: center; }
 .prestige-box p { display: block; margin: 0; font-size: 13px; text-align: center; }
@@ -158,6 +163,8 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 }
 @media (max-width: 900px) {
     #app { padding: 8px 12px; }
+    .masthead { flex-wrap: wrap; gap: 4px 12px; }
+    .masthead nav { margin-left: auto; }
     .population-banner { flex-wrap: wrap; gap: 4px 12px; padding: 4px 0; }
     .shortage-warning { margin-left: 0; flex-wrap: wrap; white-space: normal; }
     .game-layout { display: flex; flex-direction: column; gap: 0; }
@@ -172,6 +179,11 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 @media (max-width: 600px) {
     .masthead { flex-wrap: wrap; gap: 4px; }
     .masthead .game-title { font-size: 14px; }
+    .header-work { gap: 2px; }
+    .work-overview { gap: 4px; }
+    .work-overview > span { width: 4ch; }
+    .work-label { display: none; }
+    .work-overview progress { width: 48px; }
     .masthead nav { width: 100%; justify-content: space-between; gap: 2px; }
     .masthead .tabButton { font-size: 12px; }
     .action-controls .upg, .action-controls .tabButton { min-height: 40px; }
@@ -187,6 +199,7 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 }
 @media (hover: none) {
     .touch-help { display: inline-block; flex-shrink: 0; min-width: 28px; min-height: 32px; margin: 0 2px; padding: 3px; font-size: 13px; background: transparent; color: var(--color); border: 0; text-decoration: underline; }
+    .header-work > .help-anchor:last-child .touch-help { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *:before, *:after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }

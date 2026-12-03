@@ -32,6 +32,7 @@ Verify dev command configuration and build-before-serve ordering without startin
 | Restart selected settlement at zero/seven Organization milestones | Settings -> `reset(milestones)` in `js/components.js` -> `saveCommands.restartSettlement()` in `js/saves.js`; existing hard reset delegates to zero | `node --test tests/rules/restart-settlement.test.cjs` and `npx playwright test tests/browser/restart-settlement.spec.cjs` |
 | Clock, offline bank, timers and disposal | `js/game-runtime.js` | Runtime suite |
 | Rendered view and controls | `index.html`, `js/components.js`; unchanged `style.css` / `interface.css` with `civ.css` layout adaptations | `npx playwright test tests/browser/civilization.spec.cjs` |
+| Header work progress and growth help | `index.html` / `civ.css` -> display-only `workHelp` / `growthHelp` in `js/components.js`; canonical values come from `civilization.summary()` | `npx playwright test tests/browser/interface-density.spec.cjs tests/browser/civilization.spec.cjs` |
 | Shared integer selections | `index.html` -> `range-control` / `createRangeControl()` in `js/components.js`; `civ.css` owns its presentation | `npx playwright test tests/browser/range-control.spec.cjs tests/browser/fire.spec.cjs tests/browser/civilization.spec.cjs` |
 | Static build and package identity | `scripts/build.cjs`, `scripts/check-package.cjs` | `npm run build` then `npm run test:package` |
 
@@ -139,8 +140,14 @@ reuse the section heading area before adding another explanation. Record that
 rationale in the PR. Keep prices, effects, current blockers, and actual losses before commitment.
 Do not hide essential actions or reduce readability to pack the screen.
 
-At 1280×720/800 and 1920×1080, keep all Population/capacity, growth, unlocked
-Abundance, free workers and shortage status in one row (maximum 40 CSS px). Target
+At 1280×720/800 and 1920×1080, keep Population/capacity, growth,
+free workers and shortage status in one row (maximum 40 CSS px). Abundance's live
+multiplier and breakdown belong in the growth bar's hover/focus/tap help.
+Construction uses a stable masthead percentage/bar slot, with project name,
+builder status and work totals in help. Keep a reachable Cancel control beside
+the bar, with the loss explained on that control. Idle, active and paused work
+must not displace the header or gameplay. Do not restore a construction text row
+inside resource panes. Target
 at most 96 px from page top to gameplay, with Gather/Water or Build fully in view.
 Save success reuses its header slot without moving play. Narrow views may wrap;
 put actions before the tree and preserve usable controls without horizontal overflow.

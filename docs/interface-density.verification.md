@@ -397,3 +397,48 @@ static contracts and syntax pass. No game-rule suite rerun was needed for these
 template/styles-only changes. Inspected a fresh 1280px synthetic fixture matching
 the supplied screenshot: five repeat checks share each row with name/stats/Send,
 Hunt is natively disabled, and its requirement appears only in attached help.
+
+## Header work progress and growth help
+
+Owner request: move the construction percentage/bar into the header, put its
+other facts in hover help, and move the abundance multiplier into growth-bar help.
+Source #20: `ad58835f726a131e09b906887249daee29308b1e`. Current Orcha main was
+resolved afresh to `586790248887386372f7d1562de25c13df8be9f5`; all six fix-contract
+hashes in [the square-upgrade evidence](#square-upgrades-and-fixed-purchase-height)
+were reverified through `standards_resolver`. The preparation records exact local
+source-document hashes. No economy, save, permission, merge or deployment change.
+
+- ID-01/02: no new text row. Construction reuses a stable masthead slot with a
+  percentage/bar and a small Cancel action. The resource-pane workbench is removed.
+  Project name, builder/paused status and work totals are contextual help. Abundance
+  and its live Food/Water/Shelter breakdown join the existing growth help; its
+  separate summary is removed. Growth status and shortage recovery stay visible.
+- ID-03: mouse hover, keyboard focus/Escape and deliberate touch toggling are
+  exercised. Cancel remains reachable beside the bar, with its loss described on
+  that action and in work help. Native disabled Cancel identifies idle work.
+  Touch `pointerleave` no longer clears help before the same tap can toggle it;
+  tapping again now dismisses the tooltip. No assistive-technology audit claimed.
+- ID-05: the work value has a fixed width. Actual header/nav/population/gameplay
+  and bar bounds match before, during and after work, including pause, cancellation
+  and completion, at 1920/1280/1024/640/390/320px. Touch help does not move bars.
+- RC-01/08: README -> developer-guide ownership table -> `index.html`/`civ.css`
+  and display-only `workHelp`/`growthHelp` in `js/components.js` -> the density and
+  civilization journeys. Values and commands still use `civilization.summary()`
+  and the existing construction/growth owners; no second game state was added.
+
+Matched synthetic screenshots were inspected at 1280x800 and 320x800. At 1280,
+the masthead remains 32px, gameplay remains at y=88, and Gather moves from y=338.8
+to y=291.8 (47px earlier). At 320, the masthead grows from 48 to 66px to retain
+usable controls, while removing the workbench moves Gather from y=474.0 to y=379.0
+(95px earlier). Neither frame overflows horizontally. The desktop population,
+header-height, first-action and purchase-size budgets still pass.
+
+Validation: all 25 civilization journeys passed on the final JavaScript behavior;
+all 11 density journeys passed after the fixed-width layout correction. This
+includes live abundance and paused growth, keyboard cancellation, completion,
+resource switching, native disabled actions, narrow/touch help, and purchase
+geometry. Build, package identity/template compilation, static boundaries and
+syntax pass. Earlier iterations exposed a floating-point string assertion
+(corrected to a numeric comparison), touch dismissal, and a real 3.3px idle/active
+bar shift; the final focused run is clean. No rule-suite rerun was needed for this
+display/help-only change. The existing PR stays unmerged and undeployed.

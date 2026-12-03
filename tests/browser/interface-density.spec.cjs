@@ -22,6 +22,78 @@ async function open(page, established=false) {
 }
 const node=(page,name)=>page.getByRole('button',{name:new RegExp('^'+name+',')});
 
+test('header work percentage and growth help replace resource-pane status rows without shifting controls',async({page})=>{
+    const errors=await open(page,true);
+    const work=page.getByTestId('header-work');
+    const bar=work.getByRole('progressbar',{name:'Construction progress'});
+    const workHelp=work.locator('.help-anchor').first();
+    const cancel=work.getByRole('button',{name:'Cancel project',exact:true});
+    const geometry=()=>page.evaluate(()=>['.masthead','.masthead nav','.population-banner','.game-layout','.header-work progress'].map(selector=>{
+        const {x,y,width,height}=document.querySelector(selector).getBoundingClientRect();return {x,y,width,height};
+    }));
+    for(const width of [1920,1280,1024,640,390,320]){
+        await page.setViewportSize({width,height:800});
+        await node(page,'Food').click();await page.evaluate(()=>scrollTo(0,0));
+        await expect(cancel).toBeDisabled();
+        const idle=await geometry();
+        expect(await page.evaluate(()=>gameUI.session.modRules.civilization.startProject('shelter-home'))).toBe(true);
+        await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.civ.projectWork=p.civ.projectRequiredWork*.42;});
+        await expect(work.locator('.work-overview')).toContainText('42%');
+        expect(await bar.evaluate(el=>el.value)).toBeCloseTo(.42);
+        expect(await geometry()).toEqual(idle);
+        await expect(page.locator('#resource-panel progress[aria-label="Construction progress"]')).toHaveCount(0);
+        await expect(workHelp.getByRole('tooltip')).toBeHidden();
+        await workHelp.focus();
+        await expect(workHelp.getByRole('tooltip')).toContainText('builder');
+        await expect(workHelp.getByRole('tooltip')).toContainText('Canceling loses work and paid resources');
+        expect(await geometry()).toEqual(idle);
+        await page.keyboard.press('Escape');
+        await page.evaluate(()=>{gameUI.session.saveState.player.civ.projectWorkers=0;});
+        await workHelp.hover();await expect(workHelp.getByRole('tooltip')).toContainText('Paused: needs workers');
+        expect(await geometry()).toEqual(idle);
+        await cancel.focus();
+        await expect(cancel.locator('..').getByRole('tooltip')).toContainText('Work and paid resources are lost');
+        await page.keyboard.press('Enter');await page.keyboard.press('Escape');await page.mouse.move(0,0);
+        await expect(cancel).toBeDisabled();
+        await expect(work.locator('.work-overview')).toContainText('Idle');
+        expect(await geometry()).toEqual(idle);
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+        if(width>=1024){expect(idle[0].height).toBeLessThanOrEqual(44);expect(idle[3].y).toBeLessThanOrEqual(96);}
+        await page.getByRole('button',{name:'Save',exact:true}).focus();
+    }
+    await page.setViewportSize({width:1280,height:800});
+    const beforeCompletion=await geometry();
+    expect(await page.evaluate(()=>gameUI.session.modRules.civilization.startProject('shelter-home'))).toBe(true);
+    await node(page,'Energy').click();await expect(bar).toBeVisible();
+    await node(page,'Food').click();
+    await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;p.civ.projectWork=p.civ.projectRequiredWork-1;s.advance(1);});
+    await expect(cancel).toBeDisabled();await expect(work.locator('.work-overview')).toContainText('Idle');
+    expect(await geometry()).toEqual(beforeCompletion);
+    const growth=page.locator('.growth-help');
+    await growth.focus();await expect(growth.getByRole('tooltip')).toContainText('Abundance:');
+    await page.keyboard.press('Escape');await expect(growth.getByRole('tooltip')).toBeHidden();
+    await expect(page.locator('.population-banner details')).toHaveCount(0);
+    expect(errors).toEqual([]);
+});
+
+test('header work and growth details open on touch without moving the bars',async({browser})=>{
+    const context=await browser.newContext({viewport:{width:320,height:800},hasTouch:true,isMobile:true});
+    const page=await context.newPage();const errors=await open(page,true);
+    await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;s.modRules.civilization.startProject('shelter-home');p.civ.projectWork=p.civ.projectRequiredWork*.42;});
+    for(const [label,content] of [['Work progress','builder'],['Growth','Abundance:']]){
+        const help=page.getByRole('button',{name:'Help: '+label,exact:true});
+        const wrapper=help.locator('..');const bar=wrapper.getByRole('progressbar');
+        const before=await bar.boundingBox();await help.tap();
+        await expect(wrapper.getByRole('tooltip')).toContainText(content);
+        expect(await bar.boundingBox()).toEqual(before);
+        const tip=await wrapper.getByRole('tooltip').boundingBox();expect(tip.x).toBeGreaterThanOrEqual(0);expect(tip.x+tip.width).toBeLessThanOrEqual(320);
+        await help.tap();await expect(wrapper.getByRole('tooltip')).toBeHidden();
+    }
+    await expect(page.getByTestId('header-work').getByRole('button',{name:'Cancel project',exact:true})).toBeInViewport({ratio:1});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    expect(errors).toEqual([]);await context.close();
+});
+
 test('desktop expeditions align repeat controls with stats and dispatch without redundant copy',async({page})=>{
     const errors=await open(page,true);
     for(const width of [1024,1280,1920]){

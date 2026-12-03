@@ -55,6 +55,22 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     const computed = {
         version() { return modRules.VERSION; },
         saveFeedback() { return saveCommands.saveStatus; },
+        workHelp() {
+            const project = this.civ.project;
+            if (!project) return 'No active construction.';
+            const staffing = project.paused ? 'Paused: needs workers' : project.workers + ' builder';
+            return project.name + ' · ' + staffing + ' · ' + this.number(this.player.civ.projectWork) + ' / ' + this.number(project.work) + ' work. Canceling loses work and paid resources.';
+        },
+        growthHelp() {
+            const status = this.civ.growing ? 'Progress toward the next person.' : this.civ.bottleneck + ' limits growth.';
+            const abundance = this.civ.abundance;
+            if (!abundance.enabled) return status;
+            return [status, 'Abundance: ' + this.number(abundance.multiplier, 2) + '× growth' + (this.civ.growing ? '' : ' · paused'),
+                'Food: +' + this.number(abundance.food.bonus * 100, 0) + '% · ' + this.number(abundance.food.coverageSeconds, 0) + 's reserve',
+                'Water: +' + this.number(abundance.water.bonus * 100, 0) + '% · ' + this.number(abundance.water.coverageSeconds, 0) + 's reserve',
+                'Shelter: +' + this.number(abundance.shelter.bonus * 100, 0) + '% · ' + this.number(abundance.shelter.freePlaces, 0) + ' spaces',
+                'Potential multiplier; supplies and housing must still support growth.'].join('\n');
+        },
         eventSummary() {
             if (binding.player.offTime && binding.player.offTime.remain >= 1) return 'Offline progress: ' + Math.ceil(binding.player.offTime.remain) + 's';
             if ((this.selected.id === 'food' && this.civ.foodOrdersPaused) || (this.selected.id === 'shelter' && this.civ.hutOrdersPaused)) return 'Orders paused: waiting for supervisors · repeats kept';
@@ -172,6 +188,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     });
                 },
                 hide(event) {
+                    // Touch leaves the anchor before its click toggles help.
+                    if (event?.type === 'pointerleave' && event.pointerType === 'touch') return;
                     if (event?.type === 'focusout' && this.$el.contains(event.relatedTarget)) return;
                     if (event?.type === 'pointerleave' && this.$el.contains(effects.document.activeElement)) return;
                     this.open = false;
