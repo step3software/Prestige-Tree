@@ -228,6 +228,108 @@
         "application_tests": "not run: documentation-only owner decision; no gameplay implementation or runtime claim"
       },
       "writer": "Installed owned branch-writer fence 30; private receipt outside source; no coordinator or queue activated."
+    },
+    {
+      "date": "2026-12-04",
+      "request": "Rebase PR #30 onto codex/fire-burnout",
+      "original_head": "d29a202bd88d049dcb616be6a72a12252ddc9f40",
+      "parent_branch": "codex/fire-burnout",
+      "parent_revision": "e12d7ca9d438464fbc9e3c1af849121cca59927d",
+      "rebased_plan_head": "7cb5c8569ef6fbc9e5667810a0bf9ae8a20bd3bd",
+      "project_main_observed": "028094140b69d08f41d73c68a3e9156fb4ef1f2c",
+      "pr_target": "main",
+      "draft": true,
+      "resolution": "Replayed the four Trade/Time documentation commits. Omitted superseded keyboard-focus commit 2b83f56: the parent already includes summary focus styling and replaces the removed Abundance disclosure with focus/touch Growth help. The old disclosure test would target removed UI. All four TIER01 files remain byte-identical to the original PR head before this evidence update. No gameplay implementation or owner decision changed.",
+      "standards": {
+        "revision": "586790248887386372f7d1562de25c13df8be9f5",
+        "documents": [
+          {
+            "module": "coordination",
+            "path": "docs/pr-development-coordination.md",
+            "sha256": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+          },
+          {
+            "module": "intent-routing",
+            "path": "docs/agent-workflows/intent-routing.md",
+            "sha256": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0"
+          },
+          {
+            "module": "intent-routing",
+            "path": "docs/agent-workflows/fix.md",
+            "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+            "workflow": "fix"
+          },
+          {
+            "module": "data-migration",
+            "path": "docs/standards/no-legacy-modes.md",
+            "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+          },
+          {
+            "module": "readable-code",
+            "path": "docs/standards/readable-code.md",
+            "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+          },
+          {
+            "module": "interface-density",
+            "path": "docs/standards/interface-density.md",
+            "sha256": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a"
+          },
+          {
+            "path": "AGENTS.md",
+            "sha256": "c6e4f56e500c2dcfaebc88fa4e21add295a16744842f406e4a96403a64b3267e"
+          },
+          {
+            "path": "config/repositories.json",
+            "sha256": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82"
+          },
+          {
+            "path": "README.md",
+            "sha256": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648"
+          },
+          {
+            "path": "standards/catalog.json",
+            "sha256": "aba97b707171c2ef9a53040705c19e32ddf6d797bcc36999cfde15169db44d1f"
+          }
+        ]
+      },
+      "source_documents": [
+        {
+          "path": "AGENTS.md",
+          "revision": "028094140b69d08f41d73c68a3e9156fb4ef1f2c",
+          "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+        },
+        {
+          "path": ".orcha/repository.json",
+          "revision": "028094140b69d08f41d73c68a3e9156fb4ef1f2c",
+          "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+        },
+        {
+          "path": "README.md",
+          "revision": "028094140b69d08f41d73c68a3e9156fb4ef1f2c",
+          "sha256": "b759e550ab70e42e75358db426b660f40757a6a4645eb6d3a2615a44f7b813b2"
+        },
+        {
+          "path": "docs/developer-guide.md",
+          "revision": "028094140b69d08f41d73c68a3e9156fb4ef1f2c",
+          "sha256": "2c4f4e8c443af508d141bed60107bfbb8aadc7551ffe81f605585e57fdef8a53"
+        },
+        {
+          "path": "docs/!general-info.md",
+          "revision": "028094140b69d08f41d73c68a3e9156fb4ef1f2c",
+          "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+        }
+      ],
+      "validation": {
+        "source_integrity": "Passed: burnout parent ancestry; runtime, UI, tests and package sources match the parent exactly. TIER01 Markdown, structured plan and preparation match original PR head; 14 criterion IDs and local file links verified.",
+        "build": "Passed: 33 static assets, Vue 3.5.46",
+        "package": "Passed: identity and 5 real application/shared templates",
+        "syntax": "Passed: 21 shipped and 73 test/config/demo scripts",
+        "static": "Passed: 20 shipped authored scripts and checked JavaScript boundaries",
+        "browser": "Passed: 2 interface-density Chromium journeys (population row stable progress/growth keyboard help and narrow touch details), isolated port 4187; existing port 4173 was occupied and left untouched.",
+        "whitespace": "git diff --check passed",
+        "not_run": "Full npm test, balance and Trade/Time gameplay verification: documentation-only rebase adds no gameplay; unresolved D2 same-tier details and D3-D5 remain blocked."
+      },
+      "writer": "Installed branch_writers fenced claim 2805 covers the isolated worktree branch and original PR publication ref. No coordinator activation."
     }
   ],
   "development_cycle": {
