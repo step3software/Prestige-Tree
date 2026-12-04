@@ -99,15 +99,16 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             return Number.isFinite(amount) ? amount.toLocaleString('en-US', {maximumFractionDigits: digits}) : gameHelpers.format(value);
         },
         signed(value) { return (value >= 0 ? '+' : '') + this.number(value); },
-        select(id) { if (layerRegistry.layers[id] && modRules.civilization.summary().nodes.some(node => node.id === id)) binding.player.tab = id; },
-        chooseBranch(id) {
-            const chosen = actionable(() => modRules.civilization.chooseBranch(id));
-            if (chosen) {
-                this.select(id);
-                this.$nextTick(() => effects.document?.getElementById('resource-panel')?.focus());
-            }
-            return chosen;
+        select(id) {
+            if (!layerRegistry.layers[id] || !modRules.civilization.summary().nodes.some(node => node.id === id)) return;
+            binding.player.tab = id;
+            if (["money", "freeTime"].includes(id)) this.$nextTick(() => {
+                const panel = effects.document?.getElementById('resource-panel');
+                panel?.focus({preventScroll: true});
+                panel?.scrollIntoView({block: 'start'});
+            });
         },
+
         build(id) { return actionable(() => modRules.civilization.startProject(id)); },
         dispatch(id) { return actionable(() => modRules.civilization.dispatch(id)); },
         recall(id) { return actionable(() => modRules.civilization.recall(id)); },

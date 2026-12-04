@@ -89,17 +89,16 @@ function createPolicy(engine,settings,onAction=()=>{}){
       if(p[action.resource].points.lt(economy.supply().storage[action.resource]-1) && economy.dispatch(id))record('dispatch',action.resource,time,id);
     }
     if(settings.tierThree){
-      if(economy.summary().branchChoice.available){
-        const branch=!p.civ.tierThreeUnlocked[settings.firstBranch]?settings.firstBranch:settings.firstBranch==='money'?'freeTime':'money';
-        if(economy.chooseBranch(branch))record('choose-branch',branch,time);
-      }
-      if(p.civ.tierThreeUnlocked.money&&p.civ.trade.runs===0){
+      const tradeFirst = settings.firstBranch === 'money';
+      const canTrade = tradeFirst || p.civ.festival.runs > 0;
+      const canFestival = !tradeFirst || p.civ.trade.runs > 0;
+      if(canTrade&&economy.resourceAvailable('money')&&p.civ.trade.runs===0){
         economy.setMerchants(1);
         if(economy.sendCaravan())record('caravan','money',time);
         if(economy.buySupply('speed',1))record('supplies','money',time);
         if(economy.prestige('money'))record('tier-prestige','money',time);
       }
-      if(p.civ.tierThreeUnlocked.freeTime&&p.civ.festival.runs===0&&economy.prestige('freeTime'))record('tier-prestige','freeTime',time);
+      if(canFestival&&economy.resourceAvailable('freeTime')&&p.civ.festival.runs===0&&economy.prestige('freeTime'))record('tier-prestige','freeTime',time);
     }
     engine.refresh();
   }

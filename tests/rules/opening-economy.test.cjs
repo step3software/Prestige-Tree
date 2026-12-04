@@ -25,9 +25,9 @@ test('all five people can join crews with no domestic reservation or home improv
     assert.equal(e.supply().availableWorkers, 2);
 });
 
-test('Craft and Organization never unlock or produce later resources, even with saved unlock flags', t => {
+test('below milestone ten, saved unlock flags cannot reveal or produce later resources', t => {
     const {engine,p,e} = game(t);
-    p.craft.points = new Decimal(10); p.organization.points = new Decimal(10);
+    p.craft.points = new Decimal(10); p.organization.points = new Decimal(9);
     for (const id of ['money','freeTime','education','culture']) p[id].unlocked = true;
     engine.advance(600);
     for (const id of ['money','freeTime','education','culture']) {

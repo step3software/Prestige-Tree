@@ -4,7 +4,7 @@ const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
 function game(t) {
     const engine = createBalanceEngine(); t.after(engine.dispose);
     const p=engine.player, D=p.points.constructor, e=engine.session.modRules.civilization;
-    p.organization.points=p.organization.best=p.organization.total=new D(10);e.chooseBranch('freeTime');
+    p.organization.points=p.organization.best=p.organization.total=new D(10);p.points=new D(48);e.prestige('organization');
     return {p,D,e,engine};
 }
 test('Time uses truly free workers once and excludes all actual caravan labor', t=>{
@@ -12,13 +12,13 @@ test('Time uses truly free workers once and excludes all actual caravan labor', 
     e.dispatch('gather');e.dispatch('water');
     const free=e.supply().availableWorkers;e.advance(1);
     assert.ok(Math.abs(p.freeTime.points.toNumber()-free/60)<1e-10);
-    p.civ.tierThreeUnlocked.money=p.money.unlocked=true;e.setMerchants(2);e.sendCaravan();
+    e.setMerchants(2);e.sendCaravan();
     const before=p.freeTime.points.toNumber(),available=e.supply().availableWorkers;e.advance(1);
     assert.ok(Math.abs(p.freeTime.points.toNumber()-before-available/60)<1e-10);
 });
 test('Festival consumes every held Time, replaces bonus, preserves Trade and clears all lower progress', t=>{
-    const {p,D,e}=game(t);p.freeTime.points=new D(400);p.civ.tierThreeUnlocked.money=p.money.unlocked=true;
-    p.money.points=new D(77);p.civ.trade.active={slots:2,speed:1};p.civ.trade.pending={slots:1,speed:0};
+    const {p,D,e}=game(t);p.freeTime.points=new D(400);
+    p.civ.trade.runs=1;p.money.unlocked=true;p.money.points=new D(77);p.civ.trade.active={slots:2,speed:1};p.civ.trade.pending={slots:1,speed:0};
     assert.equal(e.festivalMultiplier(100),2);assert.equal(e.festivalMultiplier(400),3);
     assert.equal(e.prestigePreview('freeTime').spent,400);assert.equal(e.prestige('freeTime'),true);
     assert.equal(p.freeTime.points.toNumber(),0);assert.equal(p.civ.festival.bonus,3);
@@ -28,7 +28,7 @@ test('Festival consumes every held Time, replaces bonus, preserves Trade and cle
     p.food.points=new D(0);const population=p.points.toNumber();e.advance(1);assert.equal(p.points.toNumber(),population,'bonus cannot bypass supplies');
 });
 test('challenge start clears Time/lower layers, each level rewards once and next level costs more', t=>{
-    const {p,D,e}=game(t);p.freeTime.points=new D(400);p.civ.festival.bonus=3;
+    const {p,D,e}=game(t);p.freeTime.points=new D(400);e.prestige('freeTime');p.freeTime.points=new D(400);
     assert.equal(e.startFestivalChallenge('summer'),false);assert.equal(e.startFestivalChallenge('spring'),true);
     assert.equal(p.freeTime.points.toNumber(),0);assert.equal(p.organization.best.toNumber(),0);assert.equal(p.civ.festival.bonus,3);
     const requirement=e.summary().festival.target.required;
@@ -40,8 +40,8 @@ test('challenge start clears Time/lower layers, each level rewards once and next
     assert.equal(e.summary().festival.targets.find(row=>row.id==='summer').canStart,true);
 });
 test('either tier-three prestige restarts attempt clocks and banked Time cannot qualify', t=>{
-    const {p,D,e}=game(t);e.startFestivalChallenge('spring');p.freeTime.points=new D(80);p.civ.festival.earned=40;p.civ.festival.elapsed=20;
-    p.civ.tierThreeUnlocked.money=p.money.unlocked=true;p.money.points=new D(10);e.buySupply('speed');
+    const {p,D,e}=game(t);p.civ.trade.runs=1;p.money.unlocked=true;p.freeTime.points=new D(1);e.prestige('freeTime');e.startFestivalChallenge('spring');p.freeTime.points=new D(80);p.civ.festival.earned=40;p.civ.festival.elapsed=20;
+    p.money.points=new D(10);e.buySupply('speed');
     assert.equal(e.prestige('money'),true);assert.equal(p.freeTime.points.toNumber(),80);
     assert.equal(p.civ.festival.elapsed,0);assert.equal(p.civ.festival.earned,0);assert.equal(e.summary().festival.qualifies,false);
     p.civ.festival.elapsed=901;p.civ.festival.earned=30;assert.equal(e.summary().festival.qualifies,false);
@@ -49,6 +49,7 @@ test('either tier-three prestige restarts attempt clocks and banked Time cannot 
 });
 test('Second target resolves on saved one-second boundary, and lower resets do not restart a clock', t=>{
     const {p,D,e}=game(t);
+    p.freeTime.points=new D(1);e.prestige('freeTime');
     for(const id of ['spring','summer','autumn','winter','month','week','day','hour','minute'])p.civ.festival.levels[id]=1;
     e.startFestivalChallenge('second');e.advance(.5);assert.equal(p.civ.festival.elapsed,0);e.advance(.5);
     assert.equal(p.civ.festival.elapsed,1);assert.equal(e.summary().festival.qualifies,true);e.prestige('freeTime');assert.equal(p.civ.festival.levels.second,1);

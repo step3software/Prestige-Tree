@@ -6,7 +6,7 @@ const fixtures=require('../fixtures/energy-craft-v093.json');
 for(const name of ['energy','craft'])test('actual '+name+' 0.93 save migrates once into Energy with repeatable Craft equipment',t=>{
  const raw=JSON.parse(atob(fixtures[name].encoded));assert.equal(raw.version,'0.93');
  const engine=createBalanceEngine(fixtures[name].encoded, {migrationMode:'prod'});t.after(engine.dispose);const p=engine.player,e=engine.session.modRules.civilization,D=p.points.constructor;
- assert.equal(p.version,'0.98');assert.equal(Object.hasOwn(p.civ,'fireBuyables'),false);assert.equal(Object.hasOwn(p.civ,'cookingLevel'),false);
+ assert.equal(p.version,'0.99');assert.equal(Object.hasOwn(p.civ,'fireBuyables'),false);assert.equal(Object.hasOwn(p.civ,'cookingLevel'),false);
  assert.equal(Object.hasOwn(p.civ.improvements,'cooking'),false);assert.equal(p.points.toString(),String(raw.points));
  for(const id of ['gather','water']){const expected={...raw.civ.actions[id],reward:raw.civ.actions[id].reward+(raw.civ.actions[id].cookingBonus||0)};delete expected.cookingBonus;assert.deepEqual(p.civ.actions[id],expected);}assert.equal(p.shelter.points.toString(),String(raw.shelter.points));
  assert.equal(p.food.points.toString(),String(raw.food.points));assert.equal(p.water.points.toString(),String(raw.water.points));

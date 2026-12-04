@@ -176,10 +176,10 @@
     "docs/milestones/TIER01.evidence.json"
   ],
   "artifacts": {
-    "docs/milestones/TIER01.md": "8b13e39548859fb90b0d5939e0a079c272c3e7274fba29a8da6b11ba4b229d1d",
-    "docs/milestones/TIER01.plan.json": "8a8ed2c079bd76deb13b1e590267ca8d6b5bda6fa1e39f84c0e668870c58a019",
-    "docs/milestones/TIER01.preparation.md": "2b8d49fe7e400cb253e6f97bcdb315ab0dd0575a37d08bce899a12bb7022ab92",
-    "docs/milestones/TIER01.preparation.json": "f1b286b74e22d25fb99fd4762c5566f8caf279c2517c3b3b843ee76ef4159059"
+    "docs/milestones/TIER01.md": "52c853167c224e1e6b888079964d78481966772c818ca852017ca1c1c15190de",
+    "docs/milestones/TIER01.plan.json": "f889884a425a3c7684eee228d0136268c9ff09c6b856861e49f760e27cd60007",
+    "docs/milestones/TIER01.preparation.md": "0f738daa7070e10f9becb460d458f69b21f92a1aefad73457409cc67cea50ee2",
+    "docs/milestones/TIER01.preparation.json": "87b06a6672f9a01aaefec54cfac4ec0b5acc7cccf8c3b6a8c8fba4ad88ed9af2"
   },
   "validation": {
     "draft_structure": "passed",
@@ -496,7 +496,7 @@
   },
   "current_decision_state": {
     "resolved": [
-      "D1",
+      "OWNER-UNLOCK-AFTER-PRESTIGE",
       "D2-LOWER-RESET",
       "D2",
       "D3",
@@ -507,7 +507,7 @@
       "Trade expedition funding milestones"
     ],
     "remaining": [],
-    "implementation": "Verified unmerged PR candidate: caravans, pending/active supplies, recurring opportunity, full lower reset, all-Time Festival and leveled challenges. No native acceptance, merge or deployment."
+    "implementation": "Milestone 10 makes both branches available without selection. Each stays available after its own first prestige; re-earn milestone 10 for an unprestiged branch. Challenges require a first Festival. Verified unmerged candidate; no native acceptance or deployment."
   },
   "auto_build_removal_20261204": {
     "request": "Owner asks whether Organization milestone ten should unlock Trade/Time and explicitly requests removal of auto-buy.",
@@ -892,7 +892,8 @@
       "Only first-opportunity branch entry is implemented; higher-tier prestige, opportunity renewal, caravan Money income, Time generation, supplies and Festivals remain planned.",
       "Automated and rendered checks do not establish actual-user pacing or production deployment."
     ],
-    "publication": "Fast-forward to the existing PR 30 branch only; verify provider head before releasing owned protection."
+    "publication": "Fast-forward to the existing PR 30 branch only; verify provider head before releasing owned protection.",
+    "historical_status": "Evidence for its recorded revision; branch selection and discovery semantics superseded by owner_unlock_correction_20261204."
   },
   "trade_time_implementation": {
     "date": "2026-12-04",
@@ -1337,6 +1338,289 @@
       "review_threads": 0,
       "orcha_main_rechecked": "586790248887386372f7d1562de25c13df8be9f5",
       "ci": "Provider Game regressions run was in progress at observation; local full npm-test stages passed. Recheck final published head separately."
+    },
+    "historical_status": "Evidence for its recorded revision; branch selection and discovery semantics superseded by owner_unlock_correction_20261204."
+  },
+  "owner_unlock_correction_20261204": {
+    "date": "2026-12-04",
+    "source_revision": "4fdf67dd2857c53cbed553bcfdd0c11d60f06342",
+    "base_main": "527793268cef254e55c91ac704bb41532d589319",
+    "owner_authority": [
+      "Original full development cycle on PR30, stack off latest branch",
+      "Reaching milestone 10 unlocks Trade and Time; remove Choose controls; then prestige either",
+      "Earn milestone 10 again for the other branch; once prestiged a branch stays unlocked",
+      "Challenge entry requires a first Festival"
+    ],
+    "standards_revision": "586790248887386372f7d1562de25c13df8be9f5",
+    "standards_hash_verification": "All 18 captured applicable documents rechecked against immutable current-main Git bytes; current main observed unchanged through GitHub. Root/index/registry/catalog hashes are retained in standards above.",
+    "project_contract_revision": "527793268cef254e55c91ac704bb41532d589319",
+    "project_contracts": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+      },
+      {
+        "path": ".orcha/repository.json",
+        "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+      },
+      {
+        "path": "docs/!general-info.md",
+        "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+      },
+      {
+        "path": "docs/developer-guide.md",
+        "sha256": "727c0b108dde3410db2bfd7cdd9fc0e65c1217ad68a71a3f4e2c00511bbd6f53"
+      },
+      {
+        "path": "docs/civilization.md",
+        "sha256": "faf9f62cccd5a4a4356284b396f0170a96694e49b9bae93ef0d67a5bb2841b26"
+      }
+    ],
+    "architecture": "resourceAvailable(data) derives access from earned Organization peak or that branch's existing completed run count. syncTierThreeAccess updates layer flags on ordinary prestige, tier-three reset, one-second economy and detached validation. No choice/discovery state, new timer, dependency or service.",
+    "migration": "Version 0.99 removes pre-0.99 choice/discovery fields; actual prestige counts and earned milestones own access. Unprestiged old selection does not fabricate permanence. Pending supplies and banked other currency survive temporary loss of access. Dev pruning remains source-selected; prod rejects malformed retained content atomically.",
+    "validation": {
+      "plan_preparation": "Current-main development_flow validates final plan and exact-file handoff; no native lifecycle receipt or new approval.",
+      "build_package": "Static artifact built; package identity and all five actual templates passed.",
+      "syntax_static": "Syntax and JavaScript contracts passed; static sensitivity detected all required invalid-call/undeclared-write mutants.",
+      "population_reset_sensitivity": "Both real lower/higher missing Population reset mutants detected.",
+      "rules": "265/265 full rules passed on final production source. Subsequent fixture-only comma-expression cleanup preserves operation order; 21 affected unlock/Trade/Festival/save cases, fresh Spring section and both reset sensitivity mutants rechecked.",
+      "focused": "21/21 unlock/Trade/Festival/save cases plus fresh Spring section passed after final fixture readability cleanup. Covers both policies, inaccessible Time production, locked caravan/purchase/prestige and first-Festival rejection without loss.",
+      "browser": "72/72 Chromium journeys passed on final production source. Includes automatic two-node appearance, no Choose UI, both first prestige orders, re-earning/reload gate and first-Festival guard.",
+      "balance": "Legal fresh active/regular campaigns both prestige orders, fixed/rough identical actions/times: 10755/12400/11165/12460 simulated seconds; both nodes first become available together. Fresh Spring section starts after a first Festival, uses real new Time and matches after reload.",
+      "publication": "Exact-head commit, atomic dual-ref publication and provider CI outcome are reported in PR30 metadata and the private verified handoff; no merge or deployment is authorized."
+    },
+    "review": {
+      "RC-01_08": "README -> developer guide -> resourceAvailable/run counts -> prestige/reset -> detached codec and node panels -> milestone-ten-unlocks rules/browser. Current source/callers inspected; removed tests replaced with actual threshold and independent permanence cases. All version-only assertions mechanically compared without changing historical inputs or preservation checks.",
+      "ID-01_04": "Removed the entire choice row and styles; milestone reward reuses its existing row. First-Festival blocker reuses existing target requirement spans. No new standalone text row. Existing costs, active/pending effects and reset consequences remain. Explicit panel focus plus start alignment fixes a reproduced 320px action-above-viewport defect. 1280x800,390x844,320x844 action bounds and no overflow pass; complete screenshots inspected.",
+      "ID-05": "Full retained browser suite verifies stationary warning/Save feedback, plus actual Send and subsequent-heading bounds before/during/after worker shortage and Hold threshold bounds.",
+      "reset_and_storage": "Higher reset clears all lower progress; own remaining currency clears and other branch state stays. Rule/browser regressions verify access restoration only after milestone 10 and permanent access after both prestiges; invalid imports, storage denial and ptr isolation retained.",
+      "coverage": "All changed paths are explicitly listed below. Runtime/template/policy/doc and new/replaced tests inspected; version-only changes mechanically verified. Full prior PR behavior remains covered by complete rules/browser suites.",
+      "limitations": "Synthetic automation and rendered Chromium evidence; no actual-user pacing, other browser or screen-reader acceptance claimed. No merge/deploy."
+    },
+    "rendered_artifacts": [
+      "test-results/milestone-ten-unlocks-1280.png",
+      "test-results/milestone-ten-unlocks-390.png",
+      "test-results/milestone-ten-unlocks-320.png",
+      "test-results/trade-run-320.png",
+      "test-results/time-run-390.png"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "operation": "modify",
+        "sha256": "0aba8e440224875e33093b8e1301c87ee154e1062aa84be21627eb06f8ed3b3b"
+      },
+      {
+        "path": "civ.css",
+        "operation": "modify",
+        "sha256": "3aa083f791c08f5b98500a580aab3f6702f6d6135966c11b31c33e89481506fb"
+      },
+      {
+        "path": "docs/balance-testing.md",
+        "operation": "modify",
+        "sha256": "6448584e777f2489dbf9696e7fc203d87b51c6a9870415c8b5a4ce7636c399b1"
+      },
+      {
+        "path": "docs/civilization.md",
+        "operation": "modify",
+        "sha256": "b213806bc90bb37ac3f17fe33c6a28755315fff0fdfd40b68d16d3f780d00419"
+      },
+      {
+        "path": "docs/developer-guide.md",
+        "operation": "modify",
+        "sha256": "0a53c9a6254d6ae11893c2e14d60ae6497d65ff76a1f4641b672dd710625a1e3"
+      },
+      {
+        "path": "docs/milestones/TIER01.md",
+        "operation": "modify",
+        "sha256": "52c853167c224e1e6b888079964d78481966772c818ca852017ca1c1c15190de"
+      },
+      {
+        "path": "docs/milestones/TIER01.plan.json",
+        "operation": "modify",
+        "sha256": "f889884a425a3c7684eee228d0136268c9ff09c6b856861e49f760e27cd60007"
+      },
+      {
+        "path": "docs/milestones/TIER01.preparation.json",
+        "operation": "modify",
+        "sha256": "87b06a6672f9a01aaefec54cfac4ec0b5acc7cccf8c3b6a8c8fba4ad88ed9af2"
+      },
+      {
+        "path": "docs/milestones/TIER01.preparation.md",
+        "operation": "modify",
+        "sha256": "0f738daa7070e10f9becb460d458f69b21f92a1aefad73457409cc67cea50ee2"
+      },
+      {
+        "path": "index.html",
+        "operation": "modify",
+        "sha256": "6c790c1168282fa74653f47882d5559a00f1eab8ef1f8847b080b48032e08e16"
+      },
+      {
+        "path": "js/civilization.js",
+        "operation": "modify",
+        "sha256": "7af88102bc59dd40e559beb4e5169d203d67483bd3cc7ec09145c0245eaaf226"
+      },
+      {
+        "path": "js/components.js",
+        "operation": "modify",
+        "sha256": "33c11080877e571b183f2e36aa5a08180d86ec21c16850635ef9a7512175e5a4"
+      },
+      {
+        "path": "js/mod.js",
+        "operation": "modify",
+        "sha256": "ad4f9f726e0f83766b99240a24d20a30b4bf52f741f2eb50a41b4f4b708fdafc"
+      },
+      {
+        "path": "scripts/balance/policy.cjs",
+        "operation": "modify",
+        "sha256": "657ffabd677567e10ce6d23ff5146fe97f559fa2ea8adb4d3d81f2d47ecbfc89"
+      },
+      {
+        "path": "scripts/balance/sections.cjs",
+        "operation": "modify",
+        "sha256": "bf5a9baf5cc8be48353d5b206baa82f77e02b9aca5f2e0f851012a700d738b2f"
+      },
+      {
+        "path": "scripts/verify-regressions.cjs",
+        "operation": "modify",
+        "sha256": "518d142c0470d01c9ca0396b0ec24507ebd0d5643d3ae44be542967f562a12bc"
+      },
+      {
+        "path": "tests/browser/civilization.spec.cjs",
+        "operation": "modify",
+        "sha256": "1ce94fb4c5ed590676c598ccd2e9ff8261b67a913bcd950df65a3758fa47c475"
+      },
+      {
+        "path": "tests/browser/energy-craft-compatibility.spec.cjs",
+        "operation": "modify",
+        "sha256": "ee2d5b6dc7d7c69a2b0b397a7a8ae155b5dc299130f0242b681d649e50138927"
+      },
+      {
+        "path": "tests/browser/food-upkeep.spec.cjs",
+        "operation": "modify",
+        "sha256": "46adc23ee77c5a05694e24d8c5ea43f3bdff5be684e68da418de86212c019364"
+      },
+      {
+        "path": "tests/browser/milestone-ten-choice.spec.cjs",
+        "operation": "delete",
+        "sha256": null
+      },
+      {
+        "path": "tests/browser/milestone-ten-unlocks.spec.cjs",
+        "operation": "create",
+        "sha256": "2880082423af67cd35cc0fbf9bfd231dddb72f100fb370c5001ae21c3d8a4a1c"
+      },
+      {
+        "path": "tests/browser/remove-auto-build.spec.cjs",
+        "operation": "modify",
+        "sha256": "3523bd4fd4cf9cdf5b528fb687e6016968e6bae559e09a0f4485f64a5c62a21d"
+      },
+      {
+        "path": "tests/browser/remove-fishing.spec.cjs",
+        "operation": "modify",
+        "sha256": "163a4f272d00e1af9eed150ca2cee1a077bbc4c462ebd7984e72009d85116d79"
+      },
+      {
+        "path": "tests/browser/trade-time.spec.cjs",
+        "operation": "modify",
+        "sha256": "2239cb8cdf9b36c38fee9227d688eaf361409832eb7eb44f5eb8ae5ea00651f2"
+      },
+      {
+        "path": "tests/rules/balance-simulation.test.cjs",
+        "operation": "modify",
+        "sha256": "1c275b888ff8a52a4291aa5e5a30ba6d90ca2574fcf5b2e32679e40cf54691a8"
+      },
+      {
+        "path": "tests/rules/cooks-migration.test.cjs",
+        "operation": "modify",
+        "sha256": "411e46ed56d2e290bff7bd8821ffb29849147e07eaf7488b822cfccab2245ffa"
+      },
+      {
+        "path": "tests/rules/craft-buyables.test.cjs",
+        "operation": "modify",
+        "sha256": "29b04ca08c4ea3fe79867923ce86d5142172235769361ffd38e51c8926f1c103"
+      },
+      {
+        "path": "tests/rules/early-milestones.test.cjs",
+        "operation": "modify",
+        "sha256": "161268007f2f994a51c27b3f32e0730b72536206e4c7d01509d5ace29e095de7"
+      },
+      {
+        "path": "tests/rules/energy-craft-compatibility.test.cjs",
+        "operation": "modify",
+        "sha256": "66f9af8f2ae6ff826c87dd035067c8f4f7110fcfe651791e6680db2cb2dd1042"
+      },
+      {
+        "path": "tests/rules/energy-main-rebase.test.cjs",
+        "operation": "modify",
+        "sha256": "43d7b1fc99181d2acd385284caca356149cad4fea6c638ba8692e33477ca3002"
+      },
+      {
+        "path": "tests/rules/festival.test.cjs",
+        "operation": "modify",
+        "sha256": "ae1ff19d7fe96b81bbd1aa5d8ace51ae6409f96508d0156932e7db3b62b28362"
+      },
+      {
+        "path": "tests/rules/food-upkeep.test.cjs",
+        "operation": "modify",
+        "sha256": "58d0bacdabb349073d021f57f81ff7aac4cd54d4248f455c4ece806650422792"
+      },
+      {
+        "path": "tests/rules/milestone-ten-choice.test.cjs",
+        "operation": "delete",
+        "sha256": null
+      },
+      {
+        "path": "tests/rules/milestone-ten-unlocks.test.cjs",
+        "operation": "create",
+        "sha256": "512ab4d98644a3a1a397f3d3af6855a8de88e71a04e1c06a7ea58143c0ef3855"
+      },
+      {
+        "path": "tests/rules/opening-economy.test.cjs",
+        "operation": "modify",
+        "sha256": "066ab3147a52c71bdd292f76a89975f5d2531fbff1c8c846f023aebe01da830a"
+      },
+      {
+        "path": "tests/rules/remove-fishing.test.cjs",
+        "operation": "modify",
+        "sha256": "d6246303e3334fe47a94571185f55908bacb62b86fb85ac9594a7fdb69d1189e"
+      },
+      {
+        "path": "tests/rules/save-migration-modes.test.cjs",
+        "operation": "modify",
+        "sha256": "0cdeba1260cd7d7392dfad4af430829668037a3410a38fd4048ed39436fc91a9"
+      },
+      {
+        "path": "tests/rules/stack-buyables.test.cjs",
+        "operation": "modify",
+        "sha256": "93f48b3f1764cccda84ee3df808d0de5c40c27ee1b30a9c3287d993b1b0755b7"
+      },
+      {
+        "path": "tests/rules/tier01-saves.test.cjs",
+        "operation": "modify",
+        "sha256": "f92024a718c8843d20fd043f7dc36eeeaa3a8c8169e4633ef48354aff757a5c7"
+      },
+      {
+        "path": "tests/rules/timber-frames.test.cjs",
+        "operation": "modify",
+        "sha256": "e1be0b2bdeaed5f4f1acdc3c6267b3a638e79229f47e6bde5e42748839110fdd"
+      },
+      {
+        "path": "tests/rules/trade.test.cjs",
+        "operation": "modify",
+        "sha256": "ba4601b267edf486f71d82f9069eb1f086e4009f96b774541453b65b3eb53b40"
+      },
+      {
+        "path": "tests/rules/v08-upgrades.test.cjs",
+        "operation": "modify",
+        "sha256": "bdf2326f6009ec959435d585added3a6dee6cba35cbdf5f8daa705393ad67047"
+      }
+    ],
+    "writer": {
+      "owner": "direct:prestige-tier01-unlock-both-20261204",
+      "fence": 32,
+      "protection": "Owned existing installed fencing; coordination remains off; private receipt excluded."
     }
-  }
+  },
+  "historical_context_notice": "Top-level source/scope/validation and earlier named stages retain their recorded revisions. owner_unlock_correction_20261204 is the current correction and supersedes earlier selection/discovery semantics."
 }

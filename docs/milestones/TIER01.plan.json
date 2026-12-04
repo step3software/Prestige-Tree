@@ -3,7 +3,7 @@
   "objective": "Add Trade and Time as alternative milestone-10 branches with caravan income, Money prestige supplies, worker-generated Time and Festival prestige growth bonuses strengthened by faster challenges.",
   "scope": {
     "include": [
-      "Recurring milestone-10 choice and persistent Trade/Time discovery",
+      "Milestone-10 access to both branches; prestige permanently unlocks only its own branch",
       "Food-provisioned caravans reserving 1–5 Merchants per trip",
       "Money purchases for pending equipment-slot and worker-speed supplies; Fund expedition activates/replaces supplies",
       "Free-worker Time; Hold festival spends all current Time for diminishing growth returns",
@@ -20,7 +20,7 @@
     ]
   },
   "acceptance_criteria": [
-    "TIER01-AC01: Milestone 10 offers a saved once-per-lower-run choice; branch discoveries persist through higher resets. Either new prestige resets all lower balances, best/total, upgrades, milestones, equipment and work. Re-earn milestone 10 to choose the other branch; spending/reload/lower resets do not duplicate opportunities.",
+    "TIER01-AC01: Organization milestone 10 makes both Trade and Time available without selection controls. Each branch remains permanently unlocked only after its own prestige; re-earn milestone 10 for the other. Higher resets clear all lower progress.",
     "TIER01-AC02: Food-provisioned caravans reserve the selected 1–5 Merchants for a fixed trip snapshot, return Money once and release crews. Locked/busy/unaffordable/overstaffed/invalid starts do nothing. Recall, shortages and either tier-three prestige release crews without payout or refund.",
     "TIER01-AC03: Money supply quantities show total price; moving controls spends nothing. Confirmed affordable purchases add pending equipment slots or worker speed with no current effect; invalid purchases preserve state.",
     "TIER01-AC04: Fund expedition activates the paid pending manifest once, replaces the previous active manifest, clears remaining Money and fully resets lower layers. Shared preview/command and confirmation disclose loss; cancellation/failure preserves state.",
@@ -28,10 +28,10 @@
     "TIER01-AC06: Only active supplies increase the per-tier equipment/housing cap and future worker speed. Pending supplies have no effect. Existing trip/construction snapshots are not repriced; higher prestiges clear lower inventory/work. Commands, UI and saves agree.",
     "TIER01-AC07: Unlocked Time accrues only from genuinely free whole workers; all crews including Merchants, construction, tenders, cooks, managers and Council count once. No Leisure or Interest currency is added.",
     "TIER01-AC08: Hold festival spends all held Time and replaces growth bonus using diminishing returns plus earned challenge-level rewards; food/water and housing gates still apply. Lower prestiges do not activate/replace the bonus.",
-    "TIER01-AC09: Seasons then Month/Week/Day/Hour/Minute/Second have explicit deadlines and increasing level requirements. Starting/retrying resets Time/lower layers, offline time counts, only newly earned Time qualifies, deadline equality succeeds, and each completed level rewards once.",
+    "TIER01-AC09: Seasons then Month/Week/Day/Hour/Minute/Second have explicit deadlines and increasing level requirements. A first Festival is required. Starting/retrying resets Time/lower layers, offline time counts, only newly earned Time qualifies, deadline equality succeeds, and each completed level rewards once.",
     "TIER01-AC10: Either tier-three prestige recalls caravans and restarts active challenge elapsed/new-Time counters. Preserve the other branch currency/bonuses/progression; clear only own currency. Lower prestiges retain higher state and challenge clock. Retries cannot bank eligibility or duplicate rewards.",
     "TIER01-AC11: One current save model defaults new fields, preserves valid branch-entry progress without fabricated rewards and rejects malformed manifests, crews, clocks and level state atomically. Storage failure and cancelled imports preserve original data and other settlements/ptr isolation.",
-    "TIER01-AC12: Legal active/regular fresh policies exercise Trade-first and Time-first through a new prestige, re-earn milestone 10 and choose the other; section fixed/rough tests expose stop reasons and calibrate affected transitions without resource grants.",
+    "TIER01-AC12: Legal active/regular fresh policies unlock both nodes together and exercise both prestige orders and re-earn milestone 10 for the unprestiged branch without a selection command; section fixed/rough tests expose stop reasons and calibrate affected transitions without resource grants.",
     "TIER01-AC13: Desktop/narrow real journeys exercise purchases, pending/current distinction, preview/cancel/confirm, challenge entry/retry, keyboard/touch, disabled reasons, stationary feedback and useful first-action placement. Retained economy/save/recovery checks remain valid.",
     "TIER01-AC14: Focused new rule/save/browser/balance cases and full npm-test stages pass on the reconciled candidate; canonical design/developer navigation and exact-source checks/evidence are updated without merge or deployment."
   ],
@@ -52,7 +52,8 @@
       "decided_by": "user",
       "evidence_reference": "Latest owner correction: 'Leave off 1 Milestone 10 unlocks both and you have to choose which to do first but next milestone 10 you can choose the other'.",
       "superseded_answer": "At the tenth Organization milestone choose Money/Trade or Time; the other becomes much more expensive.",
-      "superseded_evidence_reference": "Conversation: 'I want the tenth milestone to let you choose one. The other then becomes way more expensive.'"
+      "superseded_evidence_reference": "Conversation: 'I want the tenth milestone to let you choose one. The other then becomes way more expensive.'",
+      "status": "superseded_by_OWNER-UNLOCK-AFTER-PRESTIGE"
     },
     {
       "id": "OWNER-CARAVANS",
@@ -134,7 +135,8 @@
       "answer": "Milestone 10 offers both Trade and Time. Choose which to pursue first; the next milestone 10 permits choosing the other. No increased-price second unlock.",
       "requires_owner": true,
       "decided_by": "user",
-      "evidence_reference": "Latest owner correction: 'Leave off 1 Milestone 10 unlocks both and you have to choose which to do first but next milestone 10 you can choose the other'."
+      "evidence_reference": "Latest owner correction: 'Leave off 1 Milestone 10 unlocks both and you have to choose which to do first but next milestone 10 you can choose the other'.",
+      "status": "superseded_by_OWNER-UNLOCK-AFTER-PRESTIGE"
     },
     {
       "id": "D2-LOWER-RESET",
@@ -185,6 +187,15 @@
       "decided_by": "architect",
       "rationale": "Keeps challenge entry distinct from a rewarding Festival, avoids fabricated benefits from discarded Time, and makes cross-prestige resets deterministic. Numbers are tuning defaults for legal-section tests, not accepted pacing targets.",
       "evidence_reference": "Current owner answers and existing single-second economy/session/save architecture at 2f6bdddc7388e7d097b6a0deda2d8d44d69b295f"
+    },
+    {
+      "id": "OWNER-UNLOCK-AFTER-PRESTIGE",
+      "question": "Does milestone 10 select a branch?",
+      "answer": "Milestone 10 makes both branches available without selection controls. Only a branch used for prestige stays permanently unlocked; re-earn milestone 10 for the other. Challenges require a first Festival.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Latest explicit owner correction and first-Festival answer, 2026-12-04",
+      "supersedes": "Earlier choice UI, immediate permanent discovery and previous migration assumptions."
     }
   ],
   "dependencies": [
@@ -217,22 +228,22 @@
     "scope": "approved_plan_after_preparation",
     "request_scope": "Resolve plan, prepare, implement, verify, review and fix TIER01 on PR #30; preserve unresolved owner choices and stop before merge/deployment.",
     "approved_by": "user",
-    "evidence_reference": "Original owner full-cycle request; clarified gameplay answers and Trade milestone deferral on 2026-12-04"
+    "evidence_reference": "Original owner full-cycle request; clarified gameplay answers and Trade milestone deferral on 2026-12-04; latest explicit owner correction to unlock both nodes"
   },
-  "artifact_status": "resolved_plan_for_remaining_implementation",
-  "source_revision": "2f6bdddc7388e7d097b6a0deda2d8d44d69b295f",
-  "source_branch": "main with existing PR30 choice slice",
+  "artifact_status": "validated_owner_unlock_correction",
+  "source_revision": "4fdf67dd2857c53cbed553bcfdd0c11d60f06342",
+  "source_branch": "existing PR30 head on latest published main",
   "working_branch": "docs/trade-time-plan",
   "delivery_sequence": [
-    "Resolve run/reset/pricing/challenge contracts",
-    "Implement milestone-10 choice and its next-run opportunity plus separate bonus lifetimes",
-    "Complete Trade purchase-to-prestige loop",
-    "Complete Time Festival and challenge loop",
-    "Exercise both starting choices, next milestone-10 opportunity and the other branch through legal policies"
+    "Remove selection state/UI; milestone 10 makes both nodes available",
+    "Permanently unlock each branch only on its own prestige; re-earn milestone 10 for the other",
+    "Require a first Festival before challenge entry",
+    "Migrate real prestige counts without fabricated unlocks or rewards",
+    "Verify both legal prestige orders, re-earning gate, reload and rendered journeys"
   ],
   "user_outcome_evidence": {
     "start": "Player has reached Organization milestone 10 through the current settlement economy.",
-    "task": "Choose a branch, prepare benefits and perform its new prestige while understanding present, next-run and permanent effects.",
+    "task": "Reach milestone 10, access both nodes, prestige either, then re-earn milestone 10 to access the other until its first prestige.",
     "success": "A successful Fund expedition rotates Money-run supplies; Hold festival replaces its growth bonus and records eligible challenge rewards.",
     "failure_recovery": [
       "Locked/insufficient workers or resources",
@@ -241,7 +252,6 @@
       "Challenge failure/retry",
       "Reload/offline/switching settlements",
       "Malformed imports and denied storage preserve original state",
-      "Duplicate milestone-10 choice after reload or threshold recrossing",
       "Successful higher prestige clears all lower progress and requires re-earning milestones; cancelled/rejected prestige leaves it unchanged"
     ],
     "quality": "Planned rule/save/balance/Chromium evidence; keyboard/touch and stable feedback. Actual usability and performance unmeasured.",

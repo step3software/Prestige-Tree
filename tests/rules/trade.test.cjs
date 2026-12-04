@@ -5,7 +5,7 @@ function game(t) {
     const engine = createBalanceEngine(); t.after(engine.dispose);
     const p = engine.player, D = p.points.constructor, e = engine.session.modRules.civilization;
     p.organization.points = p.organization.best = p.organization.total = new D(10);
-    e.chooseBranch('money');
+    p.points=new D(48);e.prestige('organization');
     return {engine, p, D, e};
 }
 test('caravan pays Food once, snapshots actual crew and returns Money exactly once', t => {
@@ -55,12 +55,10 @@ test('paid pending supplies do nothing until Fund expedition; full reset overrid
     assert.equal(p.craft.points.toNumber(), 0); assert.equal(p.organization.best.toNumber(), 0); assert.equal(p.organization.total.toNumber(), 0);
     assert.equal(p.shelter.homes, 0); assert.equal(p.shelter.points.toNumber(), 8);
     assert.equal(p.civ.improvements.crafting, false); assert.equal(p.civ.project, ''); assert.equal(p.civ.equipment.digging, 0);
-    assert.equal(e.councilAvailable(), false); assert.equal(e.summary().branchChoice.available, false);
+    assert.equal(e.councilAvailable(), false); assert.equal(e.node('freeTime').unlocked, false);
     assert.equal(e.summary().trade.cap, 4); assert.equal(e.summary().trade.speed, 1.5);
     assert.ok(Math.abs(e.actionDefinition('gather').duration - 10 / 1.5) < 1e-10);
-    p.organization.best = p.organization.points = new D(10);
-    assert.equal(e.chooseBranch('freeTime'), true);
-    assert.equal(e.node('money').unlocked, true); assert.equal(e.node('freeTime').unlocked, true);
+    assert.equal(e.node('money').unlocked, true); assert.equal(e.node('freeTime').unlocked, false);
 });
 test('active supply cap gates each tier, and later pending speed cannot reprice an active trip', t => {
     const {p, D, e} = game(t);

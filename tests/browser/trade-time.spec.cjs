@@ -5,12 +5,12 @@ async function open(page, branch){
     await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();
-        p.organization.points=p.organization.best=p.organization.total=new Decimal(10);
+        p.organization.points=p.organization.best=p.organization.total=new Decimal(9);
+        p.points=new Decimal(44);s.modRules.civilization.prestige('organization');
         p.points=new Decimal(8);p.food.points=new Decimal(100);p.water.points=new Decimal(50);
     });
-    await page.getByRole('button',{name:/^Organization,/}).tap();
-    await page.getByRole('button',{name:`Choose ${branch}`,exact:true}).tap();
-    await expect(page.locator('#resource-panel')).toBeFocused();return errors;
+    await page.getByRole('button',{name:new RegExp(`^${branch},`)}).tap();
+    return errors;
 }
 for(const width of [1280,390,320]){
     test(`Trade purchase, cancel, full prestige and reload at ${width}px`,async({page})=>{

@@ -118,9 +118,6 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .reset-preview dd { margin: 0; }
 .primary.reset { display: inline-block; width: auto; height: auto; min-height: 36px; padding: 6px 12px; font-size: 14px; margin: 4px 0; }
 .organization-milestones { margin-top: 14px; }
-.branch-choice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.branch-choice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.branch-choice-actions button { min-height: 36px; min-width: 126px; margin: 0; }
 .organization-milestones h3 small { font-size: 12px; margin-left: 10px; }
 .organization-milestones .milestone { width: 100%; max-width: 100%; height: auto; min-height: 0; margin: 4px 0; padding: 8px; font-size: 12px; }
 .automation-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; margin: 12px 0; }

@@ -1,6 +1,6 @@
 # Civ resource design
 
-Population is the base resource. Food, Water and Shelter are the opening nodes, followed by Craft/Organization. Organization milestone 10 offers Trade or Time; only the selected branch becomes visible. Education/Culture remain locked and hidden. This playable slice implements the owner's worker-action design; future eras remain separate work.
+Population is the base resource. Food, Water and Shelter are the opening nodes, followed by Craft/Organization. Organization milestone 10 makes Trade and Time available together; each branch stays unlocked after its first prestige. Education/Culture remain locked and hidden. This playable slice implements the owner's worker-action design; future eras remain separate work.
 
 ## First minutes
 
@@ -203,7 +203,7 @@ New games can view the three material unlocks in Craft. Material spending owns e
 | 7 | Cultivated fields | None |
 | 8 | Farming-only irrigation, Emergency rations, Mutual aid | Hunt bigger game |
 | 9 | Council of Elders (nine lifetime earnings) | None |
-| 10 | Choose Trade or Time for this run | Huts |
+| 10 | Unlock Trade and Time | Huts |
 
 Equipment never inherits retention from a resource layer. Its canonical levels own both effects and costs and reset together.
 
@@ -213,9 +213,9 @@ With Timber frames, Craft and Organization resets retain up to one completed hut
 
 Holding or spending Craft has no automatic expedition-yield or gravity-flow effect. Craft is a currency for explicit upgrades and construction. Knowledge retains its existing yield/flow effect. Organization speeds construction and reduces upkeep. There is no general auto-builder; equipment is purchased manually and an old saved toggle cannot start projects.
 
-Milestone 10 offers **Choose Trade** and **Choose Time** in the Organization panel. Choose one for this lower-layer run, at no cost and without resetting the settlement. The command reveals and opens Trade (Money) or Time; an undiscovered other node stays hidden. Discovered branches persist through higher prestige. The choice survives Craft/Organization resets, spending, offline advancement and save/reload, so recrossing the threshold never grants another selection. A fresh settlement starts unchosen. Older saves without the new choice field receive an unchosen offer at earned milestone 10; hidden balances and old unlock flags never choose a branch. Current malformed choices or conflicting discoveries reject atomically.
+Milestone 10 makes both Trade (Money) and Time available without a selection action. Prestige either branch to keep that branch permanently unlocked. The higher reset clears milestone 10, so the other, unprestiged branch becomes inaccessible until milestone 10 is earned again. After a first prestige in each branch, both remain available. Spending Organization and lower prestiges retain the earned milestone; reload cannot invent a prestige. Availability is derived from the earned Organization peak and the existing per-branch prestige counts, with no saved choice or duplicate discovery record.
 
-### Trade and Time runs (0.98)
+### Trade and Time runs (0.99)
 
 Trade sends one caravan at a time. Select 1–5 Merchants (zero is idle/off), reserve the real crew, pay 2 Food per Merchant, travel for 30 seconds divided by active worker speed and return 5 Money per Merchant once. Changing the next crew does not alter the traveling snapshot. Recall, a crew-losing shortage, or either tier-three prestige gives no payout/refund. Other work and Council count Merchant crews exactly once; a lower prestige recalls the caravan only when retained work cannot fit the founders.
 
@@ -223,18 +223,18 @@ Buy pending Equipment slots or Worker speed with Money. A quantity selection alo
 
 Unlocked Time accrues at one Time per genuinely free whole worker per game minute. Hold festival spends the **entire current balance**, with a 1-Time normal minimum. New growth multiplier is `1 + sqrt(Time / 100) * (1 + 0.1 * completed challenge levels)`, replacing the prior bonus. Before challenge rewards, 25/100/400 Time gives 1.5/2/3×. Growth still requires housing and Food/Water eligibility.
 
-Starting/retrying a challenge clears Time and all lower layers, retains the previously activated Festival bonus, and begins a fresh clock/new-Time counter. Offline simulation counts. Targets are Spring 900s, Summer 600s, Autumn 450s, Winter 300s, Month 180s, Week 120s, Day 60s, Hour 30s, Minute 10s and Second 1s. Names are progression labels. A target unlocks after one level in its predecessor. Each next level requires `max(0.05, deadline / 30) * 1.5^completedLevels` newly earned Time within its unchanged deadline. Equality succeeds. Short targets use that threshold below the normal 1-Time minimum. Each level rewards once (+10% of the Festival bonus above 1×); success ends the attempt, and later entry advances to the next level. Failed Festivals can restart the same level; retries are always available.
+After at least one completed Festival, starting/retrying a challenge clears Time and all lower layers, retains the previously activated Festival bonus, and begins a fresh clock/new-Time counter. Offline simulation counts. Targets are Spring 900s, Summer 600s, Autumn 450s, Winter 300s, Month 180s, Week 120s, Day 60s, Hour 30s, Minute 10s and Second 1s. Names are progression labels. A target unlocks after one level in its predecessor. Each next level requires `max(0.05, deadline / 30) * 1.5^completedLevels` newly earned Time within its unchanged deadline. Equality succeeds. Short targets use that threshold below the normal 1-Time minimum. Each level rewards once (+10% of the Festival bonus above 1×); success ends the attempt, and later entry advances to the next level. Failed Festivals can restart the same level; retries are always available.
 
 | State | Craft/Organization prestige | Either tier-three prestige |
 | --- | --- | --- |
 | Lower currencies, knowledge, upgrades and milestone history | Existing retention/gain rules | Clear all, including Craft/Organization best and total; Council and all rewards must be re-earned |
 | Population/stores/housing/work | Existing precise retention contract | Founding 5 Population, 10 Food, 10 Water, 8 housing; clear all equipment/huts, paid work, crews, queues and Fire |
-| Discoveries and the other tier-three branch | Retained | Retain discoveries, other currency/active bonus/pending supplies and completed challenge levels |
+| Branch access and other tier-three progress | Earned milestone access and completed prestiges retained | Prestiged branches stay available; an unprestiged branch needs milestone 10 again. Preserve other currency/active bonus/pending supplies and completed challenge levels |
 | Prestiging branch | No new bonus activation | Clear its remaining currency; replace Money active supplies or Time Festival bonus |
 | Active challenge | Clock and new-Time qualification continue | Restart elapsed/new-Time counters on **either** new prestige; preserved banked Time cannot count as newly earned |
 | Active caravan | Retain only if founder labor permits | Recall without Money or refund |
 
-Re-earning Organization milestone 10 creates the next choice opportunity. Spending, reload or repeated threshold crossing within a run cannot duplicate it. Pre-0.98 entry saves carry only their actually selected branch into persistent discoveries; no historical bonus/level is invented. Current malformed crews, manifests, discovery flags, clocks and levels reject at the detached save boundary. Education/Culture remain hidden. All numerical content is initial tuning for playable tests, not a human pacing target.
+Save version 0.99 removes the retired selection/discovery fields. Old saves derive access from their earned milestone and actual completed Trade/Festival counts, preserving paid pending supplies and banked currency even when a branch is temporarily inaccessible. No prestige, bonus or challenge reward is fabricated. Current malformed crews, manifests, clocks and levels reject at the detached save boundary. Education/Culture remain hidden. Initial tuning is not a human pacing target.
 
 ## State, saves and verification
 

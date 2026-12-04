@@ -6,18 +6,18 @@ const {simulate}=require('../../scripts/balance/simulate.cjs');
 const {compareReference}=require('../../scripts/balance/report.cjs');
 const {createRuntime}=require('../support/game-runtime.cjs');
 
-test('fresh active/regular campaigns complete both tier-three prestiges in either choice order with rough/fixed parity',t=>{
+test('fresh active/regular campaigns complete both tier-three prestiges in either prestige order with rough/fixed parity',t=>{
  for(const strategy of ['active-trade-first','regular-trade-first','active-time-first','regular-time-first']){
   const fixed=simulate({strategy,horizonSeconds:18000,wallBudgetSeconds:45,mode:'fixed'});
   const rough=simulate({strategy,horizonSeconds:18000,wallBudgetSeconds:45,mode:'rough'});
   for(const run of [fixed,rough]){
    assert.equal(run.status,'endgame',strategy+' '+run.mode+' '+run.status);
    assert.equal(run.sections.find(row=>row.id==='tier-three-cycle').status,'reached');
-   assert.equal(run.actions['choose-branch'],2);assert.equal(run.actions['tier-prestige'],2);
+   assert.equal(run.sections.find(row=>row.id==='trade-discovered').entrySeconds,run.sections.find(row=>row.id==='time-discovered').entrySeconds);assert.equal(run.actions['tier-prestige'],2);
    assert.ok(run.actions.caravan>0&&run.actions.supplies>0);
    const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);
    assert.equal(engine.player.civ.trade.runs,1);assert.equal(engine.player.civ.festival.runs,1);
-   assert.ok(engine.player.civ.tierThreeUnlocked.money&&engine.player.civ.tierThreeUnlocked.freeTime);
+   assert.ok(engine.session.modRules.civilization.node('money').unlocked&&engine.session.modRules.civilization.node('freeTime').unlocked);
    assert.equal(engine.player.organization.best.toNumber(),0,'last higher prestige clears lower milestones again');
   }
   assert.ok(Math.abs(fixed.simulatedSeconds-rough.simulatedSeconds)<=15,strategy+' checkpoint drift');
@@ -27,11 +27,12 @@ test('fresh active/regular campaigns complete both tier-three prestiges in eithe
 });
 
 test('fresh Spring challenge uses real new Time, survives active/regular section policies and replays deterministically after reload',t=>{
- // Constructed section grants only prior Time discovery, then the actual start
- // command clears every lower layer. This proves the section, not its prefix.
+ // Constructed section grants milestone progress and 1 Time for a real first
+ // Festival. The challenge start then clears lower layers. This proves the
+ // challenge section, not the unplayed prefix.
  for(const cadence of [5,20]){
   const engine=createBalanceEngine();t.after(engine.dispose);const p=engine.player,e=engine.session.modRules.civilization,D=p.points.constructor;
-  p.organization.points=p.organization.best=p.organization.total=new D(10);assert.equal(e.chooseBranch('freeTime'),true);assert.equal(e.startFestivalChallenge('spring'),true);
+  p.organization.points=p.organization.best=p.organization.total=new D(10);p.points=new D(48);assert.equal(e.prestige('organization'),true);p.freeTime.points=new D(1);assert.equal(e.prestige('freeTime'),true);assert.equal(e.startFestivalChallenge('spring'),true);
   const policy=createPolicy(engine,{...strategies['active-balanced'],decisionSeconds:cadence});
   for(let time=0;time<900&&!e.summary().festival.qualifies;time+=cadence){policy.act(time);engine.advance(cadence);}
   assert.ok(e.summary().festival.qualifies,'fresh Spring meets new-Time requirement before 900 seconds at '+cadence+'s checks');
@@ -344,7 +345,7 @@ test('legal developed settlements need hauling above sustainable spring supply a
  engine.exportPlayer();
 });
 
-test('continuous legal play keeps Food staffed and later currencies locked after the opening',t=>{
+test('continuous legal play keeps Food staffed and unlocks Trade and Time after the opening',t=>{
  const run=simulate({strategy:'active-balanced',horizonSeconds:14400});
  assert.equal(run.status,'endgame');
  const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);
@@ -353,7 +354,7 @@ test('continuous legal play keeps Food staffed and later currencies locked after
  assert.ok(e.actionDefinition('farm').workers>0);
  assert.equal(p.civ.improvements.autonomousFood,false);
  engine.advance(300);
- for(const id of ['money','freeTime','education','culture']){
+ for(const id of ['education','culture']){
   assert.equal(p[id].unlocked,false);
   assert.equal(p[id].points.toNumber(),0);
   assert.equal(e.summary().nodes.some(node=>node.id===id),false);
