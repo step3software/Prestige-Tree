@@ -49,7 +49,7 @@ These recommendations make the design concrete enough to prepare. They remain pr
 
 ### Milestone 10 and branch choice
 
-Owner correction (2026-12-04): remove the general equipment auto-builder and its toggle. Keep manual purchases and finite Food/hut orders. The recurring Trade/Time choice below remains planned until the outstanding run rules are resolved and implemented.
+Owner correction (2026-12-04): remove the general equipment auto-builder and its toggle. Keep manual purchases and finite Food/hut orders. The subsequent owner request implements the first milestone-10 choice now: a saved one-per-run selection reveals Trade or Time and survives lower prestiges/reload. Higher-tier prestige and opportunity renewal remain planned with the unresolved run rules.
 
 Offer both branches at milestone 10 and let the player choose which to pursue in that opportunity. The next applicable run's milestone 10 offers the choice again, including the other branch. Save the current opportunity, its selection and progression history. Do not charge a premium to choose the other branch or allow both selections from the same opportunity. Old settlements already at milestone 10 receive an unchosen opportunity, never a silently selected branch. Existing lower-tier order and hut-retention rules continue on Craft/Organization resets; they do not protect lower layers from a new higher-tier prestige.
 

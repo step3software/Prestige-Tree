@@ -35,8 +35,8 @@ test('milestone ten has manual equipment controls after reloading an old enabled
     expect(await page.evaluate(() => gameUI.session.saveState.player.civ.equipment.foodBaskets)).toBe(1);
     expect(await page.evaluate(() => gameUI.session.saveState.player.civ.project)).toBe('');
     await page.getByRole('button', {name: /^Organization,/}).click();
-    await page.getByText('10 Organization · Settlement orders · Active', {exact: true}).hover();
-    await expect(page.getByText('Keep huts.', {exact: true})).toBeVisible();
+    await page.getByText('10 Organization · Trade or Time · Active', {exact: true}).hover();
+    await expect(page.getByText('Choose Trade or Time for this run. Keep huts.', {exact: true})).toBeVisible();
     await expect(page.getByText('Unlock auto-building. Keep huts.', {exact: true})).toHaveCount(0);
     expect(errors).toEqual([]);
 });

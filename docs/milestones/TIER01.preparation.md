@@ -1,5 +1,11 @@
 # TIER01 preparation findings
 
+## Milestone-10 choice slice (2026-12-04)
+
+The owner's new request authorizes the choice itself at `b598c414251be07219d0b6eacd17e7bb4ccf2acf`, independently of the unresolved caravan/Festival mechanics below. Add one saved `civ.tierThreeChoice` (`""`, `money` or `freeTime`), offer both buttons only after earned milestone 10, reveal the selected node and reject further selection. Keep the selection through lower-tier resets and spending. Older saves receive an unchosen opportunity; hidden balances/flags never select a branch. Validate detached candidate visibility and reject malformed choices without replacing live/durable saves. This slice does not renew opportunities or implement higher prestige.
+
+Exact implementation owners: `js/civilization.js`, `js/components.js`, `js/layers/resources.js`, `index.html`, `civ.css`; verification owners: `tests/rules/milestone-ten-choice.test.cjs`, affected existing rule/browser tests and `tests/browser/milestone-ten-choice.spec.cjs`; documentation owners: `README.md`, `docs/civilization.md`, `docs/developer-guide.md`, and the existing `TIER01` plan/preparation/evidence files. Reuse the node/command/help patterns. Place the compact choice controls above the Organization prestige panel, with the one-per-run consequence visible. At 1280×844 and 390×844, require both choices in the initial viewport with no horizontal overflow; verify keyboard selection, stale/repeated rejection, reload, historical saves and lower resets. Focused regressions, legal milestone reachability, build/static checks, full rules and Chromium journeys verify this slice. Full TIER01 remains incomplete.
+
 Status: incomplete; D2 lower-layer reset depth is resolved; same-tier details and D3–D5 remain open. This is a source assessment, not a
 validated executable handoff. The owner's current request authorizes the full
 development cycle on PR #30; no further stage permission is needed after the
@@ -110,7 +116,7 @@ reviewed; no native zoom or actual-user acceptance is implied.
 
 ## Continuation
 
-The 2026-12-04 owner correction removes the general equipment auto-builder independently of TIER01 implementation. Manual equipment purchases, finite Food/hut orders and milestone-10 hut retention remain. The recurring branch choice and outstanding D2–D5 rules are still unfinished. The correction and verification are recorded in `TIER01.evidence.json`.
+The 2026-12-04 owner correction removes the general equipment auto-builder independently of TIER01 implementation. Manual equipment purchases, finite Food/hut orders and milestone-10 hut retention remain. The first milestone-10 selection is implemented by the separately scoped choice slice above. Higher-tier resets, opportunity renewal and outstanding D2–D5 rules remain unfinished. The correction and verification are recorded in `TIER01.evidence.json`.
 
 Record actual D2–D5 answers and their provenance in the existing plan; author and
 validate the reset/pricing/challenge tables. Then validate the plan, create and

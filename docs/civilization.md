@@ -1,6 +1,6 @@
 # Civ resource design
 
-Population is the base resource. Food, Water and Shelter are the opening nodes, followed by Craft/Organization. Money/Time and Education/Culture remain locked, hidden later branches. This playable slice implements the owner's worker-action design; future eras remain separate work.
+Population is the base resource. Food, Water and Shelter are the opening nodes, followed by Craft/Organization. Organization milestone 10 offers Trade or Time; only the selected branch becomes visible. Education/Culture remain locked and hidden. This playable slice implements the owner's worker-action design; future eras remain separate work.
 
 ## First minutes
 
@@ -203,7 +203,7 @@ New games can view the three material unlocks in Craft. Material spending owns e
 | 7 | Cultivated fields | None |
 | 8 | Farming-only irrigation, Emergency rations, Mutual aid | Hunt bigger game |
 | 9 | Council of Elders (nine lifetime earnings) | None |
-| 10 | Auto-building | Huts |
+| 10 | Choose Trade or Time for this run | Huts |
 
 Equipment never inherits retention from a resource layer. Its canonical levels own both effects and costs and reset together.
 
@@ -211,9 +211,11 @@ Council uses lifetime Organization. Other milestones and specific buyable retent
 
 With Timber frames, Craft and Organization resets retain up to one completed hut per two earned Organization milestones, rounded down, capped by the huts already built. A milestone earned by the current Organization reset counts immediately; spending Organization does not reduce earned milestones. Lifetime earnings do not raise the cap. Before milestone 10, unbuilt hut work still resets. At milestone 10 all huts and current hut construction remain protected, with or without Timber frames. Equipment resets before retained housing is calculated, so retained housing is `8 + 4 × retained huts`; Population independently returns to 5. Unprotected construction loses progress, while protected construction retains its progress and paused/active state. Trips whose equipment resets return without yield; other trips may return if the smaller founding population cannot staff them. The preview names these outcomes before confirmation. Retained jobs are checked against the post-reset five-person budget, with Food and hut orders off.
 
-Holding or spending Craft has no automatic expedition-yield or gravity-flow effect. Craft is a currency for explicit upgrades and construction. Knowledge retains its existing yield/flow effect. Organization speeds construction and reduces upkeep. Auto-building is unavailable before milestone 10, including when an earlier save has its toggle enabled. Once earned it starts repeatable projects with one reserved builder and normal construction time.
+Holding or spending Craft has no automatic expedition-yield or gravity-flow effect. Craft is a currency for explicit upgrades and construction. Knowledge retains its existing yield/flow effect. Organization speeds construction and reduces upkeep. There is no general auto-builder; equipment is purchased manually and an old saved toggle cannot start projects.
 
-Money, Time, Education and Culture are locked and hidden for now, with no in-game unlock. Craft/Organization earnings do not reveal them; unreserved workers remain available instead of generating currencies. New investments and upgrades costing later resources are unavailable. Existing earned balances and purchased upgrade effects are preserved, without generating more Money or Time.
+Milestone 10 offers **Choose Trade** and **Choose Time** in the Organization panel. Choose one for this lower-layer run, at no cost and without resetting the settlement. The command reveals and opens Trade (Money) or Time; the other node stays hidden. The choice survives Craft/Organization resets, spending, offline advancement and save/reload, so recrossing the threshold never grants another selection. A fresh settlement starts unchosen. Older saves without the new choice field receive an unchosen offer at earned milestone 10; hidden balances and old unlock flags never choose a branch. Current malformed choices or conflicting discoveries reject atomically.
+
+This slice implements branch entry only. Caravans, Time generation, Festivals and higher-tier prestige/run renewal remain planned in TIER01. Education/Culture remain hidden. Existing later-resource balances and purchased upgrade effects are preserved, without generating more Money or Time.
 
 ## State, saves and verification
 

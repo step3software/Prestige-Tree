@@ -176,9 +176,9 @@
     "docs/milestones/TIER01.evidence.json"
   ],
   "artifacts": {
-    "docs/milestones/TIER01.md": "ad9f4410e16473172151e441145a73bdc7bf89bb10775a60ef585145a45c4623",
+    "docs/milestones/TIER01.md": "1392830dbcaf16f8da4a456181f4c67ea0c269cc10cc31c0bf75d25c77c33457",
     "docs/milestones/TIER01.plan.json": "f92fb52f37bd9f3103b986bf534c0d902d81f81f80a5f0c7c780304a32320cc8",
-    "docs/milestones/TIER01.preparation.md": "7bc7ffdb10e7600a9428e45e10354d09cf84e1bd90308e7033d64cb4597fb9ec"
+    "docs/milestones/TIER01.preparation.md": "65eda35e94746dbeac1a71c7218cc39d2ca9e1001b9dea26c0954106279821cc"
   },
   "validation": {
     "draft_structure": "passed",
@@ -693,5 +693,202 @@
       "Automated/rendered checks do not establish actual-user pacing or production deployment."
     ],
     "publication": "Fast-forward only to the existing PR branch; verify provider head, leave unmerged and undeployed."
+  },
+  "milestone_ten_choice_20261204": {
+    "request": "Make org milestone ten actually offer the Trade or Time choice.",
+    "scope": "Explicit bounded branch-entry feature; one saved choice in the current lower-layer run. Caravans, Time production, higher prestige and opportunity renewal remain outside this slice.",
+    "source_revision": "b598c414251be07219d0b6eacd17e7bb4ccf2acf",
+    "pr_base_revision": "028094140b69d08f41d73c68a3e9156fb4ef1f2c",
+    "work_branch": "codex/milestone-ten-choice",
+    "publication_branch": "docs/trade-time-plan",
+    "standards": {
+      "revision": "586790248887386372f7d1562de25c13df8be9f5",
+      "documents": {
+        "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+        "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+        "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+        "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+        "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+        "AGENTS.md": "c6e4f56e500c2dcfaebc88fa4e21add295a16744842f406e4a96403a64b3267e",
+        "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+        "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+        "standards/catalog.json": "aba97b707171c2ef9a53040705c19e32ddf6d797bcc36999cfde15169db44d1f"
+      }
+    },
+    "local_contract_hashes": {
+      "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+      ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+      "docs/developer-guide.md": "41ed7ca2ed5f4584b42bc5f9017fff2311592d78d1560f2ece717f623c8fbbac",
+      "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+      "docs/civilization.md": "67bd97b477997a5f710ff24b4a25ed5a072f21c0a7c07ba062228cee76dc2d33"
+    },
+    "candidate_files_sha256": {
+      "README.md": "960aeaf7a943a3cf12aa98dbe911f0637bf0daac4ae02130da0175bd833c515d",
+      "civ.css": "c0aea582390fd38acf81dc51cbac82966bf365af40cc92b54195ee8f22f2e2ea",
+      "docs/civilization.md": "c4e0dc1a589c00ba7a6d214e54c5c37917133c4d7c4a17c2c99a3d91d004dae9",
+      "docs/developer-guide.md": "b54baeb57d86169e2e05d734aae93064bd2616a6297ddbfb79c7f8817449e848",
+      "docs/milestones/TIER01.md": "1392830dbcaf16f8da4a456181f4c67ea0c269cc10cc31c0bf75d25c77c33457",
+      "docs/milestones/TIER01.preparation.md": "65eda35e94746dbeac1a71c7218cc39d2ca9e1001b9dea26c0954106279821cc",
+      "index.html": "71ea6fdfb10ed476d2110ec2e68dd2eb473913c408703401760da5e1c6d200da",
+      "js/civilization.js": "ad3709a18a8a7b33ee0643f9f9599703b4332b00ad8849193a1d52327fa53fba",
+      "js/components.js": "ac2ae94b1d7cf022347d650b123c597ac0070eded2386712b4a94b3ca703d9f6",
+      "js/layers/resources.js": "9bd8873d26560f702d548f044cbdfcd7139cf9f40032a7f7ac99f1d25e95e287",
+      "tests/browser/food-upkeep.spec.cjs": "fc75be96811c3b39714c6596d94a72f86867ccaa7f16d4f5830571602dc21bb2",
+      "tests/browser/remove-auto-build.spec.cjs": "3e61a0ff469524856b94957481b42812d0403bdab687b4f10bfb569f2741e3de",
+      "tests/rules/food-upkeep.test.cjs": "be4f3bd53550a808022822ffe071013589841d529bf44c773bad3a84cc47a72a",
+      "tests/rules/milestone-ten-choice.test.cjs": "85ca3cf08a3d475ac19fc53bba9e139173c61d0dee50ea7bacefd098a1bc9e7e",
+      "tests/browser/milestone-ten-choice.spec.cjs": "4a789e688ec3ace8ed07bf93a76d16d2e5cdfbc5b677bde97b1a6bc92f436009"
+    },
+    "behavior": [
+      "Earned milestone ten exposes both choices. Lifetime earnings alone do not. Spending does not erase an earned unchosen opportunity.",
+      "chooseBranch validates the requested branch and availability before mutating state. It records civ.tierThreeChoice and reveals only that branch, without currency spending or settlement reset.",
+      "The view opens and focuses the selected panel; Trade displays Money. Both buttons become disabled after selection. Invalid, early, repeated and stale commands mutate nothing.",
+      "Craft/Organization resets, spending, offline advancement and save/reload retain the selection. New settlement defaults are unchosen; higher-tier renewal is not implemented.",
+      "Ingress converts old omitted-choice saves into an empty choice and clears valid old hidden flags without touching balances. Malformed flags reject. The same current state and runtime handle dev/prod conversions.",
+      "Detached validation uses its own candidate for branch visibility so saved Trade/Time tabs survive loading into a different live player. Existing resource filter/every callers wrap the predicate so callback indexes cannot become candidate data."
+    ],
+    "verification": [
+      {
+        "check": "New rule regression before implementation",
+        "result": "All five initial cases failed at the absent choice/default/command as expected."
+      },
+      {
+        "check": "npm run build; test:package; test:syntax; test:static; test:static-sensitivity; test:sensitivity",
+        "result": "passed; final source rebuilt and static boundaries rechecked after the focus and historical-flag guard changes"
+      },
+      {
+        "check": "npm run test:rules",
+        "result": "248 passed, 0 failed; includes six new choice scenarios and legal active/regular fresh reachability"
+      },
+      {
+        "check": "node --test tests/rules/milestone-ten-choice.test.cjs tests/rules/civ-saves.test.cjs tests/rules/save-migration-modes.test.cjs",
+        "result": "27 passed on final historical-flag validation; malformed old flags cannot replace live state and valid current saves remain byte-equivalent after rejection"
+      },
+      {
+        "check": "Complete Chromium suite on isolated port 4201",
+        "result": "66 passed, 0 failed; keyboard focus change included"
+      },
+      {
+        "check": "Final choice and auto-build Chromium journeys after rebuilding the historical-flag guard",
+        "result": "4 passed; then the three choice journeys passed again with 320px added to 1280/390px checks"
+      },
+      {
+        "check": "git diff --check; 14 stable Markdown/JSON criteria; file hashes and changed-path inspection",
+        "result": "passed"
+      }
+    ],
+    "rendered_evidence": {
+      "viewports": [
+        "1280x844",
+        "390x844",
+        "320x844"
+      ],
+      "state": "Synthetic earned MS10 settlement, simulation stopped, Organization selected; legal fresh active/regular reachability verified separately without grants.",
+      "new_row_rationale": "Two explicit choices are the requested action. The one-per-run consequence must be visible before selection; omission or hover-only help would conceal that constraint. A compact action row reuses the Organization panel. Reusing the existing milestone list at the bottom would require scrolling past the reset preview. Desktop label/actions share one row; narrow layouts wrap without clipping.",
+      "matched_measurements": [
+        {
+          "kind": "before",
+          "width": 1280,
+          "height": 1187,
+          "firstAction": {
+            "x": 719.015625,
+            "y": 554,
+            "width": 185.953125,
+            "height": 37
+          },
+          "population": {
+            "x": 16,
+            "y": 54,
+            "width": 133.234375,
+            "height": 20
+          },
+          "autoBuildCount": 0
+        },
+        {
+          "kind": "before",
+          "width": 390,
+          "height": 1699,
+          "firstAction": {
+            "x": 102.015625,
+            "y": 691,
+            "width": 185.953125,
+            "height": 37
+          },
+          "population": {
+            "x": 12,
+            "y": 64,
+            "width": 119.578125,
+            "height": 20
+          },
+          "autoBuildCount": 0
+        },
+        {
+          "kind": "after",
+          "width": 1280,
+          "height": 1236,
+          "firstAction": {
+            "x": 861.875,
+            "y": 178,
+            "width": 175.953125,
+            "height": 37
+          },
+          "population": {
+            "x": 16,
+            "y": 54,
+            "width": 133.234375,
+            "height": 20
+          },
+          "autoBuildCount": 0
+        },
+        {
+          "kind": "after",
+          "width": 390,
+          "height": 1775,
+          "firstAction": {
+            "x": 20.546875,
+            "y": 243,
+            "width": 175.953125,
+            "height": 37
+          },
+          "population": {
+            "x": 12,
+            "y": 64,
+            "width": 119.578125,
+            "height": 20
+          },
+          "autoBuildCount": 0
+        }
+      ],
+      "measurement_labels": "Before action is the old Develop Organization button; after action is Choose Trade. Header bounds are unchanged. Whole height increases 49px desktop / 76px at 390px to expose this necessary decision. Choices appear at y=178px desktop / 243px at 390px; both are wholly inside the initial viewport, including at 320px.",
+      "inspection": "Desktop, 390px and 320px whole-frame screenshots inspected. Grouping and readable controls retained; no horizontal overflow. Selection navigates/focuses the branch panel. Rejected commands leave state/controls unchanged. Existing stationary feedback, recovery, keyboard and touch journeys pass.",
+      "screenshots": "Local runtime/ignored files: games/milestone-ten-choice-before/after-1280/390.png and worktree test-results/milestone-ten-choice-Trade/Time-1280/390/320.png."
+    },
+    "requirements_to_evidence": [
+      {
+        "requirement": "Owner branch-choice request; TIER01 AC01 first-opportunity portion",
+        "result": "Satisfied for this slice: earned threshold, both buttons, one free persisted choice, selected-node reveal, no duplicate selection. Full recurring-opportunity AC01 remains incomplete until higher prestige is implemented."
+      },
+      {
+        "requirement": "Shared feature; RC-01/02/03/05/07/08",
+        "result": "README -> developer guide -> canonical chooseBranch/defaults/migration/validation -> guarded view method -> rule/browser regression. All changed code/UI/test/docs paths inspected, with existing game node/codec/command owners reused."
+      },
+      {
+        "requirement": "One current model; local save preservation and atomic recovery",
+        "result": "Scalar choice/default plus boundary-only omitted-field conversion, no legacy runtime. Both migration modes preserve balances; invalid current/historical records reject without changing the player or valid export. Detached selected-tab reload verified."
+      },
+      {
+        "requirement": "ID-01 through ID-05 and supported viewports",
+        "result": "Necessary decision and consequence share a compact row. Both choices visible before scrolling at 1280/390/320; no overflow; screenshots inspected. Keyboard moves focus to the new panel; existing transient-feedback and recovery tests pass."
+      },
+      {
+        "requirement": "Scope, lifecycle and writer protection",
+        "result": "Dedicated worktree from exact PR head, verified installed fenced work-branch claim. Publication requires separate bounded claim and fresh remote equality. No milestone acceptance, new prices, service activation, merge or deployment."
+      }
+    ],
+    "limitations": [
+      "Only first-opportunity branch entry is implemented; higher-tier prestige, opportunity renewal, caravan Money income, Time generation, supplies and Festivals remain planned.",
+      "Automated and rendered checks do not establish actual-user pacing or production deployment."
+    ],
+    "publication": "Fast-forward to the existing PR 30 branch only; verify provider head before releasing owned protection."
   }
 }

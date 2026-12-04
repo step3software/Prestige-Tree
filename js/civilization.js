@@ -119,7 +119,7 @@ function createCivilizationRules({ saveState }) {
         {id: "well-records", requirement: 7, name: "Farming", upgrades: ["farming"], retains: "", reward: "Unlock Cultivated fields. Equipment levels and their costs reset on prestige."},
         {id: "hunting-records", requirement: 8, name: "Irrigation", upgrades: ["sluice", "rationing", "relief"], retains: "hunt-tools", reward: "Irrigate Farming cycles. Unlock Emergency rations and Mutual aid. Keep bigger-game levels."},
         {id: "irrigation", requirement: 9, name: "Council of Elders", upgrades: [], retains: "", reward: "At nine lifetime Organization, automatically reveal Worker scale (1-5×). Reserve 1-5 Council workers to raise Food/Hut overseer and Fire tender limits."},
-        {id: "settlement-orders", requirement: 10, name: "Settlement orders", upgrades: ["autonomousFood"], retains: "shelter-home", reward: "Keep huts."},
+        {id: "settlement-orders", requirement: 10, name: "Trade or Time", upgrades: ["autonomousFood"], retains: "shelter-home", reward: "Choose Trade or Time for this run. Keep huts."},
     ];
     function organizationProgress(held = amount("organization")) {
         return Math.max(player().organization.best.toNumber(), held);
@@ -134,6 +134,21 @@ function createCivilizationRules({ saveState }) {
         return organizationRewards.map(reward => ({...reward, earned: reward.requirement === 9 ? lifetime >= 9 : progress >= reward.requirement}));
     }
     function amountTotal(id) { return player()[id].total.toNumber(); }
+    function branchChoice() {
+        const earned = organizationProgress() >= 10;
+        const selected = player().civ.tierThreeChoice;
+        return {earned, selected, available: earned && selected === ""};
+    }
+    /** One selection belongs to this lower-layer run, not each threshold crossing.
+     * Craft/Organization resets keep it; a future higher-tier reset owns renewal. */
+    function chooseBranch(id) {
+        if (!["money", "freeTime"].includes(id) || !branchChoice().available) return false;
+        const p = player();
+        p.civ.tierThreeChoice = id;
+        p[id].unlocked = true;
+        p.civ.message = (id === "money" ? "Trade" : "Time") + " chosen for this run.";
+        return true;
+    }
     function retention(buyable, held = amount("organization")) {
         return organizationRewards.some(reward => reward.retains === buyable && organizationProgress(held) >= reward.requirement);
     }
@@ -203,7 +218,7 @@ function createCivilizationRules({ saveState }) {
         return {remaining: 0, duration: 0, workers: 0, reward: 0, jobs: 0, completed: 0, repeat: 0};
     }
     function defaults() {
-        return {councilScale: 1, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, projectWorkers: 1, projectJobs: 1, hutRepeat: 0,
+        return {tierThreeChoice: "", councilScale: 1, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, projectWorkers: 1, projectJobs: 1, hutRepeat: 0,
             features: {huts: false, hunting: false, buyables: false},
             overseers: {food: 1, huts: 1}, expeditionMultipliers: {gather: 1, hunt: 1, farm: 1},
             preparedHut: false, priority: "balanced", irrigation: 0, autoIrrigate: false, shortage: {elapsed: 0, losses: 0},
@@ -702,7 +717,7 @@ function createCivilizationRules({ saveState }) {
     }
     function upgradeView(id) {
         const item = improvementDefinitions[id];
-        const available = owns(id) || (upgradeRequirementMet(id) && Object.keys(item.costs).every(resourceAvailable));
+        const available = owns(id) || (upgradeRequirementMet(id) && Object.keys(item.costs).every(id => resourceAvailable(id)));
         const superseded = false;
         const prerequisite = id === "jars" ? "Needs a completed Water basket and Fire." : id === "bricks" ? "Needs Thatched roofs." :
             id === "copperPots" ? "Needs Clay cooking pots." : id === "clayPots" ? "Needs Fire." : id === "sickles" ? "Needs Farming." : "Needs its material capability.";
@@ -924,17 +939,21 @@ function createCivilizationRules({ saveState }) {
         player().civ.message = id === "education" ? "Knowledge improves every worker's tools and techniques." : "Shared culture improves cooperation and reduces upkeep.";
         return true;
     }
-    // Later resource unlocks are intentionally not part of this opening yet.
-    const resourceAvailable = id => id === "fire" ? fireAvailable() : tier(id) <= 1;
+    // Save validation must use its detached candidate, not the active player.
+    function resourceAvailable(id, data = player()) {
+        if (id === "fire") return fireAvailable(data);
+        if (["money", "freeTime"].includes(id)) return data.civ.tierThreeChoice === id;
+        return tier(id) <= 1;
+    }
     function node(id) {
         const p = player(), isEnergy = id === "energy", isPrestige = tier(id) === 1;
         const unlocked = isEnergy || resourceAvailable(id) && (tier(id) === 0 || isPrestige || p[id].unlocked);
         const colors = {energy:"#f2cf54",food:"#4BDC13",water:"#31aeb0",shelter:"#c79b58",craft:"#f5b942",organization:"#b16fd6",money:"#f2cf54",freeTime:"#64d4f0",education:"#698df0",culture:"#e776b4"};
         const symbols = {energy:"E",food:"F",water:"W",shelter:"S",craft:"C",organization:"O",money:"$",freeTime:"T",education:"E",culture:"Cu"};
-        return {id, name: isEnergy ? "Energy" : names[id], color:colors[id], symbol:symbols[id], tier: tier(id), icon: icons[id], description: isEnergy ? "Manage Fire, Cooks and fuel." : descriptions[id], unlocked,
+        return {id, name: isEnergy ? "Energy" : id === "money" ? "Trade" : names[id], color:colors[id], symbol:symbols[id], tier: tier(id), icon: icons[id], description: isEnergy ? "Manage Fire, Cooks and fuel." : descriptions[id], unlocked,
             value: isEnergy ? new Decimal(p.civ.fire) : p[id].points, unit: isEnergy ? "Fire" : id === "shelter" ? "housing" : id === "freeTime" ? "free hours" :
-                id === "organization" ? "coordination" : id === "education" ? "knowledge" : id === "culture" ? "influence" : "",
-            requirement: isEnergy ? "Reach Organization 4 to unlock Fire." : isPrestige ? prestigeRequirements(id) : tier(id) === 2 ? "Earn Craft and Organization" : "Earn 5 Money and 3 free hours in total",
+                id === "money" ? "Money" : id === "organization" ? "coordination" : id === "education" ? "knowledge" : id === "culture" ? "influence" : "",
+            requirement: isEnergy ? "Reach Organization 4 to unlock Fire." : isPrestige ? prestigeRequirements(id) : tier(id) === 2 ? "Choose Trade or Time at Organization milestone 10." : "Earn 5 Money and 3 free hours in total",
             canPrestige: prestigeGain(id) > 0, prestigeGain: prestigeGain(id), prestigePreview: isPrestige ? prestigePreview(id) : null,
             organizationMilestones: id === "organization" ? organizationMilestones() : [], organizationEarned: amountTotal("organization"), organizationHeld: amount("organization"),
             buyableRetention: buyableRetentionText(id),
@@ -945,7 +964,7 @@ function createCivilizationRules({ saveState }) {
     function summary() {
         const p = player(), s = supply(), project = projectDefinition(p.civ.project);
         const next = s.bottleneck.startsWith("Water") ? "water" : s.bottleneck.startsWith("Food") || s.bottleneck === "Production" ? "food" : "shelter";
-        return {...s, councilAvailable: councilAvailable(), workerLimit: workerLimit(), cookingVessels: projects("fire").map(project => ({...project, canStart: canStartProject(project.id)})), fireUpgrades: upgrades("fire"), materialRows: materialRows(), shortage: shortageStatus(), irrigation: p.civ.irrigation, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), foodOrdersPaused: !s.overseerWorkers && Object.values(p.civ.actions).some(action => action.repeat > 0), hutOrdersPaused: !s.foremanWorkers && p.civ.hutRepeat > 0, rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: organizationProgress() >= 8 && owns("farming"), housing: housing(), growth: p.civ.growth, nodes: ["energy", ...Object.keys(names).filter(resourceAvailable)].map(node),
+        return {...s, branchChoice: branchChoice(), councilAvailable: councilAvailable(), workerLimit: workerLimit(), cookingVessels: projects("fire").map(project => ({...project, canStart: canStartProject(project.id)})), fireUpgrades: upgrades("fire"), materialRows: materialRows(), shortage: shortageStatus(), irrigation: p.civ.irrigation, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), foodOrdersPaused: !s.overseerWorkers && Object.values(p.civ.actions).some(action => action.repeat > 0), hutOrdersPaused: !s.foremanWorkers && p.civ.hutRepeat > 0, rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: organizationProgress() >= 8 && owns("farming"), housing: housing(), growth: p.civ.growth, nodes: ["energy", ...Object.keys(names).filter(id => resourceAvailable(id))].map(node),
             project: project ? {...project, jobs: p.civ.projectJobs, workers: p.civ.projectWorkers, paused: p.civ.projectWorkers === 0, progress: Math.min(1, p.civ.projectWork / project.work)} : null,
             next, advice: s.growing ? "Your supplies and housing support another person." :
                 s.bottleneck.includes("reserves") ? "Restore supplies before the shortage countdown runs out." :
@@ -1246,6 +1265,15 @@ function createCivilizationRules({ saveState }) {
     }
     /** One-time bonus conversion; current expeditions only pay their saved reward. */
     function migrateData(data, migrationMode = "prod") {
+        // Additive choice cutover: old hidden balances/flags never choose a branch.
+        if (data.civ && !Object.hasOwn(data.civ, "tierThreeChoice")) {
+            data.civ.tierThreeChoice = "";
+            for (const id of ["money", "freeTime"]) {
+                if (!data[id]) continue;
+                if (data[id].unlocked !== undefined && typeof data[id].unlocked !== "boolean") throw new Error("Invalid historical branch discovery");
+                data[id].unlocked = false;
+            }
+        }
         if (Number(data.version || 0) < 0.96) for (const state of Object.values(data.civ?.actions || {})) {
             if (!Object.hasOwn(state, "cookingBonus")) state.cookingBonus = 0;
         }
@@ -1281,6 +1309,8 @@ function createCivilizationRules({ saveState }) {
         for (const id of Object.keys(names)) if (data[id].points.lt(0) || data[id].best.lt(0) || data[id].total.lt(0)) throw new Error("Negative " + names[id]);
         for (const id of ["food", "water"]) if (data[id].sites !== 0 || data[id].storage !== 0) throw new Error("Retired supply infrastructure");
         const civ = data.civ;
+        if (!["", "money", "freeTime"].includes(civ.tierThreeChoice) ||
+            (civ.tierThreeChoice !== "" && data.organization.best.max(data.organization.points).lt(10))) throw new Error("Invalid milestone-10 choice");
         if (!Number.isInteger(civ.councilScale) || civ.councilScale < 1 || civ.councilScale > 5 || (!councilAvailable(data) && civ.councilScale !== 1)) throw new Error("Invalid or locked Council scale");
         const imp = civ.improvements;
         if (Object.hasOwn(civ, "fireBuyables")) throw new Error("Retired Fire buyables");
@@ -1301,7 +1331,10 @@ function createCivilizationRules({ saveState }) {
                 civ.projectWorkers = 1;
             }
         }
-        if (!resourceAvailable(data.tab)) data.tab = "food";
+        for (const id of ["money", "freeTime"]) {
+            if (data[id].unlocked !== (civ.tierThreeChoice === id)) throw new Error("Invalid branch discovery");
+        }
+        if (!resourceAvailable(data.tab, data)) data.tab = "food";
         // These 0.1 priorities belonged to continuous production. Current repeat
         // orders offer short-trip or large-harvest ordering only.
         if (["water", "shelter"].includes(civ.priority)) civ.priority = "balanced";
@@ -1343,5 +1376,5 @@ function createCivilizationRules({ saveState }) {
     }
     return {startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, node, projects, canStartProject, startProject, cancelProject, advance, shortageStatus,
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setExpeditionMultiplier, upgrades, buyUpgrade, irrigate,
-        prestige, prestigeGain, prestigeRequirements, prestigePreview, organizationMilestones, organizationPopulationRequirement, investments, canInvest, invest, migrateData, validateData};
+        chooseBranch, prestige, prestigeGain, prestigeRequirements, prestigePreview, organizationMilestones, organizationPopulationRequirement, investments, canInvest, invest, migrateData, validateData};
 }

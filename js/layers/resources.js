@@ -4,7 +4,7 @@ function createResourceLayer(id, {modRules, saveState}) {
     const row = foundation ? 0 : ["craft", "organization"].includes(id) ? 1 : ["money", "freeTime"].includes(id) ? 2 : 3;
     const starts = {food: modRules.civilization.startingSettlement.food, water: modRules.civilization.startingSettlement.water, shelter: 8};
     const layer = {
-        name: id.charAt(0).toUpperCase() + id.slice(1), row, type: "none", layerShown: true,
+        name: id === "money" ? "Trade" : id.charAt(0).toUpperCase() + id.slice(1), row, type: "none", layerShown: true,
         startData() {
             const data = {first: 0, unlocked: foundation, points: new Decimal(starts[id] || 0),
                 best: new Decimal(starts[id] || 0), total: new Decimal(starts[id] || 0)};
