@@ -1,0 +1,67 @@
+{
+  "scope": "Charge the existing canonical 2 Fire price for each new Fired-clay pipe copy, alongside 2 Craft, once at start.",
+  "source": "e9ac6f0ca9977945972772390f0f771559ae3794",
+  "base": "028094140b69d08f41d73c68a3e9156fb4ef1f2c",
+  "standards": {
+    "revision": "586790248887386372f7d1562de25c13df8be9f5",
+    "documents": {
+      "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+      "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+      "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+      "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+      "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+      "AGENTS.md": "c6e4f56e500c2dcfaebc88fa4e21add295a16744842f406e4a96403a64b3267e",
+      "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+      "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+      "standards/catalog.json": "aba97b707171c2ef9a53040705c19e32ddf6d797bcc36999cfde15169db44d1f",
+      "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+    }
+  },
+  "local_contract_sha256": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "b9a514eb8489aa55e6651122f563dca3da69e052d42207df83c05faead516e82",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/developer-guide.md": "727c0b108dde3410db2bfd7cdd9fc0e65c1217ad68a71a3f4e2c00511bbd6f53"
+  },
+  "checks": {
+    "focused_rules": {
+      "passed": 31,
+      "failed": 0,
+      "files": [
+        "material-prices.test.cjs",
+        "stack-buyables.test.cjs",
+        "manual-water.test.cjs",
+        "craft-buyables.test.cjs"
+      ]
+    },
+    "balance": {
+      "passed": 17,
+      "failed": 0,
+      "active_opening_seconds": 5620,
+      "regular_opening_seconds": 6565
+    },
+    "chromium_materials": {
+      "passed": 5,
+      "failed": 0
+    },
+    "build": "passed",
+    "package_and_actual_template_compilation": "passed",
+    "syntax": "passed",
+    "static": "passed",
+    "whitespace": "passed"
+  },
+  "changed_file_sha256": {
+    "js/civilization.js": "c9bf575464bf02c1a7bef0ebf2af90c473a381047000be824d65e957d9a0649a",
+    "tests/rules/material-prices.test.cjs": "1ca901076e3762843a9e705c97d97e39899bfaf0451866bba2369ec519ac80f7",
+    "tests/browser/materials.spec.cjs": "203185917bd6b7112bdcfbd7632493c8fcb4fcc97183f184587ca390515ff9c9",
+    "docs/civilization.md": "faf9f62cccd5a4a4356284b396f0170a96694e49b9bae93ef0d67a5bb2841b26",
+    "docs/fire.verification.md": "24970513d05f9a0e5d74e80bb004a213103b5fe79d6f5f196d7dad21452bec93"
+  },
+  "save_schema": "Unchanged at 0.97; existing construction is not repriced",
+  "limits": [
+    "Synthetic automated evidence",
+    "Chromium only",
+    "Unmerged, undeployed"
+  ]
+}

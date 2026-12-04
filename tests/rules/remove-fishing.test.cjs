@@ -41,7 +41,7 @@ test('v0.91 cancels fishing and paid trap work without compensation and preserve
     assert.equal(original.civ.actions.fish.repeat, 3);
     assert.equal(original.civ.project, 'fish-tools');
     const {engine, p, e} = game(t, fixture.save);
-    assert.equal(p.version, '0.95');
+    assert.equal(p.version, '0.97');
     for (const [record, key] of [[p.civ.actions, 'fish'], [p.food.routes, 'fish'],
         [p.civ.features, 'fishing'], [p.civ.expeditionMultipliers, 'fish']]) assert.equal(Object.hasOwn(record, key), false);
     assert.equal(p.civ.project, '');
@@ -50,7 +50,7 @@ test('v0.91 cancels fishing and paid trap work without compensation and preserve
     assert.equal(e.supply().builders, 0);
     assert.equal(e.supply().overseerWorkers, 0);
     assert.equal(e.supply().laborUsed, original.civ.actions.gather.workers);
-    assert.deepEqual(p.civ.actions.gather, original.civ.actions.gather);
+    const expected={...original.civ.actions.gather};delete expected.cookingBonus;assert.deepEqual(p.civ.actions.gather, expected);
     for (const id of ['food', 'water', 'craft', 'organization', 'shelter']) {
         for (const field of ['points', 'best', 'total']) assert.equal(p[id][field].toString(), original[id][field], id + '.' + field);
     }

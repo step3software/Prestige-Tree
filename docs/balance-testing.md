@@ -205,6 +205,24 @@ Housing tiers cap at three copies each and add capacity only for newly completed
 
 ## Council of Elders section
 
-The legal fresh-game active and regular policies raise Worker scale after nine lifetime Organization, reserve actual workers and use the canonical limit for Food overseer targets. The catalog records Council unlock and a scale above 1 separately. The opening test asserts a real successful scale command and a reached staffed checkpoint. Farming/Abundance/Irrigation gates are 6/7/8; other retention remains unchanged.
+The legal fresh-game active and regular policies raise Worker scale after nine lifetime Organization, reserve actual workers and use the canonical limit for Food overseer targets. The catalog records Council unlock and a scale above 1 separately. The opening test asserts a real successful scale command and a reached staffed checkpoint. Farming/Abundance/Irrigation gates are 7/5/8; other retention remains unchanged.
 
 A constructed section fixture grants MS8, nine lifetime Organization, Work rosters, 40 Population, eight huts, 6 Food, 50 Water, a spring and three pipe levels (with Clay knowledge). It skips the prefix and isolates 25 actual Food supervisors plus five Council workers, a 125-repeat maximum, exact exhaustion, release and mid-queue reload. Active/regular checks at 5/20 seconds each compare 1s/5s advancement over 1,280 game seconds for identical saves. The normal fresh-game policy proves reachability separately; no pacing target is accepted. Current measured outcomes and calibrated source hashes are in [Council verification](council-of-elders.verification.md).
+
+## Cooking upkeep and reserves (0.96)
+
+The bounded section in `balance-simulation.test.cjs` grants MS4, eight people, full Fire and 40 Food/Water. It staffs five cooks without expeditions, adds one tender after 20 seconds, releases cooks after 40, and compares exact 60-second saves across 5/20-second active/regular checks and 1/5-second fixed/rough advancement. A codec reload at 40 seconds must preserve parity. The legal fresh-game policies separately reach the opening and exercise staffed Cooking as an upkeep saving. Timber's MS3 section now keeps one of five huts and rebuilds to two. No human pacing target is accepted; synthetic outcomes remain observations.
+
+## Material prices and Food capacity follow-up
+
+The owner restored per-copy prices by material (Crafting 0, Clay 2, Copper 3), and doubled every Food capacity source (100 base, 20/40 containers, 50 hearth storage per ten people). The legal policy banks a 28-Craft reserve before beginning ordinary equipment: 24 covers three Clay pots and one of each other priced family required by its endpoint, and four remains for the next Clay builds. It still uses real commands and actual affordability guards. Housing capacity/work and the Food-consumption formula are unchanged. The existing active/regular reachability, fixed/rough calibration, stored-load, Food-container and growth scenarios measure the combined change; no new pacing target is accepted.
+
+
+## Automatic milestone benefits (0.97)
+
+The legal opening policy no longer buys Prepared materials, Extended expeditions, Work rosters or Abundance. It reads canonical action/summary availability after their milestones activate them. Keep the existing legal active/regular opening, actual starvation recovery, fixed/rough advancement and reload checks; the supervised hut section now receives its milestone-3 work discount automatically. Construction snapshots retain their exact paid work. No human pacing target is accepted.
+
+
+## Organization prices and requirements
+
+Route starts check held Organization without consuming it. The legal policy uses the actual upgrade prices, including 1 Organization for the spring/Mutual aid and 2 for Cultivated fields. Earn back spent Coordination through normal Population prestiges; peak milestones and lifetime Council remain earned. The 28-Craft policy reserve also funds follow-up construction despite the changed prestige batches. Keep legal active/regular openings, bounded sections and chunk/reload parity checks. Timings remain synthetic observations, not accepted pacing targets.

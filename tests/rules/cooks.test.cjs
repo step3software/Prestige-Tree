@@ -36,9 +36,9 @@ test('both tier 2 resets release cooks to zero; rejected prestige leaves staffin
   const {engine,p,e,D}=game(t);stage(p,D);e.setCooks(3);
   p.points=new D(5);assert.equal(e.prestige(id),false);assert.equal(p.civ.cooks,3);
   p.points=new D(28);e.setFireTenders(2);e.dispatch('gather');p.civ.fire=10;engine.advance(2);
-  const bonus=p.civ.actions.gather.cookingBonus;
+  const reward=p.civ.actions.gather.reward;
   assert.match(e.prestigePreview(id).resetText,/Cooks released \(0 assigned\)/);assert.equal(e.prestige(id),true);
-  assert.equal(p.civ.cooks,0);assert.equal(p.civ.fireTenders,0);assert.equal(p.civ.actions.gather.cookingBonus,bonus);engine.exportPlayer();
+  assert.equal(p.civ.cooks,0);assert.equal(p.civ.fireTenders,0);assert.equal(p.civ.actions.gather.reward,reward);engine.exportPlayer();
  }
 });
 
@@ -48,7 +48,7 @@ test('old Cooking purchases retire without refund, preserving other upgrades, st
  const loaded=game(t,btoa(JSON.stringify(raw)));
  assert.equal(loaded.p.civ.cooks,0);assert.equal(Object.hasOwn(loaded.p.civ,'cookingLevel'),false);assert.equal(Object.hasOwn(loaded.p.civ.improvements,'cooking'),false);
  assert.equal(loaded.p.civ.improvements.hearth,true);assert.equal(loaded.p.civ.fire,raw.civ.fire);assert.equal(loaded.p.craft.points.toString(),String(raw.craft.points));
- assert.equal(loaded.p.civ.actions.gather.cookingBonus,raw.civ.actions.gather.cookingBonus);assert.equal(loaded.p.civ.actions.gather.remaining,raw.civ.actions.gather.remaining);
+ assert.equal(loaded.p.civ.actions.gather.reward,raw.civ.actions.gather.reward);assert.equal(loaded.p.civ.actions.gather.remaining,raw.civ.actions.gather.remaining);
  loaded.engine.exportPlayer();
  for(const corrupt of [r=>r.civ.improvements.cooking='yes',r=>r.civ.cookingLevel=6]){
   const bad=structuredClone(raw);corrupt(bad);const before=loaded.engine.exportPlayer();assert.equal(loaded.engine.session.loadPlayer(btoa(JSON.stringify(bad))).ok,false);assert.equal(loaded.engine.exportPlayer(),before);

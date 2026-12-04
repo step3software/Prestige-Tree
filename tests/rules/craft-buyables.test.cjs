@@ -41,7 +41,7 @@ test('both prestiges reset every equipment cost even at milestone ten, then surv
         assert.equal(g.p.shelter.homes,9);assert.equal(g.p.shelter.points.toNumber(),53);
         assert.ok(equipment.filter(id=>!['roofs','bricks'].includes(id)).every(id=>g.p.civ.equipment[id]===0));
         const loaded=game(t,g.engine.exportPlayer());
-        assert.deepEqual(loaded.e.equipmentProjects(true).map(item=>item.craftCost),[0,0,0,0,0,0,0,0,0]);
+        assert.deepEqual(loaded.e.equipmentProjects(true).map(item=>item.craftCost),[0,0,2,0,0,2,3,3,3]);
         assert.ok(['crafting','clay','copper'].every(id=>loaded.p.civ.improvements[id]));
         finish(loaded,'water-storage');assert.equal(loaded.p.civ.equipment['water-storage'],1);
     }
@@ -63,7 +63,7 @@ test('only expedition exceptions unlock at milestone two; huts remain at one and
 test('denied and busy purchases never charge; canceled paid jar work loses payment without raising its count',t=>{
     const g=game(t);fund(g);g.p.civ.equipment['water-storage']=3;g.p.craft.points=new g.D(0);
     const before=g.engine.exportPlayer();assert.equal(g.e.startProject('jars'),false);assert.equal(g.engine.exportPlayer(),before);
-    g.p.craft.points=new g.D(1);assert.equal(g.e.startProject('jars'),true);assert.equal(g.p.craft.points.toNumber(),0);
+    g.p.craft.points=new g.D(2);assert.equal(g.e.startProject('jars'),true);assert.equal(g.p.craft.points.toNumber(),0);
     assert.equal(g.e.startProject('jars'),false);assert.equal(g.p.civ.equipment.jars,0);
     g.e.cancelProject();assert.equal(g.p.civ.equipment.jars,0);assert.equal(g.p.craft.points.toNumber(),0);
     g.p.craft.points=new g.D(100);g.p.civ.fire=.49;
@@ -106,9 +106,9 @@ test('equipment effects compound, preserve dispatched snapshots and keep chunk/s
 });
 test('retired base and Fire purchases migrate once, refund known Craft and preserve Water levels, stocks and housing',t=>{
     const fixture=require('../fixtures/civ-pre-repeatables-v091.json');const g=game(t,fixture.player);
-    assert.equal(g.p.version,'0.95');assert.equal(g.p.craft.points.toNumber(),29);
+    assert.equal(g.p.version,'0.97');assert.equal(g.p.craft.points.toNumber(),29);
     assert.equal(g.p.civ.equipment['water-storage'],2);assert.equal(g.p.civ.equipment.jars,1);
-    assert.equal(g.e.supply().storage.water,70);assert.equal(g.p.shelter.points.toNumber(),14);
+    assert.equal(g.e.supply().storage.water,90);assert.equal(g.p.shelter.points.toNumber(),14);
     assert.equal(g.p.civ.equipment.roofs,0);assert.equal(g.p.civ.equipment.bricks,1);
     assert.equal(g.p.civ.fire,12);assert.equal(g.p.civ.project,'');assert.equal(Object.hasOwn(g.p.civ,'fireBuyables'),false);
     for(const resource of ['water','food']) {assert.equal(g.p[resource].sites,0);assert.equal(g.p[resource].storage,0);}
@@ -130,18 +130,18 @@ test('malformed historical purchases reject before refunds or replacement of liv
 });
 test('the published fishing-free 0.92 model migrates into repeatable equipment without restoring fishing',t=>{
     const fixture=require('../fixtures/civ-pre-repeatables-v092.json'),g=game(t,fixture.save);
-    assert.equal(g.p.version,'0.95');assert.equal(g.p.civ.equipment['water-storage'],2);
-    assert.equal(g.e.supply().storage.water,50);assert.equal(g.p.craft.points.toNumber(),100);
+    assert.equal(g.p.version,'0.97');assert.equal(g.p.civ.equipment['water-storage'],2);
+    assert.equal(g.e.supply().storage.water,70);assert.equal(g.p.craft.points.toNumber(),100);
     assert.equal(g.e.actionDefinition('fish'),null);assert.equal(Object.hasOwn(g.p.civ.actions,'fish'),false);
     const loaded=game(t,g.engine.exportPlayer());assert.equal(loaded.engine.exportPlayer(),g.engine.exportPlayer());
 });
 test('repeatable tools, housing, pipes and vessels apply real effects after construction',t=>{
     const g=game(t);fund(g);
     finish(g,'shelter-home');assert.equal(g.p.shelter.points.toNumber(),12);
-    for(let i=0;i<3;i++)finish(g,'water-storage');assert.equal(g.e.supply().storage.water,50);finish(g,'jars');assert.equal(g.e.supply().storage.water,70);
+    for(let i=0;i<3;i++)finish(g,'water-storage');assert.equal(g.e.supply().storage.water,80);finish(g,'jars');assert.equal(g.e.supply().storage.water,100);
     const flow=g.e.supply().passiveProduction.water;finish(g,'pipes');assert.ok(Math.abs(g.e.supply().passiveProduction.water-flow*2)<1e-8);
     const duration=g.e.actionDefinition('farm').duration;finish(g,'sickles');finish(g,'sickles');assert.equal(g.e.actionDefinition('farm').duration,duration*.75**2);
     finish(g,'hunting');const hunt=g.e.actionDefinition('hunt');finish(g,'butchery');assert.equal(g.e.actionDefinition('hunt').workers,hunt.workers);assert.equal(g.e.actionDefinition('hunt').reward,hunt.reward*1.5);
     for(let i=0;i<3;i++)finish(g,'clayPots');finish(g,'copperPots');g.p.points=new g.D(8);g.p.food.points=new g.D(50);g.p.water.points=new g.D(50);assert.equal(g.e.setCooks(3),true);g.p.civ.fire=10;g.e.dispatch('gather');assert.equal(g.e.fireStatus().cookingMultiplier,3.5);
-    const rate=g.e.fireStatus().consumption;g.engine.advance(1);assert.ok(Math.abs(g.p.civ.fire-(10-rate/60))<1e-8);g.engine.exportPlayer();
+    const rate=g.e.fireStatus().consumption+g.e.fireStatus().burnout;g.engine.advance(1);assert.ok(Math.abs(g.p.civ.fire-(10-rate/60))<1e-8);g.engine.exportPlayer();
 });

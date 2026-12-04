@@ -7,7 +7,7 @@ function stage(p,D,total=3){p.civ.improvements.crafting=true;p.organization.tota
 test('the actual pre-redesign v0.8 codec export keeps discovered activities and paid work',t=>{
  const fixture=require('../fixtures/civ-pre-ms123-v08.json'),raw=JSON.parse(atob(fixture.player));
  const {engine,p,e}=game(t,fixture.player);
- assert.equal(p.version,'0.95');assert.equal(p.points.toString(),raw.points);
+ assert.equal(p.version,'0.97');assert.equal(p.points.toString(),raw.points);
  assert.equal(p.food.points.toString(),raw.food.points);assert.equal(p.craft.points.toString(),raw.craft.points);
  assert.equal(p.civ.project,raw.civ.project);assert.equal(p.civ.projectWork,raw.civ.projectWork);
  assert.equal(p.civ.preparedHut,false);
@@ -19,7 +19,7 @@ test('the actual pre-redesign v0.8 codec export keeps discovered activities and 
 });
 
 test('twenty-five repeats exhaust once each with five overseers, including a mid-queue reload',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);p.points=new D(8);p.shelter.homes=0;p.shelter.points=new D(8);p.civ.improvements.workRosters=true;p.civ.improvements.gravity=true;
+ const {engine,p,e,D}=game(t);stage(p,D);p.points=new D(8);p.shelter.homes=0;p.shelter.points=new D(8);p.civ.improvements.gravity=true;
  e.setOverseers('food',5);assert.equal(e.setRepeat('gather',25),true);
  engine.advance(126);const loaded=game(t,engine.exportPlayer());
  engine.advance(1200);loaded.engine.advance(1200);
@@ -37,13 +37,13 @@ test('fresh play retains eight-person hut bootstrap and unlocks hunting at Organ
 test('material equipment and retained Organization upgrades charge their actual currencies once',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);p.craft.points=new D(100);e.buyUpgrade('crafting');e.buyUpgrade('clay');e.buyUpgrade('copper');
  const buy=(id,currency,cost)=>{const before=p[currency].points.toNumber(),total=p.organization.total.toNumber();assert.equal(e.buyUpgrade(id),true);assert.equal(p[currency].points.toNumber(),before-cost);assert.equal(p.organization.total.toNumber(),total);assert.equal(e.buyUpgrade(id),false);if(Object.hasOwn(p.civ.equipment,id))engine.advance(12);};
- buy('copperAxes','craft',0);buy('digging','craft',0);buy('hunting','craft',0);buy('butchery','craft',0);
+ buy('copperAxes','craft',3);buy('digging','craft',0);buy('hunting','craft',0);buy('butchery','craft',3);
  assert.equal(e.actionDefinition('gather').reward,7.5);assert.equal(e.actionDefinition('hunt').reward,54);assert.equal(e.actionDefinition('hunt').workers,3);
- for(const id of ['preparedMaterials','extendedExpeditions','workRosters'])buy(id,'organization',0);
+ assert.equal(e.summary().rostersAvailable,true);assert.equal(e.actionDefinition('gather').extendedAvailable,true);
 });
 
 test('extended expeditions snapshot 1-5x time and yield, unchanged crews and one repeat',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);p.civ.improvements.extendedExpeditions=true;
+ const {engine,p,e,D}=game(t);stage(p,D);
  for(const bad of [0,6,1.5,NaN])assert.equal(e.setExpeditionMultiplier('gather',bad),false);
  assert.equal(e.setExpeditionMultiplier('water',2),false);
  const base=e.actionDefinition('gather');assert.equal(e.setExpeditionMultiplier('gather',5),true);
@@ -56,7 +56,7 @@ test('extended expeditions snapshot 1-5x time and yield, unchanged crews and one
 });
 
 test('separate 1-5 overseer assignments support finite 5-25 repeat caps and cannot erase orders',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);p.civ.improvements.workRosters=true;
+ const {engine,p,e,D}=game(t);stage(p,D);
  assert.equal(e.setOverseers('food',5),true);assert.equal(e.setOverseers('huts',3),true);
  assert.equal(e.setRepeat('gather',25),true);assert.equal(e.setHutRepeat(15),true);
  assert.equal(e.supply().overseerWorkers,5);assert.equal(e.supply().foremanWorkers,3);
@@ -73,7 +73,7 @@ test('separate 1-5 overseer assignments support finite 5-25 repeat caps and cann
 });
 
 test('Prepared materials discounts automatic hut work only and survives save/reload',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);p.civ.improvements.preparedMaterials=true;
+ const {engine,p,e,D}=game(t);stage(p,D);
  assert.equal(e.startProject('shelter-home'),true);const manual=e.summary().project.work;
  assert.equal(p.civ.preparedHut,false);e.cancelProject();e.setHutRepeat(1);engine.advance(1);
  assert.equal(p.civ.preparedHut,true);assert.equal(e.summary().project.work,manual*.75);
@@ -82,10 +82,10 @@ test('Prepared materials discounts automatic hut work only and survives save/rel
 });
 
 test('Work rosters does not carry queues across resets and invalid staffing loads are atomic',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);p.civ.improvements.workRosters=true;
+ const {engine,p,e,D}=game(t);stage(p,D);
  e.setOverseers('food',3);e.setRepeat('gather',15);e.setHutRepeat(5);
  const save=engine.exportPlayer(),raw=JSON.parse(atob(save));
- for(const modify of [r=>r.civ.overseers.food=6,r=>r.civ.overseers.huts=0,r=>r.civ.actions.gather.repeat=16,r=>r.civ.expeditionMultipliers.gather=5]){
+ for(const modify of [r=>r.civ.overseers.food=6,r=>r.civ.overseers.huts=0,r=>r.civ.actions.gather.repeat=16,r=>r.civ.expeditionMultipliers.gather=6]){
   const candidate=structuredClone(raw);modify(candidate);const before=engine.exportPlayer();
   assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(candidate))).ok,false);assert.equal(engine.exportPlayer(),before);
  }
@@ -93,7 +93,7 @@ test('Work rosters does not carry queues across resets and invalid staffing load
 });
 
 test('irrigation affects Farming only, including with extended expeditions',t=>{
- const {p,e,D}=game(t);stage(p,D,9);p.civ.improvements.farming=true;p.civ.improvements.extendedExpeditions=true;
+ const {p,e,D}=game(t);stage(p,D,9);p.civ.improvements.farming=true;
  const before=Object.fromEntries(['gather','hunt','farm'].map(id=>[id,e.actionDefinition(id).reward]));
  assert.equal(e.irrigate(),true);
  for(const id of ['gather','hunt'])assert.equal(e.actionDefinition(id).reward,before[id]);

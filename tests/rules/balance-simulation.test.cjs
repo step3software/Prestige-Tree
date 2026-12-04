@@ -6,6 +6,33 @@ const {simulate}=require('../../scripts/balance/simulate.cjs');
 const {compareReference}=require('../../scripts/balance/report.cjs');
 const {createRuntime}=require('../support/game-runtime.cjs');
 
+test('Cooking and burnout section agrees across active/regular checks, rough/fixed steps and reload',t=>{
+ // Constructed section: grant MS4, eight people, full Fire and 40 Food/Water.
+ // Five cooks operate without expeditions. At 20s assign one tender; at 40s
+ // release cooks. Real commands exercise idle upkeep, recovery and worker release.
+ const seed=createBalanceEngine();t.after(seed.dispose);
+ const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
+ p.organization.best=new D(4);p.organization.points=new D(4);p.points=new D(8);
+ p.food.points=new D(40);p.water.points=new D(40);p.civ.fire=10;
+ assert.equal(e.setCooks(5),true);
+ const start=seed.exportPlayer(),outcomes=[];
+ for(const cadence of [5,20])for(const step of [1,5]){
+  let engine=createBalanceEngine(start);t.after(()=>engine.dispose());
+  for(let elapsed=0;elapsed<60;elapsed+=cadence){
+   const rules=engine.session.modRules.civilization;
+   if(elapsed===20)assert.equal(rules.setFireTenders(1),true);
+   if(elapsed===40)assert.equal(rules.setCooks(0),true);
+   for(let part=0;part<cadence;part+=step)engine.advance(Math.min(step,cadence-part));
+   if(elapsed+cadence===40){const saved=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(saved);}
+  }
+  assert.ok(engine.player.food.points.gt(engine.player.water.points));
+  assert.equal(engine.player.civ.actions.gather.completed,0);
+  assert.equal(engine.player.civ.cooks,0);engine.assertIsolated();
+  outcomes.push(engine.exportPlayer());
+ }
+ for(const result of outcomes)assert.equal(result,outcomes[0]);
+});
+
 test('Timber frames rebuilds from retained huts on active and regular checks with fixed-step parity',t=>{
  // Synthetic section start grants MS3, five huts and 2 Craft, skipping the prefix.
  // Buy the upgrade and use real reset/build commands; no accepted pacing target.
@@ -21,21 +48,21 @@ test('Timber frames rebuilds from retained huts on active and regular checks wit
    const engine=createBalanceEngine(start);t.after(engine.dispose);
    const rules=engine.session.modRules.civilization;
    assert.equal(rules.prestige('craft'),true);
-   assert.equal(engine.player.shelter.homes,3);
+   assert.equal(engine.player.shelter.homes,1);
    assert.equal(rules.startProject('shelter-home'),true);
    let elapsed=0;
-   while(engine.player.shelter.homes===3&&elapsed<120){
+   while(engine.player.shelter.homes===1&&elapsed<120){
     for(let time=0;time<cadence;time+=step)engine.advance(Math.min(step,cadence-time));
     elapsed+=cadence;
    }
-   assert.equal(engine.player.shelter.homes,4);
-   assert.equal(engine.player.shelter.points.toNumber(),25);
+   assert.equal(engine.player.shelter.homes,2);
+   assert.equal(engine.player.shelter.points.toNumber(),16);
    assert.ok(elapsed<=120,'Rebuild finishes before the bounded section horizon');
    outcomes.push([elapsed,engine.exportPlayer()]);
    engine.assertIsolated();
   }
   assert.deepEqual(outcomes[0],outcomes[1]);
-  console.log(profile+' Timber frames section: keep 3/5 huts, rebuild to 4 in '+outcomes[0][0]+'s; 1s/5s advancement identical (synthetic).');
+  console.log(profile+' Timber frames section: keep 1/5 huts, rebuild to 2 in '+outcomes[0][0]+'s; 1s/5s advancement identical (synthetic).');
  }
 });
 
@@ -149,21 +176,21 @@ test('legal active and regular play earn hearths and scale their Food benefits t
    if(p.points.gte(20))break;
   }
   assert.ok(p.points.gte(20));
-  assert.equal(e.supply().hearth.foodStorage,50);
+  assert.equal(e.supply().hearth.foodStorage,100);
   assert.ok(Math.abs(e.supply().passiveProduction.food-8*e.fireStatus().fill)<1e-8);
   assert.ok(e.supply().passiveProduction.food<e.supply().demand,'Hearths supplement staffed Food routes');
   assert.ok(p.food.points.gt(0)&&p.water.points.gt(0));
   assert.ok(p.civ.actions.gather.completed>0);
   engine.assertIsolated();
-  console.log(strategy+' legal hearths: ten people by '+enteredAt+'s, twenty by '+(time+cadence)+'s; +50 storage/up to +8 Food per minute with Fire fullness.');
+  console.log(strategy+' legal hearths: ten people by '+enteredAt+'s, twenty by '+(time+cadence)+'s; +100 storage/up to +8 Food per minute with Fire fullness.');
   // Use this legally earned settlement to staff Cooks through real commands.
   for(const id of ['water','gather','hunt','farm'])e.recall(id);
   e.setHutRepeat(0);e.cancelProject();e.setFireTenders(0);
   assert.equal(e.setCooks(5),true);assert.equal(e.setFireTenders(3),true);assert.equal(e.dispatch('gather'),true);
   assert.equal(e.supply().cooks,5);assert.ok(e.supply().laborUsed<=p.points.toNumber());
-  engine.advance(1);assert.ok(p.civ.actions.gather.cookingBonus>0);
+  const demand=e.supply().consumption.food;engine.advance(1);assert.ok(demand<e.supply().demand);assert.equal(p.civ.actions.gather.reward,e.actionDefinition("gather").reward);
   assert.equal(e.setCooks(0),true);engine.exportPlayer();
-  console.log(strategy+' legal Cooks: 5 cooks + 3 tenders + Gather crew staffed at '+time+'s; fueled bonus earned, then cooks released (synthetic).');
+  console.log(strategy+' legal Cooks: 5 cooks + 3 tenders + Gather crew staffed at '+time+'s; Food upkeep reduced, then cooks released (synthetic).');
  }
 });
 
@@ -325,7 +352,7 @@ test('Council supports exactly 125 finite repeats with 25 paid supervisors acros
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
  p.organization.total=new D(9);p.organization.best=new D(8);p.organization.points=new D(3);
- p.civ.improvements.workRosters=true;p.points=new D(40);p.shelter.homes=8;p.shelter.points=new D(40);
+ p.points=new D(40);p.shelter.homes=8;p.shelter.points=new D(40);
  p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.civ.improvements.gravity=true;p.civ.equipment.pipes=3;p.food.points=new D(6);p.water.points=new D(50);
  assert.equal(e.setCouncilScale(5),true);assert.equal(e.setOverseers('food',25),true);
  assert.equal(e.setRepeat('gather',125),true);assert.equal(e.setRepeat('gather',126),false);
@@ -366,7 +393,7 @@ test('active and regular legal policies reach woven and earthenware Food storage
   }
   assert.ok(time<14400,strategy+' reaches Food jars through ordinary play');
   assert.equal(p.civ.equipment.foodBaskets,3);assert.ok(p.civ.equipment.foodJars>0);
-  assert.ok(e.supply().storage.food>=100);
+  assert.ok(e.supply().storage.food>=200);
   const restored=createBalanceEngine(engine.exportPlayer());t.after(restored.dispose);
   assert.equal(restored.session.modRules.civilization.supply().storage.food,e.supply().storage.food);
   engine.assertIsolated();

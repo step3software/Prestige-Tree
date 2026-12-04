@@ -48,7 +48,7 @@ test('a supply crew returning at the grace deadline prevents the loss',t=>{
 });
 
 test('emergency upgrades protect their own supply and the unprepared shortage still controls the deadline',t=>{
-    for(const [resource,upgrade,total] of [['food','rationing',8],['water','waterReserves',5]]){
+    for(const [resource,upgrade,total] of [['food','rationing',8],['water','waterReserves',6]]){
         const {engine,p,e}=game(t);
         p.points=new Decimal(10);p.organization.total=new Decimal(total);p.organization.points=new Decimal(total);p.craft.points=new Decimal(2);
         p.food.points=new Decimal(resource==='food'?20:50);p.water.points=new Decimal(resource==='water'?20:50);
@@ -109,7 +109,7 @@ test('population losses pause construction without losing work and resume when l
 
 test('Overseer reserves one worker for all enabled Food sliders and cannot overbook',t=>{
     const {engine,p,e}=game(t);
-    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);p.food.points=new Decimal(50);
+    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);p.food.points=new Decimal(100);
     assert.equal(e.setRepeat('gather',5),true);
     assert.equal(e.supply().overseerWorkers,1);
     assert.equal(e.supply().availableWorkers,4);
@@ -127,7 +127,7 @@ test('Overseer reserves one worker for all enabled Food sliders and cannot overb
 test('a shortage releases the Overseer before recalling a critical Food crew',t=>{
     const {engine,p,e}=game(t);shortage(p,'food',5);
     p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);
-    p.civ.improvements.extendedExpeditions=true;e.setExpeditionMultiplier('gather',2);
+    e.setExpeditionMultiplier('gather',2);
     e.setRepeat('hunt',1);e.dispatch('hunt');e.dispatch('gather');
     engine.advance(10);
     assert.equal(p.points.toNumber(),4);

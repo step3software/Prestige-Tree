@@ -6,24 +6,26 @@ function game(t) {
     const p = engine.player;
     return {engine, p, e: engine.session.modRules.civilization, D: p.points.constructor};
 }
-test('spending lowers Population requirements while retaining milestones and orders through reload', t => {
+test('upgrade spending lowers Population requirements while retaining milestones and orders through reload', t => {
     const {engine,p,e,D} = game(t);
-    p.organization.total = new D(50); p.organization.points = new D(3);
+    p.organization.total = new D(50); p.organization.points = new D(3); p.organization.best = new D(8); p.craft.points = new D(3);
     p.points = new D(20); p.shelter.homes = 2; p.shelter.points = new D(16);
     assert.equal(e.organizationPopulationRequirement(),20);
     assert.equal(e.startProject('gather-tools'),true);
-    assert.equal(p.organization.points.toNumber(),1);
+    assert.equal(p.organization.points.toNumber(),3);
+    assert.equal(e.buyUpgrade('relief'),true);
+    assert.equal(p.organization.points.toNumber(),2);
     assert.equal(p.organization.total.toNumber(),50);
-    assert.equal(e.organizationPopulationRequirement(),12);
+    assert.equal(e.organizationPopulationRequirement(),16);
     assert.equal(e.organizationMilestones()[2].earned,true);
     assert.equal(e.summary().foodOrdersAvailable,true);
     assert.equal(e.summary().hutRepeatAvailable,true);
     assert.equal(e.setRepeat('gather',5),true);
     assert.equal(e.setHutRepeat(5),true);
-    assert.equal(e.startProject('hunt-tools'),false,'busy construction cannot charge again');
-    assert.equal(p.organization.points.toNumber(),1);
+    assert.equal(e.startProject('hunt-tools'),false,'busy construction preserves held Organization');
+    assert.equal(p.organization.points.toNumber(),2);
     e.cancelProject();
-    assert.equal(p.organization.points.toNumber(),1,'cancelling does not refund');
+    assert.equal(p.organization.points.toNumber(),2,'cancelling keeps Organization');
     const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
     assert.equal(loaded.session.modRules.civilization.organizationMilestones()[2].earned,true);
     engine.advance(1); loaded.advance(1);
@@ -66,8 +68,8 @@ test('retention, upgrades, irrigation and auto-building remain unlocked after sp
     p.craft.points = new D(15); p.food.points = new D(50); p.water.points = new D(50);
     assert.equal(e.buyUpgrade('crafting'),true);
     assert.equal(e.buyUpgrade('hunting'),true);engine.advance(12);
-    assert.equal(e.buyUpgrade('workRosters'),false,'unlocked upgrades still require current Organization');
-    assert.equal(e.buyUpgrade('abundance'),true);
+    assert.equal(e.summary().rostersAvailable,true,'earned free benefits do not require held Organization');
+    assert.equal(e.supply().abundance.enabled,true);
     assert.equal(e.startProject('shelter-home'),true);
     assert.equal(e.dispatch('hunt'),true);
     assert.equal(e.summary().autoAvailable,true);
@@ -103,10 +105,9 @@ test('previously paused orders wait for supervisors without discarding paid crew
     engine.exportPlayer();
 });
 
-test('permanent upgrades require held Organization without spending it or bypassing other prices', t => {
+test('permanent upgrades spend Organization once without bypassing other prices', t => {
     const cases = [
-        ['preparedMaterials','shelter',3,1,{}], ['extendedExpeditions','food',3,2,{}],
-        ['workRosters','organization',3,3,{}], ['gravity','water',5,1,{food:30,craft:2}],
+        ['gravity','water',6,1,{food:30,craft:2}],
         ['relief','shelter',8,1,{craft:3}], ['farming','food',7,2,{food:45,water:25,craft:3}],
     ];
     for (const [id,resource,milestone,required,costs] of cases) {
@@ -116,8 +117,8 @@ test('permanent upgrades require held Organization without spending it or bypass
         p.food.points = new D(50); p.water.points = new D(50); p.craft.points = new D(50);
         const before = engine.exportPlayer();
         const view = e.upgrades(resource).find(upgrade=>upgrade.id===id);
-        assert.equal(view.organizationRequired,required,id);
-        assert.equal(view.costs.organization,undefined,id);
+        assert.equal(view.organizationRequired,undefined,id);
+        assert.equal(view.costs.organization,required,id);
         assert.equal(view.canBuy,false,id);
         assert.equal(e.buyUpgrade(id),false,id);
         assert.equal(engine.exportPlayer(),before,id+' denial preserves state');
@@ -130,12 +131,12 @@ test('permanent upgrades require held Organization without spending it or bypass
             p[currency].points = new D(50);
         }
         assert.equal(e.buyUpgrade(id),true,id);
-        assert.equal(p.organization.points.toNumber(),required,id);
+        assert.equal(p.organization.points.toNumber(),0,id);
         assert.equal(p.organization.total.toNumber(),50,id);
         for (const currency of ['food','water','craft']) assert.equal(p[currency].points.toNumber(),50-(costs[currency]||0),id);
         assert.equal(e.buyUpgrade(id),false,id+' owned upgrade cannot be rebought');
         const restored = createBalanceEngine(engine.exportPlayer()); t.after(restored.dispose);
         assert.equal(restored.player.civ.improvements[id],true,id);
-        assert.equal(restored.player.organization.points.toNumber(),required,id);
+        assert.equal(restored.player.organization.points.toNumber(),0,id);
     }
 });

@@ -1,0 +1,103 @@
+{
+  "action": "small feature and author verification",
+  "repository": "step3software/Prestige-Tree",
+  "branch": "codex/fire-burnout",
+  "initial_pr20_head": "b1f1f327d25933445a8bf3fe191b86b05d0c1d25",
+  "published_checkpoint": "3c7c9dab49ca9584cda5415fe8bc6d739d13c6ec",
+  "parent_pr": 20,
+  "reconciled_parent_sha": "5c5a55756ca1cf0cbe68ad5b4b86a3818711154c",
+  "standards_revision": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+  "standards_sha256": {
+    "docs/agent-workflows/intent-routing.md": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "AGENTS.md": "6f832fe94b7a9b1a77560bf811bf6aef76da2567009db5e9d815a33f720d1888",
+    "README.md": "847dab7c34dcee9a575ca90d5b50ac383b4fde239d97145fa79dd562be6d28e5",
+    "config/repositories.json": "18cf54987abcdec4b58089eaa6091fc636e94e2f18bfeec149fb836e9a782e86",
+    "standards/catalog.json": "5850f5eb70397db5dccede9b9dbbf5de27861a8cfcb8676cda6337b608532651",
+    "docs/pr-development-coordination.md": "939b59a53584e981798733a2292b3318f00d15ee01f230cb63a87f2eaf22bf0e",
+    "docs/agent-workflows/review.md": "d0a6df1eb01857876d799cc1997dc3c021ec59e0b377fa207ae4187067d9c05b"
+  },
+  "parent_contract_sha256": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585",
+    "README.md": "a6a39f86e5d71433eef4699db13e2d4674636fcb795881cb842221bd21c01ed9",
+    "docs/developer-guide.md": "55a5c68ccb8def5468a0e5ffca8eec5e4b3aa720741cb8808868361fb3e16ae7",
+    "docs/!general-info.md": "b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36",
+    "docs/civilization.md": "8a6829fd80de2513b7ef129985ea67dafa9999ddf1d7abb8003a3eac9eef903e",
+    "docs/balance-testing.md": "0ebe199489101cfefd1bcd9d258af79fa84ee55a7072f45ba51700b1327ca8c2"
+  },
+  "candidate_file_sha256": {
+    "README.md": "988a59f15dc728be5d63129f3f46480d7ddffe2c8b3e121e9d343bda2c613df3",
+    "docs/balance-testing.md": "1b562beb10f38eed93c0004d6223ce5dc4d3ebad362b3d193c8c830f7c86e855",
+    "docs/civilization.md": "cdb25f3a77be485d62159395cf0933bf48a5b0e120cc82114899dd9cf518422b",
+    "docs/developer-guide.md": "c6290c968123cee5a96c4f3d03222c737e4528374cc401510af6fc3d109848d4",
+    "index.html": "43dbd205f8f220619e41e38b4baaabd7a82b361a896fcdb3dad89af17630c315",
+    "js/civilization.js": "b39f9af4b8d148c35d2857cacaafca2c3ff9fc57b1c5c645401d6e1a6156e6ae",
+    "js/mod.js": "803fab67ee63b9f0238ea889338dceea4d75db504008e091a469a3c356582e41",
+    "tests/browser/civilization.spec.cjs": "7086e31d2179ba6f21bc6802efa59ef38d6b72432b41d0ee49aa2c479cf496e9",
+    "tests/browser/energy-craft-compatibility.spec.cjs": "87784f261143004e014bc976459b85ed600386fb09f6c987629c161f12cdc0de",
+    "tests/browser/fire.spec.cjs": "f477a6fb808d067f32ed9c223566380dcef9800044691383720cbd11aaa36cd4",
+    "tests/browser/food-upkeep.spec.cjs": "7d4a887b0a39f542bc13205c34866830c7bfb31405f36d651a9f9edd3d383f75",
+    "tests/browser/materials.spec.cjs": "a542ffc87062caf272a2787aa2c5abe79949f8278a3276d7de3d63a55c1d4f7a",
+    "tests/browser/remove-fishing.spec.cjs": "a8c08f6d2a188890b81b4a16913e1eb9973dba287a981581a5e26a160e037179",
+    "tests/rules/balance-simulation.test.cjs": "d527b9787625341fca30d55112292b60ddf61bebf5a4b4920502babe7e438dff",
+    "tests/rules/cooks-migration.test.cjs": "a79607d6160d535eba643853a8d9d53073ba24b0e1bfcc5f844946ab4e985cc4",
+    "tests/rules/cooks.test.cjs": "ae123b3fe2195d697529d9209f389354c2d21d1af1bd4006e510b73c540d5550",
+    "tests/rules/council-of-elders.test.cjs": "e8bebcf4e8f0997f628a376ba5581f2728806684d02d8822da63a6d1a0b3cf9a",
+    "tests/rules/craft-buyables.test.cjs": "258d85f6cd3fbfa0b61963e9c69fe45a2a02a064ded4686bda44bd8431578e05",
+    "tests/rules/current-coordination.test.cjs": "5436597cf8fcfa74a33c1945ed2ad9660cb94ac966c16bcc927b21fe078d9262",
+    "tests/rules/early-milestones.test.cjs": "d3b0ec1c6661de5144d9cef5c45fc2df830999bb94de7078ca9f44d6cedcc17a",
+    "tests/rules/energy-craft-compatibility.test.cjs": "80212ef37ce61e76f705d6d5498f33d66a9d3e2a835ba4776a05832c02c71d1c",
+    "tests/rules/energy-main-rebase.test.cjs": "06fcae8d88f6e05adab17c23a15cbf77215dd18c1a2cabbf8cc29ab005821853",
+    "tests/rules/fire.test.cjs": "661916ad0dc265c1305aedae76af8f397454ad4f8556e7cac8eb452583384bd4",
+    "tests/rules/food-storage.test.cjs": "604f19db0ce883d8f0baecc314d7221e190111da781c189725a474fa11b93f2f",
+    "tests/rules/food-upkeep.test.cjs": "32db7d6a455e074836500adee93dae6808578f5b764c9ea27520e17575b0f499",
+    "tests/rules/manual-water.test.cjs": "628528d8f47e1537467c7453d09478c1c6bb0b78dc0c3aa11d9e8cbf3bca8df7",
+    "tests/rules/remove-fishing.test.cjs": "fee245f394e1ec2314ae396ec75be8a66cdb9e0a7b27ed57ffca078d7ecc8ed7",
+    "tests/rules/save-migration-modes.test.cjs": "5359ecd8f5e0adb552451185933b3830c51c51eaec092da67261c0ceeb7d03f8",
+    "tests/rules/shared-hearths.test.cjs": "75f6c7e5bdbf3c0e4fa48b1cfe14704007500c8c86fdbface55490b1ece382b9",
+    "tests/rules/stack-buyables.test.cjs": "87089b5abb0f4ce0d64ed32f03f4fc9dbb51c388acbf43460259396c54e51d55",
+    "tests/rules/survival.test.cjs": "6c166e39991740b048c79e0d397d28b83c7a0522b73cfe4fce9ec4f86aecb55a",
+    "tests/rules/timber-frames.test.cjs": "2434e8b017475cef1a4c5803df0d29fd546ff040243498ad49e5640ea5343166",
+    "tests/rules/v08-upgrades.test.cjs": "dce2317ef0deedeacbe377a402e5f46a56db94f2cd29d0707f80cfd8caacea9f",
+    "docs/fire.verification.md": "081eac044bfad0f6e969ba3ac4f1d20e5b95a388b328c25839bc9378c4606a1e",
+    "civ.css": "843c44d743cfb92a92397da8eb067bdf11e8122ee302a40ccf2a734d0fd607fb",
+    "tests/browser/interface-density.spec.cjs": "7285edcbbad08909e24ed3c366a307b0aaa786b556b52dc64149341540a15452"
+  },
+  "verification": {
+    "rules": {
+      "passed": 234,
+      "failed": 0,
+      "command": "node --test tests/rules/*.test.cjs"
+    },
+    "browser": {
+      "passed": 55,
+      "failed": 0,
+      "command": "playwright test",
+      "port": 4297,
+      "note": "Temporary config changes only isolated loopback server/baseURL, artifact directories and list reporter; testDir and Chromium assertions unchanged."
+    },
+    "build_package_syntax_static_sensitivity": "passed",
+    "rendered_viewports": [
+      1280,
+      390,
+      320
+    ],
+    "author_trace": "README -> docs/developer-guide.md -> fireStatus/supply/step -> food-upkeep rule and browser journeys"
+  },
+  "limits": [
+    "Synthetic and rendered automated evidence; no actual-user or screen-reader acceptance",
+    "No merge, deployment, service activation or milestone acceptance"
+  ],
+  "previous_parent_sha": "0214c67f7b614364a06ba855b625d42ad209230e",
+  "publication_target": "main",
+  "dependency": "PR 20 must integrate first",
+  "final_parent_layout": {
+    "chromium_passed": 55,
+    "failed": 0,
+    "includes": "14px fixed-rate and stationary-control geometry",
+    "build_package_syntax_static": "passed"
+  }
+}

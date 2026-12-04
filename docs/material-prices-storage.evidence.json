@@ -1,0 +1,111 @@
+{
+  "action": "authorized material price and Food capacity follow-up",
+  "repository": "step3software/Prestige-Tree",
+  "branch": "codex/fire-burnout",
+  "baseline": "36c6d57dcb8135d5a9c9bdc3f62f54e9194a2602",
+  "parent_pr": 20,
+  "parent_sha": "5c5a55756ca1cf0cbe68ad5b4b86a3818711154c",
+  "standards_revision": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+  "standards_sha256": {
+    "docs/agent-workflows/intent-routing.md": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "AGENTS.md": "6f832fe94b7a9b1a77560bf811bf6aef76da2567009db5e9d815a33f720d1888",
+    "README.md": "847dab7c34dcee9a575ca90d5b50ac383b4fde239d97145fa79dd562be6d28e5",
+    "config/repositories.json": "18cf54987abcdec4b58089eaa6091fc636e94e2f18bfeec149fb836e9a782e86",
+    "standards/catalog.json": "5850f5eb70397db5dccede9b9dbbf5de27861a8cfcb8676cda6337b608532651",
+    "docs/pr-development-coordination.md": "939b59a53584e981798733a2292b3318f00d15ee01f230cb63a87f2eaf22bf0e",
+    "docs/agent-workflows/review.md": "d0a6df1eb01857876d799cc1997dc3c021ec59e0b377fa207ae4187067d9c05b"
+  },
+  "project_main_revision": "8bc73544a3981d55bd702d13ee742e2ea2158cd3",
+  "project_main_contract_sha256": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585",
+    "README.md": "a0f9c37d539e6f303e05b7e729e52f6ac281001d4e61b3801646d3f344822f36",
+    "docs/developer-guide.md": "7d07b9990614782c91a212f545886e2ab155517ec6894be393da933a7c350a9f",
+    "docs/!general-info.md": "b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36",
+    "docs/civilization.md": "b1e709e49582572b3b011504faad608953aaa4094b10aa737de8527f339e7c77",
+    "docs/balance-testing.md": "914eb9c41692818afcb6b6208aec86ce9d9f358e4d411a2068dea5e726984727"
+  },
+  "project_baseline_contract_sha256": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585",
+    "README.md": "699df1733f6dcb2a4b218095410e1984ba5144d9109810f7c17673e6178c9429",
+    "docs/developer-guide.md": "9d0639c047b403cd6b77aec8bbe223bdd87622e59efcb783ef5be7d61360d64b",
+    "docs/!general-info.md": "b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36",
+    "docs/civilization.md": "f59bef1275dfbdf7d9b1a6a91c3a4a2fb07e8f459239d50470769b6a604d6ddf",
+    "docs/balance-testing.md": "b79b58fd2ab915895625db5ca82516936afb2e1861683690fcac8aaf9dcc4b2b"
+  },
+  "candidate_file_sha256": {
+    "README.md": "079de18d8a8f5f8b04126e5192b007924a1e1cb50d670655dbe6bcd0d9871ac9",
+    "docs/balance-testing.md": "c160a8f28446232e78bb7cf7f72d6c8832231af11d73ab49334c62330cae7441",
+    "docs/civilization.md": "7a843623c84814da0ac3015c8c59d5c2bc417cbbb10703b276054856e6a16eaa",
+    "docs/developer-guide.md": "7c054208bd7a28ceb3ea3fb173dd23e6d5655361dafb404913579396eb377583",
+    "docs/fire.verification.md": "98a5b96a5a9a03b7e5011a96bc9a56bee624f9ee2086ca5fac355ee7e16fc180",
+    "js/civilization.js": "7d84180f627accc6845ff32c3d792394177ef920186b4f2575e582a1c04a157a",
+    "scripts/balance/policy.cjs": "63ecd5d15d194f29b7d6ff7456017c1453a01145129c5a3bf772dc705f60a2ad",
+    "tests/browser/civilization.spec.cjs": "578cac0df00c9493e8ecf33be7710cd21a0a7a70d23483bcdbe25ea8bc62c655",
+    "tests/browser/fire.spec.cjs": "b80c6f8ac2f0bd82893517c6bf300639c81347c89aba2a2411e27d8ed3aea26d",
+    "tests/browser/materials.spec.cjs": "70dfb8d0495b2d6a09d22e0bfcf8f2e5d745a8274a0c8b2d9e21b7470acbe60c",
+    "tests/rules/abundance-growth.test.cjs": "df733d93bb946015236fba47917ed8b2423d7fdc640d207f00c01a2660a25a7c",
+    "tests/rules/balance-simulation.test.cjs": "abf5cbbf2a9feb50f77db7617795bc985a9ecc60932ce85dedae9cb0c5a2d219",
+    "tests/rules/craft-buyables.test.cjs": "252e8700a27fbfd5b1866c884382784a7dc18d92c828578e8ea43f9c541aec0e",
+    "tests/rules/early-milestones.test.cjs": "07f13ad207768a0aa69d7dc445f6ffc4aa79163820dc6770c4e6977f57ddf750",
+    "tests/rules/fire.test.cjs": "db3489ffe8cb9ae9a138c158142088e62978121050c6a1b657eefa7f9677a4ac",
+    "tests/rules/food-storage.test.cjs": "96d23a16c04d50329d9dc8212711621f19b478d9f46f9240377c9d50a5537af9",
+    "tests/rules/material-prices.test.cjs": "c694b84da1896210ad4877140f7b5bee6835a3aae33a63601082930ea571dca7",
+    "tests/rules/shared-hearths.test.cjs": "317597c4062494219d2cea352f0a76c3be47d0bf0ca51564fc7a86a92946a957",
+    "tests/rules/stack-buyables.test.cjs": "ab2e95ee2d4e92149cf347f2b7ee888feafe963e63e87cc0845305fb4a1d87fb",
+    "tests/rules/survival.test.cjs": "d53357e17f45f141c3b2801f18faee0a1b7a6e5fe070424934d664720f418f94",
+    "tests/rules/v08-upgrades.test.cjs": "47ca4cdf30b22bf5dc0b6bafd9ad511c479c578a86db333a2270c1acb014af0b",
+    "tests/rules/work-orders.test.cjs": "9161126303e37addba92246f45a229d5073faedad804685de0c7be49532284a2"
+  },
+  "expected_behavior": {
+    "craftPerCopy": {
+      "crafting": 0,
+      "clay": 2,
+      "copper": 3
+    },
+    "foodCapacity": {
+      "base": 100,
+      "basket": 20,
+      "jar": 40,
+      "hearthPerTenPopulation": 50
+    },
+    "housingPerHut": [
+      4,
+      5,
+      6
+    ],
+    "savedStocks": "preserved",
+    "paidWork": "no additional payment",
+    "foodConsumptionIncrease": "proposal only"
+  },
+  "checks": {
+    "rules": {
+      "passed": 237,
+      "failed": 0
+    },
+    "chromiumFull": {
+      "passed": 55,
+      "failed": 0
+    },
+    "chromiumFocusedFinal": {
+      "passed": 9,
+      "failed": 0
+    },
+    "build": "passed",
+    "packageAndTemplates": "passed",
+    "syntax": "passed",
+    "static": "passed",
+    "staticSensitivity": "passed",
+    "prestigeMutationSensitivity": "passed",
+    "diffWhitespace": "passed"
+  },
+  "limitations": [
+    "Synthetic and rendered evidence; no actual-user or assistive-technology acceptance",
+    "Chromium only",
+    "Draft PR depends on PR 20; no merge or deployment"
+  ]
+}

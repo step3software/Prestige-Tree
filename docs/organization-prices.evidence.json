@@ -1,0 +1,108 @@
+{
+  "action": "authorized Organization requirement/payment swap",
+  "date": "2026-12-02",
+  "repository": "step3software/Prestige-Tree",
+  "branch": "codex/fire-burnout",
+  "baseline": "9d34f8260a856b658c2d62b8d56363c608b7625c",
+  "parent_pr": 20,
+  "parent_sha": "5c5a55756ca1cf0cbe68ad5b4b86a3818711154c",
+  "standards_revision": "586790248887386372f7d1562de25c13df8be9f5",
+  "standards_sha256": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "c6e4f56e500c2dcfaebc88fa4e21add295a16744842f406e4a96403a64b3267e",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "aba97b707171c2ef9a53040705c19e32ddf6d797bcc36999cfde15169db44d1f",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+  },
+  "project_main_revision": "4dee768dd216040bc267ad9988d3e3378ad0c3ad",
+  "project_main_contract_sha256": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "b759e550ab70e42e75358db426b660f40757a6a4645eb6d3a2615a44f7b813b2",
+    "docs/developer-guide.md": "c3ce2491bba3cbdf65a7e9db8cf3062c82bf028f359307b1d6dbb36f7170c235",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "8a6829fd80de2513b7ef129985ea67dafa9999ddf1d7abb8003a3eac9eef903e",
+    "docs/balance-testing.md": "0ebe199489101cfefd1bcd9d258af79fa84ee55a7072f45ba51700b1327ca8c2"
+  },
+  "project_baseline_contract_sha256": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585",
+    "README.md": "5a1bea724d7198795298563e34394bad766b0b9606956833af9b6eeacbd863c6",
+    "docs/developer-guide.md": "5b504bd49cadcf8aa1fe12e3428af053daa854819d539758a4329ec620581948",
+    "docs/!general-info.md": "b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36",
+    "docs/civilization.md": "c2da6988608a7ff3a5115f87ed989172b72e0f54315a0f230a253c970c2c7ed1",
+    "docs/balance-testing.md": "559e7f99b16a48a69a8cf692b82379c1f7846144428951e69626bf0748c5fa9c"
+  },
+  "candidate_worktree_sha256": {
+    "README.md": "7c56a5f313a28443d9b6c50cb03ae3be041e31c11ee5933f9a3ce8df79332489",
+    "docs/balance-testing.md": "608fe5f3892e58dc2d2a9885d4ef5010581ecf4ba051fd2b7d9496e85d916041",
+    "docs/civilization.md": "5094271c5d81adcaca9893ef9496f5ebd8d3452af039a17b2f0879072af7105f",
+    "docs/developer-guide.md": "5da69e66c9053108c3e141659708f0ac78776b953da948f69bc9e8bae6982667",
+    "docs/fire.verification.md": "67f19aeebbb36cf1224cb01d4ea8477bc31fea61673b95f2b827f31183bcb4be",
+    "index.html": "778cdba4a527b3459c5cd418a5f29e6bc56641e3e011bc9711ba6f8dffb710fc",
+    "js/civilization.js": "8c5a1b494b87ce5dd0895a1ec9630a645452fe9d3fc1f0a0c68dd8fc294f9329",
+    "scripts/balance/policy.cjs": "22d8ef1df25f1bcb8b212a40049e1a44f971a3ea3efdf5355d8ae5c6a1086081",
+    "tests/browser/civilization.spec.cjs": "02936c870149f3eefd8b3c11871a1ee3d8290e32ddbca123ff961f50f6da2c8a",
+    "tests/rules/current-coordination.test.cjs": "385689791425a7de5df9b5248e67e3a9f55ab87837b16e7efe83a9fa762321ab",
+    "tests/rules/food-buyables.test.cjs": "031944b324d1283148a122bd0ec680f7444a029c0912554001a23f965e1d9526"
+  },
+  "behavior": {
+    "routeOrganization": "held requirement 2 + current level, never spent",
+    "upgradeOrganization": {
+      "gravity": 1,
+      "relief": 1,
+      "farming": 2
+    },
+    "automaticBenefits": "unchanged",
+    "schema": "0.97 unchanged",
+    "savedWork": "completes below start requirement with no new charge or refund",
+    "legalPolicyCraftReserve": 28
+  },
+  "checks": {
+    "initialFocusedRegression": "two requested-behavior failures before correction",
+    "nonBalanceRules": {
+      "passed": 223,
+      "failed": 0
+    },
+    "finalBalance": {
+      "passed": 17,
+      "failed": 0,
+      "perRunWallGuardSeconds": 15
+    },
+    "finalFocusedRules": {
+      "passed": 12,
+      "failed": 0
+    },
+    "browserFull": {
+      "passed": 55,
+      "fixtureFailure": 1
+    },
+    "browserFinalFixtureRerun": {
+      "passed": 1,
+      "failed": 0
+    },
+    "allDistinctRuleCasesVerified": 240,
+    "allDistinctBrowserJourneysVerified": 56,
+    "build": "passed",
+    "packageAndTemplates": "passed",
+    "syntax": "passed",
+    "static": "passed",
+    "staticSensitivity": "passed",
+    "prestigeMutationSensitivity": "passed",
+    "diffWhitespace": "passed"
+  },
+  "syntheticOpeningGameSeconds": {
+    "active": 5620,
+    "regular": 6565
+  },
+  "limits": [
+    "Synthetic/automated and rendered evidence; no actual-user or assistive-technology acceptance",
+    "Chromium only",
+    "Draft PR remains unmerged; no integration or deployment"
+  ]
+}

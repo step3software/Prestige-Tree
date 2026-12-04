@@ -1,0 +1,201 @@
+{
+  "action": "owner-requested rebase onto compact gameplay UI",
+  "repository": "step3software/Prestige-Tree",
+  "branch": "codex/fire-burnout",
+  "original_head": "b1c1772c702c1cd2f0b4a9060696dcc19fbe9a9b",
+  "local_backup": "backup/fire-burnout-before-compact-b1c1772",
+  "new_parent": {
+    "branch": "codex/compact-gameplay-ui",
+    "sha": "ad58835f726a131e09b906887249daee29308b1e"
+  },
+  "replayed_feature_commits": [
+    "005dbac89107c1718576dcd8f97a41afb3602f3d",
+    "a6089a7b4d6f5fb5a274e0e529bb965aa6a9e329",
+    "034e32cb45a7dc1546e3f00f4ce7d168ee266a14",
+    "c438df0bb3940e9a656d9cab83bb9db09aa0edff"
+  ],
+  "standards_revision": "586790248887386372f7d1562de25c13df8be9f5",
+  "standards_sha256": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "c6e4f56e500c2dcfaebc88fa4e21add295a16744842f406e4a96403a64b3267e",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "aba97b707171c2ef9a53040705c19e32ddf6d797bcc36999cfde15169db44d1f",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+  },
+  "parent_contract_sha256": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585",
+    "README.md": "a6a39f86e5d71433eef4699db13e2d4674636fcb795881cb842221bd21c01ed9",
+    "docs/developer-guide.md": "3d26808a2d1b8149b1231c9de036d3488a0fa36f73ec40efbd47470d803e9c0f",
+    "docs/!general-info.md": "b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36",
+    "docs/civilization.md": "8a6829fd80de2513b7ef129985ea67dafa9999ddf1d7abb8003a3eac9eef903e",
+    "docs/balance-testing.md": "0ebe199489101cfefd1bcd9d258af79fa84ee55a7072f45ba51700b1327ca8c2"
+  },
+  "original_contract_sha256": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585",
+    "README.md": "3915b411c486e4b35608659c99317c8ea53a93574b76f288e0fe4353dad01579",
+    "docs/developer-guide.md": "975cd42f61a288f89be79f49baa3598362aa6082c0ae91b613fce7f82d629a5f",
+    "docs/!general-info.md": "b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36",
+    "docs/civilization.md": "4c0111fee68e418e826f80ce249f2944d40d2c8118ec37ea789c71cd0538dbe7",
+    "docs/balance-testing.md": "f594fb5139560a3657c59a6584ccd1963b9b323c354bbfe8282ee523e4403c6b"
+  },
+  "candidate_worktree_sha256": {
+    "civ.css": "c89273a98eac0037f6a0db55d87e0fe7297a2d512f068e4746e4c98e8436112e",
+    "docs/developer-guide.md": "d48ae63302e6de7c56ad3dcca0a185c430a47d4a04333fe8367108ef6f100595",
+    "docs/fire.verification.md": "35cd31a004c333665e9afc778af7d5912075d1d956504f72cf64d9ddf6fed718",
+    "docs/interface-density.verification.md": "9d4e99cc2017a74b63b6bb877ebfbc069f1c2fd1974f0b176bf3f8ec744f4b4c",
+    "index.html": "6558ebc152f7766af736b8fb2f7c0dcdda998d58418f766dc1a1de9c81b2454b",
+    "js/civilization.js": "b8694f7a590cb1801be416e10b6d683b0148b63f2d632965830272d05862c27e",
+    "tests/browser/civilization.spec.cjs": "4d453986e9705a7df748334e9adcdabef09d5648e4373fb19f6f80def053eacd",
+    "tests/browser/interface-density.spec.cjs": "174f1ea7f4b5357b05a54b8fe92c4c022517da39065854eda56655a953a43c2f"
+  },
+  "preservation": {
+    "preparedFinalTree": "identical to original head before rebase",
+    "economy": "identical except six exact description-string substitutions",
+    "sharedControlsVersionBalancePolicySections": "identical after checkout line-ending normalization",
+    "css": "identical to compact parent",
+    "parentAncestor": "verified"
+  },
+  "checks": {
+    "nonBalanceRules": {
+      "passed": 223,
+      "failed": 0
+    },
+    "browserFull": {
+      "passed": 58,
+      "clockFixtureFailure": 1
+    },
+    "browserClockFixtureRerun": {
+      "passed": 1,
+      "failed": 0
+    },
+    "browserJourneysVerified": 59,
+    "priorBalance": "17 passing cases retained; exact mechanics and policy unchanged, not rerun",
+    "build": "passed",
+    "packageAndTemplates": "passed",
+    "syntax": "passed",
+    "static": "passed",
+    "staticSensitivity": "passed",
+    "prestigeMutationSensitivity": "passed",
+    "diffWhitespace": "passed"
+  },
+  "limits": [
+    "Synthetic/automated and rendered evidence only",
+    "Chromium only",
+    "PR remains unmerged and undeployed"
+  ],
+  "effective_parent": {
+    "branch": "main",
+    "sha": "028094140b69d08f41d73c68a3e9156fb4ef1f2c"
+  },
+  "final_follow_up": {
+    "previous_published_candidate": "7aa536888d5a00e92a4beb1065642d21b128ca89",
+    "verified_candidate": "7fd4803ca532dbf55ad01e8ad6d8b3953a52be2b",
+    "parent_contract_sha256": {
+      "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+      ".orcha/repository.json": "d697ffc8ff826964f1552479386997e023f2eb5b3de9240715f7b50c4bbc8585",
+      "README.md": "a6a39f86e5d71433eef4699db13e2d4674636fcb795881cb842221bd21c01ed9",
+      "docs/developer-guide.md": "be018aec59592ce5aaf5e692462e7ded6f1ac7720701371ae0bdb204d9fdb246",
+      "docs/!general-info.md": "b1bdbc84c5ebd31252a5ecbaea92d9f05fc4e852e043fce9d0fc8c433bb12f36",
+      "docs/civilization.md": "8a6829fd80de2513b7ef129985ea67dafa9999ddf1d7abb8003a3eac9eef903e",
+      "docs/balance-testing.md": "0ebe199489101cfefd1bcd9d258af79fa84ee55a7072f45ba51700b1327ca8c2"
+    },
+    "replayed_commits": [
+      "7c9060f15614138cfafb7bf68d37b7100c68c70e",
+      "36126a2f4d45833853f03d482f6298d2aba05755",
+      "d7de008e9ee32b040b9b8aceb54460995558db65",
+      "20fc865dd8f92d76e7210bf20fa12b49a4ed1010",
+      "7fd4803ca532dbf55ad01e8ad6d8b3953a52be2b"
+    ],
+    "mechanics_version_policy_sections": "byte-identical to previous candidate after line-ending normalization",
+    "css": "byte-identical to final parent after line-ending normalization",
+    "rule_tests": "unchanged from 223 passing rule cases",
+    "checks": {
+      "chromiumFull": {
+        "passed": 61,
+        "failed": 0
+      },
+      "build": "passed",
+      "packageAndTemplates": "passed",
+      "syntax": "passed",
+      "static": "passed",
+      "staticSensitivity": "passed",
+      "prestigeMutationSensitivity": "passed",
+      "whitespace": "passed",
+      "balance": "prior 17 passing cases retained, not rerun"
+    },
+    "publication_lease": "7aa536888d5a00e92a4beb1065642d21b128ca89",
+    "candidate_worktree_sha256": {
+      "civ.css": "851ef0a196685e6a3cf174f961eae82a3d552007a65037bd3c94690e38aff3f9",
+      "docs/developer-guide.md": "c39b5d8f34b658881ec6cc1cd3a53fbfa3208c0a55ca50e1ba42f6e4cd2ff060",
+      "docs/fire.verification.md": "821fbb690a1069bc2bc12c30037da11248776d1376644c6fb5a6daa613d9cf82",
+      "docs/interface-density.verification.md": "1217a7ba23e15a1500656527de472a38dea1526e5a32beb2fe4a86470349d3c1",
+      "index.html": "b27f4a6ec2f9ec6f2c2dc17b8cac78722b67af98850c780838c5783dbe368fde",
+      "js/components.js": "02fdf23cdebf1dd593cc36fa7546a92d1e202a46c1225dd6f350f25ac795bd9b",
+      "tests/browser/civilization.spec.cjs": "509c6602b90e6c413e7f57ab9619321192cf19ea508e0bfae77d2b345ce7f23a",
+      "tests/browser/interface-density.spec.cjs": "33d6642a1e00ae999ef9eb7530e14540979f1633a8a11adf54e5e0cfc1f0fccd"
+    }
+  },
+  "tracker_placement_follow_up": {
+    "previous_published_candidate": "4f13d59f5346101b5e0566dc96992c0293168e37",
+    "verified_candidate": "98126581406b9743bab3672399c9f847fc3c0ee2",
+    "requested_compact_head": "69fea17c0b3e59efba88528be3f3f385d8db5cb0",
+    "merged_parent": "028094140b69d08f41d73c68a3e9156fb4ef1f2c",
+    "parent_transition": "Compact UI PR #20 was squash-merged during this run and its branch deleted; replayed the six existing feature/evidence commits onto actual PR base main.",
+    "standards": {
+      "revision": "586790248887386372f7d1562de25c13df8be9f5",
+      "documents": {
+        "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+        "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+        "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+        "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+        "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+        "AGENTS.md": "c6e4f56e500c2dcfaebc88fa4e21add295a16744842f406e4a96403a64b3267e",
+        "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+        "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+        "standards/catalog.json": "aba97b707171c2ef9a53040705c19e32ddf6d797bcc36999cfde15169db44d1f",
+        "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+      }
+    },
+    "parent_contract_sha256": {
+      "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+      ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+      "README.md": "b759e550ab70e42e75358db426b660f40757a6a4645eb6d3a2615a44f7b813b2",
+      "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+      "docs/developer-guide.md": "2c4f4e8c443af508d141bed60107bfbb8aadc7551ffe81f605585e57fdef8a53"
+    },
+    "mechanics_and_rule_inputs": "Byte-identical to previous published head; no fresh rule/balance run required.",
+    "final_ui": "Byte-identical to tested compact rebase candidate f139a3d; compact CSS exactly matches merged main.",
+    "checks": {
+      "chromium_focused": {
+        "passed": 36,
+        "failed": 0,
+        "suites": [
+          "civilization.spec.cjs",
+          "interface-density.spec.cjs"
+        ]
+      },
+      "build": "passed",
+      "packageAndTemplates": "passed",
+      "syntax": "passed",
+      "static": "passed",
+      "whitespace": "passed",
+      "prior_evidence": "61 full browser, 223 non-balance and 17 balance cases retained as historical; not freshly rerun"
+    },
+    "publication_lease": "4f13d59f5346101b5e0566dc96992c0293168e37",
+    "matching_save_artifact": "balance-results/compact-rebase-69fea17/ (ignored local synthetic save and package)",
+    "candidate_sha256": {
+      "index.html": "b2f6481dbb1bd6474b2e6b3bb0fe92e9d956ecf71a42e36bc63a9949d01aa1f6",
+      "civ.css": "9ba85b63de397d51bbd9eb243c1fca3a484ccea9914f9ae14da2b8b092865aae",
+      "js/components.js": "df6cfd139f847c906672050bbc368b79515f017f402cec32c18c8fb614e8930e",
+      "js/civilization.js": "019439bf94f4646e63af199bd629cf51b1217a59dc645c489d7153b90f46ed70",
+      "tests/browser/interface-density.spec.cjs": "3e54712b8d921535718d4a9022e5cc3b13ee19418fa404f8842d23fa3d0d98c9"
+    }
+  }
+}

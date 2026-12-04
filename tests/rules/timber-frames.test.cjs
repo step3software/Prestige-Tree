@@ -20,7 +20,7 @@ test('Timber frames caps built hut retention at earned milestones on both tier 2
             for (const homes of [0, 1, 4, 12]) {
                 const {engine,p,e} = game(t, milestones, homes);
                 const earned = Math.max(milestones, id === 'organization' ? 1 : 0);
-                const expected = earned === 10 ? homes : Math.min(homes, earned);
+                const expected = earned === 10 ? homes : Math.min(homes, Math.floor(earned / 2));
                 const plan = e.prestigePreview(id);
                 assert.equal(plan.retainedHuts, expected);
                 if (expected) assert.ok(plan.keepText.includes(expected + ' built huts'));
@@ -60,21 +60,21 @@ test('roof levels reset while Timber frames retains completed huts', t => {
     const {engine,p,e,D}=game(t,3,5);
     p.civ.improvements.crafting=true;p.civ.improvements.clay=true;
     p.civ.equipment.roofs=1;p.civ.equipment.bricks=1;p.shelter.points=new D(31);
-    assert.ok(e.prestigePreview('craft').keepText.includes('3 built huts (20 housing)'));
-    assert.equal(e.prestige('craft'),true);assert.equal(p.shelter.homes,3);assert.equal(p.shelter.points.toNumber(),20);
+    assert.ok(e.prestigePreview('craft').keepText.includes('1 built huts (12 housing)'));
+    assert.equal(e.prestige('craft'),true);assert.equal(p.shelter.homes,1);assert.equal(p.shelter.points.toNumber(),12);
     assert.equal(p.civ.equipment.roofs,0);assert.equal(p.civ.equipment.bricks,0);engine.exportPlayer();
 });
 
 test('prospective Organization milestone counts immediately and spending does not reduce the cap', t => {
     const {p,e,D} = game(t, 3, 8);
     p.organization.points = new D(3); p.points = new D(20);
-    assert.equal(e.prestigePreview('organization').retainedHuts, 4);
+    assert.equal(e.prestigePreview('organization').retainedHuts, 2);
     assert.equal(e.prestige('organization'), true);
-    assert.equal(p.shelter.homes, 4);
+    assert.equal(p.shelter.homes, 2);
     p.organization.points = new D(0); p.points = new D(12);
-    assert.equal(e.prestigePreview('craft').retainedHuts, 4);
+    assert.equal(e.prestigePreview('craft').retainedHuts, 2);
     assert.equal(e.prestige('craft'), true);
-    assert.equal(p.shelter.homes, 4, 'Repeated resets never manufacture huts');
+    assert.equal(p.shelter.homes, 2, 'Repeated resets never manufacture huts');
 });
 
 test('unbought Timber frames resets huts until milestone ten; partial retention cancels unfinished work', t => {
@@ -84,7 +84,7 @@ test('unbought Timber frames resets huts until milestone ten; partial retention 
         engine.advance(1);
         assert.equal(e.prestigePreview('craft').resetConstruction, true);
         assert.equal(e.prestige('craft'), true);
-        assert.equal(p.shelter.homes, purchased ? 3 : 0);
+        assert.equal(p.shelter.homes, purchased ? 1 : 0);
         assert.equal(p.civ.project, '');
         p.organization.best = new D(10); p.points = new D(12);
         assert.equal(e.startProject('shelter-home'), true);
@@ -118,7 +118,7 @@ test('v0.8 Timber frames housing converts once without changing huts, Population
     assert.equal(result.ok, true, result.error);
     assert.equal(JSON.stringify(raw), original, 'Detached conversion preserves the original');
     const loaded = createBalanceEngine(codec.encodePlayer(result.value).text); t.after(loaded.dispose);
-    assert.equal(loaded.player.version, '0.95');
+    assert.equal(loaded.player.version, '0.97');
     assert.equal(loaded.player.shelter.homes, 4);
     assert.equal(loaded.player.shelter.points.toNumber(), 24);
     assert.equal(loaded.player.points.toNumber(), p.points.toNumber());
