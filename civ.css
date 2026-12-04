@@ -311,6 +311,7 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
     .action-row > progress { grid-column: auto; }
 }
 .tier-three { display: grid; gap: .6rem; }
+.tier-three .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .8rem; }
 .tier-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .tier-feedback { min-block-size: 3em; margin: 0; line-height: 1.5; }
 .supply-row, .challenge-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding-block: .5rem; border-block-end: 1px solid #555; }

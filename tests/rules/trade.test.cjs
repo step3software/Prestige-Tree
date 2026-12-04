@@ -81,3 +81,16 @@ test('Population loss recalls an overcommitted Merchant crew without refund or p
     assert.ok(e.supply().laborUsed<=p.points.toNumber());
     e.advance(30);assert.equal(p.money.points.toNumber(),0);
 });
+test('lower prestige preview and command agree on caravan recall versus founder staffing retention', t=>{
+    for(const merchants of [1,5]){
+        const {p,D,e}=game(t);p.points=new D(12);p.shelter.homes=1;p.shelter.points=new D(12);p.food.points=p.water.points=new D(100);
+        e.setMerchants(merchants);assert.equal(e.sendCaravan(),true);assert.equal(e.dispatch('water'),true);
+        const plan=e.prestigePreview('craft');
+        assert.equal(plan.recallTradeCaravan,merchants===5);
+        assert.equal(plan.resetText.includes('Trade caravan returns without Money payout or Food refund'),merchants===5);
+        assert.equal(e.prestige('craft'),true);
+        assert.equal(p.civ.trade.caravan.workers,merchants===5?0:1);
+        assert.equal(p.money.points.toNumber(),0);
+        assert.ok(e.supply().laborUsed<=p.points.toNumber());
+    }
+});

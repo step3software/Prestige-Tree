@@ -1034,25 +1034,26 @@ function createCivilizationRules({ saveState }) {
             recalledActions.push(action);
             committed -= p.civ.actions[action].workers;
         }
+        const recallTradeCaravan = p.civ.trade.caravan.remaining > 0 && committed + p.civ.trade.caravan.workers > startingSettlement.population;
         const reset = ["Population returns to " + startingSettlement.population, "Food and Water stores restart at " + startingSettlement.food + " each", "growth, irrigation and shortage countdown", "stored Fire resets to 0; Fire tenders and Cooks released (0 assigned)", "Food and hut repeat orders switch off; Overseer and foreman released"];
         const ownedResetBuyables = resetBuyables.filter(buyable => buyable !== "shelter-home" && buyableLevel(buyable) > 0);
         reset.push(ownedResetBuyables.length ? "buyables: " + ownedResetBuyables.map(buyable => buyableNames[buyable]).join(", ") : "unprotected buyables (none currently owned)");
         if (p.shelter.homes > retainedHuts) reset.push((p.shelter.homes - retainedHuts) + " built huts; housing capacity becomes " + retainedHousing);
         if (resetConstruction) reset.push("current construction progress");
+        if (recallTradeCaravan) reset.push("Trade caravan returns without Money payout or Food refund");
         if (recalledActions.length) reset.push(recalledActions.map(action => actionNames[action]).join(", ") + " trips return without yield");
         const keep = ["material knowledge and permanent upgrades", "Craft, Organization and later resources"];
         if (retainedHuts > 0) keep.push(retainedHuts + " built huts (" + retainedHousing + " housing)");
         if (keptBuyables.length) keep.push("protected buyables: " + keptBuyables.map(buyable => buyableNames[buyable]).join(", "));
         if (p.civ.project && !resetConstruction) keep.push("current construction");
-        return {gain, organizationTotal, organizationHeld, retainedHuts, retainedEquipment, kept, resetBuyables, keptBuyables, resetConstruction, recalledActions, startingSettlement,
+        return {gain, organizationTotal, organizationHeld, retainedHuts, retainedEquipment, kept, resetBuyables, keptBuyables, resetConstruction, recalledActions, recallTradeCaravan, startingSettlement,
             resetText: reset.join("; "), keepText: keep.join("; ")};
     }
     function prestige(id) {
         if (["money", "freeTime"].includes(id)) return tierThreePrestige(id);
         const plan = prestigePreview(id), gain = plan.gain;
         if (!gain) return false;
-        const retainedWorkers = (player().civ.project && !plan.resetConstruction ? player().civ.projectWorkers : 0) + Object.entries(player().civ.actions).filter(([action]) => !plan.recalledActions.includes(action)).reduce((total, [,action]) => total + action.workers, 0);
-        if (retainedWorkers + player().civ.trade.caravan.workers > startingSettlement.population) recallCaravan();
+        if (plan.recallTradeCaravan) recallCaravan();
         addResource(id, gain);
         player()[id].unlocked = true;
         const p = player();

@@ -1,6 +1,6 @@
 # TIER01 — Trade and Time prestige runs
 
-**Status:** Owner decisions resolved; remaining gameplay implementation authorized by the original full-cycle request. Existing branch-entry slice is retained. No native milestone acceptance, merge or deployment is claimed.
+**Status:** Implemented and verified candidate in PR #30 under the original full-cycle request and clarified owner decisions. Existing branch-entry work is retained. Native milestone acceptance, merge and deployment are not claimed.
 **Repository:** `step3software/Prestige-Tree`; existing PR #30, `docs/trade-time-plan` → `main`.
 **Source:** `2f6bdddc7388e7d097b6a0deda2d8d44d69b295f`, reconciled from PR head `c77d5ec` and published main `5277932`. Current Orcha main is `586790248887386372f7d1562de25c13df8be9f5`.
 **Companions:** [Structured plan](TIER01.plan.json), [preparation](TIER01.preparation.md), [evidence/history](TIER01.evidence.json).

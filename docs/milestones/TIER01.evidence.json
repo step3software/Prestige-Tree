@@ -176,9 +176,9 @@
     "docs/milestones/TIER01.evidence.json"
   ],
   "artifacts": {
-    "docs/milestones/TIER01.md": "ebd288790c08982739612c57189e542bbb4abea2c5083ab1afe473643ccbfbd2",
+    "docs/milestones/TIER01.md": "8b13e39548859fb90b0d5939e0a079c272c3e7274fba29a8da6b11ba4b229d1d",
     "docs/milestones/TIER01.plan.json": "8a8ed2c079bd76deb13b1e590267ca8d6b5bda6fa1e39f84c0e668870c58a019",
-    "docs/milestones/TIER01.preparation.md": "ad7fc52cbd4fccb45416c1ffe74ca920abf7ff3591f9b0a3379d0d0b97476fe4",
+    "docs/milestones/TIER01.preparation.md": "2b8d49fe7e400cb253e6f97bcdb315ab0dd0575a37d08bce899a12bb7022ab92",
     "docs/milestones/TIER01.preparation.json": "f1b286b74e22d25fb99fd4762c5566f8caf279c2517c3b3b843ee76ef4159059"
   },
   "validation": {
@@ -497,15 +497,17 @@
   "current_decision_state": {
     "resolved": [
       "D1",
-      "D2-LOWER-RESET"
-    ],
-    "remaining": [
-      "D2 same-tier currency/bonus, caravan and challenge-clock lifetimes",
+      "D2-LOWER-RESET",
+      "D2",
       "D3",
       "D4",
       "D5"
     ],
-    "implementation": "Not started; full-cycle authorization retained; gameplay choices still open."
+    "deferred_by_owner": [
+      "Trade expedition funding milestones"
+    ],
+    "remaining": [],
+    "implementation": "Verified unmerged PR candidate: caravans, pending/active supplies, recurring opportunity, full lower reset, all-Time Festival and leveled challenges. No native acceptance, merge or deployment."
   },
   "auto_build_removal_20261204": {
     "request": "Owner asks whether Organization milestone ten should unlock Trade/Time and explicitly requests removal of auto-buy.",
@@ -991,9 +993,9 @@
       "static": "passed: lexical/global and checked JavaScript boundaries",
       "static_sensitivity": "passed: undeclared-write, purchase/save, Decimal, runtime, UI/layer boundary mutations detected",
       "reset_sensitivity": "passed: independent missing Population-reset mutants detected for lower and higher reset owners",
-      "full_rules": "264 passed,0 failed;183.44s",
-      "full_browser": "72 Chromium journeys passed on isolated4207;2.6m; existing4173 server preserved",
-      "focused": "14 new rule/save/shortage cases and6 real Trade/Time browser journeys at1280/390/320 passed",
+      "full_rules": "Final code:265 passed,0 failed;164.72s",
+      "full_browser": "After preview/copy correction:72 Chromium journeys passed,2.4m on4207; following CSS-only heading spacing correction, all6 affected journeys passed again with touch taps/keyboard at1280x800,390x844,320x844.",
+      "focused": "15 focused rule/save/reset/shortage cases passed;6 touch-enabled real Chromium workflows verify first-action bounds, stationary feedback, cancel/confirm, reload and challenge levels.",
       "balance": "Both orders active/regular: fixed and rough completion times/actions match at10765/12440/11165/12460 simulated seconds; actual legal newprestige and secondbranch commands, no grants. Fresh Spring section succeeds through legal base commands and codec replay.",
       "limitations": "Synthetic balance is not user pacing or an optimal strategy; screen readers/cross-browser and arbitrary high challenge-level reachability not claimed."
     },
@@ -1057,253 +1059,284 @@
     },
     "standards_review": {
       "RC-01_08": "README → developer guide → named civilization owner/guarded view → focused real-session tests; no new layer, timer, duplicate state or dependency. All changed source paths inspected; version-only fixtures mechanically checked without weakening preservation assertions.",
-      "ID-01_04": "Reuse current resource rows/help; necessary crew/cost row, pending/active supply manifest, entire-Time incoming effect, level/deadline/new-Time progress and explicit commit controls. Formulas in attached help. 1280/390/320 rendered screenshots inspected; first actions in viewport, no horizontal overflow; identifiable native controls/grouping retained.",
+      "ID-01_04": "Crew/cost action row, pending/active manifest and quantity/price controls, incoming whole-Time bonus and per-level deadlines/required new Time are necessary decisions/state; reuse existing resource rows. Challenge loss notice reuses its heading, with optional curve/clock rules in attached help. Final rendered1280x800/390x844/320x844 first actions and reflow verified; no horizontal overflow or nested scroll trap.",
       "ID-05": "Reserved feedback slots: unchanged Trade cost/crew fixture before/during/after labor warning has equal Send and subsequent-heading bounds. Time threshold feedback keeps Hold bounds unchanged.",
       "persistence": "One model and original storage isolation; historical conversion only at ingress; current malformed records reject; storage denial preserves durable Trade and ptr then saves same active manifest on recovery.",
-      "review_followup": "Supported preview finding: lower prestige conditionally recalls a caravan without naming it. Correct shared preview/command contract before final handoff; also consolidate challenge reset warning into existing heading row."
+      "review_followup": "Resolved: lower prestige previews and commands now share recallTradeCaravan, explicitly naming lost Money payout/Food refund. Necessary challenge reset warning shares the existing heading row; offline/clock mechanics use attached help. Heading gap/wrapping corrected after rendered review; new desktop/narrow touch journeys rechecked."
     },
     "files": [
       {
         "path": "README.md",
         "sha256": "2231844e4f5640af4cc84ca9bf4f1dd8f46bbbb2d0a8a72e8c6559ada28b873e",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "civ.css",
-        "sha256": "ef91caf87b94eef21186895a39ac1cb21a5e01f2cb718dd7ff2480f4d785dc40",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "sha256": "e447efcc114ecd2643288e126771694a5b6a3347bdc66d2ad3ada1906562a47e",
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "docs/balance-testing.md",
         "sha256": "213e6bfbebaf1831aca43ce78c8bbc8de5e8108dff622c84d3b882457b8d80e6",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "docs/civilization.md",
         "sha256": "d114f60566ce67ec67085d06ad7a158ee6c38cf94a929ec7030bd5d5cf45edc2",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "docs/developer-guide.md",
         "sha256": "e5e3932f43d896d7567d638a86febc9b384c7e39a30219c7da856ee23cc210a6",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "docs/milestones/TIER01.md",
-        "sha256": "ebd288790c08982739612c57189e542bbb4abea2c5083ab1afe473643ccbfbd2",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "sha256": "8b13e39548859fb90b0d5939e0a079c272c3e7274fba29a8da6b11ba4b229d1d",
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "docs/milestones/TIER01.plan.json",
         "sha256": "8a8ed2c079bd76deb13b1e590267ca8d6b5bda6fa1e39f84c0e668870c58a019",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "docs/milestones/TIER01.preparation.json",
         "sha256": "f1b286b74e22d25fb99fd4762c5566f8caf279c2517c3b3b843ee76ef4159059",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "docs/milestones/TIER01.preparation.md",
-        "sha256": "ad7fc52cbd4fccb45416c1ffe74ca920abf7ff3591f9b0a3379d0d0b97476fe4",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "sha256": "2b8d49fe7e400cb253e6f97bcdb315ab0dd0575a37d08bce899a12bb7022ab92",
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "index.html",
-        "sha256": "ddc389cb55af4d583e22180c42fa1a7eb6c10b7055ee5d3866e12d2d7c44a068",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "sha256": "a16d8529bdb2f1cdc5e68f52f230fac51616302b51c724696e59fd700e0387cc",
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "js/civilization.js",
-        "sha256": "7b9d4128d939c577fb3dd2a08519a66c437ceb5d5f4a080eeffd8151801455ce",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "sha256": "75fee46f3320dd2f5053bcccd9df1f25b55c45f9799f19682bc98cda1e516436",
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "js/components.js",
         "sha256": "9d4708781892755f47bfe0191079d82509eb199ed2ef8447474914fb014c9641",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "js/layers/resources.js",
         "sha256": "9bd8873d26560f702d548f044cbdfcd7139cf9f40032a7f7ac99f1d25e95e287",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "js/mod.js",
         "sha256": "5c06d2003392c4e99e355971ca4446747dba9222c8448075143077e28e58d46e",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "scripts/balance/policy.cjs",
         "sha256": "08dd3017a0f809aec281a8913db6a29d8256c9c74bc2454d4c254f56e5295467",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "scripts/balance/report.cjs",
         "sha256": "445fe30b03f0730a997a9e2b66a6130c62150c20c8782717ebb26efaebab7314",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "scripts/balance/rough.cjs",
         "sha256": "c22d18769bf4ef2b93ae03f9207ed291830bc9aefcf6300d1f56855eee1eb02c",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "scripts/balance/sections.cjs",
         "sha256": "57822d12d00afb8fb73b17f2e6a670779d512e1a2e0870bd8942aaad128244c3",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "scripts/balance/simulate.cjs",
         "sha256": "30fb61888804d1046834c9bc05fc135a6a5400a85b5365746fe0a8df233bbc98",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "scripts/verify-regressions.cjs",
         "sha256": "0b5df3a5cddec799873474c3e7408d93b96221a40ed8f5c6127d311e44b4effe",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/browser/civilization.spec.cjs",
         "sha256": "274815d94cb419af064616f20dd54ebf2a0f000399c5749d36eb75f37b529858",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/browser/energy-craft-compatibility.spec.cjs",
         "sha256": "4f597157fa85af9818a4b8c4ce06e155e6726e3f0f80d28bebd569c09fee77d2",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/browser/food-upkeep.spec.cjs",
         "sha256": "fc75be96811c3b39714c6596d94a72f86867ccaa7f16d4f5830571602dc21bb2",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/browser/milestone-ten-choice.spec.cjs",
         "sha256": "4a789e688ec3ace8ed07bf93a76d16d2e5cdfbc5b677bde97b1a6bc92f436009",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/browser/remove-auto-build.spec.cjs",
         "sha256": "3e61a0ff469524856b94957481b42812d0403bdab687b4f10bfb569f2741e3de",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/browser/remove-fishing.spec.cjs",
         "sha256": "c5dd1d32505cec9f82f1dcb7045214ea41ab893ff25fd34f70d49d7f81991fb0",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/browser/trade-time.spec.cjs",
-        "sha256": "fd2bd6e6d5ead154ccfe442d6e44a73a7082ad013a4e07f99168aa7603ae74b3",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "sha256": "b4e6f1ddf6d36b0a657448d09cb592223f63e505a3ef40254ab2d401dbc61267",
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/balance-simulation.test.cjs",
         "sha256": "691dc7dcf881e02301eb7b120a28237978cd9ebe9dc3401ecf507b90fafe6f23",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/civ-saves.test.cjs",
         "sha256": "5551a6797a3072c0271a2c11083137917025495627b3b575dbc8a0833403a692",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/civilization.test.cjs",
         "sha256": "36173401844cd906a4d00896405ec8ef881b8e0523fd148b6d1938ab253952d9",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/cooks-migration.test.cjs",
         "sha256": "b085389f7692f650b02e6c67bf3aa2e171220281c848571f4996b3646a45725e",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/craft-buyables.test.cjs",
         "sha256": "4527652d3740d141833a02fe01b710ac83fd49a6ba907ccd77794e6d2813dd47",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/current-coordination.test.cjs",
         "sha256": "eb3c9dfcecfb3e0c915d37c4ed2f9a5a01495986d459f551d0dea088285938fc",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/early-milestones.test.cjs",
         "sha256": "9f38343b3dc9e9fd31bc0e58256eb313707c92b32aea7f2ffb4fdc478c16ac70",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/energy-craft-compatibility.test.cjs",
         "sha256": "9bf21cf12a55cac5a204537efb7e1c91cf3bba0366c9c575e8cd42fca1a4ed8c",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/energy-main-rebase.test.cjs",
         "sha256": "35c1a73246d4987f54b986c432f0468c3d8f4ee5084f9c3e5d81e0f44013f52a",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/festival.test.cjs",
         "sha256": "bcceda01a013766db26f457725c203796bfaeca17a6cf2311f675ea6683bfd56",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/food-upkeep.test.cjs",
         "sha256": "be4f3bd53550a808022822ffe071013589841d529bf44c773bad3a84cc47a72a",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/milestone-ten-choice.test.cjs",
         "sha256": "85ca3cf08a3d475ac19fc53bba9e139173c61d0dee50ea7bacefd098a1bc9e7e",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/organization-progression.test.cjs",
         "sha256": "34e27f56b970d92e4df79f64413f7300a1a43016bd4d71a2539a70c22805618c",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/remove-auto-build.test.cjs",
         "sha256": "cd80a1c2266eb29e1d96cf0e6ad45aafe0b74c9760003f7a11ef4511a108a7f2",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/remove-fishing.test.cjs",
         "sha256": "871f4ef9aa0af4b4edac568e1744db88099f54dc7f30512067f8271d5e504f01",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/save-migration-modes.test.cjs",
         "sha256": "a558c69cd49eae447fb9d0b43ff8ae8e6b37dede874527d0b53b9198dd10ba12",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/stack-buyables.test.cjs",
         "sha256": "52c426581c14d948ecc5cf7d9733822cbf7a807f868a20e7e90f0d64d74e5f8e",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/tier01-saves.test.cjs",
         "sha256": "14aa4bb063228dc4c2e6e87f83f4b4e2b2fc104bdc7647902732224192474959",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/timber-frames.test.cjs",
         "sha256": "7c597537a0371bf29207db6bb0ea2bc5d77c9c2688f5b7e0312478a5577cf293",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/trade.test.cjs",
-        "sha256": "1718feeeb65c4e579519a6fa52ac41d791599d98807de95db2847046706bccf6",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "sha256": "818e70fb9c60eab5eb22c9714b9ee87b8e6e3ca8a2d07a77f36a8fc3041eebb6",
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       },
       {
         "path": "tests/rules/v08-upgrades.test.cjs",
         "sha256": "0913276c833e0a72eb915ea5565c0d33378084147d57f9989ab453f398560632",
-        "coverage": "inspected/mechanically verified; focused/full checks as applicable"
+        "coverage": "inspected or mechanically verified; exact prepared scope and relevant full/focused checks"
       }
     ],
-    "writer": "Installed owned fence31 covers isolated candidate and original PR publication; private receipt outside source; coordinator/queue stay off."
+    "writer": "Installed owned fence31 covers isolated candidate and original PR publication; private receipt outside source; coordinator/queue stay off.",
+    "implementation_commit": "c339cf87afcf19776618bed4dbbbc013b8deee1e",
+    "review_findings": [
+      {
+        "id": "TIER01-R1",
+        "priority": "P2",
+        "trigger": "Craft/Organization prestige with Merchant caravan plus retained work exceeding five founders",
+        "defect": "Caravan was correctly recalled but the preview did not disclose lost payout/refund.",
+        "correction": "Shared preview/command recallTradeCaravan decision; explicit resetText loss.",
+        "verification": "New real-rule regression tests one-Merchant retention versus five-Merchant recall with an active Water trip;15 focused cases and final265-rule suite pass.",
+        "status": "fixed"
+      },
+      {
+        "id": "TIER01-R2",
+        "priority": "P3",
+        "trigger": "Challenge start/retry controls and long narrow reset copy",
+        "defect": "Necessary consequence was below the full challenge list; wrapping the heading for help initially joined heading and legend visually.",
+        "correction": "Reuse the existing heading area for the reset consequence, move optional rules to attached help, and use scoped flex gap/wrapping.",
+        "verification": "72 browser suite passes; final6 affected touch/keyboard flows and1280/390/320 rendered inspection pass.",
+        "status": "fixed"
+      }
+    ],
+    "review_disposition": "Bounded author review complete against current Orcha/project standards and every changed path; no remaining confirmed in-scope findings. Native/human acceptance and unperformed real-user/cross-browser checks remain separate.",
+    "provider_observation_before_final_publication": {
+      "head": "c339cf87afcf19776618bed4dbbbc013b8deee1e",
+      "base": "527793268cef254e55c91ac704bb41532d589319",
+      "mergeable": true,
+      "review_comments": 0,
+      "review_threads": 0,
+      "orcha_main_rechecked": "586790248887386372f7d1562de25c13df8be9f5",
+      "ci": "Provider Game regressions run was in progress at observation; local full npm-test stages passed. Recheck final published head separately."
+    }
   }
 }
