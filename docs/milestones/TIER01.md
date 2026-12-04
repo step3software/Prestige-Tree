@@ -49,7 +49,9 @@ These recommendations make the design concrete enough to prepare. They remain pr
 
 ### Milestone 10 and branch choice
 
-Offer both branches at milestone 10 and let the player choose which to pursue in that opportunity. The next applicable run's milestone 10 offers the choice again, including the other branch. Save the current opportunity, its selection and progression history. Do not charge a premium to choose the other branch or allow both selections from the same opportunity. Old settlements already at milestone 10 receive an unchosen opportunity, never a silently selected branch. Existing auto-building and hut-retention rules continue on Craft/Organization resets; they do not protect lower layers from a new higher-tier prestige.
+Owner correction (2026-12-04): remove the general equipment auto-builder and its toggle. Keep manual purchases and finite Food/hut orders. The recurring Trade/Time choice below remains planned until the outstanding run rules are resolved and implemented.
+
+Offer both branches at milestone 10 and let the player choose which to pursue in that opportunity. The next applicable run's milestone 10 offers the choice again, including the other branch. Save the current opportunity, its selection and progression history. Do not charge a premium to choose the other branch or allow both selections from the same opportunity. Old settlements already at milestone 10 receive an unchosen opportunity, never a silently selected branch. Existing lower-tier order and hut-retention rules continue on Craft/Organization resets; they do not protect lower layers from a new higher-tier prestige.
 
 Spending, save/reload or recrossing a held-balance threshold within the same run cannot create another choice. Either new prestige resets Organization progress and starts a new lower-layer run; milestone 10 must be earned again. Clear held, best and total Organization so old peak rewards and the lifetime Council gate cannot immediately reactivate. Historical same-run choice records cannot masquerade as another opportunity. No second-unlock price or delay target is needed.
 
@@ -85,7 +87,7 @@ No initial higher-tier exception preserves Timber frames huts, milestone-10 hut 
 | --- | --- | --- |
 | Population, Food/Water, growth, shortages, Fire and staffing | Existing reset contract | Founding defaults; lower assignments and work cleared |
 | Held Craft/Organization | Existing gain/spending rules | Zero |
-| Craft/Organization best/total, milestone unlocks and discoveries | Existing retained history | Founding defaults; Council, auto-building and every Organization reward must be re-earned |
+| Craft/Organization best/total, milestone unlocks and discoveries | Existing retained history | Founding defaults; Council and every Organization reward must be re-earned |
 | Material knowledge and purchased lower-layer upgrades | Retained under existing rules | Cleared |
 | Equipment, huts and paid construction | Existing exact milestone/Timber frames retention | Cleared; no initial retention exception |
 | Lower trips, repeats and automation | Existing snapshot/retention rules | Cleared with no deferred payout or refund |
@@ -131,7 +133,7 @@ Journeys cover both milestone-10 choices, one selection per opportunity and choo
 
 ## Acceptance criteria
 
-- **TIER01-AC01:** Milestone 10 offers both Trade and Time, with one saved selection per opportunity. Either new prestige fully resets the lower layers, including Craft/Organization balances, upgrades, milestones and historical counters; milestone 10 must be earned again to choose the other without an increased unlock price. Reload, spending or recrossing the threshold within the same run cannot duplicate the opportunity. Existing auto-building and hut-retention rules remain for Craft/Organization resets only.
+- **TIER01-AC01:** Milestone 10 offers both Trade and Time, with one saved selection per opportunity. Either new prestige fully resets the lower layers, including Craft/Organization balances, upgrades, milestones and historical counters; milestone 10 must be earned again to choose the other without an increased unlock price. Reload, spending or recrossing the threshold within the same run cannot duplicate the opportunity. Existing lower-tier order and hut-retention rules remain for Craft/Organization resets only.
 - **TIER01-AC02:** Trade exposes Money and a 1–5 Merchant control. Legal caravans reserve actual workers, pay the resolved provision cost once and return the contracted Money once. Busy, locked, unaffordable and overstaffed starts mutate nothing; return/reload/offline do not duplicate income.
 - **TIER01-AC03:** Money supply sliders show quantity, total price and next-run effect. Only confirmed affordable purchases spend Money; they alter pending supplies without improving the current run.
 - **TIER01-AC04:** Fund expedition is Money prestige. It rotates only the matching supply lifecycle: old active supplies expire and paid pending supplies activate once. Its preview and command share the resolved D2 reset contract; cancel/failure preserves current state.

@@ -138,7 +138,6 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             return actionable(() => modRules.civilization.prestige(id));
         },
         setPriority(event) { return actionable(() => { binding.player.civ.priority = event.target.value; }); },
-        toggleAutomation() { return actionable(() => { if (modRules.civilization.summary().autoAvailable) binding.player.civ.autoBuild = !binding.player.civ.autoBuild; }); },
         save() { return saveCommands.save(); },
         exportSave() { return saveCommands.exportSave(); },
         importSave() { return saveCommands.importSave(); },

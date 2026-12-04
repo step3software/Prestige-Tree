@@ -107,8 +107,8 @@ function createCivilizationRules({ saveState }) {
         "gather-tools": "Explore farther afield", "hunt-tools": "Hunt bigger game", "shelter-home": "Huts",
         ...Object.fromEntries(equipmentIds.filter(id => !["roofs", "bricks"].includes(id)).map(id => [id, id === "water-storage" ? "Tightly woven baskets" : improvementDefinitions[id].name])),
     };
-    // This one progression table owns unlock gates, specific retention and the
-    // late auto-builder. The saved peak held balance preserves earned unlocks.
+    // This progression table owns unlock gates and specific retention. The
+    // saved peak held balance preserves earned unlocks.
     const organizationRewards = [
         {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["joinery"], retains: "", reward: "Build basic huts. Unlock Timber frames (2 Craft): keep 1 built hut per 2 earned milestones on tier 2 resets. Crafting unlocks material improvements."},
         {id: "hunting", requirement: 2, name: "Hunting", upgrades: [], retains: "", reward: "Unlock Hunt, Explore farther afield and Hunt bigger game. Each new route level requires 2 + its current level in held Organization, without spending it."},
@@ -119,7 +119,7 @@ function createCivilizationRules({ saveState }) {
         {id: "well-records", requirement: 7, name: "Farming", upgrades: ["farming"], retains: "", reward: "Unlock Cultivated fields. Equipment levels and their costs reset on prestige."},
         {id: "hunting-records", requirement: 8, name: "Irrigation", upgrades: ["sluice", "rationing", "relief"], retains: "hunt-tools", reward: "Irrigate Farming cycles. Unlock Emergency rations and Mutual aid. Keep bigger-game levels."},
         {id: "irrigation", requirement: 9, name: "Council of Elders", upgrades: [], retains: "", reward: "At nine lifetime Organization, automatically reveal Worker scale (1-5×). Reserve 1-5 Council workers to raise Food/Hut overseer and Fire tender limits."},
-        {id: "settlement-orders", requirement: 10, name: "Settlement orders", upgrades: ["autonomousFood"], retains: "shelter-home", reward: "Unlock auto-building. Keep huts."},
+        {id: "settlement-orders", requirement: 10, name: "Settlement orders", upgrades: ["autonomousFood"], retains: "shelter-home", reward: "Keep huts."},
     ];
     function organizationProgress(held = amount("organization")) {
         return Math.max(player().organization.best.toNumber(), held);
@@ -182,7 +182,6 @@ function createCivilizationRules({ saveState }) {
         const milestone = organizationRewards.find(reward => reward.upgrades.includes(id));
         return milestone ? milestone.requirement : Infinity;
     }
-    function autoBuildingAvailable() { return organizationProgress() >= 10; }
     function buyableLevel(id) {
         if (equipmentIds.includes(id)) return equipmentLevel(id);
         if (id === "shelter-home") return player().shelter.homes;
@@ -207,7 +206,7 @@ function createCivilizationRules({ saveState }) {
         return {councilScale: 1, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, projectWorkers: 1, projectJobs: 1, hutRepeat: 0,
             features: {huts: false, hunting: false, buyables: false},
             overseers: {food: 1, huts: 1}, expeditionMultipliers: {gather: 1, hunt: 1, farm: 1},
-            preparedHut: false, priority: "balanced", autoBuild: false, irrigation: 0, autoIrrigate: false, shortage: {elapsed: 0, losses: 0},
+            preparedHut: false, priority: "balanced", irrigation: 0, autoIrrigate: false, shortage: {elapsed: 0, losses: 0},
             improvements: Object.fromEntries(Object.keys(improvementDefinitions).filter(id => !equipmentIds.includes(id)).map(id => [id, false])),
             actions: Object.fromEntries(Object.keys(actionBase).map(id => [id, emptyAction()])),
             message: "Send a Food expedition and collect Water. Busy workers return when their action finishes."};
@@ -740,13 +739,6 @@ function createCivilizationRules({ saveState }) {
         p.civ.message = "Irrigation: new Farming cycles gain 35% yield for 45 seconds.";
         return true;
     }
-    function chooseAutomaticProject() {
-        // Hut automation belongs exclusively to its finite repeat queue.
-        const next = equipmentProjects().filter(project => canStartProject(project.id))
-            .sort((a, b) => a.level - b.level || a.craftCost - b.craftCost)[0];
-        if (next) return startProject(next.id);
-        return false;
-    }
     function addResource(id, gain) {
         const data = player()[id];
         data.points = data.points.add(gain);
@@ -771,7 +763,6 @@ function createCivilizationRules({ saveState }) {
         if (p.civ.autoIrrigate && owns("sluice")) irrigate();
         // Construction reserves its builder before Food takes remaining workers.
         if (p.civ.hutRepeat > 0 && occupiedWorkers().foremanWorkers > 0 && !p.civ.project && !shortageStatus().active && startProject("shelter-home", 1, true)) p.civ.hutRepeat--;
-        if (p.civ.autoBuild && autoBuildingAvailable() && !p.civ.project && !shortageStatus().active) chooseAutomaticProject();
         if (!foodOrdersAvailable() || !occupiedWorkers().overseerWorkers) return;
         const order = p.civ.priority === "food" ? ["farm", "hunt", "gather"] : ["gather", "hunt", "farm"];
         // Consume a queued repeat only after its single job actually starts.
@@ -958,8 +949,7 @@ function createCivilizationRules({ saveState }) {
             project: project ? {...project, jobs: p.civ.projectJobs, workers: p.civ.projectWorkers, paused: p.civ.projectWorkers === 0, progress: Math.min(1, p.civ.projectWork / project.work)} : null,
             next, advice: s.growing ? "Your supplies and housing support another person." :
                 s.bottleneck.includes("reserves") ? "Restore supplies before the shortage countdown runs out." :
-                    "Build housing to support the next person.",
-            autoAvailable: autoBuildingAvailable()};
+                    "Build housing to support the next person."};
     }
     /** Convert historical action/upgrade records before typed hydration. Never
      * touch live state: the codec owns the detached candidate and atomic commit. */

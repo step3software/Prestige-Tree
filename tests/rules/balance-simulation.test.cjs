@@ -72,7 +72,6 @@ test('abundance rebuilds legally reached high shelter after actual starvation wi
   assert.equal(run.status,'endgame');
   const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);
   const p=engine.player,e=engine.session.modRules.civilization;
-  p.civ.autoBuild=false; // The existing user toggle freezes the reached housing target.
   if(p.civ.project)e.cancelProject();
   for(const id of ['gather','hunt','farm']){
    if(p.civ.actions[id].remaining)e.recall(id);
@@ -210,10 +209,10 @@ test('legal active and regular play can fund and complete earthenware storage af
    engine.advance(cadence);
    if(p.civ.equipment.jars>startingStorage)break;
   }
-  assert.ok(p.civ.equipment.jars>startingStorage,'Manual or earned automatic construction must finish a paid jar purchase');
+  assert.ok(p.civ.equipment.jars>startingStorage,'Manual construction must finish a paid jar purchase');
   assert.ok(p.points.gte(5));
   assert.ok(e.supply().storage.water>=90);
-  console.log(strategy+' legal earthenware jars: opening '+run.simulatedSeconds+'s; crafted within '+(time+cadence)+' additional seconds ('+(started?'manual start':'earned auto-builder')+', synthetic).');
+  console.log(strategy+' legal earthenware jars: opening '+run.simulatedSeconds+'s; crafted within '+(time+cadence)+' additional seconds ('+(started?'direct start':'manual policy')+', synthetic).');
  }
 });
 
@@ -295,10 +294,9 @@ test('both active branch orders and adaptive regular play reach the opening usin
 test('legal developed settlements need hauling above sustainable spring supply and recover Water through real crews',t=>{
  const run=simulate({strategy:'active-balanced',horizonSeconds:14400});assert.equal(run.status,'endgame');
  const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);const p=engine.player,e=engine.session.modRules.civilization;
- p.civ.autoBuild=false;
  for(let time=0;time<600&&p.points.lt(e.supply().support);time+=5){for(const id of ['gather','hunt','farm'])e.setRepeat(id,5);e.dispatch('water');engine.advance(5);}
  assert.ok(e.supply().passiveProduction.water<e.supply().demand,'Eight-person baseline and finite wells do not supply unlimited population');
- p.civ.autoBuild=false;for(const id of ['gather','hunt','farm'])e.setRepeat(id,0);
+ for(const id of ['gather','hunt','farm'])e.setRepeat(id,0);
  // Finish a real haul before measuring drawdown. No in-flight delivery may
  // mask passive insufficiency, and the shorter window avoids a population
  // collapse changing upkeep into a surplus during the measurement itself.
@@ -308,7 +306,7 @@ test('legal developed settlements need hauling above sustainable spring supply a
  const before=p.water.points.toNumber();assert.ok(before>0);engine.advance(10);assert.ok(p.water.points.toNumber()<before);
  assert.equal(e.dispatch('water'),true);
  const returning=p.civ.actions.water.reward;engine.advance(Math.ceil(e.actionDefinition('water').duration)+1);assert.ok(returning>0);assert.ok(p.water.points.gt(0));
- assert.equal(e.summary().autoAvailable,true);engine.exportPlayer();
+ engine.exportPlayer();
 });
 
 test('continuous legal play keeps Food staffed and later currencies locked after the opening',t=>{

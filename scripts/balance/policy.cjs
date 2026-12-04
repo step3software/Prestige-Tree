@@ -43,7 +43,6 @@ function createPolicy(engine,settings,onAction=()=>{}){
         if(economy.prestige('organization'))record('prestige','organization',time);
       }
     }
-    p.civ.autoBuild=false; // Buy through the three-copy predecessor tiers explicitly.
     for(const id of ['education','culture']){
       const target=id==='education'?8:1;
       const held=id==='education'?p[id].points:p[id].total;

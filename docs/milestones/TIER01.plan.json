@@ -14,11 +14,12 @@
       "Superseded Interest and any separate Leisure currency",
       "Luxury rations and optional extra supply families in the first slice",
       "Education/Culture, weather or seasonal production penalties",
-      "Native enrollment/approval, permission changes, orchestration activation, merging or deployment"
+      "Native enrollment/approval, permission changes, orchestration activation, merging or deployment",
+      "General equipment auto-building (removed at the owner's request on 2026-12-04)"
     ]
   },
   "acceptance_criteria": [
-    "TIER01-AC01: Milestone 10 offers both Trade and Time, with one saved selection per opportunity. Either new prestige fully resets the lower layers, including Craft/Organization balances, upgrades, milestones and historical counters; milestone 10 must be earned again to choose the other without an increased unlock price. Reload, spending or recrossing the threshold within the same run cannot duplicate the opportunity. Existing auto-building and hut-retention rules remain for Craft/Organization resets only.",
+    "TIER01-AC01: Milestone 10 offers both Trade and Time, with one saved selection per opportunity. Either new prestige fully resets the lower layers, including Craft/Organization balances, upgrades, milestones and historical counters; milestone 10 must be earned again to choose the other without an increased unlock price. Reload, spending or recrossing the threshold within the same run cannot duplicate the opportunity. Existing lower-tier order and hut-retention rules remain for Craft/Organization resets only.",
     "TIER01-AC02: Trade exposes Money and a 1–5 Merchant control. Legal caravans reserve actual workers, pay the resolved provision cost once and return the contracted Money once. Busy, locked, unaffordable and overstaffed starts mutate nothing; return/reload/offline do not duplicate income.",
     "TIER01-AC03: Money supply sliders show quantity, total price and next-run effect. Only confirmed affordable purchases spend Money; they alter pending supplies without improving the current run.",
     "TIER01-AC04: Fund expedition is Money prestige. It rotates only the matching supply lifecycle: old active supplies expire and paid pending supplies activate once. Its preview and command share the resolved D2 reset contract; cancel/failure preserves current state.",

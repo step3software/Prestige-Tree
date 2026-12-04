@@ -110,6 +110,8 @@ reviewed; no native zoom or actual-user acceptance is implied.
 
 ## Continuation
 
+The 2026-12-04 owner correction removes the general equipment auto-builder independently of TIER01 implementation. Manual equipment purchases, finite Food/hut orders and milestone-10 hut retention remain. The recurring branch choice and outstanding D2–D5 rules are still unfinished. The correction and verification are recorded in `TIER01.evidence.json`.
+
 Record actual D2–D5 answers and their provenance in the existing plan; author and
 validate the reset/pricing/challenge tables. Then validate the plan, create and
 validate the exact-file JSON handoff pinned to the reconciled source and plan

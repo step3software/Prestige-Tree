@@ -176,9 +176,9 @@
     "docs/milestones/TIER01.evidence.json"
   ],
   "artifacts": {
-    "docs/milestones/TIER01.md": "aeb77d7e80d3825ba60ec7a435bf63931f652ef3f5a206d80a94a63fbdea1e8c",
-    "docs/milestones/TIER01.plan.json": "a93151528eb2f0091c6b7173f3c9ee36704d69db6ce7a5102e767bda77c9377b",
-    "docs/milestones/TIER01.preparation.md": "59b370ead938d9273976468a8610e271bff9e65d2e55796e58bc4e956017511c"
+    "docs/milestones/TIER01.md": "ad9f4410e16473172151e441145a73bdc7bf89bb10775a60ef585145a45c4623",
+    "docs/milestones/TIER01.plan.json": "f92fb52f37bd9f3103b986bf534c0d902d81f81f80a5f0c7c780304a32320cc8",
+    "docs/milestones/TIER01.preparation.md": "7bc7ffdb10e7600a9428e45e10354d09cf84e1bd90308e7033d64cb4597fb9ec"
   },
   "validation": {
     "draft_structure": "passed",
@@ -505,5 +505,193 @@
       "D5"
     ],
     "implementation": "Not started; full-cycle authorization retained; gameplay choices still open."
+  },
+  "auto_build_removal_20261204": {
+    "request": "Owner asks whether Organization milestone ten should unlock Trade/Time and explicitly requests removal of auto-buy.",
+    "action": "bounded fix on existing PR 30; full Trade/Time implementation remains unfinished",
+    "source_revision": "cf039e53d9318fc2fa04291c1ea532b24e54a941",
+    "pr_base_revision": "028094140b69d08f41d73c68a3e9156fb4ef1f2c",
+    "work_branch": "codex/remove-milestone-auto-build",
+    "publication_branch": "docs/trade-time-plan",
+    "standards": {
+      "revision": "586790248887386372f7d1562de25c13df8be9f5",
+      "documents": {
+        "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+        "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+        "docs/agent-workflows/fix.md": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+        "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+        "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+        "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+        "AGENTS.md": "c6e4f56e500c2dcfaebc88fa4e21add295a16744842f406e4a96403a64b3267e",
+        "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+        "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+        "standards/catalog.json": "aba97b707171c2ef9a53040705c19e32ddf6d797bcc36999cfde15169db44d1f"
+      }
+    },
+    "local_contract_hashes": {
+      "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+      ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+      "docs/developer-guide.md": "727c0b108dde3410db2bfd7cdd9fc0e65c1217ad68a71a3f4e2c00511bbd6f53",
+      "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+    },
+    "candidate_files_sha256": {
+      "README.md": "217a43f620054c4a8e55862bd7a3ffc2e1735cb1534a2d673d82f37500e00046",
+      "docs/balance-testing.md": "67a835c85213c9911096db882d43693f58d46651a46c16be92a6102c4fedfc8f",
+      "docs/civilization.md": "67bd97b477997a5f710ff24b4a25ed5a072f21c0a7c07ba062228cee76dc2d33",
+      "docs/developer-guide.md": "41ed7ca2ed5f4584b42bc5f9017fff2311592d78d1560f2ece717f623c8fbbac",
+      "docs/milestones/TIER01.md": "ad9f4410e16473172151e441145a73bdc7bf89bb10775a60ef585145a45c4623",
+      "docs/milestones/TIER01.plan.json": "f92fb52f37bd9f3103b986bf534c0d902d81f81f80a5f0c7c780304a32320cc8",
+      "docs/milestones/TIER01.preparation.md": "7bc7ffdb10e7600a9428e45e10354d09cf84e1bd90308e7033d64cb4597fb9ec",
+      "index.html": "53416cdbec5a0dcbeb782c0962019642ce512f5a932d5179e50fad3a6b516ab3",
+      "js/civilization.js": "bd55a40da8bde1747c68577370f0de7a8a827b1d79f6520f1f88da852c47abb0",
+      "js/components.js": "794a243bc711739789a3e01d684a1d3b5dd874f01274bfd7e3b7fc3707c52498",
+      "scripts/balance/policy.cjs": "70b1cad83285be154239e4bde07d7188528a17e30b57df559f2e88d4f00a12f6",
+      "scripts/balance/report.cjs": "445fe30b03f0730a997a9e2b66a6130c62150c20c8782717ebb26efaebab7314",
+      "scripts/balance/simulate.cjs": "5174b8ae27781487e0762bc5314ebeffd70f8c59eff0538a7a22fb9de0169990",
+      "tests/rules/balance-simulation.test.cjs": "56b8813c78b40450e980757c6e9be4e9b7396892ef8ad24ba1ec9204beb68753",
+      "tests/rules/civ-saves.test.cjs": "5551a6797a3072c0271a2c11083137917025495627b3b575dbc8a0833403a692",
+      "tests/rules/civilization.test.cjs": "36173401844cd906a4d00896405ec8ef881b8e0523fd148b6d1938ab253952d9",
+      "tests/rules/current-coordination.test.cjs": "eb3c9dfcecfb3e0c915d37c4ed2f9a5a01495986d459f551d0dea088285938fc",
+      "tests/rules/organization-progression.test.cjs": "34e27f56b970d92e4df79f64413f7300a1a43016bd4d71a2539a70c22805618c",
+      "tests/rules/remove-auto-build.test.cjs": "cd80a1c2266eb29e1d96cf0e6ad45aafe0b74c9760003f7a11ef4511a108a7f2",
+      "tests/browser/remove-auto-build.spec.cjs": "ebec41695f609de6b67adfdacd756157ba9c09b8e132e1c0d2ae8946ab92ae43"
+    },
+    "reproduction": "At the parent revision, the regression with MS10, Crafting and an enabled old toggle starts water-storage automatically; expected idle construction. The corrected economy stays idle and does not spend Craft.",
+    "changes": [
+      "Remove general equipment auto-builder, availability, saved default, toggle command and UI control.",
+      "Keep manual construction, already-paid work, finite Food/hut orders and hut retention.",
+      "Use existing dev codec pruning to drop old autoBuild fields; no parallel runtime or replacement purchase.",
+      "Remove balance-policy writes to the deleted toggle; regular checks remain at 20 seconds for manual work.",
+      "Update canonical rules, developer route and TIER01 plan to remove auto-building; branch choice is still a planned feature."
+    ],
+    "verification": [
+      {
+        "check": "node --test tests/rules/remove-auto-build.test.cjs",
+        "result": "2 passed; parent auto-start reproduction failed as expected before removal"
+      },
+      {
+        "check": "npm run build; npm run test:package; npm run test:syntax; npm run test:static; npm run test:static-sensitivity; npm run test:sensitivity",
+        "result": "passed"
+      },
+      {
+        "check": "npm run test:rules",
+        "result": "242 passed, 0 failed; includes legal balance simulations and retained save/reset/finite-order tests"
+      },
+      {
+        "check": "Full Chromium suite on isolated port 4197, then corrected new-test-only rerun",
+        "result": "62 existing journeys passed; new journey passed after using the existing hover tooltip correctly. The initial new-test failure was an unavailable hidden touch-help locator, not a game failure."
+      },
+      {
+        "check": "git diff --check; 14 criterion Markdown/JSON correspondences",
+        "result": "passed"
+      }
+    ],
+    "rendered_evidence": {
+      "viewports": [
+        "1280x844",
+        "390x844"
+      ],
+      "state": "Synthetic MS10 settlement, Crafting, 20 Craft; stopped simulation clock; same seed and selected Food node before/after.",
+      "baseline": "Parent worktree clean at cf039e5; built index.html, civilization.js and components.js bytes verified equal to source before comparison.",
+      "measurements": [
+        {
+          "kind": "before",
+          "width": 1280,
+          "height": 1534,
+          "firstAction": {
+            "x": 1094,
+            "y": 291.828125,
+            "width": 106.625,
+            "height": 44
+          },
+          "population": {
+            "x": 16,
+            "y": 54,
+            "width": 133.234375,
+            "height": 20
+          },
+          "autoBuildCount": 1
+        },
+        {
+          "kind": "before",
+          "width": 390,
+          "height": 2872,
+          "firstAction": {
+            "x": 238,
+            "y": 360.828125,
+            "width": 106.625,
+            "height": 40
+          },
+          "population": {
+            "x": 12,
+            "y": 64,
+            "width": 119.578125,
+            "height": 20
+          },
+          "autoBuildCount": 1
+        },
+        {
+          "kind": "after",
+          "width": 1280,
+          "height": 1534,
+          "firstAction": {
+            "x": 1094,
+            "y": 291.828125,
+            "width": 106.625,
+            "height": 44
+          },
+          "population": {
+            "x": 16,
+            "y": 54,
+            "width": 133.234375,
+            "height": 20
+          },
+          "autoBuildCount": 0
+        },
+        {
+          "kind": "after",
+          "width": 390,
+          "height": 2830,
+          "firstAction": {
+            "x": 238,
+            "y": 360.828125,
+            "width": 106.625,
+            "height": 40
+          },
+          "population": {
+            "x": 12,
+            "y": 64,
+            "width": 119.578125,
+            "height": 20
+          },
+          "autoBuildCount": 0
+        }
+      ],
+      "inspection": "Whole Food frame inspected at desktop and narrow widths. Auto-build removed, order priority and manual equipment remain. Header and first Food action bounds unchanged; narrow height reduced by 42px. No new visible row or transient-message layout was introduced.",
+      "screenshots": "Local ignored/runtime screenshots under games: remove-auto-build-before/after-1280/390.png; browser journey captures candidate widths."
+    },
+    "requirements_to_evidence": [
+      {
+        "requirement": "Owner removal; shared fix and RC-01/02/03/05/07/08",
+        "evidence": "README -> developer repeat-job route -> civilization automaticOrders; deleted UI command/control; no runtime autoBuild consumers; deterministic regression, full rules and browser journeys. All changed paths inspected."
+      },
+      {
+        "requirement": "One current data model; local dev migration and atomic recovery",
+        "evidence": "Deleted saved default uses existing dev dropRemovedFields path. Old toggle roundtrip drops the field and preserves paid construction and manual starts. Full save/recovery suites pass; source migration policy remains dev."
+      },
+      {
+        "requirement": "ID-01 through ID-05; local compact interface",
+        "evidence": "Omit toggle, shorten existing milestone tooltip; no added visible row. Matched frame geometry and screenshot inspection; existing stationary-feedback/keyboard/narrow browser journeys pass."
+      },
+      {
+        "requirement": "Branch isolation and writer protection",
+        "evidence": "Dedicated worktree under codex/games with verified installed fenced claim; separate bounded claim acquired for original-PR publication. Other branch writers preserved; no coordinator activation."
+      }
+    ],
+    "limitations": [
+      "Trade/Time recurring choice, caravans, Festivals and higher prestige remain unimplemented pending documented run rules.",
+      "Automated/rendered checks do not establish actual-user pacing or production deployment."
+    ],
+    "publication": "Fast-forward only to the existing PR branch; verify provider head, leave unmerged and undeployed."
   }
 }
