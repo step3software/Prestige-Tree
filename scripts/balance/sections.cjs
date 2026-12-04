@@ -15,6 +15,11 @@ const sections = [
   {id:'food-storage-earthenware',name:'Earthenware Food storage',test:p=>p.civ.equipment.foodJars>0},
   {id:'endgame',name:'Opening chapter complete',test:p=>p.civ.improvements.overseer && p.civ.improvements.gravity && p.civ.improvements.farming && p.organization.points.gte(10) && p.civ.improvements.copper &&
     ['roofs','bricks','hunting','digging','jars','clayPots','pipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0)},
+  {id:'trade-discovered',name:'Trade chosen',test:p=>p.civ.tierThreeUnlocked.money},
+  {id:'time-discovered',name:'Time chosen',test:p=>p.civ.tierThreeUnlocked.freeTime},
+  {id:'money-prestige',name:'First funded expedition',test:p=>p.civ.trade.runs>0},
+  {id:'time-prestige',name:'First Festival',test:p=>p.civ.festival.runs>0},
+  {id:'tier-three-cycle',name:'Both tier-three runs complete',test:p=>p.civ.trade.runs>0&&p.civ.festival.runs>0},
 ];
 const progressionLayers=['food','water','shelter','craft','organization'];
 module.exports={sections,progressionLayers};

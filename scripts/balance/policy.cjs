@@ -1,5 +1,9 @@
 // Policies use only real content commands at the named manual cadence.
 const strategies={
+  'active-trade-first':{decisionSeconds:5,first:'craft',tierThree:true,firstBranch:'money'},
+  'regular-trade-first':{decisionSeconds:300,earlyDecisionSeconds:20,first:'craft',tierThree:true,firstBranch:'money'},
+  'active-time-first':{decisionSeconds:5,first:'craft',tierThree:true,firstBranch:'freeTime'},
+  'regular-time-first':{decisionSeconds:300,earlyDecisionSeconds:20,first:'craft',tierThree:true,firstBranch:'freeTime'},
   'active-balanced':{decisionSeconds:5,first:'craft'},
   'active-organization':{decisionSeconds:5,first:'organization'},
   regular:{decisionSeconds:300,earlyDecisionSeconds:20,first:'craft'},
@@ -83,6 +87,19 @@ function createPolicy(engine,settings,onAction=()=>{}){
     for(const id of ['water','gather','hunt','farm']){
       const action=economy.actionDefinition(id);
       if(p[action.resource].points.lt(economy.supply().storage[action.resource]-1) && economy.dispatch(id))record('dispatch',action.resource,time,id);
+    }
+    if(settings.tierThree){
+      if(economy.summary().branchChoice.available){
+        const branch=!p.civ.tierThreeUnlocked[settings.firstBranch]?settings.firstBranch:settings.firstBranch==='money'?'freeTime':'money';
+        if(economy.chooseBranch(branch))record('choose-branch',branch,time);
+      }
+      if(p.civ.tierThreeUnlocked.money&&p.civ.trade.runs===0){
+        economy.setMerchants(1);
+        if(economy.sendCaravan())record('caravan','money',time);
+        if(economy.buySupply('speed',1))record('supplies','money',time);
+        if(economy.prestige('money'))record('tier-prestige','money',time);
+      }
+      if(p.civ.tierThreeUnlocked.freeTime&&p.civ.festival.runs===0&&economy.prestige('freeTime'))record('tier-prestige','freeTime',time);
     }
     engine.refresh();
   }

@@ -310,3 +310,11 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
     .route-controls { grid-column: auto; flex-wrap: wrap; justify-content: flex-start; }
     .action-row > progress { grid-column: auto; }
 }
+.tier-three { display: grid; gap: .6rem; }
+.tier-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tier-feedback { min-block-size: 3em; margin: 0; line-height: 1.5; }
+.supply-row, .challenge-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding-block: .5rem; border-block-end: 1px solid #555; }
+.supply-row .range-control { flex-basis: 100%; }
+.tier-prestige p, .tier-reset p { margin-block: .5rem; }
+.tier-reset { margin-block-start: .75rem; }
+.tier-three button { min-block-size: 2.5rem; }

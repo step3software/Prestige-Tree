@@ -196,3 +196,12 @@ For automatic milestone benefits: README -> [benefit contract](civilization.md#a
 
 
 For Organization payment changes: README -> `projects()` / `canStartProject()` / `startProject()` for non-spending buyable requirements, and `improvementDefinitions` / `upgradeView()` / `buyUpgrade()` for upgrade prices. Copy `tests/rules/food-buyables.test.cjs` and `current-coordination.test.cjs`; they exercise exact/below thresholds, saved peak versus held balance, cancellation/reload, multi-currency rejection without side effects and one-time Organization payment. The first Organization journey in `tests/browser/civilization.spec.cjs` verifies both labels, actual debits, retained construction and permanent milestones through the packaged browser/codec.
+
+
+## Trade and Time development (0.98)
+
+README → civilization design → `chooseBranch` / `caravanView` / `sendCaravan` / `buySupply` / `tierThreePreview` / `tierThreePrestige` in `js/civilization.js` is the Trade route. `festivalView` / `festivalMultiplier` / `startFestivalChallenge` / `advanceTierThree` owns Time and leveled attempts. Commands enter through `js/components.js`; `index.html` reuses node panels, quantities, costs and native confirmation. View state owns purchase quantities and feedback only. `civ.trade` and `civ.festival` own canonical contracts; `tierThreeUnlocked` owns persistent discovery and `tierThreeChoice` only the current opportunity. No new layer or timer was added.
+
+`occupiedWorkers` and manager/Council reservations count Merchants. `resetLowerLayers` clears physical work plus lower `best`/`total` so erased milestones and Council cannot revive. `prestigePreview` and actual commands share consequences. Normal trips/construction retain speed-adjusted snapshots. Detached migration derives only the old selected branch; defaults add empty manifests and levels. Save version 0.98 uses the same dev policy and storage path.
+
+Run `node --test tests/rules/trade.test.cjs tests/rules/festival.test.cjs tests/rules/tier01-saves.test.cjs`, then `npm run test:balance` and `npx playwright test tests/browser/trade-time.spec.cjs`. The tests use actual session/codec/guarded commands. Full required npm-test stages still apply. The browser server needs an unused isolated port; preserve any existing development server. No actual-user or screen-reader acceptance is inferred from Chromium.

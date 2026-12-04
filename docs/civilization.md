@@ -213,9 +213,28 @@ With Timber frames, Craft and Organization resets retain up to one completed hut
 
 Holding or spending Craft has no automatic expedition-yield or gravity-flow effect. Craft is a currency for explicit upgrades and construction. Knowledge retains its existing yield/flow effect. Organization speeds construction and reduces upkeep. There is no general auto-builder; equipment is purchased manually and an old saved toggle cannot start projects.
 
-Milestone 10 offers **Choose Trade** and **Choose Time** in the Organization panel. Choose one for this lower-layer run, at no cost and without resetting the settlement. The command reveals and opens Trade (Money) or Time; the other node stays hidden. The choice survives Craft/Organization resets, spending, offline advancement and save/reload, so recrossing the threshold never grants another selection. A fresh settlement starts unchosen. Older saves without the new choice field receive an unchosen offer at earned milestone 10; hidden balances and old unlock flags never choose a branch. Current malformed choices or conflicting discoveries reject atomically.
+Milestone 10 offers **Choose Trade** and **Choose Time** in the Organization panel. Choose one for this lower-layer run, at no cost and without resetting the settlement. The command reveals and opens Trade (Money) or Time; an undiscovered other node stays hidden. Discovered branches persist through higher prestige. The choice survives Craft/Organization resets, spending, offline advancement and save/reload, so recrossing the threshold never grants another selection. A fresh settlement starts unchosen. Older saves without the new choice field receive an unchosen offer at earned milestone 10; hidden balances and old unlock flags never choose a branch. Current malformed choices or conflicting discoveries reject atomically.
 
-This slice implements branch entry only. Caravans, Time generation, Festivals and higher-tier prestige/run renewal remain planned in TIER01. Education/Culture remain hidden. Existing later-resource balances and purchased upgrade effects are preserved, without generating more Money or Time.
+### Trade and Time runs (0.98)
+
+Trade sends one caravan at a time. Select 1–5 Merchants (zero is idle/off), reserve the real crew, pay 2 Food per Merchant, travel for 30 seconds divided by active worker speed and return 5 Money per Merchant once. Changing the next crew does not alter the traveling snapshot. Recall, a crew-losing shortage, or either tier-three prestige gives no payout/refund. Other work and Council count Merchant crews exactly once; a lower prestige recalls the caravan only when retained work cannot fit the founders.
+
+Buy pending Equipment slots or Worker speed with Money. A quantity selection alone spends nothing. Slot levels cost 10, 20, 40 Money, max 3; speed costs 5, 10, 20, 40, max 4. Fund expedition requires a paid pending supply, replaces the active manifest once and clears remaining Money. Active slots raise every existing equipment/housing tier's three-copy cap by one per level. Active speed is `1 + 0.25 * level` for future caravan/expedition durations and construction work snapshots; no retroactive repricing. Trade funding milestones are explicitly deferred.
+
+Unlocked Time accrues at one Time per genuinely free whole worker per game minute. Hold festival spends the **entire current balance**, with a 1-Time normal minimum. New growth multiplier is `1 + sqrt(Time / 100) * (1 + 0.1 * completed challenge levels)`, replacing the prior bonus. Before challenge rewards, 25/100/400 Time gives 1.5/2/3×. Growth still requires housing and Food/Water eligibility.
+
+Starting/retrying a challenge clears Time and all lower layers, retains the previously activated Festival bonus, and begins a fresh clock/new-Time counter. Offline simulation counts. Targets are Spring 900s, Summer 600s, Autumn 450s, Winter 300s, Month 180s, Week 120s, Day 60s, Hour 30s, Minute 10s and Second 1s. Names are progression labels. A target unlocks after one level in its predecessor. Each next level requires `max(0.05, deadline / 30) * 1.5^completedLevels` newly earned Time within its unchanged deadline. Equality succeeds. Short targets use that threshold below the normal 1-Time minimum. Each level rewards once (+10% of the Festival bonus above 1×); success ends the attempt, and later entry advances to the next level. Failed Festivals can restart the same level; retries are always available.
+
+| State | Craft/Organization prestige | Either tier-three prestige |
+| --- | --- | --- |
+| Lower currencies, knowledge, upgrades and milestone history | Existing retention/gain rules | Clear all, including Craft/Organization best and total; Council and all rewards must be re-earned |
+| Population/stores/housing/work | Existing precise retention contract | Founding 5 Population, 10 Food, 10 Water, 8 housing; clear all equipment/huts, paid work, crews, queues and Fire |
+| Discoveries and the other tier-three branch | Retained | Retain discoveries, other currency/active bonus/pending supplies and completed challenge levels |
+| Prestiging branch | No new bonus activation | Clear its remaining currency; replace Money active supplies or Time Festival bonus |
+| Active challenge | Clock and new-Time qualification continue | Restart elapsed/new-Time counters on **either** new prestige; preserved banked Time cannot count as newly earned |
+| Active caravan | Retain only if founder labor permits | Recall without Money or refund |
+
+Re-earning Organization milestone 10 creates the next choice opportunity. Spending, reload or repeated threshold crossing within a run cannot duplicate it. Pre-0.98 entry saves carry only their actually selected branch into persistent discoveries; no historical bonus/level is invented. Current malformed crews, manifests, discovery flags, clocks and levels reject at the detached save boundary. Education/Culture remain hidden. All numerical content is initial tuning for playable tests, not a human pacing target.
 
 ## State, saves and verification
 

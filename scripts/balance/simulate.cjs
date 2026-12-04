@@ -47,7 +47,7 @@ function simulate({strategy='regular',horizonSeconds=86400,stepSeconds=5,wallBud
     observe();
     while (time<=horizonSeconds) {
       if (stopAt && reached.has(stopAt)) {status='checkpoint';break;}
-      if (reached.has('endgame')) {status='endgame';break;}
+      if (reached.has(settings.tierThree ? 'tier-three-cycle' : 'endgame')) {status='endgame';break;}
       if (time>=nextDecision) {
         policy.act(time);decisions++;observe(true);
         // Equipment remains a manual decision throughout a run.
@@ -58,7 +58,7 @@ function simulate({strategy='regular',horizonSeconds=86400,stepSeconds=5,wallBud
         nextDecision=time+schedule.decisionWait;nextStep=schedule.stepSeconds;
       }
       if (stopAt && reached.has(stopAt)) {status='checkpoint';break;}
-      if (reached.has('endgame')) {status='endgame';break;}
+      if (reached.has(settings.tierThree ? 'tier-three-cycle' : 'endgame')) {status='endgame';break;}
       if (time>=horizonSeconds) break;
       if (performance.now()-start>wallBudgetSeconds*1000) {status='wall-budget';break;}
       const elapsed=Math.min(nextStep,nextDecision-time,horizonSeconds-time,engine.session.modRules.maxTickLength());

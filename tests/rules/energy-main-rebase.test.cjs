@@ -9,7 +9,7 @@ for(const name of ['main','energy'])for(const migrationMode of ['dev','prod']) {
         assert.equal(raw.version,'0.94');
         const engine=createBalanceEngine(fixtures[name].encoded,{migrationMode});t.after(engine.dispose);
         const p=engine.player;
-        assert.equal(p.version,'0.97');assert.equal(p.civ.cooks,name==='energy'?3:0);
+        assert.equal(p.version,'0.98');assert.equal(p.civ.cooks,name==='energy'?3:0);
         assert.equal(Object.hasOwn(p.civ,'cookingLevel'),false);
         assert.equal(Object.hasOwn(p.civ.improvements,'cooking'),false);
         for(const id of ['food','water','craft','organization'])assert.equal(p[id].points.toString(),String(raw[id].points));

@@ -225,3 +225,12 @@ The legal opening policy no longer buys Prepared materials, Extended expeditions
 ## Organization prices and requirements
 
 Route starts check held Organization without consuming it. The legal policy uses the actual upgrade prices, including 1 Organization for the spring/Mutual aid and 2 for Cultivated fields. Earn back spent Coordination through normal Population prestiges; peak milestones and lifetime Council remain earned. The 28-Craft policy reserve also funds follow-up construction despite the changed prestige batches. Keep legal active/regular openings, bounded sections and chunk/reload parity checks. Timings remain synthetic observations, not accepted pacing targets.
+
+
+## Trade and Time campaigns (0.98)
+
+The new `active-trade-first`, `regular-trade-first`, `active-time-first` and `regular-time-first` strategies extend the existing policy with real branch choice, one-Merchant Food caravans, explicit paid speed supplies, Fund expedition and whole-balance Festival. They receive no resource/worker/knowledge grants. Both higher prestiges fully restart the lower economy; the second branch is chosen only after earning milestone 10 again. Original strategies still end at the original opening; tier-three strategies end at `tier-three-cycle` after one actual prestige in each branch.
+
+Matched fixed/rough fresh campaigns complete at 10,765s (active Trade first), 12,440s (regular Trade first), 11,165s (active Time first) and 12,460s (regular Time first). Each pair has identical action counts and completion time; actual manual decisions stay at 5s/20s. These are synthetic observations on the initial curve and prices, not accepted pacing or an optimal strategy. The reports assert both successful prestige counts, both discoveries, actual caravan/supply commands, full lower reset and a successful terminal stop.
+
+A separate constructed Spring section grants only prior Time discovery and uses the actual challenge-start command to erase every lower benefit. At active/regular cadence, legal base-economy commands generate the required new Time before the 900-second deadline, and completion matches after codec reload. It proves that section, not its prefix. Unit cases cover level/retry/either-prestige clock resets and the one-second target boundary; they do not prove that every arbitrarily high challenge level is attainable or enjoyable. Content numbers remain tunable; Trade expedition milestones remain out of scope.

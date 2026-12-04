@@ -6,6 +6,41 @@ const {simulate}=require('../../scripts/balance/simulate.cjs');
 const {compareReference}=require('../../scripts/balance/report.cjs');
 const {createRuntime}=require('../support/game-runtime.cjs');
 
+test('fresh active/regular campaigns complete both tier-three prestiges in either choice order with rough/fixed parity',t=>{
+ for(const strategy of ['active-trade-first','regular-trade-first','active-time-first','regular-time-first']){
+  const fixed=simulate({strategy,horizonSeconds:18000,wallBudgetSeconds:45,mode:'fixed'});
+  const rough=simulate({strategy,horizonSeconds:18000,wallBudgetSeconds:45,mode:'rough'});
+  for(const run of [fixed,rough]){
+   assert.equal(run.status,'endgame',strategy+' '+run.mode+' '+run.status);
+   assert.equal(run.sections.find(row=>row.id==='tier-three-cycle').status,'reached');
+   assert.equal(run.actions['choose-branch'],2);assert.equal(run.actions['tier-prestige'],2);
+   assert.ok(run.actions.caravan>0&&run.actions.supplies>0);
+   const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);
+   assert.equal(engine.player.civ.trade.runs,1);assert.equal(engine.player.civ.festival.runs,1);
+   assert.ok(engine.player.civ.tierThreeUnlocked.money&&engine.player.civ.tierThreeUnlocked.freeTime);
+   assert.equal(engine.player.organization.best.toNumber(),0,'last higher prestige clears lower milestones again');
+  }
+  assert.ok(Math.abs(fixed.simulatedSeconds-rough.simulatedSeconds)<=15,strategy+' checkpoint drift');
+  assert.deepEqual(rough.actions,fixed.actions);
+  console.log(strategy+': fixed '+fixed.simulatedSeconds+'s / rough '+rough.simulatedSeconds+'s; both branches completed legally.');
+ }
+});
+
+test('fresh Spring challenge uses real new Time, survives active/regular section policies and replays deterministically after reload',t=>{
+ // Constructed section grants only prior Time discovery, then the actual start
+ // command clears every lower layer. This proves the section, not its prefix.
+ for(const cadence of [5,20]){
+  const engine=createBalanceEngine();t.after(engine.dispose);const p=engine.player,e=engine.session.modRules.civilization,D=p.points.constructor;
+  p.organization.points=p.organization.best=p.organization.total=new D(10);assert.equal(e.chooseBranch('freeTime'),true);assert.equal(e.startFestivalChallenge('spring'),true);
+  const policy=createPolicy(engine,{...strategies['active-balanced'],decisionSeconds:cadence});
+  for(let time=0;time<900&&!e.summary().festival.qualifies;time+=cadence){policy.act(time);engine.advance(cadence);}
+  assert.ok(e.summary().festival.qualifies,'fresh Spring meets new-Time requirement before 900 seconds at '+cadence+'s checks');
+  const saved=engine.exportPlayer(),loaded=createBalanceEngine(saved);t.after(loaded.dispose);
+  assert.equal(e.prestige('freeTime'),true);assert.equal(loaded.session.modRules.civilization.prestige('freeTime'),true);
+  assert.equal(engine.exportPlayer(),loaded.exportPlayer());assert.equal(p.civ.festival.levels.spring,1);
+ }
+});
+
 test('Cooking and burnout section agrees across active/regular checks, rough/fixed steps and reload',t=>{
  // Constructed section: grant MS4, eight people, full Fire and 40 Food/Water.
  // Five cooks operate without expeditions. At 20s assign one tender; at 40s
