@@ -13,7 +13,7 @@ async function open(page, branch){
     return errors;
 }
 for(const width of [1280,390,320]){
-    test(`Money purchase, cancel, full prestige and reload at ${width}px`,async({page})=>{
+    test(`Money supply selection prices funding, cancel, full prestige and reload at ${width}px`,async({page})=>{
         await page.setViewportSize({width,height:width===1280?800:844});const errors=await open(page,'Money');
         const send=page.getByRole('button',{name:/^Send caravan/});
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.merchants=5;});
@@ -37,16 +37,37 @@ for(const width of [1280,390,320]){
         expect(await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber())).toBe(200);
         await expect(page.getByText('1 Merchants traveling',{exact:true})).toBeVisible();
         await page.evaluate(()=>gameUI.session.modRules.civilization.advance(30));
-        await expect(page.getByRole('button',{name:'Buy Worker speed · 5 Money',exact:true})).toBeEnabled();
-        await page.getByRole('button',{name:'Buy Worker speed · 5 Money',exact:true}).tap();
-        await expect(page.locator('.supply-row').filter({hasText:'Worker speed'})).toContainText('Active 0 · Pending 1');
-        const fund=page.getByRole('button',{name:'Fund expedition',exact:true});
+        await expect(page.getByRole('button',{name:/^Buy (Worker speed|Equipment slots)/})).toHaveCount(0);
+        const fund=page.getByRole('button',{name:/^Fund expedition ·/});
+        await expect(fund).toHaveText('Fund expedition · 0 Money');
+        await expect(fund).toBeDisabled();
+        const unselected=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
+        const speed=page.locator('#supply-speed input');
+        await speed.nth(1).focus();await page.keyboard.press('Space');
+        await expect(fund).toHaveText('Fund expedition · 15 Money');
+        await expect(fund).toBeDisabled();
+        await expect(page.getByText('Incoming: 0 slot levels · 2 speed levels. Replaces active supplies.',{exact:true})).toBeVisible();
+        await speed.first().tap();
+        await expect(fund).toHaveText('Fund expedition · 5 Money');
+        await speed.first().tap();
+        await expect(fund).toHaveText('Fund expedition · 0 Money');
+        await expect(fund).toBeDisabled();
+        await speed.first().tap();
+        await page.locator('#supply-slots input').first().tap();
+        await expect(fund).toHaveText('Fund expedition · 15 Money');
+        await expect(fund).toBeDisabled();
+        await page.locator('#supply-slots input').first().tap();
+        await expect(fund).toHaveText('Fund expedition · 5 Money');
+        await expect(fund).toBeEnabled();
+        expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(unselected);
         const before=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
         page.once('dialog',dialog=>dialog.dismiss());await fund.tap();
         expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(before);
-        page.once('dialog',dialog=>{expect(dialog.message()).toContain('upgrades, materials, milestones, equipment, huts');return dialog.accept();});
+        page.once('dialog',dialog=>{expect(dialog.message()).toContain('Fund expedition for 5 Money?');expect(dialog.message()).toContain('upgrades, materials, milestones, equipment, huts');return dialog.accept();});
         await fund.tap();
         expect(await page.evaluate(()=>({money:gameUI.session.saveState.player.money.points.toNumber(),craft:gameUI.session.saveState.player.craft.points.toNumber(),org:gameUI.session.saveState.player.organization.best.toNumber(),pending:gameUI.session.saveState.player.civ.trade.pending.speed,active:gameUI.session.saveState.player.civ.trade.active.speed}))).toEqual({money:0,craft:0,org:0,pending:0,active:1});
+        await expect(fund).toHaveText('Fund expedition · 0 Money');
+        await expect(fund).toBeDisabled();
         await page.evaluate(()=>gameUI.commands.save());await page.reload();
         await expect(page.getByRole('heading',{name:'Money',exact:true})).toBeVisible();
         await expect(page.locator('.supply-row').filter({hasText:'Worker speed'})).toContainText('Active 1 · Pending 0');

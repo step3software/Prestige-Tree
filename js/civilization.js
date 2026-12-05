@@ -256,10 +256,10 @@ function createCivilizationRules({ saveState }) {
     }
     function supplyPurchase(id, quantity = 1) {
         const def = supplyDefinitions[id], p = player();
-        const valid = !!def && Number.isSafeInteger(quantity) && quantity > 0 && p.civ.trade.pending[id] + quantity <= def.max;
+        const valid = !!def && Number.isSafeInteger(quantity) && quantity >= 0 && p.civ.trade.pending[id] + quantity <= def.max;
         const price = valid ? def.price * Math.pow(2, p.civ.trade.pending[id]) * (Math.pow(2, quantity) - 1) : 0;
-        return {id, name: def?.name || "Unknown supply", quantity, price, max: def?.max || 0, pending: def ? p.civ.trade.pending[id] : 0,
-            active: def ? p.civ.trade.active[id] : 0, canBuy: valid && resourceAvailable("money") && p.money.points.gte(price)};
+        return {id, name: def?.name || "Unknown supply", quantity, price, valid, max: def?.max || 0, pending: def ? p.civ.trade.pending[id] : 0,
+            active: def ? p.civ.trade.active[id] : 0, canBuy: valid && quantity > 0 && resourceAvailable("money") && p.money.points.gte(price)};
     }
     function buySupply(id, quantity = 1) {
         const purchase = supplyPurchase(id, quantity);
@@ -291,11 +291,16 @@ function createCivilizationRules({ saveState }) {
             canHold: resourceAvailable("freeTime") && Number.isFinite(time) && Number.isFinite(bonus) && time >= minimum,
             targets: festivalTargets.map(item => challengeView(item.id))};
     }
-    function tierThreePreview(id) {
+    function tierThreePreview(id, supplyQuantities = {slots: 0, speed: 0}) {
         const p = player(), isMoney = id === "money", festival = festivalView();
-        const canPrestige = isMoney ? resourceAvailable("money") && Object.values(p.civ.trade.pending).some(level => level > 0) : festival.canHold;
+        const purchases = Object.keys(supplyDefinitions).map(kind => supplyPurchase(kind, supplyQuantities?.[kind] ?? NaN));
+        const valid = purchases.every(purchase => purchase.valid);
+        const price = purchases.reduce((total, purchase) => total + purchase.price, 0);
+        const incoming = Object.fromEntries(purchases.map(purchase => [purchase.id, purchase.pending + (purchase.valid ? purchase.quantity : 0)]));
+        const canFund = resourceAvailable("money") && valid && Object.values(incoming).some(level => level > 0) && p.money.points.gte(price);
+        const canPrestige = isMoney ? canFund : festival.canHold;
         return {gain: canPrestige ? 1 : 0, canPrestige, title: isMoney ? "Fund expedition" : "Hold festival", spent: amount(id),
-            incoming: isMoney ? {...p.civ.trade.pending} : festival.bonus, festival,
+            incoming: isMoney ? incoming : festival.bonus, price: isMoney ? price : 0, festival,
             resetText: "all lower-layer progress: Population to 5, Food/Water to 10, housing to 8; Craft/Organization amounts, best/total, upgrades, materials, milestones, equipment, huts, construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart",
             keepText: "branches already prestiged, the other branch's currency and active bonus, completed challenge levels; re-earn milestone 10 for an unprestiged branch"};
     }
@@ -316,12 +321,12 @@ function createCivilizationRules({ saveState }) {
         p.civ.festival.earned = 0;
         syncTierThreeAccess(p);
     }
-    function tierThreePrestige(id) {
-        const plan = tierThreePreview(id);
+    function tierThreePrestige(id, supplyQuantities) {
+        const plan = tierThreePreview(id, supplyQuantities);
         if (!plan.canPrestige) return false;
         const p = player();
         if (id === "money") {
-            p.civ.trade.active = {...p.civ.trade.pending};
+            p.civ.trade.active = {...plan.incoming};
             p.civ.trade.pending = {slots: 0, speed: 0};
             p.civ.trade.runs++;
         } else {
@@ -1039,8 +1044,8 @@ function createCivilizationRules({ saveState }) {
         return {gain, organizationTotal, organizationHeld, retainedHuts, retainedEquipment, kept, resetBuyables, keptBuyables, resetConstruction, recalledActions, recallTradeCaravan, startingSettlement,
             resetText: reset.join("; "), keepText: keep.join("; ")};
     }
-    function prestige(id) {
-        if (["money", "freeTime"].includes(id)) return tierThreePrestige(id);
+    function prestige(id, supplyQuantities) {
+        if (["money", "freeTime"].includes(id)) return tierThreePrestige(id, supplyQuantities);
         const plan = prestigePreview(id), gain = plan.gain;
         if (!gain) return false;
         if (plan.recallTradeCaravan) recallCaravan();

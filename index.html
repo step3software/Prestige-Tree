@@ -75,16 +75,15 @@
                         <help-tip label="Merchants" text="Reserve 1–5 workers per trip. Each costs 100 Food and adds 30 base seconds, reduced by active worker speed. Provisions are paid once; recall gives no payout or refund. Changing Merchants affects the next trip, not the current crew."><range-control id="merchants" :label="'Merchants: ' + player.civ.trade.merchants" :value="player.civ.trade.merchants" :max="5" color="#f2cf54" :disabled="frozen" @change="setMerchants($event)"></range-control></help-tip>
                         <div class="tier-actions"><button :disabled="frozen || !civ.trade.caravan.canSend" @click="sendCaravan">Send caravan · {{civ.trade.caravan.cost}} Food</button><button v-if="civ.trade.caravan.remaining" @click="recallCaravan">Recall caravan · no payout</button></div>
                         <p class="tier-feedback" role="status">{{civ.trade.caravan.remaining ? civ.trade.caravan.workers + ' Merchants traveling' : civ.trade.caravan.problem}}</p>
-                        <div class="section-heading"><h3>Next-run supplies</h3><span>Purchased now; activate on Fund expedition</span></div>
+                        <div class="section-heading"><h3>Next-run supplies</h3><span>Activate on Fund expedition</span></div>
                         <div v-for="kind in ['slots','speed']" :key="kind" class="supply-row">
                             <help-tip :label="supplyPurchase(kind).name" :text="kind === 'slots' ? 'Each active level adds one copy to every existing equipment and hut tier. Pending levels do nothing until Fund expedition.' : 'Each active level gives +25% worker speed for future trips and construction. Pending supplies do not affect current work.'"><strong>{{supplyPurchase(kind).name}}</strong></help-tip>
                             <span>Active {{supplyPurchase(kind).active}} · Pending {{supplyPurchase(kind).pending}} / {{supplyPurchase(kind).max}}</span>
-                            <range-control :id="'supply-' + kind" :label="'Buy ' + supplyPurchase(kind).name + ': ' + ui.supplyQuantities[kind]" :value="ui.supplyQuantities[kind]" :min="1" :max="supplyPurchase(kind).max" :disabled="frozen" @change="setSupplyQuantity(kind,$event)"></range-control>
-                            <button :disabled="frozen || !supplyPurchase(kind).canBuy" @click="buySupply(kind)">Buy {{supplyPurchase(kind).name}} · {{supplyPurchase(kind).price}} Money</button>
+                            <range-control :id="'supply-' + kind" :label="supplyPurchase(kind).name + ': ' + ui.supplyQuantities[kind]" :value="ui.supplyQuantities[kind]" :max="supplyPurchase(kind).max - supplyPurchase(kind).pending" :disabled="frozen" @change="setSupplyQuantity(kind,$event)"></range-control>
                         </div>
                         <p class="tier-feedback" role="status">{{ui.tierFeedback}}</p>
-                        <div class="tier-prestige"><h3>Fund expedition</h3><p>Incoming: {{civ.trade.pending.slots}} slot levels · {{civ.trade.pending.speed}} speed levels. Replaces active supplies.</p>
-                            <button class="reset primary" :disabled="frozen || !selected.canPrestige" @click="prestige('money')">Fund expedition</button>
+                        <div class="tier-prestige"><h3>Fund expedition</h3><p>Incoming: {{expeditionFunding.incoming.slots}} slot levels · {{expeditionFunding.incoming.speed}} speed levels. Replaces active supplies.</p>
+                            <button class="reset primary" :disabled="frozen || !expeditionFunding.canPrestige" @click="prestige('money')">Fund expedition · {{number(expeditionFunding.price)}} Money</button>
                         </div>
                     </section>
                     <section v-if="selected.id === 'freeTime'" class="tier-three" aria-label="Time runs">

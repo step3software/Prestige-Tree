@@ -59,7 +59,7 @@ for (const [first, id, other, otherId] of [['Money', 'money', 'Time', 'freeTime'
         await page.getByRole('button', {name: new RegExp(`^${first},`)}).click();
         if (id === 'freeTime') await expect(page.getByRole('button', {name: 'Start Spring level 1', exact: true})).toBeDisabled();
         page.once('dialog', dialog => dialog.accept());
-        await page.getByRole('button', {name: id === 'money' ? 'Fund expedition' : 'Hold festival · all Time', exact: true}).click();
+        await page.getByRole('button', {name: id === 'money' ? /^Fund expedition ·/ : 'Hold festival · all Time', exact: true}).click();
         await expect(page.getByRole('button', {name: new RegExp(`^${first},`)})).toBeEnabled();
         await expect(page.getByRole('button', {name: new RegExp(`^${other},`)})).toHaveCount(0);
         expect(await page.evaluate(otherId => gameUI.session.modRules.civilization.prestige(otherId), otherId)).toBe(false);
@@ -78,7 +78,7 @@ for (const [first, id, other, otherId] of [['Money', 'money', 'Time', 'freeTime'
         await page.getByRole('button', {name: 'Develop Organization', exact: true}).click();
         await page.getByRole('button', {name: new RegExp(`^${other},`)}).click();
         page.once('dialog', dialog => dialog.accept());
-        await page.getByRole('button', {name: otherId === 'money' ? 'Fund expedition' : 'Hold festival · all Time', exact: true}).click();
+        await page.getByRole('button', {name: otherId === 'money' ? /^Fund expedition ·/ : 'Hold festival · all Time', exact: true}).click();
         for (const name of ['Money', 'Time']) await expect(page.getByRole('button', {name: new RegExp(`^${name},`)})).toBeEnabled();
     });
 }

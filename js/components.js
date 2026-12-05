@@ -42,7 +42,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let app;
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", supplyQuantities: {slots: 1, speed: 1}});
+    const ui = effects.observe({settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", supplyQuantities: {slots: 0, speed: 0}});
     function bind() {
         binding.player = saveState.player;
         binding.allSaves = saveState.allSaves;
@@ -92,6 +92,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
         rows() { return [0,1,2,3].map(tier => this.civ.nodes.filter(node => node.tier === tier)); },
         frozen() { return binding.ruleStatus.gameEnded || gameRules.tickFaulted; },
+        expeditionFunding() { return modRules.civilization.tierThreePreview('money', ui.supplyQuantities); },
     };
     const methods = {
         number(value, digits = 1) {
@@ -150,22 +151,21 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         recallCaravan() { return actionable(() => modRules.civilization.recallCaravan()); },
         setSupplyQuantity(id, value) { ui.supplyQuantities[id] = value; },
         supplyPurchase(id) { return modRules.civilization.supplyPurchase(id, ui.supplyQuantities[id]); },
-        buySupply(id) {
-            const ok = actionable(() => modRules.civilization.buySupply(id, ui.supplyQuantities[id]));
-            ui.tierFeedback = ok ? "" : "Needs Money or fewer pending supplies.";
-            return ok;
-        },
         startFestivalChallenge(id) {
             if (gameRules.tickFaulted) return false;
             if (!effects.confirm('Start or retry ' + id + '? All current Time and every lower-layer upgrade, milestone, equipment, hut and unfinished job are lost. Population returns to 5, Food/Water to 10 and housing to 8. Keep the previous Festival bonus and the other branch; recall caravans without payout.')) return false;
             return actionable(() => modRules.civilization.startFestivalChallenge(id));
         },
         prestige(id) {
-            if (gameRules.tickFaulted || !modRules.civilization.prestigeGain(id)) return false;
-            const plan = modRules.civilization.prestigePreview(id);
-            const title = ['money', 'freeTime'].includes(id) ? plan.title + '? Spend all remaining ' + (id === 'money' ? 'Money' : 'Time') + '.' : 'Gain ' + plan.gain + ' ' + modRules.civilization.node(id).name + '?';
+            const plan = id === 'money' ? this.expeditionFunding : modRules.civilization.prestigePreview(id);
+            if (gameRules.tickFaulted || !plan.gain) return false;
+            let title = 'Gain ' + plan.gain + ' ' + modRules.civilization.node(id).name + '?';
+            if (id === 'money') title = plan.title + ' for ' + plan.price + ' Money? Spend all remaining Money.';
+            else if (id === 'freeTime') title = plan.title + '? Spend all remaining Time.';
             if (!effects.confirm(title + ' Restart ' + plan.resetText + '. Keep ' + plan.keepText + '.')) return false;
-            return actionable(() => modRules.civilization.prestige(id));
+            const changed = actionable(() => modRules.civilization.prestige(id, ui.supplyQuantities));
+            if (changed && id === 'money') ui.supplyQuantities = {slots: 0, speed: 0};
+            return changed;
         },
         setPriority(event) { return actionable(() => { binding.player.civ.priority = event.target.value; }); },
         save() { return saveCommands.save(); },
