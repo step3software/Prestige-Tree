@@ -48,7 +48,8 @@ test('buyables require Organization while upgrades spend it and milestones survi
  await node(page,'Food').click();
  const explore=page.getByRole('button',{name:/^Explore farther afield/});
  const farming=page.getByRole('button',{name:/^Cultivated fields/});
- await expect(explore).toContainText('Requires 2 Organization (not spent)');
+ await expect(explore).toContainText('Requires 2 Organization');
+ await expect(explore).not.toContainText('(not spent)');
  await expect(farming).toContainText('2 Organization');await expect(farming).not.toContainText('Requires');
  for(const width of [1280,320]){
   await page.setViewportSize({width,height:900});
