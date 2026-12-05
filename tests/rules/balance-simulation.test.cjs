@@ -8,12 +8,12 @@ const {createRuntime}=require('../support/game-runtime.cjs');
 
 test('Wattle and daub section buys legally and matches active/regular checks across fixed/rough chunks', t => {
  // Constructed MS1 section: one completed basic hut, 100 Food/50 Water,
- // five people and one Organization. No prefix reachability claim. Buy once at
+ // five people, MS1 and one Craft. No prefix reachability claim. Buy once at
  // the first 5s/20s manual check; observe the same 24 supported game seconds.
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor;
  p.organization.points=p.organization.best=new D(1);
- p.shelter.homes=1;p.shelter.points=new D(12);
+ p.shelter.homes=1;p.shelter.points=new D(12);p.craft.points=new D(1);
  p.food.points=new D(100);p.water.points=new D(50);
  const start=seed.exportPlayer(),results=[];
  for(const cadence of [5,20])for(const step of [1,5,20]){
@@ -26,12 +26,13 @@ test('Wattle and daub section buys legally and matches active/regular checks acr
    engine.advance(elapsed);seconds+=elapsed;
   }
   assert.equal(engine.player.points.toNumber(),7);
-  assert.ok(Math.abs(engine.player.civ.growth-0.8)<1e-9);
-  assert.equal(engine.player.organization.points.toNumber(),0);
+  assert.ok(Math.abs(engine.player.civ.growth-0.4)<1e-9);
+  assert.equal(engine.player.craft.points.toNumber(),0);
+  assert.equal(engine.player.organization.points.toNumber(),1);
   results.push(engine.exportPlayer());engine.assertIsolated();
  }
  for(const result of results)assert.equal(result,results[0]);
- console.log('Wattle and daub: 24s at 12 housing gives 2.8 people of growth (baseline 2); 5s/20s checks, 1s/5s/20s chunks, exact codec parity.');
+ console.log('Wattle and daub: 24s with one hut gives 2.4 people of growth (baseline 2); 5s/20s checks, 1s/5s/20s chunks, exact codec parity.');
 });
 
 test('fresh active/regular campaigns complete both tier-three prestiges in either prestige order with rough/fixed parity',t=>{

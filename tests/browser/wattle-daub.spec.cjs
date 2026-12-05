@@ -18,9 +18,9 @@ for (const width of [1280,390]) {
             p.food.points = new Decimal(100); p.water.points = new Decimal(50);
         });
         await expect(upgrade).toBeDisabled();
-        await expect(upgrade).toContainText('1 Organization');
-        await expect(upgrade).toContainText('+20% × √extra housing');
-        await page.evaluate(() => {gameUI.session.saveState.player.organization.points = new Decimal(1);});
+        await expect(upgrade).toContainText('1 Craft');
+        await expect(upgrade).toContainText('+20% per completed hut');
+        await page.evaluate(() => {gameUI.session.saveState.player.craft.points = new Decimal(1);});
         const bounds = () => page.locator('.population-banner').evaluate(el => {
             const r = el.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height};
         });
@@ -28,14 +28,14 @@ for (const width of [1280,390]) {
         await upgrade.focus(); await page.keyboard.press('Enter');
         await expect(upgrade).toContainText('Owned'); await expect(upgrade).toBeDisabled();
         expect(await bounds()).toEqual(before);
-        expect(await page.evaluate(() => gameUI.session.saveState.player.organization.points.toNumber())).toBe(0);
+        expect(await page.evaluate(() => gameUI.session.saveState.player.craft.points.toNumber())).toBe(0);
         const build = page.getByTestId('buyable-shelter-home');
         await build.click();
         await page.evaluate(() => gameUI.session.advance(20));
         expect(await page.evaluate(() => gameUI.session.saveState.player.shelter.points.toNumber())).toBe(12);
         const growth = page.locator('.growth-help');
         await growth.focus();
-        await expect(growth.getByRole('tooltip')).toContainText('Wattle and daub: 1.4× growth');
+        await expect(growth.getByRole('tooltip')).toContainText('Wattle and daub: 1.2× growth');
         await page.keyboard.press('Escape');
         await page.evaluate(() => {gameUI.commands.save();});
         await page.reload();

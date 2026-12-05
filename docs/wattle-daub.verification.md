@@ -2,19 +2,20 @@
 
 Owner-requested small feature on `codex/wattle-daub-growth`, based on
 `docs/trade-time-plan` at `5264e315efa94b2654844a7b12b56cdc8c210026`.
-The final owner direction is **20% with diminishing returns**. The existing
+The final owner direction is **1 Craft; linear +20% per completed hut**. The existing
 Organization milestone 1 is a game reward, not a delivery-milestone acceptance.
 The requested parent overrides the canonical-main default for this stacked PR.
 
 ## Behavior and research
 
-Shelter sells Wattle and daub once for 1 Organization after milestone 1.
-`1 + 0.20 * sqrt(max(0, housing - 8))` multiplies eligible growth: 1x at 8,
-1.4x at 12, about 1.69x at 20 and 2.34x at 53. Each additional place adds less.
-Completed capacity determines the bonus; unfinished construction and Population
+Shelter sells Wattle and daub once for 1 Craft after milestone 1.
+`1 + 0.20 * completedHuts` multiplies eligible growth: 1x at zero huts,
+1.2x at one, 1.4x at two and 2.8x at nine. Every hut adds the same 20%;
+starting housing, hut tier/capacity, unfinished construction and Population
 provide no extra bonus. Abundance and Festivals multiply it. Food, Water and
 housing gates remain authoritative. The existing upgrade/default/codec path
-owns purchases, missing-field defaults, reload and reset behavior.
+owns purchases, missing-field defaults, reload and reset behavior. Existing
+owners remain owned without retroactive charges or refunds.
 
 [English Heritage's Neolithic Ingenuity](https://www.english-heritage.org.uk/visit/inspire-me/ingenious/neolithic-ingenuity/)
 describes Durrington Walls houses with interwoven stakes and chalk plaster.
@@ -22,10 +23,10 @@ This provides an early-housing theme without requiring fired bricks or metal.
 The numerical growth curve is a game-design choice, not historical evidence of
 population growth. Research was read during the owner's December 4 session.
 
-## Verification and requirements
+## Initial delivery verification (historical; see follow-up below)
 
 - Passed: five new rule tests cover locked/underfunded/duplicate purchase,
-  exact payment and retained milestone access, housing tiers and diminishing
+  exact payment and retained milestone access, hut counts and equal linear
   gains, actual growth/stacking, shortages/cap, both lower and higher resets,
   older missing defaults, codec reload and exact chunk parity.
 - Passed after base synchronization: 47 focused rule tests covering the new
@@ -42,15 +43,15 @@ population growth. Research was read during the owner's December 4 session.
   task already uses 4173; the committed Playwright configuration is unchanged.
 - Passed: all 20 balance scenarios (`npm run test:balance`). The policy purchases the upgrade through `buyUpgrade` and records
   `wattle-daub`. The constructed MS1 section grants one basic hut, five people,
-  100 Food/50 Water and one Organization; it skips prefix reachability. A real
-  purchase at the first 5s/20s check gives exactly 2.8 people of growth over 24
+  100 Food/50 Water, MS1 and one Craft; it skips prefix reachability. A real
+  purchase at the first 5s/20s check gives exactly 2.4 people of growth over 24
   game seconds, versus 2 unbuffed. 1s/5s/20s outer chunks produce identical
   codec results. Intended human pacing remains undecided. Full campaigns use
   legal active/regular commands and compare fixed/rough coverage and timings.
   The hearth scenario now checks its exact benefit at the observed Population,
   since faster growth may cross another ten-person threshold between checks.
 
-Final legal tier-three campaign times (fixed = rough, zero observed drift):
+Earlier square-root-candidate tier-three campaign times (fixed = rough, zero observed drift):
 active Money-first 8440s, regular Money-first 10380s, active Time-first 8515s,
 regular Time-first 10620s. These are synthetic observations, not timing targets.
 The full `npm test` aggregate was not rerun; focused rules, complete balance and
@@ -58,7 +59,7 @@ the affected browser suites/checks above define the verified scope.
 
 The human code-navigation exercise followed README -> developer guide ->
 Shelter rules -> `improvementDefinitions`/`organizationRewards` -> `buyUpgrade`
--> `housingGrowth`/`supply` -> `advanceGrowth`, then the focused test above.
+-> `hutGrowth`/`supply` -> `advanceGrowth`, then the focused test above.
 RC-01 through RC-08 are addressed by the existing owners, named derived state,
 shared guards/defaults and behavior tests; no new I/O or saved multiplier exists.
 The shared no-legacy-modes rule uses the current codec's additive false default,
@@ -66,8 +67,8 @@ without adding a parallel reader, writer or migration mode.
 
 ## Rendered user outcome and text placement
 
-Start: fresh settlement, then earned MS1, held 1 Organization and sufficient
-Food/Water. Outcome: purchase in Shelter, build a hut, observe 1.4x in Growth
+Start: fresh settlement, then earned MS1, held 1 Craft and sufficient
+Food/Water. Outcome: purchase in Shelter, build a hut, observe 1.2x in Growth
 help, save/reload and recover after a supply shortage. Evidence is synthetic
 Chromium rendering and deterministic simulation; no installed/live-provider,
 real-user usability or performance claim is made.
@@ -154,3 +155,52 @@ Updated project-document SHA-256 values at this synchronized base:
 | `README.md` | `4d1f1c5339a4a6d255d8fa9b82f66aa2104824b1ef0d8a8a14550b7dd00b9aaf` |
 | `docs/developer-guide.md` | `c2689342d87a8dc6ae37b20c519b13b196de49fbad3b2a30d36882d895eea60e` |
 | `docs/civilization.md` | `b65688d2020ce1a1885c7f3ff318f932d7f0280b23a3120aa9ed15d529beec9f` |
+
+## Owner follow-up: Craft price and linear hut scaling
+
+Starting PR head: `b61994634fc6238206c157a0ffcff01c5abcc2f7`. The owner changed
+the purchase to 1 Craft and the formula to `1 + 0.20 * completedHuts`. No new
+saved state or migration path was added. The same dedicated branch/worktree
+remains owned by this session; freshly fetched remote head and parent matched.
+Orcha main was fetched again and remained
+`efb03acc586c291ae57226ec7806fccfa9239fb2`; the feature resolver reverified the
+same catalog document hashes recorded above. Root instructions, manifest, topic
+index, readable-code/interface contracts and the relevant developer/Shelter
+owners remain applicable. The existing milestone gate and upper reset rules
+remain in effect. Earlier timing observations above belong to the previous curve.
+
+Follow-up checks: 40 focused rules passed, including locked/underfunded Craft,
+exact one-time Craft debit with Organization unchanged, equal hut increments,
+tier-independent counts, actual growth, shortages, resets and codec/chunk parity.
+Build, package/template integrity, syntax/static boundaries and diff checks passed.
+The full balance suite and the two upgrade/eleven density browser journeys were
+rerun; their final results are recorded below. The existing grid/help was reused
+with shorter effect text and the Craft price in the same row. No new text row
+or purchase-height change was introduced.
+
+Loaded local document hashes for the follow-up's starting head:
+
+| Document | SHA-256 |
+| --- | --- |
+| `AGENTS.md` | `aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6` |
+| `.orcha/repository.json` | `3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236` |
+| `README.md` | `c4fff7d239776e362815da1ebd04b9224f34adabc66fe3ae8a29d5b42cd6d7fb` |
+| `docs/developer-guide.md` | `385d5bb0feb408f3a775421093dbf027e9943be8d3cdf7a2f0abf2ddf5b6652a` |
+| `docs/!general-info.md` | `c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662` |
+| `docs/civilization.md` | `e93b52dce2051122fd10825fd708642869e4c251636625889c8bd61b916872a4` |
+| `docs/balance-testing.md` | `6763ae380975e7fc3647c9e74baf3dcf70bb606355a861a348694133816a71fe` |
+
+Follow-up runtime source hashes:
+
+- `js/civilization.js`: `db2bbacb8cca63e9d715cf6fdbb10189f990c6442fae1b3e34cda0ba3fd68f21`
+- `js/components.js`: `cf57e97ca46fb997aa04a495c349f01476dc00e9869bbca7bb7f6073fe0d3a03`
+
+Final follow-up results: all 40 focused rules, all 20 balance scenarios and all
+13 Chromium journeys passed. The one-hut section gives exactly 2.4 people of
+growth over 24 seconds (baseline 2), with identical codec state across 5s/20s
+checks and 1s/5s/20s chunks. Legal fixed/rough campaign times match exactly:
+Money-first active 8615s / regular 10460s; Time-first active 8515s / regular
+10400s. These remain observations rather than accepted pacing targets. The
+rendered narrow/desktop upgrade frames were inspected; purchase text fits the
+existing height, keyboard purchase spends Craft, reload keeps ownership and
+shortage recovery restores growth. No full `npm test` aggregate rerun is claimed.
