@@ -56,6 +56,13 @@ for(const width of [1280,390,320]){
     test(`Time spends entire balance, starts fresh leveled challenge and keeps feedback fixed at ${width}px`,async({page})=>{
         await page.setViewportSize({width,height:width===1280?800:844});const errors=await open(page,'Time');
         const hold=page.getByRole('button',{name:'Hold festival · all Time',exact:true});
+        const spring=page.getByRole('article',{name:'Spring',exact:true});
+        const summer=page.getByRole('article',{name:'Summer',exact:true});
+        const springLayout=await spring.boundingBox(),summerLayout=await summer.boundingBox();
+        if(width===1280) expect(springLayout.y).toBe(summerLayout.y);
+        else {expect(springLayout.x).toBe(summerLayout.x);expect(summerLayout.y).toBeGreaterThan(springLayout.y);}
+        await expect(spring).toContainText('Hold a first Festival');
+        await expect(spring.getByRole('button')).toBeDisabled();
         const box=await hold.boundingBox();expect(box.y+box.height).toBeLessThan(width===1280?800:844);
         expect(await hold.isDisabled()).toBe(true);
         const before=await hold.boundingBox();
@@ -65,11 +72,31 @@ for(const width of [1280,390,320]){
         page.once('dialog',dialog=>dialog.accept());await hold.focus();await page.keyboard.press('Enter');
         expect(await page.evaluate(()=>gameUI.session.saveState.player.freeTime.points.toNumber())).toBe(0);
         expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.festival.bonus)).toBe(3);
+        await expect(spring).toContainText('Goal: 30 new Time');
+        await expect(summer).toContainText('Complete a level of Spring');
+        const unchanged=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
+        page.once('dialog',dialog=>dialog.dismiss());await spring.getByRole('button').tap();
+        expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(unchanged);
         page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Spring level 1',exact:true}).tap();
         await expect(page.getByTestId('challenge-progress')).toContainText('Spring level 1 · 0 / 900s');
+        await expect(spring).toHaveClass(/running/);
+        const actionBefore=await spring.getByRole('button').boundingBox();
+        const cardBefore=await spring.boundingBox();
+        await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.freeTime.points=new Decimal(30);p.civ.festival.earned=30;p.civ.festival.elapsed=901;});
+        await expect(spring).toContainText('Deadline missed');
+        await expect(spring).toHaveClass(/missed/);
+        expect(await spring.getByRole('button').boundingBox()).toEqual(actionBefore);
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.freeTime.points=new Decimal(30);p.civ.festival.earned=30;p.civ.festival.elapsed=900;});
-        page.once('dialog',dialog=>dialog.accept());await hold.tap();
+        await expect(spring).toHaveClass(/canComplete/);
+        const finish=page.getByRole('button',{name:'Hold festival · Finish Spring level 1',exact:true});
+        expect(await finish.boundingBox()).toEqual(actionBefore);
+        expect(await spring.boundingBox()).toEqual(cardBefore);
+        page.once('dialog',dialog=>dialog.dismiss());await finish.tap();
+        await expect(spring).toHaveClass(/canComplete/);
+        page.once('dialog',dialog=>dialog.accept());await finish.focus();await page.keyboard.press('Enter');
         await expect(page.getByRole('button',{name:'Start Spring level 2',exact:true})).toBeEnabled();
+        await expect(spring).toHaveClass(/done/);
+        await expect(summer.getByRole('button')).toBeEnabled();
         page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Spring level 2',exact:true}).tap();
         await expect(page.getByTestId('challenge-progress')).toContainText('0 / 45 new Time');
         page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Retry Spring level 2',exact:true}).tap();

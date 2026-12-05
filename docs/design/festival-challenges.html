@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Festival challenges · design preview</title>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../interface.css">
+  <link rel="stylesheet" href="../../civ.css">
+  <link rel="stylesheet" href="festival-challenges.css">
+  <script src="festival-challenges.js" defer></script>
+</head>
+<body>
+<div id="app">
+  <a class="skip-link" href="#resource-panel">Skip to Festival challenges</a>
+  <header class="masthead">
+    <h2 class="game-title">Civ Prestige Tree <small>· design preview</small></h2>
+    <label class="preview-picker" for="preview-state">Sample state
+      <select id="preview-state">
+        <option value="running">Running</option>
+        <option value="fresh">Before first Festival</option>
+        <option value="available">First Festival held</option>
+        <option value="ready">Ready to complete</option>
+        <option value="missed">Deadline missed</option>
+        <option value="complete">Level completed</option>
+      </select>
+    </label>
+  </header>
+  <section class="population-banner" aria-label="Example settlement">
+    <h1>Population <strong>8</strong><span> / 8</span></h1>
+    <span>Growth paused · Housing full</span><span>2 workers available</span>
+  </section>
+  <main class="game-layout">
+    <aside class="tree-section" aria-label="Example resource tree">
+      <h2 id="tree-title">Settlement</h2>
+      <div class="preview-nodes">
+        <span style="--node:#f2cf54">E<small>Energy</small></span>
+        <span style="--node:#4bdc13">F<small>Food</small></span>
+        <span style="--node:#31aeb0">W<small>Water</small></span>
+        <span style="--node:#c79b58">S<small>Shelter</small></span>
+        <span style="--node:#f5b942">C<small>Craft</small></span>
+        <span style="--node:#b16fd6">O<small>Organization</small></span>
+        <span style="--node:#f2cf54">$<small>Money</small></span>
+        <span class="selected" style="--node:#64d4f0">T<small>Time</small></span>
+      </div>
+      <p class="preview-note">Sample values only.<br>No game save is read or changed.</p>
+    </aside>
+    <section id="resource-panel" class="resource-panel freeTime" aria-labelledby="resource-title" tabindex="-1">
+      <div class="resource-summary"><h2 id="resource-title">Time</h2><strong class="resource-total storage-line"><span id="time-total">14</span> <small>Time</small></strong></div>
+      <p class="resource-description">Productivity creates free hours after essential work is done.</p>
+      <section class="festival-controls" aria-labelledby="festival-title">
+        <div class="section-heading"><h3 id="festival-title">Festival</h3><span>+2 Time/min · Current growth <span id="current-growth">2.1</span>×</span></div>
+        <div class="festival-action"><button id="hold-festival" class="reset primary">Hold festival · all Time</button><span id="growth-preview">14 Time → 1.412× growth</span></div>
+        <p id="festival-feedback" class="preview-feedback" role="status"></p>
+      </section>
+      <section aria-labelledby="challenges-title">
+        <div class="section-heading challenge-heading"><h3 id="challenges-title">Festival challenges</h3><span>+10% Festival bonus per level</span></div>
+        <details class="reset-help"><summary>Start / retry spends all Time and resets every lower layer</summary>
+          <p>Population returns to 5, Food and Water to 10, housing to 8. Clear Craft and Organization balances/history, upgrades, materials, milestones, equipment, huts and unfinished jobs. Caravans return without payout.</p>
+          <p>Keep the previous Festival bonus, completed challenge levels, prestiged branches and Money currency/bonuses. Re-earn milestone 10 for an unprestiged branch.</p>
+          <p>Earn new Time and hold a Festival by the deadline. Offline time counts. Either tier-three prestige restarts the attempt; lower prestiges do not.</p>
+        </details>
+        <div id="challenge-grid" class="festival-grid"></div>
+      </section>
+      <footer class="preview-source">Pattern: <a href="https://github.com/Jacorb90/Prestige-Tree/blob/cec9198c8ce9a5c6d107179871cbe84fab92ae0d/js/components.js">Prestige Tree challenge cards</a> · Festival rules unchanged</footer>
+    </section>
+  </main>
+</div>
+</body>
+</html>
