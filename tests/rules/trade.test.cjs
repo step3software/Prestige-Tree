@@ -111,6 +111,47 @@ test('paid pending supplies do nothing until Fund expedition; full reset overrid
     assert.ok(Math.abs(e.actionDefinition('gather').duration - 10 / 1.5) < 1e-10);
     assert.equal(e.node('money').unlocked, true); assert.equal(e.node('freeTime').unlocked, false);
 });
+test('selected supplies quote a combined price without spending and fund atomically', t => {
+    const {p, D, e} = game(t);
+    const quantities = {slots: 1, speed: 2};
+    p.money.points = new D(24);
+    const before = JSON.stringify(p);
+    const plan = e.tierThreePreview('money', quantities);
+    assert.equal(plan.price, 25);
+    assert.deepEqual(plan.incoming, quantities);
+    assert.equal(plan.canPrestige, false);
+    assert.equal(e.prestige('money', quantities), false);
+    assert.equal(JSON.stringify(p), before);
+    assert.equal(e.tierThreePreview('money', {slots: 0, speed: 0}).canPrestige, false);
+    assert.equal(e.tierThreePreview('money', {slots: 0, speed: 1}).price, 5);
+    for (const invalid of [null, {}, {slots: -1, speed: 1}, {slots: 4, speed: 1}, {slots: 0, speed: 5}, {slots: 0, speed: 1.5}, {slots: 0, speed: NaN}]) {
+        assert.equal(e.prestige('money', invalid), false);
+        assert.equal(JSON.stringify(p), before);
+    }
+    p.money.points = new D(25);
+    assert.equal(e.tierThreePreview('money', quantities).canPrestige, true);
+    assert.equal(e.prestige('money', quantities), true);
+    assert.deepEqual(p.civ.trade.active, quantities);
+    assert.deepEqual(p.civ.trade.pending, {slots: 0, speed: 0});
+    assert.equal(p.money.points.toNumber(), 0);
+    assert.equal(p.civ.trade.runs, 1);
+    assert.equal(e.prestige('money', quantities), false);
+    assert.equal(p.civ.trade.runs, 1);
+});
+test('funding credits already paid supplies and prices only additional selected levels', t => {
+    const {p, D, e} = game(t);
+    p.money.points = new D(30);
+    assert.equal(e.buySupply('speed', 1), true);
+    const quantities = {slots: 0, speed: 2};
+    const before = JSON.stringify(p);
+    assert.equal(e.tierThreePreview('money', quantities).price, 30);
+    assert.deepEqual(e.tierThreePreview('money', quantities).incoming, {slots: 0, speed: 3});
+    assert.equal(e.prestige('money', quantities), false);
+    assert.equal(JSON.stringify(p), before);
+    p.money.points = new D(30);
+    assert.equal(e.prestige('money', quantities), true);
+    assert.deepEqual(p.civ.trade.active, {slots: 0, speed: 3});
+});
 test('active supply cap gates each tier, and later pending speed cannot reprice an active trip', t => {
     const {p, D, e} = game(t);
     p.money.points = new D(100); e.buySupply('slots'); e.buySupply('speed'); e.prestige('money');
