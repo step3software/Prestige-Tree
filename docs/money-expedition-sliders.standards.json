@@ -22,5 +22,14 @@
     "docs/developer-guide.md": "650ec999117b690bdd06c8114adfc542d085da902fbb463c11461f6f5ab99aa2",
     "docs/!general-info.md": "9e9625f33ffcaf916ed77780d1bae8345e0da3c7dad37f9986a3aac5b20ae95f",
     "docs/civilization.md": "a815bff493588eee9634119e5aba5706e91440e58cb7fa5c58c3c7fe9b8c476f"
+  },
+  "rebased_onto": "25206ce166c103208bc2291d337193b5478d4231",
+  "rebased_source_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "66b5504011130ddb997dfc5f93c672c99908c1e9df6e90048294af672089de28",
+    "docs/developer-guide.md": "26fbcfd397495360ee4e24753dcaf89bf449adef22d235aad54170c1df0b1a28",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "b029150873374c41e6f69e9af6e9aedbf73059e4afb96683816f912657e1db39"
   }
 }

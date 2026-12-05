@@ -6,6 +6,12 @@ purchase step in TIER01-AC03; the existing full-reset/currency-loss rule remains
 
 Source: `step3software/Prestige-Tree` `docs/trade-time-plan` at
 `712e1edc29d45449a7ba224719e39cc6e550a8d3` (parent PR #30).
+Before publication the parent advanced to
+`25206ce166c103208bc2291d337193b5478d4231` (100 Food and 30 base seconds per
+Merchant). The correction rebased cleanly from local commit `a48299d` to
+`f09cb2c`; its focused rules, static/package checks, full browser/rule suites and
+matched layouts were rechecked on that combined source. The snapshot retains both
+the original document observations and exact rebased-source document hashes.
 Work branch: `codex/money-expedition-sliders`, isolated beneath
 `C:\Users\PhillipCurry\projects\codex\games` with the installed fenced writer.
 The parent remains unchanged. Integration order is this bounded correction into
@@ -49,7 +55,7 @@ unchanged save model; existing headless purchase policies remain supported.
 ## Rendered evidence
 
 Matched fixtures: earned milestone 10, 25 Money, idle caravan, otherwise founding
-settlement. Before uses the pinned source HTML and two changed scripts; after uses
+settlement. Before uses the rebased parent HTML and two changed scripts; after uses
 the generated candidate package. Other assets are identical. Existing browser
 selection scroll behavior is the same in each pair. Coordinates below are viewport
 coordinates immediately after selecting Money (after also selects one speed level).
@@ -69,12 +75,13 @@ confirmation and saved active effects are covered at all three widths.
 
 ## Checks
 
-- Focused trade/Festival/save rules: 17 passed.
+- Focused trade/Festival/save rules: 19 passed after rebase (17 before the parent
+  added its two caravan regressions).
 - Focused Money/Time and milestone-access Chromium journeys: 9 passed.
-- Full Chromium regression suite: 72 passed (4.4 minutes), including density,
+- Full Chromium regression suite: 72 passed after rebase (4.5 minutes), including density,
   keyboard/touch, saved-state recovery and both prestige orders.
-- Full rule suite, including active/regular balance simulations: 267 passed
-  (345.1 seconds). Package integrity/template compilation, syntax, static boundaries
+- Full rebased rule suite, including active/regular balance simulations: 269 passed
+  (391.7 seconds). Package integrity/template compilation, syntax, static boundaries
   and all static sensitivity checks passed.
 - Original-source regression probe: missing combined quote reproduced; candidate
   quotes 25 Money for one slot plus two speed levels and funds that manifest.
