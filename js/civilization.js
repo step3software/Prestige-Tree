@@ -1002,7 +1002,7 @@ function createCivilizationRules({ saveState }) {
     }
     function organizationPopulationRequirement() { return 8 + 4 * amount("organization"); }
     function prestigeRequirements(id) {
-        return id === "craft" ? "12 Population gives 1 Craft, then +1 per 2 Population (14 gives 2, 16 gives 3)" : organizationPopulationRequirement() + " Population; gain exactly 1 Organization";
+        return id === "craft" ? "12 Population gives 1 Craft, then +1 per 2 Population" : organizationPopulationRequirement() + " Population; gain exactly 1 Organization";
     }
     /** The same prospective plan drives the UI, confirmation and reset. An
      * Organization reward earned by this prestige protects its buyables now. */
