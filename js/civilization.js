@@ -806,6 +806,28 @@ function createCivilizationRules({ saveState }) {
         }
         return project;
     }
+    /** Show available purchases or the last built tier, without advertising locked tiers. */
+    function projectViews(resource) {
+        return projects(resource).flatMap(project => {
+            let visible = project;
+            if (project.available === false) {
+                const stack = equipmentStacks.find(stack => stack.tiers.includes(project.id));
+                if (stack) {
+                    const builtTier = stack.tiers.findLast(id => equipmentLevel(id) > 0);
+                    if (!builtTier) return [];
+                    visible = equipmentProject(builtTier);
+                } else if (project.id === "shelter-home") {
+                    if (!player().shelter.homes) return [];
+                    const equipment = player().civ.equipment;
+                    let builtTier = "basic";
+                    if (equipment.roofs > 0) builtTier = "roofs";
+                    if (equipment.bricks > 0) builtTier = "bricks";
+                    visible = housingProject(builtTier);
+                } else return [];
+            }
+            return [{...visible, maxLevel: equipmentCap(), canStart: visible.available !== false && canStartProject(visible.id)}];
+        });
+    }
     function canStartProject(id) {
         if (["roofs", "bricks"].includes(id)) return false;
         const project = projectDefinition(id);
@@ -1143,14 +1165,14 @@ function createCivilizationRules({ saveState }) {
             canPrestige: prestigeGain(id) > 0, prestigeGain: prestigeGain(id), prestigePreview: isPrestige || isTierThree ? prestigePreview(id) : null,
             organizationMilestones: id === "organization" ? organizationMilestones() : [], organizationEarned: amountTotal("organization"), organizationHeld: amount("organization"),
             buyableRetention: buyableRetentionText(id),
-            projects: projects(id).map(project => ({...project, canStart: canStartProject(project.id)})), upgrades: upgrades(id),
+            projects: projectViews(id), upgrades: upgrades(id),
             actions: Object.keys(actionBase).filter(key => actionBase[key].resource === id && (actionDefinition(key).unlocked || player().civ.actions[key].remaining > 0)).map(key => ({...actionDefinition(key), canDispatch: canDispatch(key)})),
             costs: Object.entries(investments(id)).map(([resource, cost]) => ({name: names[resource], cost})), canInvest: canInvest(id)};
     }
     function summary() {
         const p = player(), s = supply(), project = projectDefinition(p.civ.project);
         const next = s.bottleneck.startsWith("Water") ? "water" : s.bottleneck.startsWith("Food") || s.bottleneck === "Production" ? "food" : "shelter";
-        return {...s, trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), councilWorkerCap: councilWorkerCap(), councilMultiplier: workerMultiplier(councilAvailable() && p.civ.councilScale <= councilWorkerCap() ? p.civ.councilScale : 0), workerLimit: workerLimit(), cookingVessels: projects("fire").map(project => ({...project, canStart: canStartProject(project.id)})), fireUpgrades: upgrades("fire"), materialRows: materialRows(), shortage: shortageStatus(), irrigation: p.civ.irrigation, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), foodOrdersPaused: !s.overseerWorkers && Object.values(p.civ.actions).some(action => action.repeat > 0), hutOrdersPaused: !s.foremanWorkers && p.civ.hutRepeat > 0, rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: resourceMilestoneAvailable("organization", 8) && owns("farming"), housing: housing(), growth: p.civ.growth, nodes: ["energy", ...Object.keys(names).filter(id => resourceVisible(id))].map(node),
+        return {...s, trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), councilWorkerCap: councilWorkerCap(), councilMultiplier: workerMultiplier(councilAvailable() && p.civ.councilScale <= councilWorkerCap() ? p.civ.councilScale : 0), workerLimit: workerLimit(), cookingVessels: projectViews("fire"), fireUpgrades: upgrades("fire"), materialRows: materialRows(), shortage: shortageStatus(), irrigation: p.civ.irrigation, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), foodOrdersPaused: !s.overseerWorkers && Object.values(p.civ.actions).some(action => action.repeat > 0), hutOrdersPaused: !s.foremanWorkers && p.civ.hutRepeat > 0, rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: resourceMilestoneAvailable("organization", 8) && owns("farming"), housing: housing(), growth: p.civ.growth, nodes: ["energy", ...Object.keys(names).filter(id => resourceVisible(id))].map(node),
             project: project ? {...project, jobs: p.civ.projectJobs, workers: p.civ.projectWorkers, paused: p.civ.projectWorkers === 0, progress: Math.min(1, p.civ.projectWork / project.work)} : null,
             next, advice: s.growing ? "Your supplies and housing support another person." :
                 s.bottleneck.includes("reserves") ? "Restore supplies before the shortage countdown runs out." :
