@@ -20,7 +20,7 @@ for(const name of ['energy','craft'])test('actual '+name+' save opens with compa
  });
  expect(before.version).toBe('0.99');expect(before.project).toBe(''); // Dev cancels the removed global-roof project without compensation.
  await page.getByRole('button',{name:/^Water,/}).click();
- await expect(page.getByTestId('water-buyables').getByRole('button',{name:/^Tightly woven baskets/})).toContainText('Level '+before.equipment['water-storage']);
+ await expect(page.getByTestId('water-buyables').getByRole('button',{name:/^Tightly woven baskets/})).toContainText('Tightly woven baskets: '+before.equipment['water-storage']+'/3');
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
  const after=await page.evaluate(()=>{
   const p=gameUI.session.saveState.player;

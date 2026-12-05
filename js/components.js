@@ -90,7 +90,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const repeats = food ? Math.max(...Object.values(this.player.civ.actions).map(action => action.repeat)) : this.player.civ.hutRepeat;
             const workers = this.player.civ.overseers[kind];
             return {kind, name: food ? 'Expedition planner' : 'Hut foreman', workers,
-                min: Math.min(workers, Math.max(1, Math.ceil(repeats / 5))),
+                min: Math.min(workers, Math.max(0, Math.ceil(repeats / 5))),
                 max: Math.max(workers, this.civ.workerLimit)};
         },
         rows() { return [0,1,2,3].map(tier => this.civ.nodes.filter(node => node.tier === tier)); },

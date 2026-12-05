@@ -444,12 +444,12 @@ test('saved checkpoints are validated, isolated and cannot inject development sp
 });
 
 test('Council supports exactly 125 finite repeats with 25 paid supervisors across active/regular cadences and reload',t=>{
- // Constructed section fixture holds nine current Organization, granting Council and rosters,
+ // Constructed section fixture holds fifty current Organization, granting Council and rosters,
  // 40 people, eight huts, Clay, a spring and three pipe levels. This isolates capacity/exhaustion;
  // the fresh-game policy test above establishes legal Council reachability.
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
- p.organization.total=new D(9);p.organization.points=p.organization.best=new D(8);p.organization.points=new D(9);
+ p.organization.total=new D(9);p.organization.points=p.organization.best=new D(8);p.organization.points=new D(50);
  p.points=new D(40);p.shelter.homes=8;p.shelter.points=new D(40);
  p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.civ.improvements.gravity=true;p.civ.equipment.pipes=3;p.food.points=new D(6);p.water.points=new D(50);
  assert.equal(e.setCouncilScale(5),true);assert.equal(e.setOverseers('food',25),true);
@@ -460,11 +460,12 @@ test('Council supports exactly 125 finite repeats with 25 paid supervisors acros
   const outcomes=[];
   for(const step of [1,5]){
    let engine=createBalanceEngine(start);t.after(()=>engine.dispose());
-   // At nine held Organization upkeep is lower than the former three-held fixture.
+   // Fifty held Organization is required for five Council workers and lowers upkeep.
    // Allow Food-capacity backpressure to drain all 125 finite repeats.
-   for(let elapsed=0;elapsed<1600;elapsed+=cadence){
+   for(let elapsed=0;elapsed<4600;elapsed+=cadence){
     for(let time=0;time<cadence;time+=step)engine.advance(Math.min(step,cadence-time));
     if(elapsed+cadence===700){const save=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(save);}
+    if(engine.player.civ.actions.gather.completed===125 && engine.player.civ.actions.gather.remaining===0)break;
    }
    assert.equal(engine.player.civ.actions.gather.completed,125);assert.equal(engine.player.civ.actions.gather.repeat,0);
    assert.equal(engine.player.civ.actions.gather.remaining,0);assert.equal(engine.player.points.toNumber(),40);

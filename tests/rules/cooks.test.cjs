@@ -4,12 +4,12 @@ const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
 function game(t,save){const engine=createBalanceEngine(save, {migrationMode:'prod'});t.after(engine.dispose);const p=engine.player;return {engine,p,e:engine.session.modRules.civilization,D:p.points.constructor};}
 function stage(p,D){p.organization.points=new D(4);p.organization.best=new D(4);p.points=new D(8);p.food.points=new D(50);p.water.points=new D(50);p.civ.improvements.crafting=true;}
 
-test('Cooks unlock directly at four, reserve one worker each, and zero releases them without spending Fire',t=>{
+test('Cooks unlock directly at three, reserve one worker each, and zero releases them without spending Fire',t=>{
  const {p,e,D}=game(t);assert.equal(e.setCooks(1),false);assert.equal(e.setCooks(0),true);
  stage(p,D);p.civ.fire=10;assert.equal(e.buyUpgrade('cooking'),false);assert.equal(e.upgrades('fire').some(u=>u.id==='cooking'),false);
  for(let workers=0;workers<=5;workers++){
   assert.equal(e.setCooks(workers),true);assert.equal(e.supply().cooks,workers);assert.equal(e.supply().availableWorkers,8-workers);
-  assert.equal(e.fireStatus().cookingMultiplier,Math.max(1,workers));assert.equal(p.civ.fire,10);
+  assert.equal(e.fireStatus().cookingMultiplier,workers===1?1.5:Math.max(1,workers));assert.equal(p.civ.fire,10);
  }
  assert.equal(e.setCooks(0),true);assert.equal(e.supply().availableWorkers,8);assert.equal(e.fireStatus().cookingMultiplier,1);
 });

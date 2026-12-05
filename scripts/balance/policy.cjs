@@ -58,7 +58,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
       if(target!==p.civ.fireTenders && economy.setFireTenders(target))record('fire-tending','fire',time);
     }
     if(economy.councilAvailable()){
-      const scale=Math.min(5,1+Math.floor(p.points.toNumber()/15));
+      const scale=Math.min(economy.summary().councilWorkerCap,1+Math.floor(p.points.toNumber()/15));
       if(scale>p.civ.councilScale && economy.setCouncilScale(scale))record('council-scale','organization',time);
     }
     if(economy.summary().rostersAvailable){

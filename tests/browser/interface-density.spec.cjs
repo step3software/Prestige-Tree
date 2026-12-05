@@ -412,13 +412,13 @@ test('touch help and narrow reflow preserve controls without accidental orders',
         }
         await page.evaluate(()=>{
             const p=gameUI.session.saveState.player;
-            p.organization.total=new Decimal(9);p.civ.councilScale=2;
-            p.civ.overseers.food=6;p.civ.actions.gather.repeat=30;
+            p.organization.points=new Decimal(20);p.civ.councilScale=2;
+            p.civ.overseers.food=8;p.civ.actions.gather.repeat=40;
         });
         await node(page,'Organization').tap();
         await page.locator('#worker-scale input[value="1"]').tap();
         await page.getByRole('button',{name:'Help: Council feedback',exact:true}).tap();
-        await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 5'})).toBeVisible();
+        await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 7'})).toBeVisible();
         expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.councilScale)).toBe(2);
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(2);p.civ.actions.gather.repeat=0;p.civ.overseers.food=1;});
         await node(page,'Food').tap();
@@ -447,7 +447,7 @@ test('Energy and Council reuse compact rows and rejected staffing never moves co
     await page.evaluate(()=>{
         const p=gameUI.session.saveState.player;
         p.organization.total=new Decimal(9);p.organization.points=p.organization.best=new Decimal(8);
-        p.organization.points=new Decimal(9);p.points=new Decimal(50);
+        p.organization.points=new Decimal(20);p.points=new Decimal(50);
     });
     await node(page,'Energy').click();
     await expect(page.getByTestId('council-panel').locator('p')).toHaveCount(0);
@@ -465,7 +465,7 @@ test('Energy and Council reuse compact rows and rejected staffing never moves co
         await page.evaluate(()=>{
             const p=gameUI.session.saveState.player;
             p.points=new Decimal(50);p.civ.councilScale=2;
-            p.civ.overseers.food=6;p.civ.actions.gather.repeat=30;
+            p.civ.overseers.food=8;p.civ.actions.gather.repeat=40;
         });
         await node(page,'Organization').click();
         const before=await bounds();
@@ -473,7 +473,7 @@ test('Energy and Council reuse compact rows and rejected staffing never moves co
         await expect(page.getByLabel('Council feedback',{exact:true})).toContainText('Reduce assignments first');
         expect(await bounds()).toEqual(before);
         await page.getByLabel('Council feedback',{exact:true}).focus();
-        await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 5'})).toBeVisible();
+        await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 7'})).toBeVisible();
         expect(await bounds()).toEqual(before);
         await page.keyboard.press('Escape');
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.civ.actions.gather.repeat=0;p.civ.overseers.food=1;});
@@ -482,7 +482,7 @@ test('Energy and Council reuse compact rows and rejected staffing never moves co
         expect(await bounds()).toEqual(before);
         await node(page,'Energy').click();
         for(const [id,key] of [['fire-tenders','fireTenders'],['cooks','cooks']]){
-            await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(2);p.civ.fireTenders=0;p.civ.cooks=0;});
+            await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(2);p.civ.councilScale=0;p.civ.fireTenders=0;p.civ.cooks=0;});
             const initial=await bounds();
             await page.locator('#'+id+' input[value="5"]').press('Space');
             await expect(page.locator('#'+id).locator('input:checked')).toHaveCount(0);

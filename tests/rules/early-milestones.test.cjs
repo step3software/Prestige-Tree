@@ -31,7 +31,7 @@ test('fresh play retains eight-person hut bootstrap and unlocks hunting at Organ
  const {engine,p,e,D}=game(t);assert.deepEqual(e.projects('shelter'),[]);assert.equal(e.dispatch('hunt'),false);
  engine.advance(36);assert.equal(e.prestige('organization'),true);assert.equal(e.startProject('shelter-home'),true);e.cancelProject();
  p.organization.total=new D(2);p.organization.points=new D(2);assert.equal(p.craft.points.toNumber(),0);assert.equal(e.dispatch('hunt'),true);assert.equal(p.civ.actions.hunt.workers,3);e.recall('hunt');p.craft.points=new D(10);assert.equal(e.buyUpgrade('crafting'),true);assert.equal(e.buyUpgrade('hunting'),true);engine.advance(12);assert.equal(e.dispatch('hunt'),true);assert.equal(p.civ.actions.hunt.workers,3);e.recall('hunt');
- p.organization.total=new D(3);p.organization.points=new D(3);assert.equal(e.setRepeat('gather',5),true);assert.equal(e.setHutRepeat(5),true);engine.exportPlayer();
+ p.organization.total=new D(7);p.organization.points=new D(7);assert.equal(e.setRepeat('gather',5),true);assert.equal(e.setHutRepeat(5),true);engine.exportPlayer();
 });
 
 test('material equipment and retained Organization upgrades charge their actual currencies once',t=>{
@@ -85,7 +85,7 @@ test('Work rosters does not carry queues across resets and invalid staffing load
  const {engine,p,e,D}=game(t);stage(p,D);
  e.setOverseers('food',3);e.setRepeat('gather',15);e.setHutRepeat(5);
  const save=engine.exportPlayer(),raw=JSON.parse(atob(save));
- for(const modify of [r=>r.civ.overseers.food=6,r=>r.civ.overseers.huts=0,r=>r.civ.actions.gather.repeat=16,r=>r.civ.expeditionMultipliers.gather=6]){
+ for(const modify of [r=>r.civ.overseers.food=6,r=>r.civ.overseers.huts=-1,r=>r.civ.actions.gather.repeat=16,r=>r.civ.expeditionMultipliers.gather=6]){
   const candidate=structuredClone(raw);modify(candidate);const before=engine.exportPlayer();
   assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(candidate))).ok,false);assert.equal(engine.exportPlayer(),before);
  }

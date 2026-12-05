@@ -1,0 +1,84 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
+
+function game(t, save) {
+    const engine = createBalanceEngine(save); t.after(engine.dispose);
+    const p = engine.player, D = p.points.constructor;
+    return {engine, p, D, rules: engine.session.modRules.civilization};
+}
+
+test('Council cap follows each ten held Organization and zero reserves no workers', t => {
+    const {p, D, rules} = game(t);
+    p.points = new D(100);
+    for (const [held, cap] of [[9,0],[10,1],[19,1],[20,2],[59,5],[60,6]]) {
+        p.organization.points = new D(held);
+        assert.equal(rules.summary().councilWorkerCap, cap);
+        assert.equal(rules.setCouncilScale(cap), true);
+        assert.equal(rules.setCouncilScale(cap + 1), false);
+        assert.equal(rules.supply().councilWorkers, cap);
+    }
+    assert.equal(rules.setCouncilScale(0), true);
+    assert.equal(rules.supply().councilWorkers, 0);
+    assert.equal(rules.workerLimit(), 5);
+});
+
+test('Council and Cooking share the zero, one, two and higher worker multiplier curve', t => {
+    const {p, D, rules} = game(t);
+    p.points = new D(100); p.organization.points = new D(60); p.civ.fire = 10;
+    for (const [workers, multiplier] of [[0,1],[1,1.5],[2,2],[3,3],[4,4],[5,5]]) {
+        assert.equal(rules.setCouncilScale(workers), true);
+        assert.equal(rules.summary().councilMultiplier, multiplier);
+        assert.equal(rules.workerLimit(), Math.floor(5 * multiplier));
+        assert.equal(rules.setCooks(workers), true);
+        assert.equal(rules.fireStatus().cookingMultiplier, multiplier);
+    }
+});
+
+test('zero overseers require clearing queues and survive codec round trips', t => {
+    const {engine, p, D, rules} = game(t);
+    p.organization.points = new D(7); p.points = new D(20);
+    assert.equal(rules.setRepeat('gather', 5), true);
+    assert.equal(rules.setOverseers('food', 0), false);
+    assert.equal(rules.setRepeat('gather', 0), true);
+    assert.equal(rules.setOverseers('food', 0), true);
+    assert.equal(rules.setOverseers('huts', 0), true);
+    assert.equal(rules.summary().foodRepeatCap, 0);
+    assert.equal(rules.setRepeat('gather', 1), false);
+    const loaded = game(t, engine.exportPlayer());
+    assert.deepEqual(loaded.p.civ.overseers, {food:0, huts:0});
+    assert.equal(loaded.p.civ.councilScale, 0);
+});
+
+test('spending below a Council staffing cap suspends saved workers without losing paid work', t => {
+    const {engine, p, D, rules} = game(t);
+    p.organization.points = new D(20); p.points = new D(50); p.craft.points = new D(3);
+    assert.equal(rules.setCouncilScale(2), true);
+    assert.equal(rules.setOverseers('food', 10), true);
+    assert.equal(rules.setRepeat('gather', 50), true);
+    assert.equal(rules.dispatch('gather'), true);
+    const trip = structuredClone(p.civ.actions.gather);
+    assert.equal(rules.buyUpgrade('relief'), true);
+    assert.equal(rules.workerLimit(), 5);
+    assert.equal(rules.supply().councilWorkers, 0);
+    assert.equal(rules.supply().overseerWorkers, 0);
+    assert.deepEqual(p.civ.actions.gather, trip);
+    const loaded = game(t, engine.exportPlayer());
+    assert.equal(loaded.p.civ.councilScale, 2);
+    loaded.p.organization.points = new D(20);
+    assert.equal(loaded.rules.workerLimit(), 10);
+    assert.equal(loaded.rules.supply().overseerWorkers, 10);
+});
+
+test('milestones three through seven advance Fire, Abundance, spring and Farming before Overseers', t => {
+    const {p, D, rules} = game(t);
+    assert.deepEqual(rules.organizationMilestones().slice(2,7).map(m=>m.name),
+        ['Fire','Abundance','Gravity-fed spring','Farming','Overseers']);
+    p.organization.points = new D(6);
+    assert.equal(rules.summary().foodOrdersAvailable, false);
+    assert.equal(rules.setRepeat('gather', 1), false);
+    assert.equal(rules.summary().rostersAvailable, false);
+    p.organization.points = new D(7);
+    assert.equal(rules.summary().foodOrdersAvailable, true);
+    assert.equal(rules.summary().rostersAvailable, true);
+});

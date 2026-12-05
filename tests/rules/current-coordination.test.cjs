@@ -27,19 +27,19 @@ test('historical earnings and discovery flags cannot activate any current milest
 });
 test('paused orders retain counts and paid crews until current Organization is restored',t=>{
     const {engine,p,e,D}=game(t);
-    p.organization.points=new D(3);p.civ.improvements.crafting=true;
+    p.organization.points=new D(7);p.civ.improvements.crafting=true;
     assert.equal(e.setRepeat('gather',5),true);assert.equal(e.setHutRepeat(5),true);assert.equal(e.dispatch('hunt'),true);
     const trip=structuredClone(p.civ.actions.hunt);p.organization.points=new D(2);
     assert.equal(e.summary().foodOrdersAvailable,false);assert.equal(e.supply().overseerWorkers,0);
     const loaded=game(t,engine.exportPlayer());loaded.e.advance(1);
     assert.equal(loaded.p.civ.actions.gather.repeat,5);assert.equal(loaded.p.civ.hutRepeat,5);
     assert.equal(loaded.p.civ.actions.hunt.remaining,trip.remaining-1);
-    loaded.p.organization.points=new D(3);loaded.p.food.points=new D(10);loaded.p.water.points=new D(20);
+    loaded.p.organization.points=new D(7);loaded.p.food.points=new D(10);loaded.p.water.points=new D(20);
     loaded.e.advance(30);assert.ok(loaded.p.civ.actions.gather.repeat<5);
 });
 test('permanent upgrade guards require the current milestone and every price, then spend once',t=>{
     for(const [id,resource,milestone,cost,currencies] of [
-        ['gravity','water',6,1,{food:30,craft:2}],['relief','shelter',8,1,{craft:3}],['farming','food',7,2,{food:45,water:25,craft:3}],
+        ['gravity','water',5,1,{food:30,craft:2}],['relief','shelter',8,1,{craft:3}],['farming','food',6,2,{food:45,water:25,craft:3}],
     ]){
         const {engine,p,e,D}=game(t);p.organization.best=new D(100);p.organization.total=new D(100);
         p.organization.points=new D(milestone-1);p.food.points=p.water.points=p.craft.points=new D(50);
