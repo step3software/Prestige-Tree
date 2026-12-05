@@ -112,10 +112,7 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .prestige-box { margin: 24px 0; padding: 18px 0; border-top: 1px solid #555; border-bottom: 1px solid #555; text-align: center; }
 .prestige-box h3 { display: block; font-size: 21px; margin: 0 0 8px; text-align: center; }
 .prestige-box p { display: block; margin: 0; font-size: 13px; text-align: center; }
-.reset-preview { margin: 10px 0; font-size: 12px; line-height: 1.5; }
-.reset-preview > div { display: flex; gap: 8px; margin: 6px 0; }
-.reset-preview dt { width: 60px; flex-shrink: 0; margin: 0; }
-.reset-preview dd { margin: 0; }
+.prestige-action .control-tooltip { white-space: pre-line; max-height: calc(100dvh - 24px); overflow-y: auto; }
 .primary.reset { display: inline-block; width: auto; height: auto; min-height: 36px; padding: 6px 12px; font-size: 14px; margin: 4px 0; }
 .organization-milestones { margin-top: 14px; }
 .organization-milestones h3 small { font-size: 12px; margin-left: 10px; }
@@ -269,8 +266,8 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 .fire-upgrades, .cooking-vessels { margin-top: 24px; }
 .fire-upgrades > .section-heading { grid-column: 1 / -1; }
 .material-rows .section-heading { margin-bottom: 6px; }
-.reset-preview { max-width: 74ch; margin: 16px auto; font-size: 13px; }
 .prestige-box > .help-anchor { display: flex; justify-content: center; }
+.prestige-box > .prestige-action { display: inline-flex; }
 .primary.reset { margin: 8px auto 0; }
 @media (max-width: 1150px) and (min-width: 901px) { .foundation-nodes .resource-node.treeNode { max-width: 48px; } }
 @media (max-width: 600px) {

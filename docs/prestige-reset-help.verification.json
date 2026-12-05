@@ -1,0 +1,328 @@
+{
+  "source": "dc49b7eca5fc59e2c6374f45d20d040edd4aa6e7",
+  "branch": "codex/prestige-reset-help",
+  "orcha_main": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "standards": [
+    {
+      "module": "coordination",
+      "path": "docs/pr-development-coordination.md",
+      "sha256": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+    },
+    {
+      "module": "intent-routing",
+      "path": "docs/agent-workflows/intent-routing.md",
+      "sha256": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0"
+    },
+    {
+      "module": "intent-routing",
+      "path": "docs/agent-workflows/fix.md",
+      "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+      "workflow": "fix"
+    },
+    {
+      "module": "data-migration",
+      "path": "docs/standards/no-legacy-modes.md",
+      "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+    },
+    {
+      "module": "readable-code",
+      "path": "docs/standards/readable-code.md",
+      "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+    },
+    {
+      "module": "interface-density",
+      "path": "docs/standards/interface-density.md",
+      "sha256": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a"
+    }
+  ],
+  "bootstrap": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648"
+    },
+    {
+      "path": "config/repositories.json",
+      "sha256": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82"
+    },
+    {
+      "path": "standards/catalog.json",
+      "sha256": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd"
+    }
+  ],
+  "scope": [
+    "index.html",
+    "civ.css",
+    "js/civilization.js",
+    "docs/developer-guide.md",
+    "docs/prestige-reset-help.verification.json",
+    "tests/browser/interface-density.spec.cjs",
+    "tests/browser/civilization.spec.cjs",
+    "tests/browser/fire.spec.cjs",
+    "tests/browser/food-upkeep.spec.cjs",
+    "tests/browser/materials.spec.cjs"
+  ],
+  "local_contracts": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+    },
+    {
+      "path": ".orcha/repository.json",
+      "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+    },
+    {
+      "path": "README.md",
+      "sha256": "0b8da0b2567a7f5f82bc530e34524a394dad8bb245c669017d575fc5738929ee"
+    },
+    {
+      "path": "docs/!general-info.md",
+      "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "sha256": "5fc02ef68059dd9fe5b2dd1b6b19ee13b59e31387386e71a24536b4d7bc9c232"
+    },
+    {
+      "path": "docs/civilization.md",
+      "sha256": "ba78be42f77beaf3530cda792cd16b0e8512c6c248f5c5c321e3e79f95353da5"
+    }
+  ],
+  "additional_shared_documents": [
+    {
+      "path": "docs/development-workflow.md",
+      "sha256": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+    },
+    {
+      "path": "docs/agent-workflows/review.md",
+      "sha256": "379555aac41b4e83472f3fc188904e77769c3497bc93585b3b5e50b101f8539d"
+    }
+  ],
+  "user_task": {
+    "start": "Fresh or progressed Craft/Organization pane, inspecting or performing prestige.",
+    "success": "Gain and requirement remain visible; detailed Restart/Keep inventory is hidden at rest and reachable from Develop by hover/focus/touch; confirmation still precedes reset.",
+    "failure_recovery": "Disabled actions retain reachable help; Escape/touch toggle dismiss it; cancel preserves state; existing confirmation/reset/reload journeys remain authoritative."
+  },
+  "row_dispositions": [
+    {
+      "location": "Craft requirement",
+      "decision": "Omit parenthetical 14/16 examples; retain the complete short formula."
+    },
+    {
+      "location": "Craft/Organization Restart and Keep",
+      "decision": "Move the existing prospective inventory to Develop help, reusing help-tip without new components or state. Preserve the existing confirmation. No new visible text rows."
+    }
+  ],
+  "standards_mapping": [
+    {
+      "requirements": "ID-01, ID-02; local compact gameplay interface",
+      "implementation": "index.html removes dl.reset-preview; js/civilization.js removes redundant formula examples.",
+      "verification": "Matched 1280/390/320 screenshots and geometry; interface-density browser journeys."
+    },
+    {
+      "requirements": "ID-03, ID-05; local before-commitment consequences",
+      "implementation": "Existing help-tip, scoped multiline/viewport-bounded overlay, and unchanged prestige() native confirmation.",
+      "verification": "Hover, hovering tooltip, focus/description association, Escape, touch, disabled help and stationary rectangles; existing cancellation/confirm/reload journeys."
+    },
+    {
+      "requirements": "RC-01, RC-03, RC-05, RC-07",
+      "implementation": "Developer-guide route names index.html, existing help-tip and prestigePreview; no duplicate reset state or new dependency.",
+      "verification": "Compiled templates, static contracts, affected rule/Chromium suites and complete diff inspection."
+    },
+    {
+      "requirements": "No legacy modes",
+      "result": "Not applicable: no saved model, codec, migration, data ownership or runtime path changes."
+    }
+  ],
+  "matched_layout": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "before": {
+        "width": 1280,
+        "box": {
+          "x": 360,
+          "y": 182,
+          "width": 904,
+          "height": 321
+        },
+        "action": {
+          "x": 745.953125,
+          "y": 447,
+          "width": 132.078125,
+          "height": 37
+        }
+      },
+      "after": {
+        "width": 1280,
+        "box": {
+          "x": 360,
+          "y": 182,
+          "width": 904,
+          "height": 127
+        },
+        "action": {
+          "x": 745.953125,
+          "y": 253,
+          "width": 132.078125,
+          "height": 37
+        }
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 800
+      },
+      "before": {
+        "width": 390,
+        "box": {
+          "x": 12,
+          "y": 222,
+          "width": 366,
+          "height": 433.5
+        },
+        "action": {
+          "x": 128.953125,
+          "y": 599.5,
+          "width": 132.078125,
+          "height": 37
+        }
+      },
+      "after": {
+        "width": 390,
+        "box": {
+          "x": 12,
+          "y": 222,
+          "width": 366,
+          "height": 142
+        },
+        "action": {
+          "x": 128.953125,
+          "y": 308,
+          "width": 132.078125,
+          "height": 37
+        }
+      }
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 800
+      },
+      "before": {
+        "width": 320,
+        "box": {
+          "x": 12,
+          "y": 240,
+          "width": 296,
+          "height": 532.5
+        },
+        "action": {
+          "x": 93.953125,
+          "y": 716.5,
+          "width": 132.078125,
+          "height": 37
+        }
+      },
+      "after": {
+        "width": 320,
+        "box": {
+          "x": 12,
+          "y": 240,
+          "width": 296,
+          "height": 163
+        },
+        "action": {
+          "x": 93.953125,
+          "y": 347,
+          "width": 132.078125,
+          "height": 37
+        }
+      }
+    }
+  ],
+  "explanation": {
+    "observed": "The original reset block entered in 8333e6d and remained through compact-UI change 0280941. Current source still renders the inventory as a permanent dl. Existing tests assert inventory strings, not hidden-at-rest placement.",
+    "assessment": "Current Orcha ID-01 and the local guide already favor contextual help. This is an application/review gap, not a requirement to show a permanent wall of text. The wording requiring actual losses before commitment leaves presentation timing underspecified; original author intent is not provable from source.",
+    "local_clarification": "The developer guide now explicitly assigns gain/requirement/action to the page, the complete inventory to action help, and final consequences to the existing confirmation.",
+    "shared_proposal_only": "Clarify ID-01/03: action-only explanations default to attached hover/focus/tap help; consequential actions may show the full inventory in a required pre-commit confirmation. Require a visible compact warning when a material consequence is otherwise undiscoverable, and require rationale for persistent explanatory blocks. No Orcha policy edit is included."
+  },
+  "verification": {
+    "status": "passed",
+    "commands": [
+      "npm run build",
+      "npm run test:package",
+      "npm run test:syntax",
+      "npm run test:static",
+      "npm run test:static-sensitivity",
+      "npm run test:rules",
+      "npm run test:sensitivity",
+      "npx playwright test --config ../prestige-reset-help.playwright.cjs"
+    ],
+    "results": {
+      "rules": 279,
+      "browser": 81
+    },
+    "environment": "Windows Node 24.22.1/npm 11.19.1; locked Playwright Chromium; isolated loopback port 4187 because 4173 was already occupied. External config only overrides port, working/output paths and reporter; all project browser tests run.",
+    "rendered": "Inspected matched desktop/320px screenshots and open desktop tooltip.",
+    "limits": "Synthetic fixtures and automated Chromium; no screen-reader session, actual-user acceptance, merge or deployment."
+  },
+  "changed_path_coverage": [
+    {
+      "path": "index.html",
+      "result": "inspected",
+      "verification": "Compiled templates and rendered screenshots/browser geometry"
+    },
+    {
+      "path": "civ.css",
+      "result": "inspected",
+      "verification": "Compiled templates and rendered screenshots/browser geometry"
+    },
+    {
+      "path": "js/civilization.js",
+      "result": "inspected",
+      "verification": "Rules/static/browser"
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "result": "inspected",
+      "verification": "Canonical route/placement wording inspected"
+    },
+    {
+      "path": "docs/prestige-reset-help.verification.json",
+      "result": "inspected",
+      "verification": "Parsed JSON/hash evidence"
+    },
+    {
+      "path": "tests/browser/interface-density.spec.cjs",
+      "result": "inspected",
+      "verification": "Executed browser assertions"
+    },
+    {
+      "path": "tests/browser/civilization.spec.cjs",
+      "result": "inspected",
+      "verification": "Executed browser assertions"
+    },
+    {
+      "path": "tests/browser/fire.spec.cjs",
+      "result": "inspected",
+      "verification": "Executed browser assertions"
+    },
+    {
+      "path": "tests/browser/food-upkeep.spec.cjs",
+      "result": "inspected",
+      "verification": "Executed browser assertions"
+    },
+    {
+      "path": "tests/browser/materials.spec.cjs",
+      "result": "inspected",
+      "verification": "Executed browser assertions"
+    }
+  ]
+}

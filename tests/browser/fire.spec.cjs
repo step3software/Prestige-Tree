@@ -68,7 +68,7 @@ test('empty Fire leaves Food running, rejected staffing restores the indicators 
  const tenders=page.locator('#fire-tenders');await tenders.locator('input[value="5"]').click();await expect(tenders.getByRole('checkbox',{checked:true})).toHaveCount(0);
  await expect(page.locator('.event-log')).toContainText('needs available workers');
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(28);});await page.getByRole('button',{name:/^Organization,/}).click();
- await expect(page.getByTestId('prestige-reset-preview')).toContainText('Fire tenders and Cooks released (0 assigned)');
+ await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Fire tenders and Cooks released (0 assigned)');
  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Develop Organization'}).click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(0);expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.cooks)).toBe(0);
  await page.getByRole('button',{name:/^Energy,/}).click();

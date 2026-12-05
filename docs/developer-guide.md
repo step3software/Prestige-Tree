@@ -142,6 +142,19 @@ reuse the section heading area before adding another explanation. Record that
 rationale in the PR. Keep prices, effects, current blockers, and actual losses before commitment.
 Do not hide essential actions or reduce readability to pack the screen.
 
+For Craft and Organization prestige, keep the gain, Population requirement and
+Develop action visible. Omit redundant numeric examples of the displayed formula.
+The complete, state-dependent Restart/Keep inventory belongs to the Develop
+button's existing hover/focus/tap help, not a permanent description block. The
+native confirmation repeats that same prospective plan before any reset; cancel
+must preserve the settlement. Here, "before commitment" includes this confirmation
+step, not a requirement to display the entire inventory throughout normal play.
+Current blockers still stay visible. Use `prestigePreview()` as the shared owner
+for help, confirmation and reset; do not maintain a second inventory in the view.
+`tests/browser/interface-density.spec.cjs` checks hidden-at-rest help, hover,
+keyboard, touch, disabled access and stationary action bounds; the existing
+`civilization.spec.cjs` journeys cover cancellation, reset and reload.
+
 At 1280×720/800 and 1920×1080, keep Population/capacity, growth,
 free workers and shortage status in one row (maximum 40 CSS px). Abundance's live
 multiplier and breakdown belong in the growth bar's hover/focus/tap help.

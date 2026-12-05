@@ -101,7 +101,7 @@ test('milestone ordering and the Timber preview show the revised gates and one h
     await resource(page, 'Shelter').click();
     const timber = page.getByRole('button', {name: /^Timber frames/});
     await expect(timber).toContainText('per 2 earned'); await timber.click();
-    await resource(page, 'Craft').click(); await expect(page.getByTestId('prestige-keep-preview')).toContainText('1 built huts');
+    await resource(page, 'Craft').click(); await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('1 built huts');
     page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button', {name: 'Develop Craft', exact: true}).click();
     expect(await page.evaluate(() => gameUI.session.saveState.player.shelter.homes)).toBe(1);

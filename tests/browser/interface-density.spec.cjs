@@ -22,6 +22,75 @@ async function open(page, established=false) {
 }
 const node=(page,name)=>page.getByRole('button',{name:new RegExp('^'+name+',')});
 
+test('prestige inventories stay off the page until the Develop action needs help',async({page})=>{
+    const errors=await open(page,true);
+    await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(60);});
+    for(const width of [1280,390,320]){
+        await page.setViewportSize({width,height:800});
+        for(const name of ['Craft','Organization']){
+            await node(page,name).click();
+            await page.getByRole('button',{name:'Save',exact:true}).focus();
+            await page.mouse.move(0,0);
+            const help=page.getByTestId('prestige-preview');
+            const tip=help.getByRole('tooltip',{includeHidden:true});
+            const action=help.getByRole('button',{name:'Develop '+name,exact:true});
+            await expect(tip).toBeHidden();
+            await expect(page.locator('.reset-preview')).toHaveCount(0);
+            await expect(page.locator('.prestige-box')).not.toContainText('14 gives 2');
+            await page.evaluate(()=>scrollTo(0,0));
+            const before=await action.boundingBox();
+            if(width===1280) expect(before.y+before.height).toBeLessThan(800);
+            await action.hover();
+            await expect(tip).toBeVisible();
+            await expect(tip).toContainText('Restart: Population returns to 5');
+            await expect(tip).toContainText('Keep: material knowledge and permanent upgrades');
+            const descriptionId=await action.getAttribute('aria-describedby');
+            expect(descriptionId).toBe(await tip.getAttribute('id'));
+            const bounds=await tip.boundingBox();
+            expect(bounds.x).toBeGreaterThanOrEqual(0);
+            expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);
+            expect(bounds.y).toBeGreaterThanOrEqual(0);
+            expect(bounds.y+bounds.height).toBeLessThanOrEqual(800);
+            await tip.hover();await expect(tip).toBeVisible();
+            expect(await action.boundingBox()).toEqual(before);
+            await page.mouse.move(0,0);
+            await action.focus();await expect(tip).toBeVisible();
+            await page.keyboard.press('Escape');await expect(tip).toBeHidden();
+            expect(await action.boundingBox()).toEqual(before);
+        }
+    }
+    // An unavailable prestige retains reachable details without enabling the action.
+    await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(5);});
+    await node(page,'Craft').click();
+    const help=page.getByTestId('prestige-preview');
+    await expect(help.getByRole('button',{name:'Develop Craft',exact:true})).toBeDisabled();
+    await help.focus();await expect(help.getByRole('tooltip')).toBeVisible();
+    await page.keyboard.press('Escape');await expect(help.getByRole('tooltip')).toBeHidden();
+    expect(errors).toEqual([]);
+});
+
+test('prestige reset help opens on touch without activating or moving Develop',async({browser})=>{
+    const context=await browser.newContext({viewport:{width:320,height:800},hasTouch:true,isMobile:true});
+    try{
+        const page=await context.newPage();const errors=await open(page,true);
+        for(const name of ['Craft','Organization']){
+            await node(page,name).tap();
+            const help=page.getByTestId('prestige-preview');
+            const action=help.getByRole('button',{name:'Develop '+name,exact:true});
+            const toggle=help.getByRole('button',{name:'Help: Develop '+name,exact:true});
+            const population=await page.getByTestId('population').textContent();
+            await toggle.scrollIntoViewIfNeeded();
+            const before=await action.boundingBox();
+            await toggle.tap();await expect(help.getByRole('tooltip')).toBeVisible();
+            await expect(help.getByRole('tooltip')).toContainText('Keep:');
+            expect(await action.boundingBox()).toEqual(before);
+            await toggle.tap();await expect(help.getByRole('tooltip')).toBeHidden();
+            expect(await page.getByTestId('population').textContent()).toBe(population);
+        }
+        expect(errors).toEqual([]);
+    }finally{await context.close();}
+});
+
 test('population row places work after Shelter and retains stable progress and growth help',async({page})=>{
     const errors=await open(page,true);
     const work=page.getByTestId('header-work');

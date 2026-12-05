@@ -41,7 +41,7 @@ test('Craft sells materials while Water equipment repeats and resets its display
  await expect(baskets).toContainText('Level 2');await expect(baskets).toContainText('Work only');
  await expect(page.locator('.action-stats').filter({hasText:/24 Water/})).toBeVisible();await expect(page.locator('.storage-line')).toContainText('/ 70');
  await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(48);});await node(page,'Organization').click();
- await expect(page.getByTestId('prestige-reset-preview')).toContainText('Tightly woven baskets');page.once('dialog',dialog=>dialog.accept());
+ await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Tightly woven baskets');page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Develop Organization',exact:true}).click();await node(page,'Water').click();
  await expect(baskets).toContainText('Level 0');await expect(baskets).toContainText('Work only');await expect(page.locator('.action-stats').filter({hasText:/14 Water/})).toBeVisible();
  await page.evaluate(()=>gameUI.commands.save());await page.reload();await expect(baskets).toContainText('Level 0');expect(errors).toEqual([]);
