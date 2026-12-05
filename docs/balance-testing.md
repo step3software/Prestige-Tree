@@ -144,6 +144,14 @@ npm run test:balance
 
 The focused suite checks native/VM parity through actual construction, growth and both prestige branches; isolated sessions/no persistence; five-minute manual cadence; both active prestige orders and regular completion; matched rough/fixed checkpoint observations; and validated checkpoint inputs. It runs in normal `npm test` CI. The smaller fixed reference is useful when changing numerical rules or automation. Long sweeps remain opt-in.
 
+## Additive pipe and five-level supply balance
+
+The current opening checkpoint includes three clay pipes and at least one copper pipe. The legal policy reserves 35 Craft for equipment and follow-up clay builds, completes the clay pipe tier, and then builds Copper working pipes through the same guarded stack. Each clay/copper copy adds 5/10 Water per game minute to purchased spring flow; Knowledge and upkeep affect only the spring's base. Active and regular fresh-game policies reach the opening at 4,065s and 4,725s in this change's measured runs. These are synthetic observations, with no accepted timing target.
+
+The bounded copper-pipe scenario explicitly grants MS10, material knowledge, three clay pipes, funded equipment and housing; it skips the prefix. Active 5s and regular 20s decisions complete the copper purchase at 12s with fixed 1s advancement and 15s in rough mode, within the existing 15s observation bound. Fresh-game runs separately establish legal reachability. Hauling recovery grows to the nine-hut cap before testing passive insufficiency; the finite-queue scenario reserves Craft for its remaining huts instead of buying unnecessary pipes. The Council-only fixture grants one copper pipe alongside three clay pipes to sustain 40 people under the additive formula.
+
+Equipment-slot and worker-speed supplies each have five levels at 1, 10, 100, 1,000 and 10,000 Money. The existing legal tier-three policies buy their initial supply with actual caravan income. Trade regressions exercise exact and one-short prices at every level, 11,111-Money bulk pricing, caps, already-paid pending supplies, funding and save/reload. Milestones and new supply effects are outside this change. See [run evidence](pipes-and-supplies.verification.json) for revisions, standards hashes and completed checks.
+
 ## Preservation and evidence
 
 The old layer catalog, old challenge/mastery policies, inverse-cost forecasts and immutable original-game formula comparisons were retired because that content was intentionally replaced. The reusable engine loader, session isolation, codec, wall budget, reporting and checkpoint mechanisms remain. Save/runtime safety is exercised by the Civ-specific rules and browser suites; old `ptr` data is never read or modified. See [the save boundary contract](developer-guide.md#save-boundaries-and-recovery).

@@ -80,7 +80,7 @@ test('three Water purchases add storage each time and only the first of each fam
             expect(status.reward).toBe(reward);
             expect(status.storage).toBe(50 + 10 * status.levels['water-storage'] + 20 * status.levels.jars);
         }
-        if (key === 'jars') await expect(page.getByTestId('water-buyables').getByRole('button', {name: 'All tiers complete.'})).toBeDisabled();
+        if (key === 'jars') { await expect(button).toBeDisabled(); await expect(button).toContainText('Level 3 / 3'); }
         expect(await page.evaluate(key => gameUI.session.modRules.civilization.startProject(key), key)).toBe(false);
     }
     await expect(page.locator('.storage-line')).toContainText('/ 140');
