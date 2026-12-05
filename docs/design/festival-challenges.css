@@ -1,0 +1,58 @@
+/* Preview only. Reuse the game's theme and the original .hChallenge silhouette. */
+body { --time: #64d4f0; }
+.masthead small, .preview-note, .preview-source { color: #b7b7b7; font-size: 12px; }
+.preview-picker { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 13px; }
+.preview-picker select { background: #202020; color: #dfdfdf; padding: 6px 8px; border: 1px solid #888; font-size: 16px; }
+.preview-nodes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px 8px; padding-block: 10px 22px; }
+.preview-nodes > span { display: grid; place-items: center; position: relative; width: 56px; height: 56px; border: 3px solid #0009; border-radius: 50%; color: #141414; background: var(--node); font-size: 25px; }
+.preview-nodes .selected { border-color: #fff; box-shadow: 0 0 8px #fff8; }
+.preview-nodes small { position: absolute; top: 59px; color: #dfdfdf; font-size: 10px; }
+.preview-note { margin-top: 24px; line-height: 1.7; }
+#resource-title { color: var(--time); }
+.festival-controls { margin-bottom: 8px; }
+.festival-action { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+.festival-action > * { margin: 0; }
+#hold-festival { background: var(--time); color: #111; border-color: #0008; min-height: 44px; }
+#hold-festival:disabled { background: #777; }
+#growth-preview, .section-heading > span { font-size: 13px; }
+.preview-feedback { min-height: 42px; margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--time); }
+.challenge-heading { border-top: 1px solid #555; padding-top: 12px; }
+.section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.section-heading > * { margin: 0; }
+.reset-help { margin: 8px 0 18px; font-size: 12px; line-height: 1.5; }
+.reset-help summary { cursor: pointer; min-height: 28px; }
+.reset-help p { margin: 8px 0; max-width: 85ch; }
+.festival-grid { display: grid; grid-template-columns: repeat(auto-fit, 300px); justify-content: center; gap: 16px; }
+.festival-card.hChallenge { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 300px; height: 300px; padding: 30px 28px; margin: 0; color: #181313; background: #bf8f8f; border: 4px solid #785a5a; border-radius: 33.33%; line-height: 1.4; }
+.festival-card * { text-align: center; margin: 0; }
+.festival-card h4 { font-family: "Lucida Console", "Courier New", monospace; font-size: 23px; }
+.festival-card .level { font-size: 12px; }
+.festival-card .challenge-action { min-height: 44px; min-width: 164px; border: 3px solid #0007; border-radius: 8px; padding: 7px 12px; font-size: 14px; color: #101010; background: var(--time); cursor: pointer; }
+.festival-card .challenge-action:hover:enabled { background: #a3eafa; }
+.festival-card .challenge-action:focus-visible { outline: 3px solid #101010; outline-offset: 3px; }
+.festival-card .challenge-action:disabled { cursor: not-allowed; background: #aaa; color: #252525; }
+.festival-card p { font-size: 13px; }
+.festival-card .card-status { min-height: 36px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.festival-card.done { background: #77bf5f; border-color: #456f37; }
+.festival-card.running { border-color: var(--time); }
+.festival-card.canComplete { background: #ffbf00; border-color: #a77d00; }
+.festival-card.locked { background: #b3a4a4; border-color: #706767; }
+.festival-card.missed { border-style: dashed; border-color: #f3aaaa; }
+.preview-source { display: block; margin-top: 22px; line-height: 1.8; }
+.preview-source a { color: #b7b7b7; }
+@media (max-width: 900px) {
+  .game-layout { display: flex; flex-direction: column; gap: 18px; }
+  .resource-panel { order: 0; }
+  .tree-section { order: 1; border: 0; border-top: 1px solid #555; width: 100%; }
+  .preview-nodes { max-width: 320px; }
+}
+@media (max-width: 600px) {
+  #app { padding: 10px 12px; }
+  .preview-picker { flex-wrap: wrap; }
+  .population-banner { flex-wrap: wrap; gap: 6px 12px; padding-block: 8px; }
+  .festival-action { gap: 8px; }
+  .festival-grid { grid-template-columns: minmax(0, 300px); }
+  .festival-card.hChallenge { width: 100%; }
+  .section-heading { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
