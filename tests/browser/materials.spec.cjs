@@ -28,6 +28,42 @@ test('Fired-clay pipes show and charge Fire, blocking construction below the pri
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(0);
  await expect(pipes).toContainText('2 Fire');await expect(pipes).toBeDisabled();
 });
+
+for (const width of [1280, 320]) test(`pipe tiers add flow and retain one purchase button at ${width}px`, async ({page}) => {
+ await page.setViewportSize({width, height:800});await settlement(page);
+ await page.getByTestId('material-clay').locator('.material-unlock').click();
+ await page.evaluate(()=>{gameUI.session.saveState.player.civ.improvements.gravity=true;});
+ await node(page,'Water').click();
+ const clay=page.getByTestId('buyable-pipes');
+ await expect(clay).toContainText('Spring flow +5 Water/min per pipe.');
+ const headerBefore=await page.locator('.masthead').boundingBox();
+ const base=await page.evaluate(()=>gameUI.session.modRules.civilization.supply().passiveProduction.water);
+ for(let copy=1;copy<=3;copy++){
+  await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=2;});
+  await clay.press('Enter');await page.evaluate(()=>gameUI.session.advance(30));
+  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().passiveProduction.water)).toBeCloseTo(base+5*copy);
+ }
+ const copper=page.getByTestId('buyable-copperPipes');
+ await expect(copper).toBeDisabled();await expect(copper).toHaveText('Learn Copper working in Craft.');
+ await node(page,'Craft').click();await page.getByTestId('material-copper').locator('.material-unlock').press('Enter');
+ await node(page,'Water').click();
+ await expect(clay).toHaveCount(0);await expect(copper).toBeEnabled();
+ await expect(copper).toContainText('Spring flow +10 Water/min per pipe');await expect(copper).toContainText('3 Craft');
+ await expect(copper).toContainText('Fired-clay pipes: 3/3');
+ expect((await copper.boundingBox()).height).toBe(200);
+ expect(await copper.evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);
+ const headerAfter=await page.locator('.masthead').boundingBox();
+ expect(headerAfter.height).toBe(headerBefore.height);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await copper.press('Enter');await page.evaluate(()=>gameUI.session.advance(45));
+ expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().passiveProduction.water)).toBeCloseTo(base+25);
+ await page.evaluate(()=>gameUI.commands.save());await page.reload();
+ await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
+ await expect(copper).toContainText('Level 1 / 3');
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.equipment.copperPipes)).toBe(1);
+ await copper.scrollIntoViewIfNeeded();
+ await page.screenshot({path:`test-results/pipes-${width}.png`,fullPage:true});
+});
 test('Craft sells materials while Water equipment repeats and resets its displayed price through reload',async({page})=>{
  const errors=[];page.on('pageerror',error=>errors.push(error.message));await settlement(page);
  await page.getByTestId('material-crafting').locator('.material-unlock').press('Enter');

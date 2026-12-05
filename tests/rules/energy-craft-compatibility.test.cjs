@@ -18,7 +18,7 @@ for(const name of ['energy','craft'])test('actual '+name+' 0.93 save migrates on
   assert.ok(p.craft.points.eq(new D(raw.craft.points).add(6)),'Known Food/Fire recipe refunds occur once; Cooking grants no refund');
   assert.equal(p.civ.fire,10+2*p.shelter.homes);assert.equal(p.food.storage,0);
  }else{
-  assert.equal(p.civ.cooks,0);assert.deepEqual(p.civ.equipment,{...raw.civ.equipment,roofs:0,bricks:4,foodBaskets:0,foodJars:0});
+  assert.equal(p.civ.cooks,0);assert.deepEqual(p.civ.equipment,{...raw.civ.equipment,roofs:0,bricks:4,foodBaskets:0,foodJars:0,copperPipes:0});
   assert.equal(p.civ.project,'shelter-home');assert.equal(p.civ.projectTier,'roofs');assert.ok(p.civ.projectRequiredWork>p.civ.projectWork);assert.equal(p.civ.projectWork,raw.civ.projectWork);assert.equal(e.supply().builders,1);
   assert.equal(p.craft.points.toString(),String(raw.craft.points));assert.equal(p.civ.fire,raw.civ.fire);
  }
