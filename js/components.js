@@ -64,8 +64,11 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         growthHelp() {
             const status = this.civ.growing ? 'Progress toward the next person.' : this.civ.bottleneck + ' limits growth.';
             const abundance = this.civ.abundance;
-            if (!abundance.enabled) return status;
-            return [status, 'Abundance: ' + this.number(abundance.multiplier, 2) + '× growth' + (this.civ.growing ? '' : ' · paused'),
+            const huts = this.civ.hutGrowth;
+            const lines = [status];
+            if (huts.enabled) lines.push('Wattle and daub: ' + this.number(huts.multiplier, 2) + '× growth · +20% per completed hut');
+            if (!abundance.enabled) return lines.join('\n');
+            return [...lines, 'Abundance: ' + this.number(abundance.multiplier, 2) + '× growth' + (this.civ.growing ? '' : ' · paused'),
                 'Food: +' + this.number(abundance.food.bonus * 100, 0) + '% · ' + this.number(abundance.food.coverageSeconds, 0) + 's reserve',
                 'Water: +' + this.number(abundance.water.bonus * 100, 0) + '% · ' + this.number(abundance.water.coverageSeconds, 0) + 's reserve',
                 'Shelter: +' + this.number(abundance.shelter.bonus * 100, 0) + '% · ' + this.number(abundance.shelter.freePlaces, 0) + ' spaces',
