@@ -2,10 +2,10 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
 
-function game(t, milestones, homes, purchased = true) {
+function game(t, organization, homes, purchased = true) {
     const engine = createBalanceEngine(undefined,{migrationMode:"prod"}); t.after(engine.dispose);
     const p = engine.player, D = p.points.constructor;
-    p.organization.points = p.organization.best = new D(milestones);
+    p.organization.points = p.organization.best = new D(organization);
     p.organization.total = new D(100); // Lifetime earnings must not set the cap.
     p.shelter.homes = homes; p.shelter.points = new D(8 + homes * 4);
     p.civ.improvements.joinery = purchased;
@@ -14,14 +14,14 @@ function game(t, milestones, homes, purchased = true) {
     return {engine, p, D, e: engine.session.modRules.civilization};
 }
 
-test('Timber frames caps built hut retention at earned milestones on both tier 2 resets', t => {
+test('Timber frames keeps one hut per two current Organization on both tier 2 resets', t => {
     for (const id of ['craft', 'organization']) {
-        for (let milestones = 0; milestones <= 10; milestones++) {
+        for (const organization of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 19, 20, 24]) {
             for (const homes of [0, 1, 4, 12]) {
-                const {engine,p,e,D} = game(t, milestones, homes);
+                const {engine,p,e,D} = game(t, organization, homes);
                 if (id === 'organization') p.points = new D(e.organizationPopulationRequirement());
-                const earned = milestones + (id === 'organization' ? 1 : 0);
-                const expected = earned >= 10 ? homes : Math.min(homes, Math.floor(earned / 2));
+                const heldAfterReset = organization + (id === 'organization' ? 1 : 0);
+                const expected = Math.min(homes, Math.floor(heldAfterReset / 2));
                 const plan = e.prestigePreview(id);
                 assert.equal(plan.retainedHuts, expected);
                 if (expected) assert.ok(plan.keepText.includes(expected + ' built huts'));
@@ -78,7 +78,7 @@ test('prospective current Organization counts immediately and spending reduces t
     assert.equal(p.shelter.homes, 0, 'Spending removes current hut protection at the next reset');
 });
 
-test('unbought Timber frames resets huts until milestone ten; partial retention cancels unfinished work', t => {
+test('unfinished hut work resets at milestone ten with or without Timber frames', t => {
     for (const purchased of [false, true]) {
         const {engine,p,e,D} = game(t, 3, 4, purchased);
         assert.equal(e.startProject('shelter-home'), true);
@@ -90,10 +90,11 @@ test('unbought Timber frames resets huts until milestone ten; partial retention 
         p.organization.points = p.organization.best = new D(10); p.points = new D(12);
         assert.equal(e.startProject('shelter-home'), true);
         engine.advance(1);
-        const work = p.civ.projectWork;
+        assert.equal(e.prestigePreview('craft').resetConstruction, true);
         assert.equal(e.prestige('craft'), true);
-        assert.equal(p.civ.project, 'shelter-home');
-        assert.equal(p.civ.projectWork, work);
+        assert.equal(p.civ.project, '');
+        assert.equal(p.civ.projectWork, 0);
+        assert.equal(p.shelter.homes, purchased ? 1 : 0);
     }
 });
 
@@ -130,4 +131,17 @@ test('v0.8 Timber frames housing converts once without changing huts, Population
     assert.equal(codec.decodePlayer(raw).ok, false);
     assert.equal(p.shelter.homes, 4);
     assert.equal(p.shelter.points.toNumber(), 24);
+});
+
+test('milestone ten without Timber frames clears completed huts on both resets', t => {
+    for (const id of ['craft', 'organization']) {
+        const {p, e, D} = game(t, 10, 9, false);
+        p.points = new D(id === 'organization' ? e.organizationPopulationRequirement() : 12);
+        const plan = e.prestigePreview(id);
+        assert.equal(plan.kept['shelter-home'], false);
+        assert.equal(plan.retainedHuts, 0);
+        assert.equal(e.prestige(id), true);
+        assert.equal(p.shelter.homes, 0);
+        assert.equal(p.shelter.points.toNumber(), 8);
+    }
 });

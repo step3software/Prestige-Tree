@@ -33,12 +33,12 @@ test('both prestiges reset every equipment cost even at milestone ten, then surv
     for (const prestige of ['craft','organization']) {
         const g=game(t); fund(g);
         for (const id of equipment) g.p.civ.equipment[id]=3;
-        g.p.shelter.homes=9;g.p.shelter.points=new g.D(53);g.p.points=new g.D(48);
+        g.p.civ.improvements.joinery=true;g.p.shelter.homes=9;g.p.shelter.points=new g.D(53);g.p.points=new g.D(48);
         const plan=g.e.prestigePreview(prestige);
         assert.ok(equipment.filter(id=>!['roofs','bricks'].includes(id)).every(id=>plan.resetBuyables.includes(id)),prestige);
         assert.ok(equipment.every(id=>!plan.kept[id]),prestige);
         assert.equal(g.e.prestige(prestige),true);
-        assert.equal(g.p.shelter.homes,9);assert.equal(g.p.shelter.points.toNumber(),53);
+        assert.equal(g.p.shelter.homes,5);assert.equal(g.p.shelter.points.toNumber(),30);
         assert.ok(equipment.filter(id=>!['roofs','bricks'].includes(id)).every(id=>g.p.civ.equipment[id]===0));
         const loaded=game(t,g.engine.exportPlayer());
         assert.deepEqual(loaded.e.equipmentProjects(true).map(item=>item.craftCost),[0,0,2,0,0,2,3,3,3]);

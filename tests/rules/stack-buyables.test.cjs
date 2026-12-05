@@ -78,10 +78,11 @@ test('prestige resets ordinary stack slots and their free prices while retained 
     for(const prestige of ['craft','organization']){
         const g=game(t);fund(g);const {p,e,D}=g;
         for(const material of ['crafting','clay','copper'])e.buyUpgrade(material);
+        p.civ.improvements.joinery=true;
         p.shelter.homes=9;p.civ.equipment.roofs=3;p.civ.equipment.bricks=3;p.shelter.points=new D(53);
         p.civ.equipment['water-storage']=3;p.civ.equipment.jars=3;p.points=new D(53);
-        assert.equal(e.prestige(prestige),true);assert.equal(p.shelter.points.toNumber(),53);
-        assert.equal(p.civ.equipment.roofs,3);assert.equal(p.civ.equipment.bricks,3);
+        assert.equal(e.prestige(prestige),true);assert.equal(p.shelter.points.toNumber(),30);
+        assert.equal(p.civ.equipment.roofs,2);assert.equal(p.civ.equipment.bricks,0);
         assert.equal(e.projects('water')[0].id,'water-storage');assert.equal(e.projects('water')[0].craftCost,0);
         assert.equal(p.civ.equipment.jars,0);const loaded=game(t,g.engine.exportPlayer());assert.equal(loaded.e.projects('water')[0].craftCost,0);
     }

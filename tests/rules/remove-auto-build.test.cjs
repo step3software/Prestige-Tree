@@ -22,7 +22,7 @@ test('milestone ten never spends Craft or starts equipment from a retired enable
     assert.deepEqual(p.civ.equipment, equipment);
     assert.equal(Object.hasOwn(e.summary(), 'autoAvailable'), false);
     assert.doesNotMatch(e.organizationMilestones().at(-1).reward, /auto.build/i);
-    assert.equal(e.prestigePreview('craft').kept['shelter-home'], true);
+    assert.equal(e.prestigePreview('craft').kept['shelter-home'], false);
 });
 
 test('dev save reload drops the retired toggle while preserving paid construction and manual control', t => {
