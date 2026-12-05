@@ -48,7 +48,8 @@ test('buyables require Organization while upgrades spend it and milestones survi
  await node(page,'Food').click();
  const explore=page.getByRole('button',{name:/^Explore farther afield/});
  const farming=page.getByRole('button',{name:/^Cultivated fields/});
- await expect(explore).toContainText('Requires 2 Organization (not spent)');
+ await expect(explore).toContainText('Requires 2 Organization');
+ await expect(explore).not.toContainText('(not spent)');
  await expect(farming).toContainText('2 Organization');await expect(farming).not.toContainText('Requires');
  for(const width of [1280,320]){
   await page.setViewportSize({width,height:900});
@@ -542,7 +543,7 @@ for(const version of ['v06','v07']){
     const errors=await open(page);
     await page.getByRole('button',{name:'About & credits'}).click();await expect(page.locator('.chapter')).toContainText('v0.9');
     await expect(page.locator('#save-recovery')).toBeHidden();
-    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('0.97');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('0.99');
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'fishing'))).toBe(false);
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'wellLining'))).toBe(false);
     expect(errors).toEqual([]);

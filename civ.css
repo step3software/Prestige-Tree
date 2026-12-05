@@ -307,3 +307,34 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
     .route-controls { grid-column: auto; flex-wrap: wrap; justify-content: flex-start; }
     .action-row > progress { grid-column: auto; }
 }
+.tier-three { display: grid; gap: .6rem; }
+.tier-three .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .8rem; }
+.tier-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tier-feedback { min-block-size: 3em; margin: 0; line-height: 1.5; }
+.supply-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding-block: .5rem; border-block-end: 1px solid #555; }
+.supply-row .range-control { flex-basis: 100%; }
+.tier-prestige p, .tier-reset p { margin-block: .5rem; }
+.tier-reset { margin-block-start: .75rem; }
+.tier-three button { min-block-size: 2.5rem; }
+
+/* Hindrance challenge silhouette and state palette, with legible opaque text. */
+.festival-grid { display: grid; grid-template-columns: repeat(auto-fit, 300px); justify-content: center; gap: 16px; width: 100%; margin: 0; }
+.festival-card.hChallenge { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 300px; height: 320px; margin: 0; padding: 28px; color: #181313; background: #bf8f8f; border: 4px solid #785a5a; border-radius: 33.33%; line-height: 1.4; }
+.festival-card * { text-align: center; margin: 0; }
+.festival-card h4 { font-family: "Lucida Console", "Courier New", monospace; font-size: 23px; }
+.festival-card p { font-size: 13px; }
+.festival-card .festival-level { font-size: 12px; }
+.festival-card .festival-action { min-height: 44px; width: 224px; max-width: 100%; border: 3px solid #0007; border-radius: 8px; padding: 7px 12px; font-size: 14px; color: #101010; background: #64d4f0; cursor: pointer; }
+.festival-card .festival-action:hover:enabled { background: #a3eafa; }
+.festival-card .festival-action:focus-visible { outline: 3px solid #101010; outline-offset: 3px; }
+.festival-card .festival-action:disabled { cursor: not-allowed; color: #252525; background: #aaa; }
+.festival-card .festival-status { display: flex; flex-direction: column; justify-content: center; min-height: 54px; font-size: 12px; }
+.festival-card.done { background: #77bf5f; border-color: #456f37; }
+.festival-card.running { border-color: #64d4f0; }
+.festival-card.canComplete { background: #ffbf00; border-color: #a77d00; }
+.festival-card.locked { background: #b3a4a4; border-color: #706767; }
+.festival-card.missed { border-style: dashed; border-color: #f3aaaa; }
+@media (max-width: 600px) {
+    .festival-grid { grid-template-columns: minmax(0, 300px); }
+    .festival-card.hChallenge { width: 100%; }
+}

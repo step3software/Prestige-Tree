@@ -98,7 +98,7 @@ test('0.93 conversion preserves exact housing and over-cap historical equipment 
     const source=game(t);fund(source);const raw=JSON.parse(atob(source.engine.exportPlayer()));
     raw.version='0.93';raw.civ.improvements.crafting=true;raw.shelter.homes=3;raw.shelter.points='26';raw.civ.equipment.roofs=2;
     raw.civ.equipment['water-storage']=7;raw.civ.project='water-storage';raw.civ.projectWork=2;raw.civ.projectRequiredWork=0;
-    const loaded=game(t,btoa(JSON.stringify(raw)));assert.equal(loaded.p.version,'0.97');assert.equal(loaded.p.shelter.points.toNumber(),26);
+    const loaded=game(t,btoa(JSON.stringify(raw)));assert.equal(loaded.p.version,'0.99');assert.equal(loaded.p.shelter.points.toNumber(),26);
     assert.equal(loaded.p.civ.equipment['water-storage'],7);assert.equal(loaded.e.canStartProject('water-storage'),false);
     assert.equal(loaded.p.civ.projectRequiredWork,12*1.35**7);loaded.engine.advance(100);assert.equal(loaded.p.civ.equipment['water-storage'],8);
     loaded.engine.exportPlayer();

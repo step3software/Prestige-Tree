@@ -1,0 +1,353 @@
+{
+  "milestone_id": "step3software/Prestige-Tree#TIER01",
+  "objective": "Add Money and Time as alternative milestone-10 branches with caravan income, Money prestige supplies, worker-generated Time and Festival prestige growth bonuses strengthened by faster challenges.",
+  "scope": {
+    "include": [
+      "Milestone-10 access to both branches; prestige permanently unlocks only its own branch",
+      "Food-provisioned caravans reserving 1–5 Merchants per trip",
+      "Money purchases for pending equipment-slot and worker-speed supplies; Fund expedition activates/replaces supplies",
+      "Free-worker Time; Hold festival spends all current Time for diminishing growth returns",
+      "Fresh-run leveled Festival challenges, offline time and one reward per level",
+      "Full lower-layer resets, cross-branch preservation, saves, compact UI and legal balance verification"
+    ],
+    "exclude": [
+      "Superseded Interest and any separate Leisure currency",
+      "Luxury rations and optional extra supply families in the first slice",
+      "Education/Culture, weather or seasonal production penalties",
+      "Native enrollment/approval, permission changes, orchestration activation, merging or deployment",
+      "General equipment auto-building (removed at the owner's request on 2026-12-04)",
+      "Money expedition funding milestones, deferred by owner until practical playtesting"
+    ]
+  },
+  "acceptance_criteria": [
+    "TIER01-AC01: Organization milestone 10 makes both Money and Time available without selection controls. Each branch remains permanently unlocked only after its own prestige; re-earn milestone 10 for the other. Higher resets clear all lower progress.",
+    "TIER01-AC02: Caravans cost 100 Food and 30 base seconds per selected Merchant, adjusted by active speed, and reserve the selected 1–5 Merchants for a fixed trip snapshot, return Money once and release crews. Locked/busy/unaffordable/overstaffed/invalid starts do nothing. Recall, shortages and either tier-three prestige release crews without payout or refund.",
+    "TIER01-AC03: Money supply quantities show total price; moving controls spends nothing. Confirmed affordable purchases add pending equipment slots or worker speed with no current effect; invalid purchases preserve state.",
+    "TIER01-AC04: Fund expedition activates the paid pending manifest once, replaces the previous active manifest, clears remaining Money and fully resets lower layers. Shared preview/command and confirmation disclose loss; cancellation/failure preserves state.",
+    "TIER01-AC05: Money expedition funding milestones are deferred by owner; no funding counter, threshold reward or extra funding charge is implemented.",
+    "TIER01-AC06: Only active supplies increase the per-tier equipment/housing cap and future worker speed. Pending supplies have no effect. Existing trip/construction snapshots are not repriced; higher prestiges clear lower inventory/work. Commands, UI and saves agree.",
+    "TIER01-AC07: Unlocked Time accrues only from genuinely free whole workers; all crews including Merchants, construction, tenders, cooks, managers and Council count once. No Leisure or Interest currency is added.",
+    "TIER01-AC08: Hold festival spends all held Time and replaces growth bonus using diminishing returns plus earned challenge-level rewards; food/water and housing gates still apply. Lower prestiges do not activate/replace the bonus.",
+    "TIER01-AC09: Seasons then Month/Week/Day/Hour/Minute/Second have explicit deadlines and increasing level requirements. A first Festival is required. Starting/retrying resets Time/lower layers, offline time counts, only newly earned Time qualifies, deadline equality succeeds, and each completed level rewards once.",
+    "TIER01-AC10: Either tier-three prestige recalls caravans and restarts active challenge elapsed/new-Time counters. Preserve the other branch currency/bonuses/progression; clear only own currency. Lower prestiges retain higher state and challenge clock. Retries cannot bank eligibility or duplicate rewards.",
+    "TIER01-AC11: One current save model defaults new fields, preserves valid branch-entry progress without fabricated rewards and rejects malformed manifests, crews, clocks and level state atomically. Storage failure and cancelled imports preserve original data and other settlements/ptr isolation.",
+    "TIER01-AC12: Legal active/regular fresh policies unlock both nodes together and exercise both prestige orders and re-earn milestone 10 for the unprestiged branch without a selection command; section fixed/rough tests expose stop reasons and calibrate affected transitions without resource grants.",
+    "TIER01-AC13: Desktop/narrow real journeys exercise purchases, pending/current distinction, preview/cancel/confirm, challenge entry/retry, keyboard/touch, disabled reasons, stationary feedback and useful first-action placement. Retained economy/save/recovery checks remain valid.",
+    "TIER01-AC14: Focused new rule/save/browser/balance cases and full npm-test stages pass on the reconciled candidate; canonical design/developer navigation and exact-source checks/evidence are updated without merge or deployment."
+  ],
+  "constraints": [
+    "Apply current Orcha main and published project rules; preserve existing branches/writers and legacy milestone authority",
+    "Fund expedition and Hold festival are distinct new prestige actions; do not attach activation to Craft/Organization instead",
+    "One current session-owned data model and runtime; use freeTime rather than timestamp player.time",
+    "All significant unresolved rules are proposals; no inferred owner answers or approved prices/pacing",
+    "Preserve current dev migration policy and atomic load/storage recovery; production cutover is separate",
+    "Initially both new prestiges fully reset every lower layer, including upgrades, milestones, best/total history, equipment and paid work; no lower-tier retention exception survives. Craft/Organization prestiges retain their current contracts."
+  ],
+  "decisions": [
+    {
+      "id": "OWNER-TIER",
+      "question": "How does the next tier unlock?",
+      "answer": "Milestone 10 offers both Trade and Time. Choose which to pursue first; the next milestone 10 permits choosing the other. No increased-price second unlock.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Latest owner correction: 'Leave off 1 Milestone 10 unlocks both and you have to choose which to do first but next milestone 10 you can choose the other'.",
+      "superseded_answer": "At the tenth Organization milestone choose Money/Trade or Time; the other becomes much more expensive.",
+      "superseded_evidence_reference": "Conversation: 'I want the tenth milestone to let you choose one. The other then becomes way more expensive.'",
+      "status": "superseded_by_OWNER-UNLOCK-AFTER-PRESTIGE"
+    },
+    {
+      "id": "OWNER-CARAVANS",
+      "question": "How does Trade earn Money?",
+      "answer": "Use caravans; they return Money now. Include the requested 1–5 Merchant control.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Conversation: 'Add a 1-5 slider to set Merchant'; 'I like the caravan idea better tbh go with that'; 'caravans return money now'."
+    },
+    {
+      "id": "OWNER-SUPPLIES",
+      "question": "What do Money purchases do?",
+      "answer": "Buy one-run supplies whose effects activate on Money prestige, including buyable-cap increases and worker speed; permanent milestones improve progression.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Conversation: 'Sliders spending money to increase buyable caps, worker speed'; 'Yes one run supplies and milestones.'"
+    },
+    {
+      "id": "OWNER-MONEY-PRESTIGE",
+      "question": "Which action activates and replaces run supplies?",
+      "answer": "Money prestige (Fund expedition) activates and resets run supplies; ordinary Craft/Organization prestige is not that action.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Latest clarification: 'Money prestige (fund expedition) activates and resets run supplies.'"
+    },
+    {
+      "id": "OWNER-HIGHEST",
+      "question": "What qualifies expedition milestones?",
+      "answer": "The highest amount funded into one expedition, unlocking features and upgrades.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Conversation: 'Expedition milestone w criteria on highest amount funded expedition. Features and upgrades.'",
+      "superseded_by": "D3: owner defers Trade funding milestones"
+    },
+    {
+      "id": "OWNER-TIME",
+      "question": "What accumulates in the Time branch?",
+      "answer": "Time is the sole resource. Its node unlock starts automatic accumulation from unoccupied workers.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Conversation: 'It's just one resource: time. ... Time node is unlocked it starts accumulating from unoccupied workers.'"
+    },
+    {
+      "id": "OWNER-TIME-PRESTIGE",
+      "question": "Which action activates and replaces the Festival benefit?",
+      "answer": "Time prestige (Hold festival) spends Time and activates/replaces the Festival bonus.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Conversation: 'You build up unoccupied time to spend on a festival'; latest clarification: 'time prestige (Hold festival) activates and resets festival bonus'."
+    },
+    {
+      "id": "OWNER-GROWTH",
+      "question": "What does the initial Festival bonus improve?",
+      "answer": "Population growth speed.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Latest answer to initial Festival effect question: 'Population growth speed (recommended)'."
+    },
+    {
+      "id": "OWNER-CHALLENGES",
+      "question": "What is the initial Time challenge design?",
+      "answer": "Faster Festivals improve the bonus permanently: seasons, then Month, Week, Day, Hour, Minute, Second.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Conversation: 'Season challenges improve that bonus. After seasons, smaller increments. Month. Week. Day Hour minute second. Maybe the challenge just being faster festivals? Start there.'"
+    },
+    {
+      "id": "ARCH-OWNERS",
+      "question": "Where should new rules and Time balance live?",
+      "answer": "Extend the session-owned civilization rules and existing freeTime layer; reuse the shared labor ledger, detached codec, previews and range control.",
+      "requires_owner": false,
+      "decided_by": "architect",
+      "rationale": "The source already owns economy, worker commitments, prestige and validation in one rules owner. freeTime avoids collision with the runtime timestamp player.time.",
+      "evidence_reference": "Published main 062f118: docs/developer-guide.md#state-and-ownership; js/civilization.js occupiedWorkers/step/prestigePreview/validateData; js/layers/manifest.js."
+    },
+    {
+      "id": "D1",
+      "question": "Is a costly second unlock required?",
+      "answer": "Milestone 10 offers both Trade and Time. Choose which to pursue first; the next milestone 10 permits choosing the other. No increased-price second unlock.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Latest owner correction: 'Leave off 1 Milestone 10 unlocks both and you have to choose which to do first but next milestone 10 you can choose the other'.",
+      "status": "superseded_by_OWNER-UNLOCK-AFTER-PRESTIGE"
+    },
+    {
+      "id": "D2-LOWER-RESET",
+      "question": "What do the new prestiges initially reset in the layers below?",
+      "answer": "Both Fund expedition and Hold festival initially fully reset all lower layers: founding Population/Food/Water/Shelter, zero Craft/Organization amounts and historical best/total, no lower upgrades/material knowledge, milestones, equipment/huts, paid work, crews, queues or automation. Existing Craft/Organization retention does not protect those lower layers from either new prestige. No initial retention exceptions or future softening rewards are implied.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Owner reply in this Codex conversation on 2026-12-01: New prestiges initially reset everything in the layers below. Craft/Organization amounts as well as upgrades and milestones",
+      "supersedes": "Prior assistant recommendation to preserve lower-layer upgrades/material knowledge, Organization milestones/history and protected equipment/huts on new prestige."
+    },
+    {
+      "id": "D2",
+      "question": "Resolved Trade/Time rule D2",
+      "answer": "Preserve the other tier-three branch; clear the prestiging branch remaining currency; recall caravans without payout; restart challenge clocks and newly-earned-Time qualification on either tier-three prestige. Lower resets retain tier-three state.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Owner answer 1 on 2026-12-04"
+    },
+    {
+      "id": "D3",
+      "question": "Resolved Trade/Time rule D3",
+      "answer": "Caravans spend Food and reserve Merchants per trip. Drop Trade expedition milestone/funding-measure mechanics for now and assess practical play first.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Owner answer 2 and follow-up: Drop the milestone idea for now we will see how it plays in practice"
+    },
+    {
+      "id": "D4",
+      "question": "Resolved Trade/Time rule D4",
+      "answer": "Hold festival spends all currently held Time, with more Time giving a larger replacement growth bonus and diminishing returns; propose an initial curve.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Owner answer 3: Not choose how much, it is everything you have currently; propose a curve"
+    },
+    {
+      "id": "D5",
+      "question": "Resolved Trade/Time rule D5",
+      "answer": "Starting a challenge starts a fresh Time run. Offline time counts, qualification requires newly earned Time, challenges have repeatable levels with increasing requirements, each level rewards once and retries are allowed.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Owner answer 4 on 2026-12-04"
+    },
+    {
+      "id": "ARCH-TUNING",
+      "question": "What initial reversible numbers and challenge entry semantics implement the selected rules?",
+      "answer": "Use the initial tuning table in TIER01.md. Starting a challenge clears Time and lower layers without awarding a Festival; keep the prior activated Festival until a later Hold festival replaces it. Both tier-three prestiges restart an active attempt and newly-earned-Time count; successful levels stop the attempt.",
+      "requires_owner": false,
+      "decided_by": "architect",
+      "rationale": "Keeps challenge entry distinct from a rewarding Festival, avoids fabricated benefits from discarded Time, and makes cross-prestige resets deterministic. Numbers are tuning defaults for legal-section tests, not accepted pacing targets.",
+      "evidence_reference": "Current owner answers and existing single-second economy/session/save architecture at 2f6bdddc7388e7d097b6a0deda2d8d44d69b295f"
+    },
+    {
+      "id": "OWNER-UNLOCK-AFTER-PRESTIGE",
+      "question": "Does milestone 10 select a branch?",
+      "answer": "Milestone 10 makes both branches available without selection controls. Only a branch used for prestige stays permanently unlocked; re-earn milestone 10 for the other. Challenges require a first Festival.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Latest explicit owner correction and first-Festival answer, 2026-12-04",
+      "supersedes": "Earlier choice UI, immediate permanent discovery and previous migration assumptions."
+    },
+    {
+      "id": "OWNER-MONEY-NAME",
+      "question": "What is the caravan branch called?",
+      "answer": "Money; rename the former Trade display name.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Latest explicit request: Rename trade to money, 2026-12-04"
+    },
+    {
+      "id": "OWNER-CARAVAN-SCALE",
+      "question": "How do caravan provisions and duration scale?",
+      "answer": "Each Merchant costs 100 Food and adds 30 base game seconds of travel; existing active worker speed applies to that duration.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Latest explicit requests: 100 food per merchant; 30s per merchant, 2026-12-04"
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "step3software/Prestige-Tree#CIV01",
+      "kind": "hard",
+      "reason": "Reuse the already published settlement rules/session/save architecture. This does not reopen or re-enroll its historical scope."
+    },
+    {
+      "id": "step3software/Prestige-Tree#MAT01",
+      "kind": "hard",
+      "reason": "Reuse published stacked buyables and exact material/hut representation. Existing lower-tier retention remains scoped to Craft/Organization; new higher-tier prestiges initially clear all lower inventory and upgrades."
+    },
+    {
+      "id": "step3software/Prestige-Tree#PR28",
+      "kind": "soft",
+      "reason": "Refresh open Fire/Cooking/settlement changes before preparation; they are not current source contracts."
+    },
+    {
+      "id": "step3software/Prestige-Tree#PR20",
+      "kind": "soft",
+      "reason": "Refresh compact gameplay UI proposal before preparation; preserve its independent writer."
+    }
+  ],
+  "source_specification": "https://github.com/step3software/Prestige-Tree/blob/docs/trade-time-plan/docs/milestones/TIER01.md",
+  "open_questions": [],
+  "implementation_authorization": {
+    "source": "Current owner request in this Codex conversation",
+    "request": "Full development cycle on https://github.com/step3software/Prestige-Tree/pull/30. Stack it off the latest branch",
+    "scope": "approved_plan_after_preparation",
+    "request_scope": "Resolve plan, prepare, implement, verify, review and fix TIER01 on PR #30; preserve unresolved owner choices and stop before merge/deployment.",
+    "approved_by": "user",
+    "evidence_reference": "Original owner full-cycle request; clarified gameplay answers and Trade milestone deferral on 2026-12-04; latest explicit owner correction to unlock both nodes"
+  },
+  "artifact_status": "validated_owner_unlock_correction",
+  "source_revision": "712e1edc29d45449a7ba224719e39cc6e550a8d3",
+  "source_branch": "existing PR30 head on latest published main",
+  "working_branch": "docs/trade-time-plan",
+  "delivery_sequence": [
+    "Remove selection state/UI; milestone 10 makes both nodes available",
+    "Permanently unlock each branch only on its own prestige; re-earn milestone 10 for the other",
+    "Require a first Festival before challenge entry",
+    "Migrate real prestige counts without fabricated unlocks or rewards",
+    "Verify both legal prestige orders, re-earning gate, reload and rendered journeys"
+  ],
+  "user_outcome_evidence": {
+    "start": "Player has reached Organization milestone 10 through the current settlement economy.",
+    "task": "Reach milestone 10, access both nodes, prestige either, then re-earn milestone 10 to access the other until its first prestige.",
+    "success": "A successful Fund expedition rotates Money-run supplies; Hold festival replaces its growth bonus and records eligible challenge rewards.",
+    "failure_recovery": [
+      "Locked/insufficient workers or resources",
+      "Cancelled/rejected prestige without loss",
+      "Shortages and active paid jobs",
+      "Challenge failure/retry",
+      "Reload/offline/switching settlements",
+      "Malformed imports and denied storage preserve original state",
+      "Successful higher prestige clears all lower progress and requires re-earning milestones; cancelled/rejected prestige leaves it unchanged"
+    ],
+    "quality": "Planned rule/save/balance/Chromium evidence; keyboard/touch and stable feedback. Actual usability and performance unmeasured.",
+    "viewports": [
+      "1280x800",
+      "390x844"
+    ],
+    "proposed_layout_targets": [
+      "Desktop first useful node action without scrolling",
+      "Narrow first useful action within one viewport of intentional scrolling",
+      "No temporary feedback displacement or nested scroll traps"
+    ],
+    "text_strategy": "Reuse current labels/status/actions/preview; attached optional help; justify any necessary added row."
+  },
+  "documentation_assessment": {
+    "organization": "README routes to one current gameplay owner and a task-to-module developer guide; engine reference remains supplemental.",
+    "navigation_efficiency": "Qualitatively usable; one new proposal link avoids copying proposed rules into shipped-game contracts.",
+    "strengths": [
+      "Explicit economy/save/control owners",
+      "Content-linked balance workflow"
+    ],
+    "defects": [
+      "Some balance prose retains removed Fire-buyable completion assumptions"
+    ],
+    "improvements": "Record these discrepancies and recheck in preparation; this planning task does not change authority or overhaul old documentation.",
+    "measurement": "Source-backed qualitative assessment; no invented timing/token savings.",
+    "resolved_defects": [
+      "Merged PR #32 corrects manifest and canonical branch references to main."
+    ]
+  },
+  "verification_strategy": [
+    "Validate draft fields, owner provenance, all question alternatives, criteria correspondence and relative links",
+    "Preparation specifies exact new rules/save/browser/balance files and updates canonical design/developer routes",
+    "Implementation runs focused new checks and repository-required npm test; all runtime checks are presently not run"
+  ],
+  "previous_source_revision": "006381fde30270b607cf630f46cd4f64dd20be96",
+  "integration_worktree_branch": "codex/trade-time-cycle",
+  "stack_parent": {
+    "pr": 31,
+    "branch": "codex/keyboard-focus-fix",
+    "revision": "2b83f5685f4d6ff3e73928a7171d2195534e94a1"
+  },
+  "preparation_findings": "docs/milestones/TIER01.preparation.md",
+  "implementation_branch": "codex/trade-time-runs-20261204",
+  "initial_tuning": {
+    "caravan": {
+      "food_per_merchant": 100,
+      "money_per_merchant": 5,
+      "duration_seconds_per_merchant": 30
+    },
+    "supplies": {
+      "slots": {
+        "base_price": 10,
+        "price_factor": 2,
+        "max_level": 3,
+        "effect": "one extra copy per equipment/housing tier per active level"
+      },
+      "speed": {
+        "base_price": 5,
+        "price_factor": 2,
+        "max_level": 4,
+        "effect": "worker speed multiplier 1 + 0.25 * active level"
+      }
+    },
+    "time_per_free_worker_minute": 1,
+    "festival_multiplier": "1 + sqrt(all Time / 100) * (1 + 0.1 * completed challenge levels)",
+    "festival_minimum_time": 1,
+    "challenge_deadlines_seconds": {
+      "spring": 900,
+      "summer": 600,
+      "autumn": 450,
+      "winter": 300,
+      "month": 180,
+      "week": 120,
+      "day": 60,
+      "hour": 30,
+      "minute": 10,
+      "second": 1
+    },
+    "challenge_new_time_requirement": "max(0.05, deadline / 30) * 1.5^completed_levels_for_target",
+    "challenge_reward": "per completed level, +10% of the Festival bonus above 1x"
+  }
+}

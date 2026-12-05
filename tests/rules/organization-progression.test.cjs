@@ -20,7 +20,7 @@ const get=(p,id)=>{
 
 test('Organization retains automation while materials own the moved equipment upgrades',t=>{
  const {p,e}=game(t);rich(p);
- assert.deepEqual(e.organizationMilestones().slice(0,2).map(row=>row.upgrades),[['joinery'],[]]);
+ assert.deepEqual(e.organizationMilestones().slice(0,2).map(row=>row.upgrades),[['joinery','wattleDaub'],[]]);
  assert.deepEqual(e.organizationMilestones()[2].benefits,['preparedMaterials','extendedExpeditions','workRosters']);
  p.organization.total=new Decimal(3);
  assert.equal(e.summary().rostersAvailable,true);assert.equal(e.actionDefinition('gather').extendedAvailable,true);
@@ -44,19 +44,6 @@ test('every later upgrade rejects affordable purchases before its milestone is f
             assert.equal(e.buyUpgrade(id),false,id+' cannot buy twice');
         }
     }
-});
-
-test('auto-building remains inactive through milestone nine, including a previously saved enabled toggle',t=>{
-    const {engine,p,e}=game(t);
-    p.civ.improvements.crafting=true;p.civ.autoBuild=true;p.craft.points=new Decimal(1);
-    p.organization.total=new Decimal(9);p.organization.points=new Decimal(9);
-    engine.advance(1);
-    assert.equal(e.summary().autoAvailable,false);
-    assert.equal(p.civ.project,'');
-    p.organization.total=new Decimal(10);p.organization.points=new Decimal(10);
-    engine.advance(1);
-    assert.equal(e.summary().autoAvailable,true);
-    assert.notEqual(p.civ.project,'');
 });
 
 test('retired upgrades cannot be purchased and Fishing keeps its full two-person crew',t=>{

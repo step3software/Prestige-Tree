@@ -159,7 +159,6 @@ test('milestones retain Food equipment, protected construction and trips while h
     assert.equal(r.run('p.civ.project'),'gather-tools');
     assert.equal(r.run('p.civ.projectWork'),work);
     assert.equal(r.run('p.shelter.homes'),0);
-    assert.equal(r.run('e.summary().autoAvailable'),false);
 });
 
 test('milestone ten keeps only named buyables on both prestiges',t=>{

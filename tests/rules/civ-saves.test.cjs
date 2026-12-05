@@ -102,5 +102,4 @@ test('lifetime Organization unlocks only Council when no held milestone was reco
     assert.equal(restored.run('e.organizationMilestones().find(m=>m.earned).name'),'Council of Elders');
     assert.equal(restored.run('e.prestigePreview("craft").kept["shelter-home"]'),false);
     assert.equal(restored.run('p.food.routes.gather'),2);
-    assert.equal(restored.run('e.summary().autoAvailable'),false);
 });

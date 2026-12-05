@@ -1,5 +1,9 @@
 // Policies use only real content commands at the named manual cadence.
 const strategies={
+  'active-trade-first':{decisionSeconds:5,first:'craft',tierThree:true,firstBranch:'money'},
+  'regular-trade-first':{decisionSeconds:300,earlyDecisionSeconds:20,first:'craft',tierThree:true,firstBranch:'money'},
+  'active-time-first':{decisionSeconds:5,first:'craft',tierThree:true,firstBranch:'freeTime'},
+  'regular-time-first':{decisionSeconds:300,earlyDecisionSeconds:20,first:'craft',tierThree:true,firstBranch:'freeTime'},
   'active-balanced':{decisionSeconds:5,first:'craft'},
   'active-organization':{decisionSeconds:5,first:'organization'},
   regular:{decisionSeconds:300,earlyDecisionSeconds:20,first:'craft'},
@@ -15,7 +19,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
   }
   function act(time){
     const p=engine.player;
-    for(const id of ['crafting','clay','copper','waterReserves','rationing','gravity','farming','hearth','relief','sluice','autonomousFood']){
+    for(const id of ['wattleDaub','crafting','clay','copper','waterReserves','rationing','gravity','farming','hearth','relief','sluice','autonomousFood']){
       if(economy.buyUpgrade(id))record('upgrade',id,time);
     }
     const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0);
@@ -43,7 +47,6 @@ function createPolicy(engine,settings,onAction=()=>{}){
         if(economy.prestige('organization'))record('prestige','organization',time);
       }
     }
-    p.civ.autoBuild=false; // Buy through the three-copy predecessor tiers explicitly.
     for(const id of ['education','culture']){
       const target=id==='education'?8:1;
       const held=id==='education'?p[id].points:p[id].total;
@@ -84,6 +87,18 @@ function createPolicy(engine,settings,onAction=()=>{}){
     for(const id of ['water','gather','hunt','farm']){
       const action=economy.actionDefinition(id);
       if(p[action.resource].points.lt(economy.supply().storage[action.resource]-1) && economy.dispatch(id))record('dispatch',action.resource,time,id);
+    }
+    if(settings.tierThree){
+      const tradeFirst = settings.firstBranch === 'money';
+      const canTrade = tradeFirst || p.civ.festival.runs > 0;
+      const canFestival = !tradeFirst || p.civ.trade.runs > 0;
+      if(canTrade&&economy.resourceAvailable('money')&&p.civ.trade.runs===0){
+        economy.setMerchants(1);
+        if(economy.sendCaravan())record('caravan','money',time);
+        if(economy.buySupply('speed',1))record('supplies','money',time);
+        if(economy.prestige('money'))record('tier-prestige','money',time);
+      }
+      if(canFestival&&economy.resourceAvailable('freeTime')&&p.civ.festival.runs===0&&economy.prestige('freeTime'))record('tier-prestige','freeTime',time);
     }
     engine.refresh();
   }

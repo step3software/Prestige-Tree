@@ -1,0 +1,407 @@
+{
+  "milestone_id": "step3software/Prestige-Tree#TIER01",
+  "plan_sha256": "3d10222039c64ac3704c305bc982c0b2000ce2b076227582f83a09b22a960283",
+  "base_revision": "712e1edc29d45449a7ba224719e39cc6e550a8d3",
+  "implementation_branch": "codex/trade-time-runs-20261204",
+  "publication_branch": "docs/trade-time-plan",
+  "validation_commands": [
+    "node --test tests/rules/trade.test.cjs tests/rules/festival.test.cjs tests/rules/tier01-saves.test.cjs",
+    "npm test",
+    "npm run test:balance"
+  ],
+  "handoff_instructions": [
+    "Implement only these paths under original full-cycle authority and owner answers.",
+    "Preserve branch-entry/current-main contracts; verify labor, reset, save and live UI outcomes.",
+    "Review/fix in scope, push coherent commits to original PR30; leave unmerged/undeployed.",
+    "Latest owner correction: each branch becomes permanent only on its own prestige; challenges require a first Festival.",
+    "Owner naming correction: Money replaces Trade in labels, accessible names and current documentation; save keys and gameplay stay unchanged.",
+    "Owner caravan tuning: 100 Food and 30 base seconds per Merchant, scaled by active worker speed. Validate below/exact costs, crew snapshots, old paid trips, reload and legal campaigns. No repricing of in-flight trips."
+  ],
+  "open_questions": [],
+  "file_changes": [
+    {
+      "path": "js/civilization.js",
+      "operation": "modify",
+      "implementation": "Remove choice/discovery state; derive Money/Time availability from milestone 10 or own completed prestige count. Preserve independent reset/currency lifetimes. Require a first Festival before challenge entry; migrate old records at ingress without fabricated prestige counts.",
+      "verification": [
+        "Run focused new rule/save/browser/balance suites and full npm-test stages; compare actual outcome and denial/cancel side effects with canonical TIER01 criteria."
+      ]
+    },
+    {
+      "path": "js/mod.js",
+      "operation": "modify",
+      "implementation": "Advance current version to 0.99; retain dev migration and storage identity.",
+      "verification": [
+        "Run focused new rule/save/browser/balance suites and full npm-test stages; compare actual outcome and denial/cancel side effects with canonical TIER01 criteria."
+      ]
+    },
+    {
+      "path": "js/components.js",
+      "operation": "modify",
+      "implementation": "Remove branch-choice command. Existing node navigation focuses and scrolls the selected tier-three panel to its first useful action, including narrow views.",
+      "verification": [
+        "Run focused new rule/save/browser/balance suites and full npm-test stages; compare actual outcome and denial/cancel side effects with canonical TIER01 criteria."
+      ]
+    },
+    {
+      "path": "index.html",
+      "operation": "modify",
+      "implementation": "Delete the milestone-10 choice row and buttons. Reuse the existing milestone reward, two resource nodes and prestige controls.",
+      "verification": [
+        "Run focused new rule/save/browser/balance suites and full npm-test stages; compare actual outcome and denial/cancel side effects with canonical TIER01 criteria."
+      ]
+    },
+    {
+      "path": "civ.css",
+      "operation": "modify",
+      "implementation": "Preserve native controls/focus; add only required row grouping, narrow reflow and stationary feedback.",
+      "verification": [
+        "Run focused new rule/save/browser/balance suites and full npm-test stages; compare actual outcome and denial/cancel side effects with canonical TIER01 criteria."
+      ]
+    },
+    {
+      "path": "scripts/balance/sections.cjs",
+      "operation": "modify",
+      "implementation": "Add first-choice/new-prestige/second-branch checkpoints and a both-branch cycle ending.",
+      "verification": [
+        "Run focused new rule/save/browser/balance suites and full npm-test stages; compare actual outcome and denial/cancel side effects with canonical TIER01 criteria."
+      ]
+    },
+    {
+      "path": "scripts/balance/policy.cjs",
+      "operation": "modify",
+      "implementation": "Add both-order legal active/regular strategies exercising caravans, paid supply prestige and all-Time Festival without grants.",
+      "verification": [
+        "Run focused new rule/save/browser/balance suites and full npm-test stages; compare actual outcome and denial/cancel side effects with canonical TIER01 criteria."
+      ]
+    },
+    {
+      "path": "scripts/balance/simulate.cjs",
+      "operation": "modify",
+      "implementation": "Keep old opening ending for original strategies; finish new strategies at the complete tier-three cycle.",
+      "verification": [
+        "Run focused new rule/save/browser/balance suites and full npm-test stages; compare actual outcome and denial/cancel side effects with canonical TIER01 criteria."
+      ]
+    },
+    {
+      "path": "scripts/balance/rough.cjs",
+      "operation": "modify",
+      "implementation": "Bound tier-three event/deadline observation while retaining internal seconds and manual cadence.",
+      "verification": [
+        "Run focused new rule/save/browser/balance suites and full npm-test stages; compare actual outcome and denial/cancel side effects with canonical TIER01 criteria."
+      ]
+    },
+    {
+      "path": "tests/rules/balance-simulation.test.cjs",
+      "operation": "modify",
+      "implementation": "Add both fresh campaigns, fixed/rough calibration and actual stop/commands/outcome checks.",
+      "verification": [
+        "Run focused new rule/save/browser/balance suites and full npm-test stages; compare actual outcome and denial/cancel side effects with canonical TIER01 criteria."
+      ]
+    },
+    {
+      "path": "tests/rules/milestone-ten-choice.test.cjs",
+      "operation": "delete",
+      "implementation": "Remove obsolete selection tests; replacement unlock tests cover the corrected owner contract.",
+      "verification": [
+        "Run focused new rule/save/browser/balance suites and full npm-test stages; compare actual outcome and denial/cancel side effects with canonical TIER01 criteria."
+      ]
+    },
+    {
+      "path": "tests/rules/trade.test.cjs",
+      "operation": "create",
+      "implementation": "Caravan costs/crew/return/recall/shortage and pending/active supply purchase/cap/speed/full resets.",
+      "verification": [
+        "Run this real-engine or real-Chromium suite and assert visible/canonical effects plus failure preservation."
+      ]
+    },
+    {
+      "path": "tests/rules/festival.test.cjs",
+      "operation": "create",
+      "implementation": "Free labor, all-held-Time growth, leveled challenges, retries/either-prestige resets and exact deadline boundaries.",
+      "verification": [
+        "Run this real-engine or real-Chromium suite and assert visible/canonical effects plus failure preservation."
+      ]
+    },
+    {
+      "path": "tests/rules/tier01-saves.test.cjs",
+      "operation": "create",
+      "implementation": "Old-entry migration, valid new state/reload/chunks and atomic rejection/storage recovery.",
+      "verification": [
+        "Run this real-engine or real-Chromium suite and assert visible/canonical effects plus failure preservation."
+      ]
+    },
+    {
+      "path": "tests/browser/trade-time.spec.cjs",
+      "operation": "create",
+      "implementation": "Desktop/narrow keyboard journey through Money and Time actions, cancelled/confirmed full resets, challenge start/retry, reload and stationary feedback.",
+      "verification": [
+        "Run this real-engine or real-Chromium suite and assert visible/canonical effects plus failure preservation."
+      ]
+    },
+    {
+      "path": "README.md",
+      "operation": "modify",
+      "implementation": "Update this canonical entry/contract/evidence owner for the resolved Money/Time rules, file route and actual source/check outcomes; preserve historical provenance and distinguish pending checks.",
+      "verification": [
+        "Verify relative links, exact source/artifact hashes, fourteen criteria correspondence, truthful results and complete diff."
+      ]
+    },
+    {
+      "path": "docs/civilization.md",
+      "operation": "modify",
+      "implementation": "Update this canonical entry/contract/evidence owner for the resolved Money/Time rules, file route and actual source/check outcomes; preserve historical provenance and distinguish pending checks.",
+      "verification": [
+        "Verify relative links, exact source/artifact hashes, fourteen criteria correspondence, truthful results and complete diff."
+      ]
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "operation": "modify",
+      "implementation": "Update this canonical entry/contract/evidence owner for the resolved Money/Time rules, file route and actual source/check outcomes; preserve historical provenance and distinguish pending checks.",
+      "verification": [
+        "Verify relative links, exact source/artifact hashes, fourteen criteria correspondence, truthful results and complete diff."
+      ]
+    },
+    {
+      "path": "docs/balance-testing.md",
+      "operation": "modify",
+      "implementation": "Update this canonical entry/contract/evidence owner for the resolved Money/Time rules, file route and actual source/check outcomes; preserve historical provenance and distinguish pending checks.",
+      "verification": [
+        "Verify relative links, exact source/artifact hashes, fourteen criteria correspondence, truthful results and complete diff."
+      ]
+    },
+    {
+      "path": "docs/milestones/TIER01.md",
+      "operation": "modify",
+      "implementation": "Update this canonical entry/contract/evidence owner for the resolved Money/Time rules, file route and actual source/check outcomes; preserve historical provenance and distinguish pending checks.",
+      "verification": [
+        "Verify relative links, exact source/artifact hashes, fourteen criteria correspondence, truthful results and complete diff."
+      ]
+    },
+    {
+      "path": "docs/milestones/TIER01.plan.json",
+      "operation": "modify",
+      "implementation": "Update this canonical entry/contract/evidence owner for the resolved Money/Time rules, file route and actual source/check outcomes; preserve historical provenance and distinguish pending checks.",
+      "verification": [
+        "Verify relative links, exact source/artifact hashes, fourteen criteria correspondence, truthful results and complete diff."
+      ]
+    },
+    {
+      "path": "docs/milestones/TIER01.preparation.md",
+      "operation": "modify",
+      "implementation": "Update this canonical entry/contract/evidence owner for the resolved Money/Time rules, file route and actual source/check outcomes; preserve historical provenance and distinguish pending checks.",
+      "verification": [
+        "Verify relative links, exact source/artifact hashes, fourteen criteria correspondence, truthful results and complete diff."
+      ]
+    },
+    {
+      "path": "docs/milestones/TIER01.evidence.json",
+      "operation": "modify",
+      "implementation": "Update this canonical entry/contract/evidence owner for the resolved Money/Time rules, file route and actual source/check outcomes; preserve historical provenance and distinguish pending checks.",
+      "verification": [
+        "Verify relative links, exact source/artifact hashes, fourteen criteria correspondence, truthful results and complete diff."
+      ]
+    },
+    {
+      "path": "docs/milestones/TIER01.preparation.json",
+      "operation": "create",
+      "implementation": "Record this validated exact-file handoff before code, pinned to resolved plan hash and reconciled source.",
+      "verification": [
+        "Validate with current-main development_flow.validate_preparation."
+      ]
+    },
+    {
+      "path": "tests/rules/cooks-migration.test.cjs",
+      "operation": "modify",
+      "implementation": "Update only migrated/current-version assertions from 0.98 to 0.99 after the Money/Time schema addition; preserve historical fixture inputs and all progress/atomicity expectations.",
+      "verification": [
+        "Run the owning migration rule/browser suite and full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/rules/craft-buyables.test.cjs",
+      "operation": "modify",
+      "implementation": "Update only migrated/current-version assertions from 0.98 to 0.99 after the Money/Time schema addition; preserve historical fixture inputs and all progress/atomicity expectations.",
+      "verification": [
+        "Run the owning migration rule/browser suite and full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/rules/early-milestones.test.cjs",
+      "operation": "modify",
+      "implementation": "Update only migrated/current-version assertions from 0.98 to 0.99 after the Money/Time schema addition; preserve historical fixture inputs and all progress/atomicity expectations.",
+      "verification": [
+        "Run the owning migration rule/browser suite and full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/rules/energy-craft-compatibility.test.cjs",
+      "operation": "modify",
+      "implementation": "Update only migrated/current-version assertions from 0.98 to 0.99 after the Money/Time schema addition; preserve historical fixture inputs and all progress/atomicity expectations.",
+      "verification": [
+        "Run the owning migration rule/browser suite and full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/rules/energy-main-rebase.test.cjs",
+      "operation": "modify",
+      "implementation": "Update only migrated/current-version assertions from 0.98 to 0.99 after the Money/Time schema addition; preserve historical fixture inputs and all progress/atomicity expectations.",
+      "verification": [
+        "Run the owning migration rule/browser suite and full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/rules/remove-fishing.test.cjs",
+      "operation": "modify",
+      "implementation": "Update only migrated/current-version assertions from 0.98 to 0.99 after the Money/Time schema addition; preserve historical fixture inputs and all progress/atomicity expectations.",
+      "verification": [
+        "Run the owning migration rule/browser suite and full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/rules/save-migration-modes.test.cjs",
+      "operation": "modify",
+      "implementation": "Update only migrated/current-version assertions from 0.98 to 0.99 after the Money/Time schema addition; preserve historical fixture inputs and all progress/atomicity expectations.",
+      "verification": [
+        "Run the owning migration rule/browser suite and full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/rules/stack-buyables.test.cjs",
+      "operation": "modify",
+      "implementation": "Update only migrated/current-version assertions from 0.98 to 0.99 after the Money/Time schema addition; preserve historical fixture inputs and all progress/atomicity expectations.",
+      "verification": [
+        "Run the owning migration rule/browser suite and full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/rules/timber-frames.test.cjs",
+      "operation": "modify",
+      "implementation": "Update only migrated/current-version assertions from 0.98 to 0.99 after the Money/Time schema addition; preserve historical fixture inputs and all progress/atomicity expectations.",
+      "verification": [
+        "Run the owning migration rule/browser suite and full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/rules/v08-upgrades.test.cjs",
+      "operation": "modify",
+      "implementation": "Update only migrated/current-version assertions from 0.98 to 0.99 after the Money/Time schema addition; preserve historical fixture inputs and all progress/atomicity expectations.",
+      "verification": [
+        "Run the owning migration rule/browser suite and full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/browser/civilization.spec.cjs",
+      "operation": "modify",
+      "implementation": "Update only migrated/current-version assertions from 0.98 to 0.99 after the Money/Time schema addition; preserve historical fixture inputs and all progress/atomicity expectations.",
+      "verification": [
+        "Run the owning migration rule/browser suite and full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/browser/energy-craft-compatibility.spec.cjs",
+      "operation": "modify",
+      "implementation": "Update only migrated/current-version assertions from 0.98 to 0.99 after the Money/Time schema addition; preserve historical fixture inputs and all progress/atomicity expectations.",
+      "verification": [
+        "Run the owning migration rule/browser suite and full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/browser/remove-fishing.spec.cjs",
+      "operation": "modify",
+      "implementation": "Update only migrated/current-version assertions from 0.98 to 0.99 after the Money/Time schema addition; preserve historical fixture inputs and all progress/atomicity expectations.",
+      "verification": [
+        "Run the owning migration rule/browser suite and full npm-test stages."
+      ]
+    },
+    {
+      "path": "scripts/verify-regressions.cjs",
+      "operation": "modify",
+      "implementation": "Scope Population-reset mutations independently to the existing lower prestige and new higher reset owners; assert each mutant is detected without changing production source or relaxing existing sensitivity.",
+      "verification": [
+        "npm run test:sensitivity must detect both isolated mutations after valid real-script baselines."
+      ]
+    },
+    {
+      "path": "tests/browser/milestone-ten-choice.spec.cjs",
+      "operation": "delete",
+      "implementation": "Remove obsolete selection tests; replacement unlock tests cover the corrected owner contract.",
+      "verification": [
+        "Focused rule/browser coverage then full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/rules/opening-economy.test.cjs",
+      "operation": "modify",
+      "implementation": "Remove branch selection; verify automatic simultaneous unlock and either subsequent prestige.",
+      "verification": [
+        "Focused rule/browser coverage then full npm-test stages."
+      ]
+    },
+    {
+      "path": "tests/rules/milestone-ten-unlocks.test.cjs",
+      "operation": "create",
+      "implementation": "Replace obsolete choice coverage: actual milestone-10 unlock of both nodes, own-prestige permanence, other-branch re-earning gate, retained balances/pending supplies, reload and first-Festival challenge guard.",
+      "verification": [
+        "Run new focused regression and full suites."
+      ]
+    },
+    {
+      "path": "tests/browser/milestone-ten-unlocks.spec.cjs",
+      "operation": "create",
+      "implementation": "Replace obsolete choice coverage: actual milestone-10 unlock of both nodes, own-prestige permanence, other-branch re-earning gate, retained balances/pending supplies, reload and first-Festival challenge guard.",
+      "verification": [
+        "Run new focused regression and full suites."
+      ]
+    },
+    {
+      "path": "tests/rules/food-upkeep.test.cjs",
+      "operation": "modify",
+      "implementation": "Update milestone-10 label/help expectations to automatic Money and Time unlock.",
+      "verification": [
+        "Owning suite and full required checks."
+      ]
+    },
+    {
+      "path": "tests/browser/food-upkeep.spec.cjs",
+      "operation": "modify",
+      "implementation": "Update milestone-10 label/help expectations to automatic Money and Time unlock.",
+      "verification": [
+        "Owning suite and full required checks."
+      ]
+    },
+    {
+      "path": "tests/browser/remove-auto-build.spec.cjs",
+      "operation": "modify",
+      "implementation": "Update milestone-10 label/help expectations to automatic Money and Time unlock.",
+      "verification": [
+        "Owning suite and full required checks."
+      ]
+    },
+    {
+      "path": "js/layers/resources.js",
+      "operation": "modify",
+      "implementation": "Use Money as the registered money-layer display name.",
+      "verification": [
+        "Build/package and existing milestone/prestige rule/browser suites."
+      ]
+    }
+  ],
+  "user_outcome_map": [
+    "TIER01-AC01: Organization milestone 10 makes both Money and Time available without selection controls. Each branch remains permanently unlocked only after its own prestige; re-earn milestone 10 for the other. Higher resets clear all lower progress.",
+    "TIER01-AC02: Caravans cost 100 Food and 30 base seconds per selected Merchant, adjusted by active speed, and reserve the selected 1–5 Merchants for a fixed trip snapshot, return Money once and release crews. Locked/busy/unaffordable/overstaffed/invalid starts do nothing. Recall, shortages and either tier-three prestige release crews without payout or refund.",
+    "TIER01-AC03: Money supply quantities show total price; moving controls spends nothing. Confirmed affordable purchases add pending equipment slots or worker speed with no current effect; invalid purchases preserve state.",
+    "TIER01-AC04: Fund expedition activates the paid pending manifest once, replaces the previous active manifest, clears remaining Money and fully resets lower layers. Shared preview/command and confirmation disclose loss; cancellation/failure preserves state.",
+    "TIER01-AC05: Money expedition funding milestones are deferred by owner; no funding counter, threshold reward or extra funding charge is implemented.",
+    "TIER01-AC06: Only active supplies increase the per-tier equipment/housing cap and future worker speed. Pending supplies have no effect. Existing trip/construction snapshots are not repriced; higher prestiges clear lower inventory/work. Commands, UI and saves agree.",
+    "TIER01-AC07: Unlocked Time accrues only from genuinely free whole workers; all crews including Merchants, construction, tenders, cooks, managers and Council count once. No Leisure or Interest currency is added.",
+    "TIER01-AC08: Hold festival spends all held Time and replaces growth bonus using diminishing returns plus earned challenge-level rewards; food/water and housing gates still apply. Lower prestiges do not activate/replace the bonus.",
+    "TIER01-AC09: Seasons then Month/Week/Day/Hour/Minute/Second have explicit deadlines and increasing level requirements. A first Festival is required. Starting/retrying resets Time/lower layers, offline time counts, only newly earned Time qualifies, deadline equality succeeds, and each completed level rewards once.",
+    "TIER01-AC10: Either tier-three prestige recalls caravans and restarts active challenge elapsed/new-Time counters. Preserve the other branch currency/bonuses/progression; clear only own currency. Lower prestiges retain higher state and challenge clock. Retries cannot bank eligibility or duplicate rewards.",
+    "TIER01-AC11: One current save model defaults new fields, preserves valid branch-entry progress without fabricated rewards and rejects malformed manifests, crews, clocks and level state atomically. Storage failure and cancelled imports preserve original data and other settlements/ptr isolation.",
+    "TIER01-AC12: Legal active/regular fresh policies unlock both nodes together and exercise both prestige orders and re-earn milestone 10 for the unprestiged branch without a selection command; section fixed/rough tests expose stop reasons and calibrate affected transitions without resource grants.",
+    "TIER01-AC13: Desktop/narrow real journeys exercise purchases, pending/current distinction, preview/cancel/confirm, challenge entry/retry, keyboard/touch, disabled reasons, stationary feedback and useful first-action placement. Retained economy/save/recovery checks remain valid.",
+    "TIER01-AC14: Focused new rule/save/browser/balance cases and full npm-test stages pass on the reconciled candidate; canonical design/developer navigation and exact-source checks/evidence are updated without merge or deployment."
+  ]
+}

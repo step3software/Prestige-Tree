@@ -1,0 +1,370 @@
+{
+  "repository": {
+    "id": 1473946570,
+    "full_name": "step3software/Prestige-Tree"
+  },
+  "revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "standards_source": {
+    "repository": "Wisteria-Psychological-Services/project-management-orchestration",
+    "branch": "main",
+    "revision": "efb03acc586c291ae57226ec7806fccfa9239fb2"
+  },
+  "pending_modules": [
+    {
+      "id": "ux-governance",
+      "version": "1.1.3",
+      "status": "proposed"
+    }
+  ],
+  "authority_mode": "legacy",
+  "documents": [
+    {
+      "module": "coordination",
+      "path": "docs/pr-development-coordination.md",
+      "sha256": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+    },
+    {
+      "module": "intent-routing",
+      "path": "docs/agent-workflows/intent-routing.md",
+      "sha256": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0"
+    },
+    {
+      "module": "intent-routing",
+      "path": "docs/agent-workflows/fix.md",
+      "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+      "workflow": "fix"
+    },
+    {
+      "module": "data-migration",
+      "path": "docs/standards/no-legacy-modes.md",
+      "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+    },
+    {
+      "module": "readable-code",
+      "path": "docs/standards/readable-code.md",
+      "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+    },
+    {
+      "module": "interface-density",
+      "path": "docs/standards/interface-density.md",
+      "sha256": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648"
+    },
+    {
+      "path": "config/repositories.json",
+      "sha256": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82"
+    },
+    {
+      "path": "standards/catalog.json",
+      "sha256": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd"
+    },
+    {
+      "module": "intent-routing",
+      "path": "docs/agent-workflows/review.md",
+      "sha256": "379555aac41b4e83472f3fc188904e77769c3497bc93585b3b5e50b101f8539d",
+      "workflow": "review"
+    }
+  ],
+  "source": {
+    "parent_pr": "https://github.com/step3software/Prestige-Tree/pull/30",
+    "parent_branch": "docs/trade-time-plan",
+    "original_parent_sha": "712e1edc29d45449a7ba224719e39cc6e550a8d3",
+    "parent_sha": "443173512e24bd05c19024a4dab19c8dbdeb242a",
+    "canonical_main_sha": "527793268cef254e55c91ac704bb41532d589319",
+    "work_branch": "codex/money-time-unlock-messages",
+    "final_integration_target": "main",
+    "synchronization_history": [
+      "25206ce166c103208bc2291d337193b5478d4231",
+      "5264e315efa94b2654844a7b12b56cdc8c210026",
+      "443173512e24bd05c19024a4dab19c8dbdeb242a"
+    ],
+    "original_development_commit": "01cb3261d1ec996ebd544b5f4671f1efc88df4ea",
+    "rebased_validation_commit": "f1dead3d1aa5a517ee4cc03b1aa02f2a3b637fc4"
+  },
+  "local_documents": [
+    {
+      "revision": "527793268cef254e55c91ac704bb41532d589319",
+      "path": "AGENTS.md",
+      "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+    },
+    {
+      "revision": "527793268cef254e55c91ac704bb41532d589319",
+      "path": ".orcha/repository.json",
+      "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+    },
+    {
+      "revision": "527793268cef254e55c91ac704bb41532d589319",
+      "path": "README.md",
+      "sha256": "b9a514eb8489aa55e6651122f563dca3da69e052d42207df83c05faead516e82"
+    },
+    {
+      "revision": "527793268cef254e55c91ac704bb41532d589319",
+      "path": "docs/!general-info.md",
+      "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+    },
+    {
+      "revision": "527793268cef254e55c91ac704bb41532d589319",
+      "path": "docs/developer-guide.md",
+      "sha256": "727c0b108dde3410db2bfd7cdd9fc0e65c1217ad68a71a3f4e2c00511bbd6f53"
+    },
+    {
+      "revision": "527793268cef254e55c91ac704bb41532d589319",
+      "path": "docs/civilization.md",
+      "sha256": "faf9f62cccd5a4a4356284b396f0170a96694e49b9bae93ef0d67a5bb2841b26"
+    },
+    {
+      "revision": "712e1edc29d45449a7ba224719e39cc6e550a8d3",
+      "path": "AGENTS.md",
+      "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+    },
+    {
+      "revision": "712e1edc29d45449a7ba224719e39cc6e550a8d3",
+      "path": ".orcha/repository.json",
+      "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+    },
+    {
+      "revision": "712e1edc29d45449a7ba224719e39cc6e550a8d3",
+      "path": "README.md",
+      "sha256": "efabcf1e5075717e7f6eb2b1622be98471933c7d4df4ee61f984934456aa26ca"
+    },
+    {
+      "revision": "712e1edc29d45449a7ba224719e39cc6e550a8d3",
+      "path": "docs/!general-info.md",
+      "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+    },
+    {
+      "revision": "712e1edc29d45449a7ba224719e39cc6e550a8d3",
+      "path": "docs/developer-guide.md",
+      "sha256": "de167633310779365c4d2f43898c2f4b036b14e5cc26bb58e8fc387dbe09723b"
+    },
+    {
+      "revision": "712e1edc29d45449a7ba224719e39cc6e550a8d3",
+      "path": "docs/civilization.md",
+      "sha256": "24d6a873e1abefaae3803f701c9e9c0857e36038d66d37f07d202cf4c5a09c15"
+    },
+    {
+      "revision": "25206ce166c103208bc2291d337193b5478d4231",
+      "path": "AGENTS.md",
+      "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+    },
+    {
+      "revision": "25206ce166c103208bc2291d337193b5478d4231",
+      "path": ".orcha/repository.json",
+      "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+    },
+    {
+      "revision": "25206ce166c103208bc2291d337193b5478d4231",
+      "path": "README.md",
+      "sha256": "66b5504011130ddb997dfc5f93c672c99908c1e9df6e90048294af672089de28"
+    },
+    {
+      "revision": "25206ce166c103208bc2291d337193b5478d4231",
+      "path": "docs/!general-info.md",
+      "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+    },
+    {
+      "revision": "25206ce166c103208bc2291d337193b5478d4231",
+      "path": "docs/developer-guide.md",
+      "sha256": "26fbcfd397495360ee4e24753dcaf89bf449adef22d235aad54170c1df0b1a28"
+    },
+    {
+      "revision": "25206ce166c103208bc2291d337193b5478d4231",
+      "path": "docs/civilization.md",
+      "sha256": "b029150873374c41e6f69e9af6e9aedbf73059e4afb96683816f912657e1db39"
+    },
+    {
+      "revision": "5264e315efa94b2654844a7b12b56cdc8c210026",
+      "path": "AGENTS.md",
+      "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+    },
+    {
+      "revision": "5264e315efa94b2654844a7b12b56cdc8c210026",
+      "path": ".orcha/repository.json",
+      "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+    },
+    {
+      "revision": "5264e315efa94b2654844a7b12b56cdc8c210026",
+      "path": "README.md",
+      "sha256": "66b5504011130ddb997dfc5f93c672c99908c1e9df6e90048294af672089de28"
+    },
+    {
+      "revision": "5264e315efa94b2654844a7b12b56cdc8c210026",
+      "path": "docs/!general-info.md",
+      "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+    },
+    {
+      "revision": "5264e315efa94b2654844a7b12b56cdc8c210026",
+      "path": "docs/developer-guide.md",
+      "sha256": "eb28c03a4a9ec32b89c39b0fce888556c40c8ad308f8e583fb13b34790703b39"
+    },
+    {
+      "revision": "5264e315efa94b2654844a7b12b56cdc8c210026",
+      "path": "docs/civilization.md",
+      "sha256": "3f909975dc01eced92556432a9f3df180adca2c2a0317f14174d56f67b3c680e"
+    },
+    {
+      "revision": "443173512e24bd05c19024a4dab19c8dbdeb242a",
+      "path": "AGENTS.md",
+      "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+    },
+    {
+      "revision": "443173512e24bd05c19024a4dab19c8dbdeb242a",
+      "path": ".orcha/repository.json",
+      "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+    },
+    {
+      "revision": "443173512e24bd05c19024a4dab19c8dbdeb242a",
+      "path": "README.md",
+      "sha256": "66b5504011130ddb997dfc5f93c672c99908c1e9df6e90048294af672089de28"
+    },
+    {
+      "revision": "443173512e24bd05c19024a4dab19c8dbdeb242a",
+      "path": "docs/!general-info.md",
+      "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+    },
+    {
+      "revision": "443173512e24bd05c19024a4dab19c8dbdeb242a",
+      "path": "docs/developer-guide.md",
+      "sha256": "eb28c03a4a9ec32b89c39b0fce888556c40c8ad308f8e583fb13b34790703b39"
+    },
+    {
+      "revision": "443173512e24bd05c19024a4dab19c8dbdeb242a",
+      "path": "docs/civilization.md",
+      "sha256": "3f909975dc01eced92556432a9f3df180adca2c2a0317f14174d56f67b3c680e"
+    }
+  ],
+  "owner_clarifications": [
+    "Both branches require milestone 10 again after Fund expedition/Hold festival; active supplies and Festival bonus stay visible.",
+    "No exception for active challenges: earning Time and start/retry/finish require milestone 10 again."
+  ],
+  "verification_status": "passed",
+  "checks": [
+    {
+      "command": "node scripts/build.cjs",
+      "exit_code": 0,
+      "seconds": 0.31,
+      "log": "money-time-unlock-check-0.log"
+    },
+    {
+      "command": "node scripts/check-package.cjs",
+      "exit_code": 0,
+      "seconds": 0.67,
+      "log": "money-time-unlock-check-1.log"
+    },
+    {
+      "command": "node scripts/check-syntax.cjs",
+      "exit_code": 0,
+      "seconds": 16.38,
+      "log": "money-time-unlock-check-2.log"
+    },
+    {
+      "command": "node scripts/check-static.cjs",
+      "exit_code": 0,
+      "seconds": 2.77,
+      "log": "money-time-unlock-check-3.log"
+    },
+    {
+      "command": "node scripts/check-static-sensitivity.cjs",
+      "exit_code": 0,
+      "seconds": 12.88,
+      "log": "money-time-unlock-check-4.log"
+    },
+    {
+      "command": "node --test --test-reporter=spec tests/rules/*.test.cjs",
+      "exit_code": 0,
+      "seconds": 160.69,
+      "log": "money-time-unlock-check-5.log"
+    },
+    {
+      "command": "node scripts/verify-regressions.cjs",
+      "exit_code": 0,
+      "seconds": 0.3,
+      "log": "money-time-unlock-check-6.log"
+    },
+    {
+      "command": "node node_modules/@playwright/test/cli.js test --config=../money-time-unlock.playwright.cjs",
+      "exit_code": 1,
+      "seconds": 172.77,
+      "log": "money-time-unlock-check-7.log"
+    }
+  ],
+  "browser_rerun": {
+    "command": "node node_modules/@playwright/test/cli.js test --config=../money-time-unlock.playwright.cjs tests/browser/milestone-ten-unlocks.spec.cjs tests/browser/money-time-unlock.spec.cjs",
+    "exit_code": 0,
+    "passed": 6,
+    "reason": "The parent Festival card uses the accessible label Locked \u00b7 Spring before a first Festival; the old selector expected Start Spring level 1."
+  },
+  "counts": {
+    "rules_passed": 271,
+    "rules_failed": 0,
+    "browser_passed": 75,
+    "browser_full_run_passed": 74,
+    "browser_full_run_failed": 1,
+    "browser_focused_rerun_passed": 6
+  },
+  "browser_server": {
+    "port": 4197,
+    "built_artifact": "dist/",
+    "existing_services": "preserved",
+    "viewports": [
+      "1280x800",
+      "390x844",
+      "320x844"
+    ],
+    "configuration": "Existing Playwright config with isolated loopback server port overridden outside the worktree"
+  },
+  "regression": {
+    "before": "New 1280px requirement/benefit journey failed against the unchanged PR 30 package because the milestone requirement was absent",
+    "after": "All 75 distinct browser journeys verified: full run passed 74, then all six related milestone/benefit journeys passed after correcting the obsolete parent card selector; runtime source unchanged by that test-only correction",
+    "historical_expectation": "Updated the old Money-tab-disappearance assertion to retained locked progress; final full rules suite passed"
+  },
+  "reviewed_paths": [
+    "README.md",
+    "docs/civilization.md",
+    "docs/developer-guide.md",
+    "docs/money-time-unlock.verification.json",
+    "docs/money-time-unlock.verification.md",
+    "index.html",
+    "js/civilization.js",
+    "tests/browser/milestone-ten-unlocks.spec.cjs",
+    "tests/browser/money-time-unlock.spec.cjs",
+    "tests/browser/trade-time.spec.cjs",
+    "tests/rules/balance-simulation.test.cjs",
+    "tests/rules/festival.test.cjs",
+    "tests/rules/milestone-ten-unlocks.test.cjs",
+    "tests/rules/opening-economy.test.cjs",
+    "tests/rules/tier01-saves.test.cjs",
+    "tests/rules/trade.test.cjs"
+  ],
+  "coverage": {
+    "RC-01-08": "Named access/visibility predicates, canonical state and actual README-to-owner-to-regression route inspected",
+    "ID-01-04": "Existing requirement slot with necessary retained-state rows; rendered desktop/narrow frames and useful unlocked actions checked",
+    "ID-05": "Population event changes preserve benefit bounds; existing temporary feedback geometry journeys passed",
+    "save_and_recovery": "Shared detached codec, selected locked tab retention, malformed-state atomicity, retained paid-trip completion and storage recovery verified",
+    "owner_gate": "Money and Time actions, earning and challenge commands require milestone 10; deadlines continue below the gate",
+    "publication": "Dedicated branch/worktree with installed fenced writer; parent branch and permissions preserved; unmerged stacked PR only"
+  },
+  "limitations": [
+    "No actual-user pacing or screen-reader acceptance is claimed",
+    "No merge or deployment is authorized or performed"
+  ],
+  "final_parent_check": {
+    "parent_change": "Purchase-label wording only; no JavaScript changes",
+    "runtime_identity": "git diff --exit-code 01cb326 HEAD -- js passed",
+    "checks": [
+      "build",
+      "package/templates",
+      "static contracts",
+      "31 Chromium civilization/milestone/benefit journeys",
+      "git diff --check"
+    ],
+    "result": "passed"
+  }
+}

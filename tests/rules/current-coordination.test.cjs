@@ -42,7 +42,6 @@ test('lifetime earnings unlock only Council while discovery flags cannot unlock 
     assert.equal(e.dispatch('hunt'),false);
     assert.equal(e.buyUpgrade('lashings'),false);
     assert.equal(e.setRepeat('gather',1),false);
-    assert.equal(e.summary().autoAvailable,false);
     p.organization.best = new D(2);
     assert.deepEqual(e.organizationMilestones().filter(m=>m.earned).map(m=>m.requirement),[1,2,9]);
     assert.equal(e.setRepeat('gather',1),false);
@@ -62,7 +61,7 @@ test('peak-held unlocks and lifetime Council survive spending, both prestiges an
         assert.deepEqual(loaded.session.modRules.civilization.organizationMilestones().map(m=>m.earned),expected);
     }
 });
-test('retention, upgrades, irrigation and auto-building remain unlocked after spending', t => {
+test('retention, upgrades and irrigation remain unlocked after spending', t => {
     const {engine,p,e,D} = game(t);
     p.organization.best = new D(10); p.organization.points = new D(0); p.organization.total = new D(100);
     p.craft.points = new D(15); p.food.points = new D(50); p.water.points = new D(50);
@@ -72,14 +71,13 @@ test('retention, upgrades, irrigation and auto-building remain unlocked after sp
     assert.equal(e.supply().abundance.enabled,true);
     assert.equal(e.startProject('shelter-home'),true);
     assert.equal(e.dispatch('hunt'),true);
-    assert.equal(e.summary().autoAvailable,true);
     p.civ.improvements.farming = true;
     assert.equal(e.irrigate(),true);
     const plan = e.prestigePreview('craft');
     for(const id of ['gather-tools','hunt-tools','shelter-home']) assert.equal(plan.kept[id],true,id);
     assert.equal(plan.kept['water-storage'],false); assert.equal(plan.kept['digging'],false);
     const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
-    assert.equal(loaded.session.modRules.civilization.summary().autoAvailable,true);
+    assert.equal(loaded.session.modRules.civilization.prestigePreview('craft').kept['shelter-home'],true);
 });
 test('previously paused orders wait for supervisors without discarding paid crews or pending counts', t => {
     const {engine,p,e,D} = game(t);
