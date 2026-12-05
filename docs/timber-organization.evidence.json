@@ -1,0 +1,284 @@
+{
+  "date": "2026-12-04",
+  "repository": "step3software/Prestige-Tree",
+  "branch": "codex/timber-current-organization",
+  "base_branch": "main",
+  "base_revision": "dc49b7eca5fc59e2c6374f45d20d040edd4aa6e7",
+  "tested_code_revision": "becc7cfd9f0c67e43c703c2e397393d55fb39fd7",
+  "authority": "Owner explicitly requested removal of milestone-10 house retention, one retained house per two current Organization, and the Coordination-to-Organization rename. Standalone bounded correction; no lifecycle transition, merge or deployment.",
+  "standards": {
+    "repository": {
+      "id": 1473946570,
+      "full_name": "step3software/Prestige-Tree"
+    },
+    "revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+    "standards_source": {
+      "repository": "Wisteria-Psychological-Services/project-management-orchestration",
+      "branch": "main",
+      "revision": "efb03acc586c291ae57226ec7806fccfa9239fb2"
+    },
+    "pending_modules": [
+      {
+        "id": "ux-governance",
+        "version": "1.1.3",
+        "status": "proposed"
+      }
+    ],
+    "authority_mode": "legacy",
+    "documents": [
+      {
+        "module": "coordination",
+        "path": "docs/pr-development-coordination.md",
+        "sha256": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+      },
+      {
+        "module": "intent-routing",
+        "path": "docs/agent-workflows/intent-routing.md",
+        "sha256": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0"
+      },
+      {
+        "module": "intent-routing",
+        "path": "docs/agent-workflows/fix.md",
+        "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+        "workflow": "fix"
+      },
+      {
+        "module": "data-migration",
+        "path": "docs/standards/no-legacy-modes.md",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      },
+      {
+        "module": "readable-code",
+        "path": "docs/standards/readable-code.md",
+        "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+      },
+      {
+        "module": "interface-density",
+        "path": "docs/standards/interface-density.md",
+        "sha256": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a"
+      },
+      {
+        "module": "intent-routing",
+        "path": "docs/agent-workflows/review.md",
+        "sha256": "379555aac41b4e83472f3fc188904e77769c3497bc93585b3b5e50b101f8539d"
+      }
+    ]
+  },
+  "orcha_entry_documents": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648"
+    },
+    {
+      "path": "config/repositories.json",
+      "sha256": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82"
+    },
+    {
+      "path": "standards/catalog.json",
+      "sha256": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd"
+    }
+  ],
+  "project_governing_documents": [
+    {
+      "path": "AGENTS.md",
+      "revision": "dc49b7eca5fc59e2c6374f45d20d040edd4aa6e7",
+      "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+    },
+    {
+      "path": ".orcha/repository.json",
+      "revision": "dc49b7eca5fc59e2c6374f45d20d040edd4aa6e7",
+      "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+    },
+    {
+      "path": "README.md",
+      "revision": "dc49b7eca5fc59e2c6374f45d20d040edd4aa6e7",
+      "sha256": "0b8da0b2567a7f5f82bc530e34524a394dad8bb245c669017d575fc5738929ee"
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "revision": "dc49b7eca5fc59e2c6374f45d20d040edd4aa6e7",
+      "sha256": "5fc02ef68059dd9fe5b2dd1b6b19ee13b59e31387386e71a24536b4d7bc9c232"
+    },
+    {
+      "path": "docs/!general-info.md",
+      "revision": "dc49b7eca5fc59e2c6374f45d20d040edd4aa6e7",
+      "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+    },
+    {
+      "path": "docs/civilization.md",
+      "revision": "dc49b7eca5fc59e2c6374f45d20d040edd4aa6e7",
+      "sha256": "ba78be42f77beaf3530cda792cd16b0e8512c6c248f5c5c321e3e79f95353da5"
+    },
+    {
+      "path": "docs/balance-testing.md",
+      "revision": "dc49b7eca5fc59e2c6374f45d20d040edd4aa6e7",
+      "sha256": "6763ae380975e7fc3647c9e74baf3dcf70bb606355a861a348694133816a71fe"
+    }
+  ],
+  "reviewed_paths": [
+    {
+      "path": "README.md",
+      "sha256": "0faf3f5faa7789c2ac21b8a3f7d841d4a2346e33bd05bb65a4b6ada716206983"
+    },
+    {
+      "path": "docs/civilization.md",
+      "sha256": "92f0641bf89a8ec5c6596cbee1e52d0267f11bddbae1f2b893302de68f339e33"
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "sha256": "7a2d886d09cd899de9fce9209fa26f4682be24cd19ed14da1be442a3fc2f1241"
+    },
+    {
+      "path": "index.html",
+      "sha256": "c9d6d5ad0d5bbb04d3e8c3250e4468dd596fb561ea8257f73a5bff238c6dad3b"
+    },
+    {
+      "path": "js/civilization.js",
+      "sha256": "672fbc5b5985126a06716e91923d41f49b71c8287a157f566784765e9f79a04f"
+    },
+    {
+      "path": "scripts/balance/policy.cjs",
+      "sha256": "4d268c75c5faaebf74bc97ab505430d31099b7a237356b68b3f90521f2db7d48"
+    },
+    {
+      "path": "tests/browser/civilization.spec.cjs",
+      "sha256": "92d85321952b804e3a95c3dd09e424c6506c1f93ccb4fb50218a176cd33b23dc"
+    },
+    {
+      "path": "tests/browser/food-upkeep.spec.cjs",
+      "sha256": "f5efd037d667022b1e03d25b92a1e84f2a15ececd1f0f17c5f0077a53f8556c1"
+    },
+    {
+      "path": "tests/browser/remove-auto-build.spec.cjs",
+      "sha256": "772801f9bef3f0ccd00866e5355e2b719d866a4fa6059b61a236437218fefb5a"
+    },
+    {
+      "path": "tests/rules/balance-simulation.test.cjs",
+      "sha256": "32e7fd3de8c5a79365123bf04bcd8dbef26dee7003a90e544cfde37f507cb1eb"
+    },
+    {
+      "path": "tests/rules/civilization.test.cjs",
+      "sha256": "baf9da4559af974b4da1a39317494a91a3593e4493f653b30e42b62b8dc65ed5"
+    },
+    {
+      "path": "tests/rules/craft-buyables.test.cjs",
+      "sha256": "4a41b0c0b548620d904007d13a3a6be051072e14b918206af2d89111557ab1da"
+    },
+    {
+      "path": "tests/rules/remove-auto-build.test.cjs",
+      "sha256": "ee971003f36efceea4cb44a7c4c17ad8822b8688feb06ff028ac053b78f09e24"
+    },
+    {
+      "path": "tests/rules/stack-buyables.test.cjs",
+      "sha256": "21af697eddb7796935d4177a4f520f8c9663f259f867ddc45804505f46c28a29"
+    },
+    {
+      "path": "tests/rules/survival.test.cjs",
+      "sha256": "d11e1d46f118f436541eb34d727209deab85dad7a6dfff7fd6189ec9b7b029b1"
+    },
+    {
+      "path": "tests/rules/timber-frames.test.cjs",
+      "sha256": "76a495949d6ea0650eb1e85aa76973ef92c58c5f88582346363be04aaeee7db2"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "HUT-01",
+      "requirement": "Timber frames retains min(completed huts, floor(prospective current Organization / 2)); no milestone-count ceiling.",
+      "implementation": "js/civilization.js:prestigePreview -> prestige",
+      "verification": "Timber-frame matrix: both resets, current Organization 0-12, 19, 20, 24; empty/limited/12 huts; read-only preview, exact reset and codec round trip.",
+      "result": "passed"
+    },
+    {
+      "id": "HUT-02",
+      "requirement": "Milestone 10 grants no hut or unfinished hut construction retention.",
+      "implementation": "organizationRewards retains field empty; normal resetBuyables/resetConstruction path",
+      "verification": "Both-reset no-purchase regression at ten; unfinished work with/without Timber frames; named Food retention remains verified.",
+      "result": "passed"
+    },
+    {
+      "id": "NAME-01",
+      "requirement": "Player-facing Coordination is named Organization.",
+      "implementation": "node unit, prestige help and held-balance label",
+      "verification": "Browser held labels, node display, source search and matched screenshots.",
+      "result": "passed"
+    },
+    {
+      "id": "RC-01-08",
+      "requirement": "Readable owning rule, canonical navigation, focused regression and affected-consumer review.",
+      "implementation": "README -> developer-guide Timber frames -> prestigePreview -> prestige -> rule/browser/balance tests",
+      "verification": "All changed paths inspected; shared single plan preserved; no new state owner or abstraction.",
+      "result": "satisfied"
+    },
+    {
+      "id": "ID-01-05",
+      "requirement": "Reuse existing rows/help; rendered placement and stable feedback.",
+      "implementation": "Existing upgrade effect/help, milestone help, resource unit and reset preview only; no added UI rows or CSS.",
+      "verification": "Matched main/candidate fresh and progressed Food/Shelter/Organization at 1280x800 and 320x844; masthead, Population and gameplay origin/width unchanged; desktop Population row 36px and gameplay y=88px; full density suite covers active/paused work and feedback. Organization loss preview wraps one extra desktop line to disclose four lost huts.",
+      "result": "passed"
+    },
+    {
+      "id": "DATA-01",
+      "requirement": "One canonical state and safe save behavior.",
+      "implementation": "No schema/key/version/migration changes; existing houses remain until the next confirmed prestige applies the new rule.",
+      "verification": "Codec/migration/recovery suites and real browser cancel/confirm/reload.",
+      "result": "passed"
+    }
+  ],
+  "checks": {
+    "balance_policy_regression": "Initial full suite passed 273/280 rule cases; seven balance scenarios missed endgame because the policy stopped at its generic housing target without rebuilding the brick hut required by its equipment checkpoint. Buying Timber frames alone still left all three profiles at the horizon. Explicitly rebuilding the required hut tier restored legal endgame at 3815s active-balanced, 3840s active-organization and 4525s regular. No gameplay coefficient or test horizon was relaxed.",
+    "initial_failure_log_sha256": "9a9fbef715247f0e6cb4c74e897b1ea8734353f8a3f357b8097284546c4316f0",
+    "recovery_fixture": "After the policy correction, 279/280 rule cases passed. The last recovery case assumed the opening already had at least 44 housing. It now legally constructs an additional brick hut before inducing actual starvation; the original high-housing and recovery-speed assertions remain. Active/regular recovery from one to 47 took 55 simulated seconds versus a 552-second unbuffed minimum.",
+    "baseline_regression": "Before production edits, the updated Timber-frame suite had 5 passes / 3 failures: all-hut retention at ten (12 vs expected 5), protected unfinished work, and no-purchase hut retention.",
+    "full_npm_test": {
+      "result": "All stages passed across npm test and the isolated-port Chromium rerun. The default-port browser stage could not launch because port 4173 was occupied; its existing process was preserved.",
+      "rule_cases": 280,
+      "browser_cases": 79,
+      "stages": [
+        "build",
+        "package identity / real Vue templates",
+        "syntax",
+        "static JavaScript/type boundaries",
+        "negative static sensitivity",
+        "rules/save/runtime/balance",
+        "Population-reset mutation sensitivity",
+        "Chromium"
+      ],
+      "log_sha256": "2661b26e81e90412971f3da65b62f4370570092959ff09b84bce2d51196e9fd2",
+      "browser_command": "node node_modules/playwright/cli.js test --config ../timber-organization-playwright.config.cjs",
+      "browser_override": "Temporary external config inherits all repository settings, with absolute test/output paths and loopback server port 4196; no authored tests or runtime assets substituted.",
+      "browser_log_sha256": "46b7a5c04f6334539106fe05079689fe74cd9f7346b9b12444b4e9ef4f0d0435"
+    },
+    "matched_render_metrics_sha256": "669fe9ed653bdabd42aa947354f104f6a476b0b43e95e44c07132161ad70da70",
+    "whitespace": "git diff --check passed"
+  },
+  "balance_section": {
+    "fixture": "Constructed Organization 3/five basic huts and Organization 12/nine huts with three of each tier; 3 Craft, then real Timber frames purchase, Craft prestige and one hut build. Prefix intentionally skipped.",
+    "pacing_target": "Undecided; 120-second bound detects a stuck rebuild, not an accepted enjoyment target.",
+    "profiles": {
+      "active": "5-second checks",
+      "regular": "20-second checks"
+    },
+    "at_3_organization": {
+      "retained_huts": 1,
+      "rebuilt_huts": 2,
+      "active_seconds": 15,
+      "regular_seconds": 20
+    },
+    "at_12_organization": {
+      "retained_huts": 6,
+      "rebuilt_huts": 7,
+      "active_seconds": 35,
+      "regular_seconds": 40
+    },
+    "calibration": "Exact elapsed and codec parity between 1s/5s advancement for each profile and scenario; full existing balance suite covers rough/fixed legal progression."
+  },
+  "limits": [
+    "Synthetic/automated and rendered evidence; no actual-user or assistive-technology acceptance claimed.",
+    "No live user save accessed. No service activation, production deployment or merge."
+  ]
+}
