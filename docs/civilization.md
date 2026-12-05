@@ -110,7 +110,7 @@ Other stack purchases require `12 * 1.35^completedCopiesInFamily` work with one 
 
 Food capacity is `100 + 20*foodBaskets + 40*foodJars + hearthStorage`; three woven baskets and three Food jars give 280 before hearths. Food and Water containers have separate counts. Food jars use the same `0.5 * 1.5^completedFoodJars` Fire recipe and require Fire access. Learning Clay does not replace the baskets or grant jar capacity.
 
-Once a family is visible, its locked next tier keeps a disabled button containing only the precise unlock requirement. Names, effects, prices and future tier counts remain hidden until unlocked. Unaffordable or busy unlocked tiers retain their normal details. Completed families show only “All tiers complete.”
+Locked unbuilt buyable families are hidden. When a family's next tier is locked, its last built tier remains visible with its actual completed levels and a disabled button. Housing and cooking vessels follow the same rule. Learning the next material replaces that built-tier display with the newly available purchase; unmet prerequisites never appear as a buyable button. Unaffordable or busy unlocked tiers retain their normal details. Completed families keep their built levels visible and disabled.
 
 Busy, locked, capped, unstaffed and unaffordable commands have no effects. Canceling or losing construction on prestige refunds no payment. Counts arrive only at completion. Active jobs save their purchased tier and total required work; subsequent material purchases and reload never reprice, transform or charge that work again. Existing dispatched trips retain their snapshots.
 

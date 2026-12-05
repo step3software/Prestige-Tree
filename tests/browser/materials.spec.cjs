@@ -10,6 +10,35 @@ async function settlement(page){
  await node(page,'Craft').click();
 }
 
+for (const width of [1280,320]) test(`buyables hide unbuilt locks and keep disabled built levels at ${width}px`, async ({page}) => {
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.setViewportSize({width,height:800});await settlement(page);
+ await page.getByTestId('material-clay').locator('.material-unlock').click();
+ await node(page,'Water').click();
+ await expect(page.getByTestId('buyable-water-storage')).toHaveCount(0);
+ await expect(page.getByTestId('water-buyables')).not.toContainText('Learn');
+ await page.evaluate(()=>{gameUI.session.saveState.player.civ.improvements.clay=false;});
+ await expect(page.getByTestId('water-buyables')).toHaveCount(0);
+ await node(page,'Craft').click();await page.getByTestId('material-crafting').locator('.material-unlock').press('Enter');
+ await node(page,'Water').click();
+ const baskets=page.getByTestId('buyable-water-storage');
+ for(let copy=1;copy<=3;copy++){await baskets.press('Enter');await page.evaluate(()=>gameUI.session.advance(30));}
+ await expect(baskets).toBeDisabled();await expect(baskets).toContainText('Tightly woven baskets: 3/3');
+ await expect(page.getByTestId('buyable-jars')).toHaveCount(0);
+ await expect(page.getByTestId('water-buyables')).not.toContainText('Learn');
+ expect((await baskets.boundingBox()).height).toBe(200);
+ await page.evaluate(()=>gameUI.commands.save());await page.reload();
+ await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
+ await expect(baskets).toBeDisabled();await expect(baskets).toContainText('Level 3 / 3');
+ await node(page,'Craft').click();await page.getByTestId('material-clay').locator('.material-unlock').press('Enter');
+ await node(page,'Water').click();await expect(baskets).toHaveCount(0);
+ const jars=page.getByTestId('buyable-jars');await expect(jars).toBeEnabled();
+ await jars.press('Enter');await page.evaluate(()=>gameUI.session.advance(30));
+ await expect(jars).toContainText('Level 1 / 3');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect(errors).toEqual([]);
+});
+
 test('Fired-clay pipes show and charge Fire, blocking construction below the price',async({page})=>{
  await settlement(page);
  await page.getByTestId('material-crafting').locator('.material-unlock').click();
@@ -44,7 +73,7 @@ for (const width of [1280, 320]) test(`pipe tiers add flow and retain one purcha
   expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().passiveProduction.water)).toBeCloseTo(base+5*copy);
  }
  const copper=page.getByTestId('buyable-copperPipes');
- await expect(copper).toBeDisabled();await expect(copper).toHaveText('Learn Copper working in Craft.');
+ await expect(copper).toHaveCount(0);await expect(clay).toBeDisabled();await expect(clay).toContainText('Level 3 / 3');
  await node(page,'Craft').click();await page.getByTestId('material-copper').locator('.material-unlock').press('Enter');
  await node(page,'Water').click();
  await expect(clay).toHaveCount(0);await expect(copper).toBeEnabled();
@@ -112,7 +141,7 @@ test('housing advances through three work-only, three thatched and three brick h
  };
  await node(page,'Shelter').click();await expect(page.getByTestId('shelter-buyables')).toContainText('Work only');
  await buildThree('Build a new hut');expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(20);
- const thatch=page.getByTestId('buyable-shelter-home');await expect(thatch).toBeDisabled();await expect(thatch).toHaveText('Learn Crafting in Craft.');
+ const thatch=page.getByTestId('buyable-shelter-home');await expect(thatch).toBeDisabled();await expect(thatch).toContainText('Basic huts: 3/3');await expect(thatch).not.toContainText('Learn');
  await node(page,'Craft').click();await page.getByTestId('material-crafting').locator('.material-unlock').click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(20);
  await node(page,'Shelter').click();await expect(thatch).toContainText('Work only');await buildThree('Build a thatched hut');
@@ -120,7 +149,7 @@ test('housing advances through three work-only, three thatched and three brick h
  await node(page,'Craft').click();await page.getByTestId('material-clay').locator('.material-unlock').click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(35);
  await node(page,'Shelter').click();await buildThree('Build a brick hut');
- const brick=page.getByTestId('buyable-shelter-home');await expect(brick).toBeDisabled();await expect(brick).toContainText('All tiers complete');
+ const brick=page.getByTestId('buyable-shelter-home');await expect(brick).toBeDisabled();await expect(brick).toContainText('Brick huts: 3/3');
  expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(53);
  await page.evaluate(()=>gameUI.commands.save());await page.reload();await expect(brick).toBeDisabled();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(53);
@@ -129,7 +158,7 @@ test('housing advances through three work-only, three thatched and three brick h
 });
 
 
-test('Food containers expand storage while locked next tiers reveal only their requirement',async({page})=>{
+test('Food containers retain built levels until the next tier is available',async({page})=>{
  const errors=[];page.on('pageerror',error=>errors.push(error.message));await settlement(page);
  await page.getByTestId('material-crafting').locator('.material-unlock').click();
  await node(page,'Food').click();
@@ -140,8 +169,8 @@ test('Food containers expand storage while locked next tiers reveal only their r
   await baskets.click();await page.evaluate(()=>gameUI.session.advance(30));
   expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(100+20*copy);
  }
- const jars=page.getByTestId('buyable-foodJars');await expect(jars).toBeDisabled();
- await expect(jars).toHaveText('Learn Clay in Craft.');
+ const jars=page.getByTestId('buyable-foodJars');await expect(jars).toHaveCount(0);
+ await expect(baskets).toBeDisabled();await expect(baskets).toContainText('Level 3 / 3');
  await expect(page.getByRole('button',{name:/Earthenware food jars/})).toHaveCount(0);
  await expect(page.getByTestId('food-buyables')).not.toContainText('Earthenware food jars');
  await node(page,'Craft').click();await page.getByTestId('material-clay').locator('.material-unlock').click();
@@ -155,7 +184,7 @@ test('Food containers expand storage while locked next tiers reveal only their r
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(200);
  const sickles=page.getByTestId('buyable-sickles');
  await node(page,'Craft').click();await page.getByTestId('material-copper').locator('.material-unlock').click();await node(page,'Food').click();
- await expect(sickles).toHaveText('Buy Cultivated fields.');await expect(sickles).toBeDisabled();
+ await expect(sickles).toHaveCount(0);
  for(const width of [1280,320]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:'test-results/food-storage-'+width+'.png',fullPage:true});}
  expect(errors).toEqual([]);
 });
