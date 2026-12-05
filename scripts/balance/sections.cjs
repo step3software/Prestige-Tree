@@ -11,7 +11,7 @@ const sections = [
   {id:'wattle-daub',name:'Housing growth upgrade purchased',test:p=>p.civ.improvements.wattleDaub},
   ...['crafting','clay','copper'].map(id=>({id:'material-'+id,name:id+' learned',test:p=>p.civ.improvements[id]})),
   {id:'council',name:'Council of Elders unlocked',test:p=>p.organization.points.gte(9)},
-  {id:'council-staffed',name:'Council scale raised with actual workers',test:p=>p.organization.points.gte(9)&&p.civ.councilScale>=2},
+  {id:'council-staffed',name:'Council scale raised with actual workers',test:p=>p.organization.points.gte(10)&&p.civ.councilScale>=1},
   {id:'food-storage-woven',name:'Woven Food storage',test:p=>p.civ.equipment.foodBaskets>0},
   {id:'food-storage-earthenware',name:'Earthenware Food storage',test:p=>p.civ.equipment.foodJars>0},
   {id:'endgame',name:'Opening chapter complete',test:p=>p.civ.improvements.overseer && p.civ.improvements.gravity && p.civ.improvements.farming && p.organization.points.gte(10) && p.civ.improvements.copper &&

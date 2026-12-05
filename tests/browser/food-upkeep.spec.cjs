@@ -72,7 +72,7 @@ test('three Water purchases add storage each time and only the first of each fam
         const button = page.getByTestId('water-buyables').getByRole('button', {name: new RegExp('^' + name)});
         for (let level = 1; level <= 3; level++) {
             await button.click(); await page.evaluate(() => gameUI.session.advance(40));
-            if (level < 3) await expect(button).toContainText(`Level ${level}`);
+            if (level < 3) await expect(button).toContainText(`${name}: ${level}/3`);
             const status = await page.evaluate(() => {
                 const s = gameUI.session, r = s.modRules.civilization;
                 return {reward: r.actionDefinition('water').reward, storage: r.supply().storage.water, levels: {...s.saveState.player.civ.equipment}};
@@ -80,7 +80,7 @@ test('three Water purchases add storage each time and only the first of each fam
             expect(status.reward).toBe(reward);
             expect(status.storage).toBe(50 + 10 * status.levels['water-storage'] + 20 * status.levels.jars);
         }
-        if (key === 'jars') await expect(page.getByTestId('water-buyables').getByRole('button', {name: 'All tiers complete.'})).toBeDisabled();
+        if (key === 'jars') { await expect(button).toBeDisabled(); await expect(button).toContainText('Maxed'); }
         expect(await page.evaluate(key => gameUI.session.modRules.civilization.startProject(key), key)).toBe(false);
     }
     await expect(page.locator('.storage-line')).toContainText('/ 140');
@@ -90,7 +90,7 @@ test('three Water purchases add storage each time and only the first of each fam
 test('milestone ordering and the Timber preview show the revised gates and one hut per two current Organization', async ({page}) => {
     const errors = await open(page);
     await resource(page, 'Organization').click();
-    for (const row of ['5 Organization · Abundance', '6 Organization · Gravity-fed spring', '7 Organization · Farming', '8 Organization · Irrigation', '9 Organization · Council of Elders', '10 Organization · Money and Time']) {
+    for (const row of ['4 Organization · Abundance', '5 Organization · Gravity-fed spring', '6 Organization · Farming', '7 Organization · Overseers', '8 Organization · Irrigation', '9 Organization · Council of Elders', '10 Organization · Money and Time']) {
         await expect(page.locator('.organization-milestones')).toContainText(row);
     }
     await page.evaluate(() => {

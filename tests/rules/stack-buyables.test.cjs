@@ -49,7 +49,7 @@ test('water stack keeps three baskets and then adds three jars without upgrading
     assert.equal(e.startProject('jars'),false);
     for(let i=0;i<3;i++)finish(g,'water-storage');
     assert.equal(e.actionDefinition('water').reward,24);assert.equal(e.supply().storage.water,80);
-    assert.equal(e.projects('water')[0].id,'jars');assert.equal(e.startProject('water-storage'),false);assert.equal(e.startProject('jars'),false);
+    assert.equal(e.projects('water')[0].id,'water-storage');assert.equal(e.startProject('water-storage'),false);assert.equal(e.startProject('jars'),false);
     e.buyUpgrade('clay');assert.equal(e.actionDefinition('water').reward,24);assert.equal(e.supply().storage.water,80);
     const craft=p.craft.points.toNumber();for(let i=0;i<3;i++)finish(g,'jars');
     assert.equal(p.craft.points.toNumber(),craft-6);assert.equal(e.actionDefinition('water').reward,44);

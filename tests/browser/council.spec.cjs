@@ -7,7 +7,7 @@ async function open(page){
  await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());return errors;
 }
 async function stage(page){await page.evaluate(()=>{
- const p=gameUI.session.saveState.player;p.organization.total=new Decimal(9);p.organization.points=p.organization.best=new Decimal(8);p.organization.points=new Decimal(9);
+ const p=gameUI.session.saveState.player;p.organization.total=new Decimal(9);p.organization.points=p.organization.best=new Decimal(8);p.organization.points=new Decimal(50);
  p.points=new Decimal(100);p.shelter.homes=23;p.shelter.points=new Decimal(100);
  p.civ.improvements.crafting=true;
  });}
@@ -23,7 +23,7 @@ test('Council of Elders lives in Organization, keeps independent staffing and re
  await expect(page.getByTestId('council-panel')).toHaveCount(0);await stage(page);await expect(page.getByTestId('council-panel')).toHaveCount(0);await resource(page,'Organization').click();
  await expect(page.getByRole('heading',{name:'Council of Elders',exact:true})).toBeVisible();
  const scale=page.locator('#worker-scale'),checked=scale.getByRole('checkbox',{checked:true});
- await expect(scale.getByRole('checkbox')).toHaveCount(5);await expect(checked).toHaveCount(1);
+ await expect(scale.getByRole('checkbox')).toHaveCount(5);await expect(checked).toHaveCount(0);
  await keyboardStep(page,'worker-scale',2);await expect(checked).toHaveCount(2);
  await resource(page,'Energy').click();await expect(slider(page,'fire-tenders')).toHaveAttribute('max','10');await expect(page.getByTestId('council-panel')).toHaveCount(0);
  await keyboardStep(page,'worker-scale',5);await expect(checked).toHaveCount(5);
@@ -40,7 +40,7 @@ test('Council of Elders lives in Organization, keeps independent staffing and re
  await keyboardStep(page,'worker-scale',1);await expect(checked).toHaveCount(5);
  await expect(page.locator('.event-log')).toContainText('Worker scale unchanged');
  await page.getByLabel('Council feedback',{exact:true}).focus();
- await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 5'})).toContainText('Hut repeats to 25');await page.keyboard.press('Escape');
+ await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 7'})).toContainText('Hut repeats to 35');await page.keyboard.press('Escape');
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
  await expect(checked).toHaveCount(5);await resource(page,'Food').click();await expect(food).toHaveValue('25');await expect(gather).toHaveValue('125');
  await resource(page,'Energy').click();await expect(fire).toHaveValue('25');await expect(page.locator('#cooks').getByRole('checkbox',{checked:true})).toHaveCount(2);
@@ -56,7 +56,7 @@ test('Council suspension preserves work and rejected locked imports keep the cur
  const errors=await open(page);await stage(page);await keyboardStep(page,'worker-scale',5);
  await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;s.modRules.civilization.dispatch('gather');p.points=new Decimal(5);});
  await expect(page.getByTestId('council-staffing')).toContainText('Staffing suspended');
- const result=await page.evaluate(()=>{const s=gameUI.session,codec=s.saveCommands.saveCodec(),p=s.saveState.player;const before=codec.encodePlayer(p).text,raw=JSON.parse(atob(before));raw.civ.councilScale=6;const loaded=s.loadPlayer(btoa(JSON.stringify(raw)));return {ok:loaded.ok,same:codec.encodePlayer(s.saveState.player).text===before,remaining:p.civ.actions.gather.remaining};});
+ const result=await page.evaluate(()=>{const s=gameUI.session,codec=s.saveCommands.saveCodec(),p=s.saveState.player;const before=codec.encodePlayer(p).text,raw=JSON.parse(atob(before));raw.civ.councilScale=-1;const loaded=s.loadPlayer(btoa(JSON.stringify(raw)));return {ok:loaded.ok,same:codec.encodePlayer(s.saveState.player).text===before,remaining:p.civ.actions.gather.remaining};});
  expect(result.ok).toBe(false);expect(result.same).toBe(true);expect(result.remaining).toBe(10);expect(errors).toEqual([]);
 });
 

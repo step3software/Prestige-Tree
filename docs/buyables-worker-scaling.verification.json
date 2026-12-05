@@ -1,0 +1,684 @@
+{
+  "source": "dc49b7eca5fc59e2c6374f45d20d040edd4aa6e7",
+  "orcha_main": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": [
+    {
+      "path": "docs/pr-development-coordination.md",
+      "sha256": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+    },
+    {
+      "path": "docs/agent-workflows/intent-routing.md",
+      "sha256": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0"
+    },
+    {
+      "path": "docs/agent-workflows/fix.md",
+      "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6"
+    },
+    {
+      "path": "docs/standards/no-legacy-modes.md",
+      "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+    },
+    {
+      "path": "docs/standards/readable-code.md",
+      "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+    },
+    {
+      "path": "docs/standards/interface-density.md",
+      "sha256": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648"
+    },
+    {
+      "path": "config/repositories.json",
+      "sha256": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82"
+    },
+    {
+      "path": "standards/catalog.json",
+      "sha256": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd"
+    }
+  ],
+  "project_documents": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "23688aa3af3b8f578e35957f8cedb43d2b0de0fe7372770dc140fc137daeec09"
+    },
+    {
+      "path": ".orcha/repository.json",
+      "sha256": "eef0cc43ef8e89fc062f9497b482e53c7c45bbe4e92cbbfe6e8c41299cd41745"
+    },
+    {
+      "path": "README.md",
+      "sha256": "ff85822e1c287d76b2fdf37da4303ec35fb3e2d54a26fbc7e2b0a45156fc446b"
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "sha256": "2fb1683354a582265b0ba57f1a3df8855eb5323c25512cf1a76f5aa42a18212a"
+    },
+    {
+      "path": "docs/!general-info.md",
+      "sha256": "9e9625f33ffcaf916ed77780d1bae8345e0da3c7dad37f9986a3aac5b20ae95f"
+    },
+    {
+      "path": "docs/civilization.md",
+      "sha256": "11fb3e3ddf112189193e0974561b020e0cc8e9b7d0fe31a6a04fb9ccd58bc7a5"
+    }
+  ],
+  "scope": "Owner-requested buyable display, zero staffing and multiplier curve, milestone reorder, and one Council worker per ten held Organization.",
+  "branch": "codex/buyables-and-worker-scaling",
+  "target": "step3software/Prestige-Tree:main",
+  "authorization": "Direct owner implementation request; owner confirmed Council/Cooking curve 0=1x, 1=1.5x, 2=2x, 3=3x and Council cap floor(current held Organization / 10). No merge or deployment.",
+  "checks": {
+    "build_package": "npm run build and npm run test:package passed; 33 assets, five compiled templates.",
+    "syntax_static": "Syntax, lexical/type boundaries, static sensitivity and real prestige mutation sensitivity passed.",
+    "rules": "Full 284-case rule run: 283 passed, one finite-queue fixture failed after continuing past exhaustion into starvation. Corrected the fixture to stop at all 125 completed trips; focused regression passed with both cadences, chunk sizes and reload. New worker/multiplier/Organization-cap and affected upkeep/benefit regressions passed.",
+    "browser": "All 81 Chromium journeys verified across the complete run and targeted reruns. Complete run initially passed 67 with 14 old-label/threshold/default-staffing fixture failures; corrected affected files reran with 39 passes and two preview assertion failures. Both corrected preview regressions passed in the final run. Isolated loopback port 4197 preserved the occupied default test port.",
+    "diff": "git diff --check passed."
+  },
+  "navigation_trace": "README -> docs/developer-guide.md -> docs/civilization.md -> equipmentProjects/housingProject, workerMultiplier/councilWorkerCap/workerLimit/setOverseers/fireStatus in js/civilization.js -> index.html/shared range control -> worker-scaling rule/browser suites.",
+  "save_behavior": "One canonical model. Missing Council selection defaults to zero. Existing valid selections and paid snapshots remain saved; unavailable Council scale/above-limit assignments suspend after Organization spending and resume when restored. Zero overseers require clearing existing queues; malformed counts and overcommit still reject atomically.",
+  "interface_review": {
+    "rows": "Removed redundant Level rows; retained per-tier counters. Maxed reuses the existing purchase title. Council count/cap/multiplier and zero-reserved state reuse existing staffing rows; mechanics stay in existing attached help. No separate text rows added.",
+    "viewports": "Matched partial and maxed Shelter fixtures at 1280x900 and 320x900, source main versus final candidate. Visually inspected desktop partial and narrow maxed states.",
+    "measurements": [
+      {
+        "version": "before",
+        "state": "partial",
+        "width": 1280,
+        "text": "Build a thatched hut\n+5 housing for this hut · Level 2 / 3\nBasic huts: 3/3 · Thatched huts: 2/3\n72 work · 1 builder · Work only",
+        "header": {
+          "x": 16,
+          "y": 46,
+          "width": 1248,
+          "height": 36
+        },
+        "card": {
+          "x": 360,
+          "y": 405.65625,
+          "width": 180,
+          "height": 200
+        },
+        "overflow": false
+      },
+      {
+        "version": "after",
+        "state": "partial",
+        "width": 1280,
+        "text": "Build a thatched hut\n+5 housing for this hut\nBasic huts: 3/3 · Thatched huts: 2/3\n72 work · 1 builder · Work only",
+        "header": {
+          "x": 16,
+          "y": 46,
+          "width": 1248,
+          "height": 36
+        },
+        "card": {
+          "x": 360,
+          "y": 405.65625,
+          "width": 180,
+          "height": 200
+        },
+        "overflow": false
+      },
+      {
+        "version": "before",
+        "state": "maxed",
+        "width": 1280,
+        "text": "Learn Clay in Craft.",
+        "header": {
+          "x": 16,
+          "y": 46,
+          "width": 1248,
+          "height": 36
+        },
+        "card": {
+          "x": 360,
+          "y": 405.65625,
+          "width": 180,
+          "height": 200
+        },
+        "overflow": false
+      },
+      {
+        "version": "after",
+        "state": "maxed",
+        "width": 1280,
+        "text": "Build a thatched hut · Maxed\n+5 housing for this hut\nBasic huts: 3/3 · Thatched huts: 3/3\n97 work · 1 builder · Work only",
+        "header": {
+          "x": 16,
+          "y": 46,
+          "width": 1248,
+          "height": 36
+        },
+        "card": {
+          "x": 360,
+          "y": 405.65625,
+          "width": 180,
+          "height": 200
+        },
+        "overflow": false
+      },
+      {
+        "version": "before",
+        "state": "partial",
+        "width": 320,
+        "text": "Build a thatched hut\n+5 housing for this hut · Level 2 / 3\nBasic huts: 3/3 · Thatched huts: 2/3\n72 work · 1 builder · Work only",
+        "header": {
+          "x": 12,
+          "y": 60,
+          "width": 296,
+          "height": 82
+        },
+        "card": {
+          "x": 12,
+          "y": 604.4375,
+          "width": 180,
+          "height": 200
+        },
+        "overflow": false
+      },
+      {
+        "version": "after",
+        "state": "partial",
+        "width": 320,
+        "text": "Build a thatched hut\n+5 housing for this hut\nBasic huts: 3/3 · Thatched huts: 2/3\n72 work · 1 builder · Work only",
+        "header": {
+          "x": 12,
+          "y": 60,
+          "width": 296,
+          "height": 82
+        },
+        "card": {
+          "x": 12,
+          "y": 604.4375,
+          "width": 180,
+          "height": 200
+        },
+        "overflow": false
+      },
+      {
+        "version": "before",
+        "state": "maxed",
+        "width": 320,
+        "text": "Learn Clay in Craft.",
+        "header": {
+          "x": 12,
+          "y": 60,
+          "width": 296,
+          "height": 82
+        },
+        "card": {
+          "x": 12,
+          "y": 604.4375,
+          "width": 180,
+          "height": 200
+        },
+        "overflow": false
+      },
+      {
+        "version": "after",
+        "state": "maxed",
+        "width": 320,
+        "text": "Build a thatched hut · Maxed\n+5 housing for this hut\nBasic huts: 3/3 · Thatched huts: 3/3\n97 work · 1 builder · Work only",
+        "header": {
+          "x": 12,
+          "y": 60,
+          "width": 296,
+          "height": 82
+        },
+        "card": {
+          "x": 12,
+          "y": 604.4375,
+          "width": 180,
+          "height": 200
+        },
+        "overflow": false
+      }
+    ],
+    "result": "Before/after card height 200px and card top unchanged: 405.65625px desktop, 604.4375px narrow. Header row height unchanged at 36px desktop and 82px narrow. No horizontal overflow; cards fit in viewport. Existing Chromium density/feedback tests passed including keyboard, touch, shortages, active work and stationary feedback."
+  },
+  "limitations": [
+    "Synthetic balance observations are not accepted pacing targets.",
+    "No actual-user or screen-reader acceptance claimed.",
+    "No single clean npm test invocation is claimed; required stages were verified with focused reruns and an isolated browser-server configuration."
+  ],
+  "candidate_files": [
+    {
+      "path": "README.md",
+      "sha256": "5550c0d83dd1f2eb889e450f2c3d26be5ef7cd323865c23fdecb5bed790e1050"
+    },
+    {
+      "path": "docs/balance-testing.md",
+      "sha256": "be3e303bb13a2db8c9336576da310479b832701e592c8f562868b1de788ba5fe"
+    },
+    {
+      "path": "docs/civilization.md",
+      "sha256": "b7614389e22e03f7af88fb2f5270d9997c7fe2ba054cfeff586587463b00f824"
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "sha256": "817a6ccbec5a68eb4edb64f9c74ee289162b779f87fb8c3598dd7d6c44159cfd"
+    },
+    {
+      "path": "index.html",
+      "sha256": "14777b66be664069a774089d75eb4cca23e456194ac5d45b7e950bf8f25dd03f"
+    },
+    {
+      "path": "js/civilization.js",
+      "sha256": "8359660c36b5ba33ecf3a7c57eae786144ea83fbfa2de8da0cd4f0fb7f8ca21d"
+    },
+    {
+      "path": "js/components.js",
+      "sha256": "c9045e75d6d2413dd5fabdd9364880cbc6329b66a42e1519fc06d94e94a956fe"
+    },
+    {
+      "path": "scripts/balance/policy.cjs",
+      "sha256": "a49bd8648bb83cc81ff2269ed82bd96883b993e4caef60aee0789301b169b3bc"
+    },
+    {
+      "path": "scripts/balance/sections.cjs",
+      "sha256": "2543495a40857de81ef1498703cb248c6dbdc88ce1724f6d696469b898b0e225"
+    },
+    {
+      "path": "tests/browser/civilization.spec.cjs",
+      "sha256": "0e462eac55236c24297fc6b37ddb3a16d29ccec8ee4f7774e791fd62302bb4dd"
+    },
+    {
+      "path": "tests/browser/council.spec.cjs",
+      "sha256": "9223afd951476a5eebe95e802b895482feb7b72822297e2ab0ec59f9d8211f5d"
+    },
+    {
+      "path": "tests/browser/energy-craft-compatibility.spec.cjs",
+      "sha256": "2cd89daf7334aa6cbe80980a6f11c4615e3252853ee450a3573732539ceb45de"
+    },
+    {
+      "path": "tests/browser/energy.spec.cjs",
+      "sha256": "7597246a2d916ebcc00a8ed0ed315e6abd3aacd28d6bb60c9eeecd4343d044e7"
+    },
+    {
+      "path": "tests/browser/fire.spec.cjs",
+      "sha256": "64097abb56b47a82f5d3e26409df8306a1a75c94ca2e1a19ec4901b1d963af1e"
+    },
+    {
+      "path": "tests/browser/food-upkeep.spec.cjs",
+      "sha256": "720699bef27239f2b31ab50621d8a493cdbb10c9377145e9a2cf5c32534d683d"
+    },
+    {
+      "path": "tests/browser/interface-density.spec.cjs",
+      "sha256": "d301523205a9bc6708fd4649ac70e6dec32c8b2af011bca27ea6b7437182b4a0"
+    },
+    {
+      "path": "tests/browser/materials.spec.cjs",
+      "sha256": "da26ec14fe21f1966127d84bda77597a59827dca5112cf28a3c575de63f4236a"
+    },
+    {
+      "path": "tests/browser/remove-fishing.spec.cjs",
+      "sha256": "3bc59b2a8124d710934d9e39fb3f64b9632262067899dc540745dbfe4703d3e2"
+    },
+    {
+      "path": "tests/browser/worker-scaling.spec.cjs",
+      "sha256": "e4787f9760b8a658143801d220c9c3a75e660224da4c07560b5e1f07efcc2030"
+    },
+    {
+      "path": "tests/rules/balance-simulation.test.cjs",
+      "sha256": "b4636da43d884e9ac19270dfac89652bed1d06abf504db4bb5df39f468d5df13"
+    },
+    {
+      "path": "tests/rules/civ-saves.test.cjs",
+      "sha256": "91da371ae0242050bfe3febb400d63f80dd93a2d385b5f6e8cd77c7598ea0fb2"
+    },
+    {
+      "path": "tests/rules/cooks.test.cjs",
+      "sha256": "c201954ae9d2ea64b81c3a73bba3b824028dbdce3e91e6308fd29369d0c3c46d"
+    },
+    {
+      "path": "tests/rules/council-of-elders.test.cjs",
+      "sha256": "9d968de8a193a2882cbd69774b6bd3c8ee55663d725125ff8762f4b1421dd613"
+    },
+    {
+      "path": "tests/rules/current-coordination.test.cjs",
+      "sha256": "388bb19b92ae34778567b715c061960319d249c8209e7b71b2d3d11a1008d3f1"
+    },
+    {
+      "path": "tests/rules/current-milestones.test.cjs",
+      "sha256": "12db77a870b04ef4423a3d49cbd17b470c7814d8ec8868867f0784141148ff64"
+    },
+    {
+      "path": "tests/rules/early-milestones.test.cjs",
+      "sha256": "38b0c8c32bc82818e61322e2581db18ac615669dc447710dc6a79af91b05557d"
+    },
+    {
+      "path": "tests/rules/fire.test.cjs",
+      "sha256": "adf4fbfaf7ff251bdb33d7e31dfb8e699efc374eb6f451c94e54e83ae06e5d99"
+    },
+    {
+      "path": "tests/rules/food-storage.test.cjs",
+      "sha256": "867dac51d18f50215055fa253bd7f9e56a69743055cb2afd02dd55408df44811"
+    },
+    {
+      "path": "tests/rules/food-upkeep.test.cjs",
+      "sha256": "4a64815b535fdc87588cfa92578ffe7e56ca12595afd1e0c56aae01c4c8c8ce8"
+    },
+    {
+      "path": "tests/rules/milestone-benefits.test.cjs",
+      "sha256": "945836d7db6daf427ce90fab02b575bfed53533c29f6251a224c5604cf27d673"
+    },
+    {
+      "path": "tests/rules/organization-progression.test.cjs",
+      "sha256": "9d96af87da26eab990cf190b01d052a097850b9715652b6865d6eba71666f52c"
+    },
+    {
+      "path": "tests/rules/stack-buyables.test.cjs",
+      "sha256": "0cfab87a114468cba5a6ca2d95f34ec795a8afdd33682b247838ba927c6b60a5"
+    },
+    {
+      "path": "tests/rules/v08-upgrades.test.cjs",
+      "sha256": "9be234f1ec423210658fd78be1b3cc9dff93131eddf359829ad99909e187dc5a"
+    },
+    {
+      "path": "tests/rules/work-orders.test.cjs",
+      "sha256": "32b1412941c31daf9f7f05d167bab4f2013ae58f3e1779f98990ad9c406da643"
+    },
+    {
+      "path": "tests/rules/worker-scaling.test.cjs",
+      "sha256": "e8e8805604938461d908a1ac65e2cdf5262ecf8e88de40e65675986a85b65663"
+    }
+  ],
+  "rebase42": {
+    "orcha_main": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+    "head_before": "5607fe939f9a43fa442dd84c6a0a6c8fc81951a1",
+    "selected_base": "4461a7f2f3452fffae88bd9a223669bd0dd61dac",
+    "base_branch": "codex/timber-current-organization",
+    "main_observed": "f4e8dd913a1d62c8eca0168bbc140718690c89d7",
+    "documents": [
+      {
+        "path": "docs/pr-development-coordination.md",
+        "sha256": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+      },
+      {
+        "path": "docs/agent-workflows/intent-routing.md",
+        "sha256": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0"
+      },
+      {
+        "path": "docs/agent-workflows/fix.md",
+        "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6"
+      },
+      {
+        "path": "docs/standards/no-legacy-modes.md",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      },
+      {
+        "path": "docs/standards/readable-code.md",
+        "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+      },
+      {
+        "path": "docs/standards/interface-density.md",
+        "sha256": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a"
+      },
+      {
+        "path": "AGENTS.md",
+        "sha256": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c"
+      },
+      {
+        "path": "README.md",
+        "sha256": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648"
+      },
+      {
+        "path": "config/repositories.json",
+        "sha256": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82"
+      },
+      {
+        "path": "standards/catalog.json",
+        "sha256": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd"
+      },
+      {
+        "path": "docs/development-workflow.md",
+        "sha256": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+      }
+    ],
+    "project_documents": [
+      {
+        "path": "AGENTS.md",
+        "revision": "4461a7f2f3452fffae88bd9a223669bd0dd61dac",
+        "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+      },
+      {
+        "path": ".orcha/repository.json",
+        "revision": "4461a7f2f3452fffae88bd9a223669bd0dd61dac",
+        "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+      },
+      {
+        "path": "README.md",
+        "revision": "4461a7f2f3452fffae88bd9a223669bd0dd61dac",
+        "sha256": "0faf3f5faa7789c2ac21b8a3f7d841d4a2346e33bd05bb65a4b6ada716206983"
+      },
+      {
+        "path": "docs/developer-guide.md",
+        "revision": "4461a7f2f3452fffae88bd9a223669bd0dd61dac",
+        "sha256": "7a2d886d09cd899de9fce9209fa26f4682be24cd19ed14da1be442a3fc2f1241"
+      },
+      {
+        "path": "docs/!general-info.md",
+        "revision": "4461a7f2f3452fffae88bd9a223669bd0dd61dac",
+        "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+      },
+      {
+        "path": "docs/civilization.md",
+        "revision": "4461a7f2f3452fffae88bd9a223669bd0dd61dac",
+        "sha256": "92f0641bf89a8ec5c6596cbee1e52d0267f11bddbae1f2b893302de68f339e33"
+      }
+    ],
+    "request": "Rebase this chat's PR 40 branch onto PR 42.",
+    "parent_pr": "https://github.com/step3software/Prestige-Tree/pull/42",
+    "conflicts_resolved": [
+      "docs/civilization.md",
+      "js/civilization.js",
+      "tests/browser/civilization.spec.cjs"
+    ],
+    "resolution": "Preserved PR 42 Timber frames retention from half prospective current Organization, no milestone-10 hut/work retention, and Organization naming; retained PR 40 milestone reorder, Council/Cooking curve, Organization-based Council cap, zero overseers and maxed buyable rendering.",
+    "checks": {
+      "focused_rule_cases": 31,
+      "full_rule_cases": 285,
+      "full_browser_journeys": 81,
+      "result": "All passed on the combined candidate. Build, package identity and five compiled templates, syntax, lexical/type boundaries, static sensitivity, real prestige mutation sensitivity and git diff --check also passed.",
+      "browser_server": "Isolated loopback port 4197; existing default-port service preserved."
+    },
+    "publication": "Rewrite only codex/buyables-and-worker-scaling with an explicit lease against the previously published head; retarget PR 40 to codex/timber-current-organization. Parent branch and PR remain untouched; no merge or deployment.",
+    "status": "Historical intermediate candidate 4e4480c15e863249da7bc722182f0a109d4ab2b0; parent advanced before publication."
+  },
+  "rebase42_latest": {
+    "selected_base": "77a6ce2f9701c04cd2e17857e250d4adc4fb7f84",
+    "base_branch": "codex/timber-current-organization",
+    "remote_head_lease": "5607fe939f9a43fa442dd84c6a0a6c8fc81951a1",
+    "reason": "PR 42 rebased onto main f4e8dd913a1d62c8eca0168bbc140718690c89d7 during the initial verification run.",
+    "resolution": "Reapplied the owned feature commit onto the advanced PR 42. Kept the Develop-action hover/focus/tap inventory help and resolved its browser selectors while preserving Abundance at four. Did not restore permanent Restart/Keep blocks. Preserved parent Timber frames and Organization naming, and all owned buyable/staffing changes.",
+    "checks": {
+      "focused_rule_cases": 31,
+      "affected_browser_journeys": 54,
+      "result": "All passed. Build/package and actual Vue-template compilation, syntax, static boundaries and whitespace checks also passed on this latest-base candidate.",
+      "scope": "The initial complete 285-rule and 81-browser pass is historical for the earlier parent. The parent update changed help presentation, its tests/evidence and one requirement string; economy behavior was unchanged. Repeated the affected rule and rendered journeys, including hidden-at-rest, hover/keyboard/touch help, disabled access, cancellation/reload and stationary desktop/narrow controls."
+    },
+    "orcha_main": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+    "shared_documents": [
+      {
+        "path": "docs/pr-development-coordination.md",
+        "sha256": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+      },
+      {
+        "path": "docs/agent-workflows/intent-routing.md",
+        "sha256": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0"
+      },
+      {
+        "path": "docs/agent-workflows/fix.md",
+        "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6"
+      },
+      {
+        "path": "docs/standards/no-legacy-modes.md",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      },
+      {
+        "path": "docs/standards/readable-code.md",
+        "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+      },
+      {
+        "path": "docs/standards/interface-density.md",
+        "sha256": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a"
+      },
+      {
+        "path": "AGENTS.md",
+        "sha256": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c"
+      },
+      {
+        "path": "README.md",
+        "sha256": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648"
+      },
+      {
+        "path": "config/repositories.json",
+        "sha256": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82"
+      },
+      {
+        "path": "standards/catalog.json",
+        "sha256": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd"
+      },
+      {
+        "path": "docs/development-workflow.md",
+        "sha256": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+      }
+    ],
+    "project_documents": [
+      {
+        "path": "AGENTS.md",
+        "revision": "77a6ce2f9701c04cd2e17857e250d4adc4fb7f84",
+        "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+      },
+      {
+        "path": ".orcha/repository.json",
+        "revision": "77a6ce2f9701c04cd2e17857e250d4adc4fb7f84",
+        "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+      },
+      {
+        "path": "README.md",
+        "revision": "77a6ce2f9701c04cd2e17857e250d4adc4fb7f84",
+        "sha256": "0faf3f5faa7789c2ac21b8a3f7d841d4a2346e33bd05bb65a4b6ada716206983"
+      },
+      {
+        "path": "docs/developer-guide.md",
+        "revision": "77a6ce2f9701c04cd2e17857e250d4adc4fb7f84",
+        "sha256": "7ec89172984bb214f623978655c4cf444fd0f9e8feb38cb1df8176cd220b3be6"
+      },
+      {
+        "path": "docs/!general-info.md",
+        "revision": "77a6ce2f9701c04cd2e17857e250d4adc4fb7f84",
+        "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+      },
+      {
+        "path": "docs/civilization.md",
+        "revision": "77a6ce2f9701c04cd2e17857e250d4adc4fb7f84",
+        "sha256": "92f0641bf89a8ec5c6596cbee1e52d0267f11bddbae1f2b893302de68f339e33"
+      }
+    ],
+    "publication_intent": "Only the owned PR 40 branch is rewritten with the explicit lease, and PR 40 targets the parent branch. PR 42 remains untouched and unmerged."
+  },
+  "rebase_after_pr42_merge": {
+    "orcha_main": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+    "head_before": "c379e140ae503638501e12dc2d8ecc872507765d",
+    "selected_base": "4069ea265b8721a8800fb66f340b81fb7272264d",
+    "base_branch": "main",
+    "documents": [
+      {
+        "path": "docs/pr-development-coordination.md",
+        "sha256": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+      },
+      {
+        "path": "docs/agent-workflows/intent-routing.md",
+        "sha256": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0"
+      },
+      {
+        "path": "docs/agent-workflows/fix.md",
+        "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6"
+      },
+      {
+        "path": "docs/standards/no-legacy-modes.md",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      },
+      {
+        "path": "docs/standards/readable-code.md",
+        "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+      },
+      {
+        "path": "docs/standards/interface-density.md",
+        "sha256": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a"
+      },
+      {
+        "path": "AGENTS.md",
+        "sha256": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c"
+      },
+      {
+        "path": "README.md",
+        "sha256": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648"
+      },
+      {
+        "path": "config/repositories.json",
+        "sha256": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82"
+      },
+      {
+        "path": "standards/catalog.json",
+        "sha256": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd"
+      },
+      {
+        "path": "docs/development-workflow.md",
+        "sha256": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+      }
+    ],
+    "project_documents": [
+      {
+        "path": "AGENTS.md",
+        "revision": "4069ea265b8721a8800fb66f340b81fb7272264d",
+        "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+      },
+      {
+        "path": ".orcha/repository.json",
+        "revision": "4069ea265b8721a8800fb66f340b81fb7272264d",
+        "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+      },
+      {
+        "path": "README.md",
+        "revision": "4069ea265b8721a8800fb66f340b81fb7272264d",
+        "sha256": "0faf3f5faa7789c2ac21b8a3f7d841d4a2346e33bd05bb65a4b6ada716206983"
+      },
+      {
+        "path": "docs/developer-guide.md",
+        "revision": "4069ea265b8721a8800fb66f340b81fb7272264d",
+        "sha256": "7ec89172984bb214f623978655c4cf444fd0f9e8feb38cb1df8176cd220b3be6"
+      },
+      {
+        "path": "docs/!general-info.md",
+        "revision": "4069ea265b8721a8800fb66f340b81fb7272264d",
+        "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+      },
+      {
+        "path": "docs/civilization.md",
+        "revision": "4069ea265b8721a8800fb66f340b81fb7272264d",
+        "sha256": "92f0641bf89a8ec5c6596cbee1e52d0267f11bddbae1f2b893302de68f339e33"
+      }
+    ],
+    "reason": "Owner requested another rebase after PR 42 merged as 4069ea265b8721a8800fb66f340b81fb7272264d and its branch was deleted. PR 40 now targets main.",
+    "previous_parent": "77a6ce2f9701c04cd2e17857e250d4adc4fb7f84",
+    "parent_merge_tree_identical": true,
+    "previous_candidate_tree": "908f16afc9ccbe6bf24fcbabf5790f4042924ace",
+    "rebased_candidate_tree": "908f16afc9ccbe6bf24fcbabf5790f4042924ace",
+    "conflicts": [],
+    "checks": {
+      "build_package": "Passed, including five compiled Vue templates.",
+      "focused_rule_cases": 31,
+      "browser_journeys": 3,
+      "result": "All passed. Whitespace check passed. Before adding this evidence, the entire rebased tree exactly matched the previously verified c379e14 tree, so no runtime or test changes resulted from moving off the squash-merged parent.",
+      "scope": "Fresh Timber frames, stack, current Organization and staffing rules plus desktop/narrow zero-staffing/maxed-buyable and Timber frames confirmation/reload browser cases. Earlier validation remains tied to its recorded revisions."
+    },
+    "publication_intent": "Rewrite only codex/buyables-and-worker-scaling with explicit lease c379e140ae503638501e12dc2d8ecc872507765d; keep PR 40 draft against main. No merge or deployment."
+  }
+}
