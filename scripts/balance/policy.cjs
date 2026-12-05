@@ -19,7 +19,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
   }
   function act(time){
     const p=engine.player;
-    for(const id of ['crafting','clay','copper','waterReserves','rationing','gravity','farming','hearth','relief','sluice','autonomousFood']){
+    for(const id of ['wattleDaub','crafting','clay','copper','waterReserves','rationing','gravity','farming','hearth','relief','sluice','autonomousFood']){
       if(economy.buyUpgrade(id))record('upgrade',id,time);
     }
     const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0);

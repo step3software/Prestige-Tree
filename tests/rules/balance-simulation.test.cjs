@@ -6,6 +6,34 @@ const {simulate}=require('../../scripts/balance/simulate.cjs');
 const {compareReference}=require('../../scripts/balance/report.cjs');
 const {createRuntime}=require('../support/game-runtime.cjs');
 
+test('Wattle and daub section buys legally and matches active/regular checks across fixed/rough chunks', t => {
+ // Constructed MS1 section: one completed basic hut, 100 Food/50 Water,
+ // five people and one Organization. No prefix reachability claim. Buy once at
+ // the first 5s/20s manual check; observe the same 24 supported game seconds.
+ const seed=createBalanceEngine();t.after(seed.dispose);
+ const p=seed.player,D=p.points.constructor;
+ p.organization.points=p.organization.best=new D(1);
+ p.shelter.homes=1;p.shelter.points=new D(12);
+ p.food.points=new D(100);p.water.points=new D(50);
+ const start=seed.exportPlayer(),results=[];
+ for(const cadence of [5,20])for(const step of [1,5,20]){
+  const engine=createBalanceEngine(start);t.after(engine.dispose);
+  const economy=engine.session.modRules.civilization;
+  assert.equal(economy.buyUpgrade('wattleDaub'),true);
+  for(let seconds=0;seconds<24;){
+   if(seconds>0&&seconds%cadence===0)assert.equal(economy.buyUpgrade('wattleDaub'),false);
+   const elapsed=Math.min(step,cadence-seconds%cadence,24-seconds);
+   engine.advance(elapsed);seconds+=elapsed;
+  }
+  assert.equal(engine.player.points.toNumber(),7);
+  assert.ok(Math.abs(engine.player.civ.growth-0.8)<1e-9);
+  assert.equal(engine.player.organization.points.toNumber(),0);
+  results.push(engine.exportPlayer());engine.assertIsolated();
+ }
+ for(const result of results)assert.equal(result,results[0]);
+ console.log('Wattle and daub: 24s at 12 housing gives 2.8 people of growth (baseline 2); 5s/20s checks, 1s/5s/20s chunks, exact codec parity.');
+});
+
 test('fresh active/regular campaigns complete both tier-three prestiges in either prestige order with rough/fixed parity',t=>{
  for(const strategy of ['active-trade-first','regular-trade-first','active-time-first','regular-time-first']){
   const fixed=simulate({strategy,horizonSeconds:18000,wallBudgetSeconds:45,mode:'fixed'});
@@ -224,13 +252,16 @@ test('legal active and regular play earn hearths and scale their Food benefits t
    if(p.points.gte(20))break;
   }
   assert.ok(p.points.gte(20));
-  assert.equal(e.supply().hearth.foodStorage,100);
-  assert.ok(Math.abs(e.supply().passiveProduction.food-8*e.fireStatus().fill)<1e-8);
+  // Faster housing growth may cross another ten-person threshold between
+  // checks. Hearths must follow actual Population at that observation.
+  const groups=Math.floor(p.points.toNumber()/10);
+  assert.equal(e.supply().hearth.foodStorage,50*groups);
+  assert.ok(Math.abs(e.supply().passiveProduction.food-4*groups*e.fireStatus().fill)<1e-8);
   assert.ok(e.supply().passiveProduction.food<e.supply().demand,'Hearths supplement staffed Food routes');
   assert.ok(p.food.points.gt(0)&&p.water.points.gt(0));
   assert.ok(p.civ.actions.gather.completed>0);
   engine.assertIsolated();
-  console.log(strategy+' legal hearths: ten people by '+enteredAt+'s, twenty by '+(time+cadence)+'s; +100 storage/up to +8 Food per minute with Fire fullness.');
+  console.log(strategy+' legal hearths: ten people by '+enteredAt+'s, at least twenty by '+(time+cadence)+'s; observed '+p.points.toNumber()+' people, +'+50*groups+' storage/up to +'+4*groups+' Food per minute with Fire fullness.');
   // Use this legally earned settlement to staff Cooks through real commands.
   for(const id of ['water','gather','hunt','farm'])e.recall(id);
   e.setHutRepeat(0);e.cancelProject();e.setFireTenders(0);

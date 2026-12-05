@@ -29,6 +29,7 @@ function createCivilizationRules({ saveState }) {
     // using baseline fill time avoids a feedback loop between their curves.
     const growthSettings = Object.freeze({
         secondsPerPerson: 12,
+        housingBonusWeight: 0.2,
         food: Object.freeze({maxBonus: 3, reserveSeconds: 60, fullSurplusFraction: 0.9, exponent: 1}),
         water: Object.freeze({maxBonus: 3, reserveSeconds: 60, fullSurplusFraction: 0.9, exponent: 1}),
         shelter: Object.freeze({maxBonus: 3, thresholdSeconds: 60, fullSeconds: 300, exponent: 1}),
@@ -76,6 +77,7 @@ function createCivilizationRules({ saveState }) {
         jars: {effect: "+20 storage per jar · first adds +20 carrying", resource: "water", name: "Earthenware jars", description: "Each jar adds +20 Water storage; only the first adds +20 manual collection. Earlier baskets keep their effect.", costs: {craft: 2}},
         hearth: {effect: "+50 Food storage / up to +4 Food per min per 10 people", resource: "fire", name: "Shared hearths", description: "Every 10 current Population adds +50 Food storage and up to +4 Food/min, scaled by Fire fullness. Income is outside Cooking.", costs: {fire: 3}},
         joinery: {effect: "Keep 1 hut per 2 earned milestones", resource: "shelter", name: "Timber frames", description: "Keep 1 built hut per 2 earned Organization milestones on tier 2 resets (Craft and Organization).", costs: {craft: 2}},
+        wattleDaub: {effect: "Growth +20% × √extra housing", resource: "shelter", name: "Wattle and daub", description: "Plaster woven walls for sheltered homes. Growth multiplier = 1 + 0.20 × square root(housing above the starting 8). Each extra place gives a smaller gain. Stacks with Abundance and Festivals; supplies and housing still limit growth.", costs: {organization: 1}},
         builderTools: {effect: "Construction speed 2×", resource: "shelter", name: "Construction tools", description: "Double construction speed. Projects still reserve a builder.", costs: {craft: 3}},
     };
     const equipmentIds = ["roofs", "hunting", "water-storage", "digging", "jars", "bricks", "clayPots", "pipes", "copperAxes", "butchery", "copperPots", "sickles", "foodBaskets", "foodJars"];
@@ -110,7 +112,7 @@ function createCivilizationRules({ saveState }) {
     // This progression table owns unlock gates and specific retention. The
     // saved peak held balance preserves earned unlocks.
     const organizationRewards = [
-        {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["joinery"], retains: "", reward: "Build basic huts. Unlock Timber frames (2 Craft): keep 1 built hut per 2 earned milestones on tier 2 resets. Crafting unlocks material improvements."},
+        {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["joinery", "wattleDaub"], retains: "", reward: "Build basic huts. Unlock Wattle and daub (1 Organization): +20% growth × square root of housing above 8. Timber frames (2 Craft) keeps 1 built hut per 2 earned milestones on tier 2 resets. Crafting unlocks material improvements."},
         {id: "hunting", requirement: 2, name: "Hunting", upgrades: [], retains: "", reward: "Unlock Hunt, Explore farther afield and Hunt bigger game. Each new route level requires 2 + its current level in held Organization, without spending it."},
         {id: "overseers", requirement: 3, name: "Overseers", upgrades: [], benefits: ["preparedMaterials", "extendedExpeditions", "workRosters"], retains: "", reward: "Queue Food expeditions and huts. Automatically gain Prepared materials (automatic hut work −25%), Extended expeditions (length 1–5×) and Work rosters (assign more overseers)."},
         {id: "reservoir-records", requirement: 4, name: "Fire", upgrades: ["hearth"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking divides Food upkeep by 1–5; expedition yields stay unchanged. Unlock Shared hearths (3 Fire)."},
@@ -675,7 +677,13 @@ function createCivilizationRules({ saveState }) {
             maximumMultiplier: 1 + growthSettings.food.maxBonus + growthSettings.water.maxBonus + curve.maxBonus,
             secondsPerPerson: growthSettings.secondsPerPerson};
     }
-    /** One derived ledger owns current upkeep, labor and abundance inputs. */
+    function housingGrowth() {
+        const enabled = owns("wattleDaub");
+        // Square-root scaling makes each additional housing place less valuable.
+        const extraHousing = Math.max(0, housing() - 8);
+        return {enabled, multiplier: 1 + (enabled ? Math.sqrt(extraHousing) * growthSettings.housingBonusWeight : 0)};
+    }
+    /** One derived ledger owns current upkeep, labor and growth inputs. */
     function supply() {
         const p = player(), population = p.points.toNumber(), labor = occupiedWorkers();
         const upkeep = personUpkeep();
@@ -693,7 +701,7 @@ function createCivilizationRules({ saveState }) {
         else if (p.food.points.lt(reserve)) bottleneck = "Food reserves";
         else if (p.water.points.lt(reserve)) bottleneck = "Water reserves";
         return {population, upkeep, demand, consumption: {food: fire.foodDemand, water: demand}, ...labor, fire, production, passiveProduction, hearth, storage, reserve, bottleneck,
-            abundance: growthAbundance(population, demand, storage),
+            abundance: growthAbundance(population, demand, storage), housingGrowth: housingGrowth(),
             growing: bottleneck === "Growing", support: housing(), capacity: production,
             efficiency: {food: 3 * knowledgeEffect(), water: 3.2 * knowledgeEffect()},
             idle: labor.spare, laborUsed: labor.laborUsed};
@@ -942,7 +950,7 @@ function createCivilizationRules({ saveState }) {
         while (remaining > 1e-9) {
             const growth = supply();
             if (!growth.growing) return;
-            const rate = growth.abundance.multiplier * p.civ.festival.bonus / growthSettings.secondsPerPerson;
+            const rate = growth.abundance.multiplier * growth.housingGrowth.multiplier * p.civ.festival.bonus / growthSettings.secondsPerPerson;
             const untilBirth = (1 - p.civ.growth) / rate;
             if (remaining + 1e-9 < untilBirth) {
                 p.civ.growth += remaining * rate;

@@ -8,6 +8,7 @@ const sections = [
   {id:'farming',name:'Farming cycles',test:p=>p.civ.improvements.farming},
   {id:'craft',name:'First Craft',test:p=>p.craft.total.gte(1)},
   {id:'organization',name:'First Organization',test:p=>p.organization.points.gte(1)},
+  {id:'wattle-daub',name:'Housing growth upgrade purchased',test:p=>p.civ.improvements.wattleDaub},
   ...['crafting','clay','copper'].map(id=>({id:'material-'+id,name:id+' learned',test:p=>p.civ.improvements[id]})),
   {id:'council',name:'Council of Elders unlocked',test:p=>p.organization.total.gte(9)},
   {id:'council-staffed',name:'Council scale raised with actual workers',test:p=>p.organization.total.gte(9)&&p.civ.councilScale>=2},
