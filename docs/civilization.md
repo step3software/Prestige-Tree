@@ -1,6 +1,6 @@
 # Civ resource design
 
-Population is the base resource. Food, Water and Shelter are the opening nodes, followed by Craft/Organization. Organization milestone 10 makes Trade and Time available together; each branch stays unlocked after its first prestige. Education/Culture remain locked and hidden. This playable slice implements the owner's worker-action design; future eras remain separate work.
+Population is the base resource. Food, Water and Shelter are the opening nodes, followed by Craft/Organization. Organization milestone 10 makes Money and Time available together; each branch stays unlocked after its first prestige. Education/Culture remain locked and hidden. This playable slice implements the owner's worker-action design; future eras remain separate work.
 
 ## First minutes
 
@@ -203,7 +203,7 @@ New games can view the three material unlocks in Craft. Material spending owns e
 | 7 | Cultivated fields | None |
 | 8 | Farming-only irrigation, Emergency rations, Mutual aid | Hunt bigger game |
 | 9 | Council of Elders (nine lifetime earnings) | None |
-| 10 | Unlock Trade and Time | Huts |
+| 10 | Unlock Money and Time | Huts |
 
 Equipment never inherits retention from a resource layer. Its canonical levels own both effects and costs and reset together.
 
@@ -213,13 +213,13 @@ With Timber frames, Craft and Organization resets retain up to one completed hut
 
 Holding or spending Craft has no automatic expedition-yield or gravity-flow effect. Craft is a currency for explicit upgrades and construction. Knowledge retains its existing yield/flow effect. Organization speeds construction and reduces upkeep. There is no general auto-builder; equipment is purchased manually and an old saved toggle cannot start projects.
 
-Milestone 10 makes both Trade (Money) and Time available without a selection action. Prestige either branch to keep that branch permanently unlocked. The higher reset clears milestone 10, so the other, unprestiged branch becomes inaccessible until milestone 10 is earned again. After a first prestige in each branch, both remain available. Spending Organization and lower prestiges retain the earned milestone; reload cannot invent a prestige. Availability is derived from the earned Organization peak and the existing per-branch prestige counts, with no saved choice or duplicate discovery record.
+Milestone 10 makes both Money and Time available without a selection action. Prestige either branch to keep that branch permanently unlocked. The higher reset clears milestone 10, so the other, unprestiged branch becomes inaccessible until milestone 10 is earned again. After a first prestige in each branch, both remain available. Spending Organization and lower prestiges retain the earned milestone; reload cannot invent a prestige. Availability is derived from the earned Organization peak and the existing per-branch prestige counts, with no saved choice or duplicate discovery record.
 
-### Trade and Time runs (0.99)
+### Money and Time runs (0.99)
 
-Trade sends one caravan at a time. Select 1–5 Merchants (zero is idle/off), reserve the real crew, pay 2 Food per Merchant, travel for 30 seconds divided by active worker speed and return 5 Money per Merchant once. Changing the next crew does not alter the traveling snapshot. Recall, a crew-losing shortage, or either tier-three prestige gives no payout/refund. Other work and Council count Merchant crews exactly once; a lower prestige recalls the caravan only when retained work cannot fit the founders.
+Send one caravan at a time from Money. Select 1–5 Merchants (zero is idle/off), reserve the real crew, pay 2 Food per Merchant, travel for 30 seconds divided by active worker speed and return 5 Money per Merchant once. Changing the next crew does not alter the traveling snapshot. Recall, a crew-losing shortage, or either tier-three prestige gives no payout/refund. Other work and Council count Merchant crews exactly once; a lower prestige recalls the caravan only when retained work cannot fit the founders.
 
-Buy pending Equipment slots or Worker speed with Money. A quantity selection alone spends nothing. Slot levels cost 10, 20, 40 Money, max 3; speed costs 5, 10, 20, 40, max 4. Fund expedition requires a paid pending supply, replaces the active manifest once and clears remaining Money. Active slots raise every existing equipment/housing tier's three-copy cap by one per level. Active speed is `1 + 0.25 * level` for future caravan/expedition durations and construction work snapshots; no retroactive repricing. Trade funding milestones are explicitly deferred.
+Buy pending Equipment slots or Worker speed with Money. A quantity selection alone spends nothing. Slot levels cost 10, 20, 40 Money, max 3; speed costs 5, 10, 20, 40, max 4. Fund expedition requires a paid pending supply, replaces the active manifest once and clears remaining Money. Active slots raise every existing equipment/housing tier's three-copy cap by one per level. Active speed is `1 + 0.25 * level` for future caravan/expedition durations and construction work snapshots; no retroactive repricing. Money funding milestones are explicitly deferred.
 
 Unlocked Time accrues at one Time per genuinely free whole worker per game minute. Hold festival spends the **entire current balance**, with a 1-Time normal minimum. New growth multiplier is `1 + sqrt(Time / 100) * (1 + 0.1 * completed challenge levels)`, replacing the prior bonus. Before challenge rewards, 25/100/400 Time gives 1.5/2/3×. Growth still requires housing and Food/Water eligibility.
 
@@ -234,7 +234,7 @@ After at least one completed Festival, starting/retrying a challenge clears Time
 | Active challenge | Clock and new-Time qualification continue | Restart elapsed/new-Time counters on **either** new prestige; preserved banked Time cannot count as newly earned |
 | Active caravan | Retain only if founder labor permits | Recall without Money or refund |
 
-Save version 0.99 removes the retired selection/discovery fields. Old saves derive access from their earned milestone and actual completed Trade/Festival counts, preserving paid pending supplies and banked currency even when a branch is temporarily inaccessible. No prestige, bonus or challenge reward is fabricated. Current malformed crews, manifests, clocks and levels reject at the detached save boundary. Education/Culture remain hidden. Initial tuning is not a human pacing target.
+Save version 0.99 removes the retired selection/discovery fields. Old saves derive access from their earned milestone and actual completed Money/Festival counts, preserving paid pending supplies and banked currency even when a branch is temporarily inaccessible. No prestige, bonus or challenge reward is fabricated. Current malformed crews, manifests, clocks and levels reject at the detached save boundary. Education/Culture remain hidden. Initial tuning is not a human pacing target.
 
 ## State, saves and verification
 

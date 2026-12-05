@@ -70,7 +70,7 @@
                 <div class="resource-summary"><h2 id="resource-title" :style="{color:selected.color}">{{selected.name}}</h2><strong v-if="selected.id !== 'energy'" class="resource-total storage-line">{{number(selected.value)}}<span v-if="civ.storage[selected.id]"> / {{number(civ.storage[selected.id])}}</span> <small>{{selected.unit}}</small></strong></div><p class="resource-description">{{selected.description}}</p>
                 <template v-if="!selected.unlocked"><p>{{selected.requirement}}</p></template>
                 <template v-else>
-                    <section v-if="selected.id === 'money'" class="tier-three" aria-label="Trade runs">
+                    <section v-if="selected.id === 'money'" class="tier-three" aria-label="Money runs">
                         <div class="section-heading"><h3>Caravan</h3><span>{{number(civ.trade.caravan.remaining || civ.trade.caravan.nextDuration)}}s · {{civ.trade.caravan.remaining ? civ.trade.caravan.reward : civ.trade.caravan.nextReward}} Money</span></div>
                         <help-tip label="Merchants" text="Reserve 1–5 workers per trip. Provisions are paid once; recall gives no payout or refund. Changing Merchants affects the next trip, not the current crew."><range-control id="merchants" :label="'Merchants: ' + player.civ.trade.merchants" :value="player.civ.trade.merchants" :max="5" color="#f2cf54" :disabled="frozen" @change="setMerchants($event)"></range-control></help-tip>
                         <div class="tier-actions"><button :disabled="frozen || !civ.trade.caravan.canSend" @click="sendCaravan">Send caravan · {{civ.trade.caravan.cost}} Food</button><button v-if="civ.trade.caravan.remaining" @click="recallCaravan">Recall caravan · no payout</button></div>

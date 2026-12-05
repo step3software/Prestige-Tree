@@ -131,7 +131,7 @@ test('Abundance is at five, spring at six, farming at seven and later milestones
     const {p, D, rules} = game(t);
     assert.deepEqual(rules.organizationMilestones().map(row => [row.requirement, row.name]), [
         [1, 'Build huts'], [2, 'Hunting'], [3, 'Overseers'], [4, 'Fire'], [5, 'Abundance'],
-        [6, 'Gravity-fed spring'], [7, 'Farming'], [8, 'Irrigation'], [9, 'Council of Elders'], [10, 'Trade and Time'],
+        [6, 'Gravity-fed spring'], [7, 'Farming'], [8, 'Irrigation'], [9, 'Council of Elders'], [10, 'Money and Time'],
     ]);
     assert.equal(rules.supply().abundance.enabled, false);
     p.organization.best = new D(5); assert.equal(rules.supply().abundance.enabled, true);

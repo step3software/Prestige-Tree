@@ -16,7 +16,7 @@ test('Time uses truly free workers once and excludes all actual caravan labor', 
     const before=p.freeTime.points.toNumber(),available=e.supply().availableWorkers;e.advance(1);
     assert.ok(Math.abs(p.freeTime.points.toNumber()-before-available/60)<1e-10);
 });
-test('Festival consumes every held Time, replaces bonus, preserves Trade and clears all lower progress', t=>{
+test('Festival consumes every held Time, replaces bonus, preserves Money and clears all lower progress', t=>{
     const {p,D,e}=game(t);p.freeTime.points=new D(400);
     p.civ.trade.runs=1;p.money.unlocked=true;p.money.points=new D(77);p.civ.trade.active={slots:2,speed:1};p.civ.trade.pending={slots:1,speed:0};
     assert.equal(e.festivalMultiplier(100),2);assert.equal(e.festivalMultiplier(400),3);

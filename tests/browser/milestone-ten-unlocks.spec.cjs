@@ -11,7 +11,7 @@ test('the tenth Organization prestige reveals both nodes without selection contr
         p.organization.points = p.organization.best = p.organization.total = new Decimal(9);
         p.points = new Decimal(44);
     });
-    await expect(page.getByRole('button', {name: /^Trade,/})).toHaveCount(0);
+    await expect(page.getByRole('button', {name: /^Money,/})).toHaveCount(0);
     await expect(page.getByRole('button', {name: /^Time,/})).toHaveCount(0);
     await page.getByRole('button', {name: /^Organization,/}).click();
     page.once('dialog', dialog => dialog.accept());
@@ -20,13 +20,13 @@ test('the tenth Organization prestige reveals both nodes without selection contr
         await page.setViewportSize({width, height: width === 1280 ? 800 : 844});
         await expect(page.getByRole('button', {name: /^choose/i})).toHaveCount(0);
         await expect(page.locator('.branch-choice')).toHaveCount(0);
-        for (const name of ['Trade', 'Time']) {
+        for (const name of ['Money', 'Time']) {
             const node = page.getByRole('button', {name: new RegExp(`^${name},`)});
             await expect(node).toBeEnabled();
             await node.focus();
             await page.keyboard.press('Enter');
             await expect(page.getByRole('heading', {name, exact: true})).toBeVisible();
-            const action = page.getByRole('button', {name: name === 'Trade' ? /^Send caravan/ : 'Hold festival · all Time'});
+            const action = page.getByRole('button', {name: name === 'Money' ? /^Send caravan/ : 'Hold festival · all Time'});
             const box = await action.boundingBox();
             expect(box.y).toBeGreaterThanOrEqual(0);
             expect(box.y + box.height).toBeLessThan(width === 1280 ? 800 : 844);
@@ -36,12 +36,12 @@ test('the tenth Organization prestige reveals both nodes without selection contr
     }
     await page.evaluate(() => gameUI.commands.save());
     await page.reload();
-    for (const name of ['Trade', 'Time']) await expect(page.getByRole('button', {name: new RegExp(`^${name},`)})).toBeEnabled();
+    for (const name of ['Money', 'Time']) await expect(page.getByRole('button', {name: new RegExp(`^${name},`)})).toBeEnabled();
     expect(await page.evaluate(() => Object.hasOwn(gameUI.session.saveState.player.civ, 'tierThreeChoice'))).toBe(false);
     expect(errors).toEqual([]);
 });
 
-for (const [first, id, other, otherId] of [['Trade', 'money', 'Time', 'freeTime'], ['Time', 'freeTime', 'Trade', 'money']]) {
+for (const [first, id, other, otherId] of [['Money', 'money', 'Time', 'freeTime'], ['Time', 'freeTime', 'Money', 'money']]) {
     test(`${first} prestige is permanent; ${other} returns only after earning milestone ten again`, async ({page}) => {
         await page.setViewportSize({width: 390, height: 844});
         await page.goto('/');
@@ -79,6 +79,6 @@ for (const [first, id, other, otherId] of [['Trade', 'money', 'Time', 'freeTime'
         await page.getByRole('button', {name: new RegExp(`^${other},`)}).click();
         page.once('dialog', dialog => dialog.accept());
         await page.getByRole('button', {name: otherId === 'money' ? 'Fund expedition' : 'Hold festival · all Time', exact: true}).click();
-        for (const name of ['Trade', 'Time']) await expect(page.getByRole('button', {name: new RegExp(`^${name},`)})).toBeEnabled();
+        for (const name of ['Money', 'Time']) await expect(page.getByRole('button', {name: new RegExp(`^${name},`)})).toBeEnabled();
     });
 }

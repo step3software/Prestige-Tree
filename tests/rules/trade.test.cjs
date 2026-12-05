@@ -85,7 +85,7 @@ test('lower prestige preview and command agree on caravan recall versus founder 
         e.setMerchants(merchants);assert.equal(e.sendCaravan(),true);assert.equal(e.dispatch('water'),true);
         const plan=e.prestigePreview('craft');
         assert.equal(plan.recallTradeCaravan,merchants===5);
-        assert.equal(plan.resetText.includes('Trade caravan returns without Money payout or Food refund'),merchants===5);
+        assert.equal(plan.resetText.includes('Money caravan returns without Money payout or Food refund'),merchants===5);
         assert.equal(e.prestige('craft'),true);
         assert.equal(p.civ.trade.caravan.workers,merchants===5?0:1);
         assert.equal(p.money.points.toNumber(),0);

@@ -13,8 +13,8 @@ async function open(page, branch){
     return errors;
 }
 for(const width of [1280,390,320]){
-    test(`Trade purchase, cancel, full prestige and reload at ${width}px`,async({page})=>{
-        await page.setViewportSize({width,height:width===1280?800:844});const errors=await open(page,'Trade');
+    test(`Money purchase, cancel, full prestige and reload at ${width}px`,async({page})=>{
+        await page.setViewportSize({width,height:width===1280?800:844});const errors=await open(page,'Money');
         const send=page.getByRole('button',{name:/^Send caravan/});
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.merchants=5;});
         const box=await send.boundingBox();expect(box.y).toBeGreaterThanOrEqual(0);expect(box.y+box.height).toBeLessThan(width===1280?800:844);
@@ -42,7 +42,7 @@ for(const width of [1280,390,320]){
         await fund.tap();
         expect(await page.evaluate(()=>({money:gameUI.session.saveState.player.money.points.toNumber(),craft:gameUI.session.saveState.player.craft.points.toNumber(),org:gameUI.session.saveState.player.organization.best.toNumber(),pending:gameUI.session.saveState.player.civ.trade.pending.speed,active:gameUI.session.saveState.player.civ.trade.active.speed}))).toEqual({money:0,craft:0,org:0,pending:0,active:1});
         await page.evaluate(()=>gameUI.commands.save());await page.reload();
-        await expect(page.getByRole('heading',{name:'Trade',exact:true})).toBeVisible();
+        await expect(page.getByRole('heading',{name:'Money',exact:true})).toBeVisible();
         await expect(page.locator('.supply-row').filter({hasText:'Worker speed'})).toContainText('Active 1 · Pending 0');
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
         await page.screenshot({path:`test-results/trade-run-${width}.png`,fullPage:true});expect(errors).toEqual([]);

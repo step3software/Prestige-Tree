@@ -1,6 +1,6 @@
 {
   "milestone_id": "step3software/Prestige-Tree#TIER01",
-  "objective": "Add Trade and Time as alternative milestone-10 branches with caravan income, Money prestige supplies, worker-generated Time and Festival prestige growth bonuses strengthened by faster challenges.",
+  "objective": "Add Money and Time as alternative milestone-10 branches with caravan income, Money prestige supplies, worker-generated Time and Festival prestige growth bonuses strengthened by faster challenges.",
   "scope": {
     "include": [
       "Milestone-10 access to both branches; prestige permanently unlocks only its own branch",
@@ -16,15 +16,15 @@
       "Education/Culture, weather or seasonal production penalties",
       "Native enrollment/approval, permission changes, orchestration activation, merging or deployment",
       "General equipment auto-building (removed at the owner's request on 2026-12-04)",
-      "Trade expedition funding milestones, deferred by owner until practical playtesting"
+      "Money expedition funding milestones, deferred by owner until practical playtesting"
     ]
   },
   "acceptance_criteria": [
-    "TIER01-AC01: Organization milestone 10 makes both Trade and Time available without selection controls. Each branch remains permanently unlocked only after its own prestige; re-earn milestone 10 for the other. Higher resets clear all lower progress.",
+    "TIER01-AC01: Organization milestone 10 makes both Money and Time available without selection controls. Each branch remains permanently unlocked only after its own prestige; re-earn milestone 10 for the other. Higher resets clear all lower progress.",
     "TIER01-AC02: Food-provisioned caravans reserve the selected 1–5 Merchants for a fixed trip snapshot, return Money once and release crews. Locked/busy/unaffordable/overstaffed/invalid starts do nothing. Recall, shortages and either tier-three prestige release crews without payout or refund.",
     "TIER01-AC03: Money supply quantities show total price; moving controls spends nothing. Confirmed affordable purchases add pending equipment slots or worker speed with no current effect; invalid purchases preserve state.",
     "TIER01-AC04: Fund expedition activates the paid pending manifest once, replaces the previous active manifest, clears remaining Money and fully resets lower layers. Shared preview/command and confirmation disclose loss; cancellation/failure preserves state.",
-    "TIER01-AC05: Trade expedition funding milestones are deferred by owner; no funding counter, threshold reward or extra funding charge is implemented.",
+    "TIER01-AC05: Money expedition funding milestones are deferred by owner; no funding counter, threshold reward or extra funding charge is implemented.",
     "TIER01-AC06: Only active supplies increase the per-tier equipment/housing cap and future worker speed. Pending supplies have no effect. Existing trip/construction snapshots are not repriced; higher prestiges clear lower inventory/work. Commands, UI and saves agree.",
     "TIER01-AC07: Unlocked Time accrues only from genuinely free whole workers; all crews including Merchants, construction, tenders, cooks, managers and Council count once. No Leisure or Interest currency is added.",
     "TIER01-AC08: Hold festival spends all held Time and replaces growth bonus using diminishing returns plus earned challenge-level rewards; food/water and housing gates still apply. Lower prestiges do not activate/replace the bonus.",
@@ -196,6 +196,14 @@
       "decided_by": "user",
       "evidence_reference": "Latest explicit owner correction and first-Festival answer, 2026-12-04",
       "supersedes": "Earlier choice UI, immediate permanent discovery and previous migration assumptions."
+    },
+    {
+      "id": "OWNER-MONEY-NAME",
+      "question": "What is the caravan branch called?",
+      "answer": "Money; rename the former Trade display name.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Latest explicit request: Rename trade to money, 2026-12-04"
     }
   ],
   "dependencies": [
@@ -231,7 +239,7 @@
     "evidence_reference": "Original owner full-cycle request; clarified gameplay answers and Trade milestone deferral on 2026-12-04; latest explicit owner correction to unlock both nodes"
   },
   "artifact_status": "validated_owner_unlock_correction",
-  "source_revision": "4fdf67dd2857c53cbed553bcfdd0c11d60f06342",
+  "source_revision": "006381fde30270b607cf630f46cd4f64dd20be96",
   "source_branch": "existing PR30 head on latest published main",
   "working_branch": "docs/trade-time-plan",
   "delivery_sequence": [
@@ -287,7 +295,7 @@
     "Preparation specifies exact new rules/save/browser/balance files and updates canonical design/developer routes",
     "Implementation runs focused new checks and repository-required npm test; all runtime checks are presently not run"
   ],
-  "previous_source_revision": "062f11814f6c7d6fe36721a1a73782f7e4019480",
+  "previous_source_revision": "4fdf67dd2857c53cbed553bcfdd0c11d60f06342",
   "integration_worktree_branch": "codex/trade-time-cycle",
   "stack_parent": {
     "pr": 31,

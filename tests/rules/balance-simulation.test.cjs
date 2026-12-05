@@ -345,7 +345,7 @@ test('legal developed settlements need hauling above sustainable spring supply a
  engine.exportPlayer();
 });
 
-test('continuous legal play keeps Food staffed and unlocks Trade and Time after the opening',t=>{
+test('continuous legal play keeps Food staffed and unlocks Money and Time after the opening',t=>{
  const run=simulate({strategy:'active-balanced',horizonSeconds:14400});
  assert.equal(run.status,'endgame');
  const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);
