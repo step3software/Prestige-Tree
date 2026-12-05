@@ -8,7 +8,7 @@ function game(t) {
     return {p,D,e,engine};
 }
 function regainMilestoneTen(p, D) {
-    p.organization.best = new D(10);
+    p.organization.points=p.organization.best = new D(10);
 }
 test('Time uses truly free workers once and excludes all actual caravan labor', t=>{
     const {p,D,e}=game(t);p.points=new D(8);p.food.points=new D(300);p.water.points=new D(100);

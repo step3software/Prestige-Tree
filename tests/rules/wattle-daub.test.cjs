@@ -20,8 +20,7 @@ test('milestone one reveals a one-time Shelter upgrade costing one Craft without
     const {p,e,D} = game(t);
     assert.equal(e.buyUpgrade('wattleDaub'), false);
     assert.equal(e.upgrades('shelter').some(item => item.id === 'wattleDaub'), false);
-    p.organization.best = new D(1);
-    p.organization.points = new D(1);
+    p.organization.best=new D(1);p.organization.points=new D(1);
     p.craft.points = new D(0.99);
     assert.equal(e.upgrades('shelter').find(item => item.id === 'wattleDaub').canBuy, false);
     assert.equal(e.buyUpgrade('wattleDaub'), false);
@@ -57,8 +56,8 @@ test('growth stacks multiplicatively with Abundance and Festival but pauses at s
     p.organization.points = new D(1);
     assert.equal(e.buyUpgrade('wattleDaub'), true);
     huts(p,D,1);
-    p.food.points = new D(4); p.water.points = new D(4);
-    p.organization.best = new D(5); p.civ.festival.bonus = 2;
+    p.food.points = new D(3.5); p.water.points = new D(3.5);
+    p.organization.points=p.organization.best = new D(5); p.civ.festival.bonus = 2;
     const abundance = e.supply().abundance.multiplier;
     engine.advance(1);
     assert.ok(Math.abs(p.civ.growth - abundance * 1.2 * 2 / 12) < 1e-9);

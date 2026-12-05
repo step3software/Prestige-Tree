@@ -14,7 +14,7 @@ for (const width of [1280,390]) {
         await expect(upgrade).toHaveCount(0);
         await page.evaluate(() => {
             const p = gameUI.session.saveState.player;
-            p.organization.best = new Decimal(1);
+            p.organization.points=p.organization.best = new Decimal(1);
             p.food.points = new Decimal(100); p.water.points = new Decimal(50);
         });
         await expect(upgrade).toBeDisabled();

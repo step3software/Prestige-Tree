@@ -95,7 +95,7 @@ for(const width of [1280,390,320]){
         expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.festival.bonus)).toBe(3);
         await expect(page.getByTestId('festival-bonus')).toContainText('Growth 3×');
         await expect(hold).toHaveCount(0);
-        await page.evaluate(()=>{gameUI.session.saveState.player.organization.best=new Decimal(10);});
+        await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
         await expect(spring).toContainText('Goal: 30 new Time');
         await expect(summer).toContainText('Complete a level of Spring');
         const unchanged=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
@@ -103,7 +103,7 @@ for(const width of [1280,390,320]){
         expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(unchanged);
         page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Spring level 1',exact:true}).tap();
         await expect(page.getByTestId('locked-challenge-progress')).toContainText('Spring level 1 · 0 / 900s');
-        await page.evaluate(()=>{gameUI.session.saveState.player.organization.best=new Decimal(10);});
+        await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
         await expect(page.getByTestId('challenge-progress')).toContainText('Spring level 1 · 0 / 900s');
         await expect(spring).toHaveClass(/running/);
         const actionBefore=await spring.getByRole('button').boundingBox();
@@ -120,12 +120,12 @@ for(const width of [1280,390,320]){
         page.once('dialog',dialog=>dialog.dismiss());await finish.tap();
         await expect(spring).toHaveClass(/canComplete/);
         page.once('dialog',dialog=>dialog.accept());await finish.focus();await page.keyboard.press('Enter');
-        await page.evaluate(()=>{gameUI.session.saveState.player.organization.best=new Decimal(10);});
+        await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
         await expect(page.getByRole('button',{name:'Start Spring level 2',exact:true})).toBeEnabled();
         await expect(spring).toHaveClass(/done/);
         await expect(summer.getByRole('button')).toBeEnabled();
         page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Spring level 2',exact:true}).tap();
-        await page.evaluate(()=>{gameUI.session.saveState.player.organization.best=new Decimal(10);});
+        await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
         await expect(page.getByTestId('challenge-progress')).toContainText('0 / 45 new Time');
         page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Retry Spring level 2',exact:true}).tap();
         await expect(page.getByTestId('locked-challenge-progress')).toContainText('0 / 900s');

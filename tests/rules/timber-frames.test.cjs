@@ -5,7 +5,7 @@ const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
 function game(t, milestones, homes, purchased = true) {
     const engine = createBalanceEngine(undefined,{migrationMode:"prod"}); t.after(engine.dispose);
     const p = engine.player, D = p.points.constructor;
-    p.organization.best = new D(milestones);
+    p.organization.points = p.organization.best = new D(milestones);
     p.organization.total = new D(100); // Lifetime earnings must not set the cap.
     p.shelter.homes = homes; p.shelter.points = new D(8 + homes * 4);
     p.civ.improvements.joinery = purchased;
@@ -18,9 +18,10 @@ test('Timber frames caps built hut retention at earned milestones on both tier 2
     for (const id of ['craft', 'organization']) {
         for (let milestones = 0; milestones <= 10; milestones++) {
             for (const homes of [0, 1, 4, 12]) {
-                const {engine,p,e} = game(t, milestones, homes);
-                const earned = Math.max(milestones, id === 'organization' ? 1 : 0);
-                const expected = earned === 10 ? homes : Math.min(homes, Math.floor(earned / 2));
+                const {engine,p,e,D} = game(t, milestones, homes);
+                if (id === 'organization') p.points = new D(e.organizationPopulationRequirement());
+                const earned = milestones + (id === 'organization' ? 1 : 0);
+                const expected = earned >= 10 ? homes : Math.min(homes, Math.floor(earned / 2));
                 const plan = e.prestigePreview(id);
                 assert.equal(plan.retainedHuts, expected);
                 if (expected) assert.ok(plan.keepText.includes(expected + ' built huts'));
@@ -45,7 +46,7 @@ test('Timber frames is purchasable once in Shelter for two Craft after milestone
     assert.equal(e.upgrades('shelter').some(upgrade => upgrade.id === 'joinery'), false);
     assert.equal(e.buyUpgrade('joinery'), false);
     assert.equal(p.craft.points.toNumber(), 2);
-    p.organization.best = new D(1); p.craft.points = new D(1);
+    p.organization.points = p.organization.best = new D(1); p.craft.points = new D(1);
     assert.equal(e.buyUpgrade('joinery'), false);
     assert.equal(p.craft.points.toNumber(), 1);
     p.craft.points = new D(2);
@@ -65,16 +66,16 @@ test('roof levels reset while Timber frames retains completed huts', t => {
     assert.equal(p.civ.equipment.roofs,0);assert.equal(p.civ.equipment.bricks,0);engine.exportPlayer();
 });
 
-test('prospective Organization milestone counts immediately and spending does not reduce the cap', t => {
+test('prospective current Organization counts immediately and spending reduces the cap', t => {
     const {p,e,D} = game(t, 3, 8);
     p.organization.points = new D(3); p.points = new D(20);
     assert.equal(e.prestigePreview('organization').retainedHuts, 2);
     assert.equal(e.prestige('organization'), true);
     assert.equal(p.shelter.homes, 2);
     p.organization.points = new D(0); p.points = new D(12);
-    assert.equal(e.prestigePreview('craft').retainedHuts, 2);
+    assert.equal(e.prestigePreview('craft').retainedHuts, 0);
     assert.equal(e.prestige('craft'), true);
-    assert.equal(p.shelter.homes, 2, 'Repeated resets never manufacture huts');
+    assert.equal(p.shelter.homes, 0, 'Spending removes current hut protection at the next reset');
 });
 
 test('unbought Timber frames resets huts until milestone ten; partial retention cancels unfinished work', t => {
@@ -86,7 +87,7 @@ test('unbought Timber frames resets huts until milestone ten; partial retention 
         assert.equal(e.prestige('craft'), true);
         assert.equal(p.shelter.homes, purchased ? 1 : 0);
         assert.equal(p.civ.project, '');
-        p.organization.best = new D(10); p.points = new D(12);
+        p.organization.points = p.organization.best = new D(10); p.points = new D(12);
         assert.equal(e.startProject('shelter-home'), true);
         engine.advance(1);
         const work = p.civ.projectWork;

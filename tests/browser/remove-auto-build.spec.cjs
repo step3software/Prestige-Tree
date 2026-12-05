@@ -8,8 +8,7 @@ test('milestone ten has manual equipment controls after reloading an old enabled
     await page.evaluate(() => {
         gameUI.session.runtimeServices.gameRuntime.stop();
         const p = gameUI.session.saveState.player;
-        p.organization.points = new Decimal(10);
-        p.organization.best = new Decimal(10);
+        p.organization.points=new Decimal(10);p.organization.best=new Decimal(10);
         p.organization.total = new Decimal(10);
         p.civ.improvements.crafting = true;
         p.craft.points = new Decimal(20);

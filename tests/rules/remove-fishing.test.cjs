@@ -31,7 +31,7 @@ test('fishing commands and river traps are absent even at every earned milestone
     assert.equal(e.organizationMilestones()[7].name, 'Irrigation');
     assert.equal(e.organizationMilestones()[8].name, 'Council of Elders');
     assert.equal(e.organizationMilestones()[7].earned, true);
-    assert.equal(e.organizationMilestones()[8].earned, false, 'This historical fixture has zero lifetime Organization');
+    assert.equal(e.organizationMilestones()[8].earned, true, 'This historical fixture holds nine Organization despite zero lifetime total');
 });
 
 test('v0.91 cancels fishing and paid trap work without compensation and preserves other progress', t => {
@@ -49,7 +49,7 @@ test('v0.91 cancels fishing and paid trap work without compensation and preserve
     assert.match(p.civ.message, /cancelled without compensation/);
     assert.equal(e.supply().builders, 0);
     assert.equal(e.supply().overseerWorkers, 0);
-    assert.equal(e.supply().laborUsed, original.civ.actions.gather.workers);
+    assert.equal(e.supply().laborUsed, original.civ.actions.gather.workers + e.supply().councilWorkers);
     const expected={...original.civ.actions.gather};delete expected.cookingBonus;assert.deepEqual(p.civ.actions.gather, expected);
     for (const id of ['food', 'water', 'craft', 'organization', 'shelter']) {
         for (const field of ['points', 'best', 'total']) assert.equal(p[id][field].toString(), original[id][field], id + '.' + field);

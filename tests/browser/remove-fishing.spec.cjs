@@ -32,7 +32,8 @@ test('migrated Food has no fishing controls, releases workers and saves the curr
             workers: gameUI.session.modRules.civilization.supply().availableWorkers,
             food: p.food.points.toString(), craft: p.craft.points.toString()};
     });
-    expect(state).toMatchObject({version: '0.99', project: '', workers: 11});
+    // The fixture holds nine Organization, so current Council reserves one worker.
+    expect(state).toMatchObject({version: '0.99', project: '', workers: 10});
     expect(state.actions).not.toContain('fish');
     const original = JSON.parse(atob(fixture.save));
     expect(state.food).toBe(original.food.points);

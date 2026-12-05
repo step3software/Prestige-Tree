@@ -1,0 +1,36 @@
+const {test, expect} = require('@playwright/test');
+const {installPausedClock} = require('../support/paused-clock.cjs');
+for (const width of [1280, 320]) test(`current Organization gates Council through earning, spending and reload at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height:900});
+    await installPausedClock(page);
+    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();
+        p.organization.points=new Decimal(8);p.organization.best=new Decimal(10);p.organization.total=new Decimal(100);
+        p.civ.trade.runs=1;p.civ.trade.active={slots:3,speed:4};
+        p.points=new Decimal(40);p.shelter.homes=8;p.shelter.points=new Decimal(40);p.craft.points=new Decimal(3);
+    });
+    await page.getByRole('button',{name:/^Organization,/}).click();
+    await expect(page.getByText('9 Organization · Council of Elders · Locked',{exact:true})).toBeVisible();
+    await expect(page.getByTestId('council-panel')).toHaveCount(0);
+    page.once('dialog',dialog=>dialog.accept());
+    await page.getByRole('button',{name:'Develop Organization',exact:true}).click();
+    await expect(page.getByText('9 Organization · Council of Elders · Active',{exact:true})).toBeVisible();
+    await expect(page.getByTestId('council-panel')).toBeVisible();
+    await expect(page.getByText('10 Organization · Money and Time · Locked',{exact:true})).toBeVisible();
+    await page.getByRole('button',{name:/^Shelter,/}).click();
+    await page.getByRole('button',{name:/^Mutual aid/}).click();
+    await page.getByRole('button',{name:/^Organization,/}).click();
+    await expect(page.getByText('9 Organization · Council of Elders · Locked',{exact:true})).toBeVisible();
+    await expect(page.getByTestId('council-panel')).toHaveCount(0);
+    await page.getByRole('button',{name:'Save',exact:true}).click();
+    await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
+    await expect(page.getByText('9 Organization · Council of Elders · Locked',{exact:true})).toBeVisible();
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(8);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.screenshot({path:`test-results/current-milestones-${width}.png`,fullPage:true});
+    expect(errors).toEqual([]);
+});

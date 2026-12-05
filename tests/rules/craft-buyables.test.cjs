@@ -57,8 +57,8 @@ test('only expedition exceptions unlock at milestone two; huts remain at one and
     assert.equal(e.startProject('gather-tools'),true);e.cancelProject();
     p.food.routes.gather=1;assert.equal(e.startProject('gather-tools'),false);
     p.organization.points=new D(3);assert.equal(e.startProject('gather-tools'),true);e.cancelProject();
-    p.organization.best=new D(3);p.organization.points=new D(0);
-    assert.equal(e.projects('food').length,2);assert.equal(e.startProject('hunt-tools'),false);
+    p.organization.points=p.organization.best=new D(3);p.organization.points=new D(0);
+    assert.equal(e.projects('food').length,0);assert.equal(e.startProject('hunt-tools'),false);
 });
 test('denied and busy purchases never charge; canceled paid jar work loses payment without raising its count',t=>{
     const g=game(t);fund(g);g.p.civ.equipment['water-storage']=3;g.p.craft.points=new g.D(0);

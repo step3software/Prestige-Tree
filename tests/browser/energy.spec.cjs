@@ -19,7 +19,7 @@ test('yellow Energy E stays left of Food and opens the Fire requirement with key
 
 test('Fire controls live only inside Energy and retain fuel, staffing and selected tab after save/reload',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await page.evaluate(()=>{
-  gameUI.session.runtimeServices.gameRuntime.stop();const p=gameUI.session.saveState.player;p.organization.best=new Decimal(4);p.civ.fire=3;
+  gameUI.session.runtimeServices.gameRuntime.stop();const p=gameUI.session.saveState.player;p.organization.points=p.organization.best=new Decimal(4);p.civ.fire=3;
  });
  await expect(page.getByTestId('fire-panel')).toHaveCount(0);await energy(page).press('Enter');await expect(page.locator('#resource-panel').getByTestId('fire-panel')).toBeVisible();
  const tenders=page.locator('#fire-tenders');await tenders.locator('input[value="1"]').press('Space');await expect(tenders.getByRole('checkbox',{checked:true})).toHaveCount(1);

@@ -33,7 +33,7 @@ test('storage denial preserves durable Money state and original ptr; saving reco
 
 test('an already-paid caravan from the permanent-access candidate survives the new action gate',t=>{
     const {engine,p,e,D}=game(t);
-    p.organization.best=new D(10);p.civ.trade.runs=1;
+    p.organization.points=p.organization.best=new D(10);p.civ.trade.runs=1;
     p.food.points=new D(100);
     assert.equal(e.sendCaravan(),true);
     const raw=JSON.parse(Buffer.from(engine.exportPlayer(),'base64').toString());
