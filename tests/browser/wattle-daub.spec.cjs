@@ -24,8 +24,10 @@ for (const width of [1280,390]) {
         const bounds = () => page.locator('.population-banner').evaluate(el => {
             const r = el.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height};
         });
+        await upgrade.focus();
+        await expect(upgrade).toBeFocused();
         const before = await bounds();
-        await upgrade.focus(); await page.keyboard.press('Enter');
+        await page.keyboard.press('Enter');
         await expect(upgrade).toContainText('Owned'); await expect(upgrade).toBeDisabled();
         expect(await bounds()).toEqual(before);
         expect(await page.evaluate(() => gameUI.session.saveState.player.craft.points.toNumber())).toBe(0);

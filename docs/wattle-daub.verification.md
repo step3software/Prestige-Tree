@@ -242,3 +242,22 @@ fetched again after the development commit and before publication.
 | `docs/standards/no-legacy-modes.md` | `913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156` |
 | `docs/standards/readable-code.md` | `fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e` |
 | `docs/standards/interface-density.md` | `7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a` |
+
+
+### Browser follow-up on the integrated head
+
+After `43498b64875fa022c7c622d28464b814251a3160`, the complete rules stage
+passed. [Run 47469986379](https://github.com/step3software/Prestige-Tree/actions/runs/47469986379)
+then exposed one narrow Wattle journey failure (76 other browser journeys passed).
+The test measured viewport bounds before focusing the purchase button. The CI
+trace records HTML scrollTop 17 after native focus, exactly explaining the
+banner's y-coordinate change from 62 to 45; the document layout did not move.
+
+Focus and assert keyboard focus before taking the baseline, then retain the exact
+before/after-purchase bounds comparison. No tolerance, skipped assertion, retry,
+viewport change or production workaround was added. The ordinary 1280x800 and
+390x800 journeys pass. An ignored diagnostic copy at 390x758 forces 18px of
+native focus scrolling and also passes the complete purchase/build/reload/recovery
+journey, establishing the adverse path that varies with platform font metrics.
+The same current Orcha revision/hashes above govern this follow-up. Changed paths
+are the browser test and this evidence; the final full-run result is in PR30.
