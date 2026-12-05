@@ -204,3 +204,41 @@ Money-first active 8615s / regular 10460s; Time-first active 8515s / regular
 rendered narrow/desktop upgrade frames were inspected; purchase text fits the
 existing height, keyboard purchase spends Craft, reload keeps ownership and
 shortage recovery restores growth. No full `npm test` aggregate rerun is claimed.
+
+
+## Parent-branch CI integration correction — 2026-12-04
+
+The owner requested CI repair on `docs/trade-time-plan`, observed at
+`9016522be918115636e89ae778c63a4c1b8d5539` (PR30 base `main@527793268cef254e55c91ac704bb41532d589319`).
+[Run 47469520240](https://github.com/step3software/Prestige-Tree/actions/runs/47469520240)
+failed its rules stage: `organization-progression.test.cjs` still expected only
+`joinery` at milestone 1. The documented Wattle and daub feature correctly adds
+`wattleDaub` to that milestone's upgrade list; its purchase remains in Shelter.
+
+Reproduced the exact failure locally, then updated the strict expected list to
+`['joinery', 'wattleDaub']`. The second milestone's empty list and all automation,
+material, threshold, no-spend and duplicate-purchase assertions stay intact.
+All nine Organization-progression and Wattle-and-daub tests pass together.
+Only the stale expectation and this evidence changed; production behavior,
+workflow gates and timeouts were not altered. The full rules/browser result is
+verified on the published exact head and recorded in PR30 metadata.
+
+Current Orcha `main` was resolved afresh to `efb03acc586c291ae57226ec7806fccfa9239fb2`;
+its catalog resolver verified the applicable fix/readability contracts. Source
+trace: developer guide -> civilization `organizationRewards` / `upgradeView` ->
+Organization progression and Wattle-and-daub tests. No rendered implementation
+changed, so local new layout evidence is not applicable. The actual PR base is
+fetched again after the development commit and before publication.
+
+| Governing document | Canonical Git SHA-256 |
+| --- | --- |
+| `AGENTS.md` | `5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c` |
+| `README.md` | `c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648` |
+| `config/repositories.json` | `0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82` |
+| `standards/catalog.json` | `074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd` |
+| `docs/pr-development-coordination.md` | `348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849` |
+| `docs/agent-workflows/intent-routing.md` | `c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0` |
+| `docs/agent-workflows/fix.md` | `5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6` |
+| `docs/standards/no-legacy-modes.md` | `913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156` |
+| `docs/standards/readable-code.md` | `fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e` |
+| `docs/standards/interface-density.md` | `7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a` |
