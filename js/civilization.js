@@ -229,11 +229,11 @@ function createCivilizationRules({ saveState }) {
     function workerSpeed() { return 1 + 0.25 * player().civ.trade.active.speed; }
     function equipmentCap() { return 3 + player().civ.trade.active.slots; }
     function caravanView() {
-        const p = player(), trade = p.civ.trade, trip = trade.caravan, cost = 2 * trade.merchants;
+        const p = player(), trade = p.civ.trade, trip = trade.caravan, cost = 100 * trade.merchants;
         const problem = !resourceAvailable("money") ? "Reach Organization milestone 10." : trip.remaining > 0 ? "Caravan already traveling." :
             trade.merchants === 0 ? "Select at least one Merchant." : occupiedWorkers().availableWorkers < trade.merchants ?
                 "Needs free workers. Choose fewer Merchants." : p.food.points.lt(cost) ? "Needs " + cost + " Food provisions." : "";
-        return {...trip, merchants: trade.merchants, cost, nextDuration: 30 / workerSpeed(), nextReward: 5 * trade.merchants, canSend: !problem, problem};
+        return {...trip, merchants: trade.merchants, cost, nextDuration: 30 * trade.merchants / workerSpeed(), nextReward: 5 * trade.merchants, canSend: !problem, problem};
     }
     function setMerchants(value) {
         if (!resourceAvailable("money") || !Number.isSafeInteger(value) || value < 0 || value > 5) return false;
@@ -1460,10 +1460,11 @@ function createCivilizationRules({ saveState }) {
         for (const manifest of [trade.pending, trade.active]) {
             if (Object.keys(manifest).sort().join() !== "slots,speed" || !count(manifest.slots) || manifest.slots > 3 || !count(manifest.speed) || manifest.speed > 4) throw new Error("Invalid expedition supplies");
         }
+        // Previously paid fixed-duration trips remain valid; new starts scale by crew.
         const trip = trade.caravan;
         if (Object.keys(trip).sort().join() !== "duration,remaining,reward,workers" || ![trip.duration, trip.remaining, trip.reward].every(finite) ||
             !count(trip.workers) || trip.workers > 5 || trip.remaining > trip.duration ||
-            (trip.remaining > 0 ? !resourceAvailable("money", data) || trip.workers < 1 || trip.reward !== 5 * trip.workers || trip.duration < 15 || trip.duration > 30 : trip.duration || trip.workers || trip.reward)) throw new Error("Invalid caravan contract");
+            (trip.remaining > 0 ? !resourceAvailable("money", data) || trip.workers < 1 || trip.reward !== 5 * trip.workers || trip.duration < 15 || trip.duration > 30 * trip.workers : trip.duration || trip.workers || trip.reward)) throw new Error("Invalid caravan contract");
         if (!trade.runs && Object.values(trade.active).some(Boolean)) throw new Error("Unfunded active supplies");
         if (!finite(festival.bonus) || festival.bonus < 1 || !finite(festival.elapsed) || !finite(festival.earned) ||
             !count(festival.runs) || festival.earned > data.freeTime.points.toNumber() + 1e-8) throw new Error("Invalid Festival progress");

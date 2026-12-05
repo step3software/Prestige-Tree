@@ -217,7 +217,7 @@ Milestone 10 makes both Money and Time available without a selection action. Pre
 
 ### Money and Time runs (0.99)
 
-Send one caravan at a time from Money. Select 1–5 Merchants (zero is idle/off), reserve the real crew, pay 2 Food per Merchant, travel for 30 seconds divided by active worker speed and return 5 Money per Merchant once. Changing the next crew does not alter the traveling snapshot. Recall, a crew-losing shortage, or either tier-three prestige gives no payout/refund. Other work and Council count Merchant crews exactly once; a lower prestige recalls the caravan only when retained work cannot fit the founders.
+Send one caravan at a time from Money. Select 1–5 Merchants (zero is idle/off), reserve the real crew, pay 100 Food per Merchant, travel for 30 seconds per Merchant divided by active worker speed and return 5 Money per Merchant once. Changing the next crew does not alter the traveling snapshot. Recall, a crew-losing shortage, or either tier-three prestige gives no payout/refund. Other work and Council count Merchant crews exactly once; a lower prestige recalls the caravan only when retained work cannot fit the founders.
 
 Buy pending Equipment slots or Worker speed with Money. A quantity selection alone spends nothing. Slot levels cost 10, 20, 40 Money, max 3; speed costs 5, 10, 20, 40, max 4. Fund expedition requires a paid pending supply, replaces the active manifest once and clears remaining Money. Active slots raise every existing equipment/housing tier's three-copy cap by one per level. Active speed is `1 + 0.25 * level` for future caravan/expedition durations and construction work snapshots; no retroactive repricing. Money funding milestones are explicitly deferred.
 

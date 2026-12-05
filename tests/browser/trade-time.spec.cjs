@@ -7,7 +7,7 @@ async function open(page, branch){
         const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();
         p.organization.points=p.organization.best=p.organization.total=new Decimal(9);
         p.points=new Decimal(44);s.modRules.civilization.prestige('organization');
-        p.points=new Decimal(8);p.food.points=new Decimal(100);p.water.points=new Decimal(50);
+        p.points=new Decimal(8);p.food.points=new Decimal(300);p.water.points=new Decimal(50);
     });
     await page.getByRole('button',{name:new RegExp(`^${branch},`)}).tap();
     return errors;
@@ -17,6 +17,9 @@ for(const width of [1280,390,320]){
         await page.setViewportSize({width,height:width===1280?800:844});const errors=await open(page,'Money');
         const send=page.getByRole('button',{name:/^Send caravan/});
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.merchants=5;});
+        await expect(send).toHaveText('Send caravan · 500 Food');
+        await expect(send).toBeDisabled();
+        await expect(page.locator('.tier-three .section-heading').first()).toContainText('150s');
         const box=await send.boundingBox();expect(box.y).toBeGreaterThanOrEqual(0);expect(box.y+box.height).toBeLessThan(width===1280?800:844);
         const suppliesHeading=page.getByRole('heading',{name:'Next-run supplies',exact:true});
         const headingBefore=await suppliesHeading.boundingBox();
@@ -28,7 +31,10 @@ for(const width of [1280,390,320]){
         expect(await suppliesHeading.boundingBox()).toEqual(headingBefore);
         expect(await send.boundingBox()).toEqual(box);
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.merchants=1;});
+        await expect(send).toHaveText('Send caravan · 100 Food');
+        await expect(send).toBeEnabled();
         await send.focus();await page.keyboard.press('Enter');
+        expect(await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber())).toBe(200);
         await expect(page.getByText('1 Merchants traveling',{exact:true})).toBeVisible();
         await page.evaluate(()=>gameUI.session.modRules.civilization.advance(30));
         await expect(page.getByRole('button',{name:'Buy Worker speed · 5 Money',exact:true})).toBeEnabled();

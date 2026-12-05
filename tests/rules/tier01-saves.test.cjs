@@ -4,8 +4,8 @@ const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
 function game(t,save){const engine=createBalanceEngine(save);t.after(engine.dispose);return {engine,p:engine.player,e:engine.session.modRules.civilization,D:engine.player.points.constructor};}
 test('in-flight caravan and Time/challenge counters survive codec and chunked offline advancement once',t=>{
     const {engine,p,e,D}=game(t);p.organization.points=p.organization.best=p.organization.total=new D(10);p.points=new D(48);e.prestige('organization');
-    p.points=new D(8);p.food.points=p.water.points=new D(100);e.setMerchants(2);e.sendCaravan();e.advance(4.5);
-    const loaded=game(t,engine.exportPlayer());e.advance(25.5);for(let n=0;n<51;n++)loaded.e.advance(.5);
+    p.points=new D(8);p.food.points=new D(300);p.water.points=new D(100);e.setMerchants(2);e.sendCaravan();e.advance(4.5);
+    const loaded=game(t,engine.exportPlayer());e.advance(55.5);for(let n=0;n<111;n++)loaded.e.advance(.5);
     assert.equal(loaded.p.money.points.toString(),p.money.points.toString());assert.equal(p.money.points.toNumber(),10);
     assert.equal(loaded.p.freeTime.points.toString(),p.freeTime.points.toString());assert.deepEqual(loaded.p.civ.festival,p.civ.festival);
 });

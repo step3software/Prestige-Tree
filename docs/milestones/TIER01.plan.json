@@ -21,7 +21,7 @@
   },
   "acceptance_criteria": [
     "TIER01-AC01: Organization milestone 10 makes both Money and Time available without selection controls. Each branch remains permanently unlocked only after its own prestige; re-earn milestone 10 for the other. Higher resets clear all lower progress.",
-    "TIER01-AC02: Food-provisioned caravans reserve the selected 1–5 Merchants for a fixed trip snapshot, return Money once and release crews. Locked/busy/unaffordable/overstaffed/invalid starts do nothing. Recall, shortages and either tier-three prestige release crews without payout or refund.",
+    "TIER01-AC02: Caravans cost 100 Food and 30 base seconds per selected Merchant, adjusted by active speed, and reserve the selected 1–5 Merchants for a fixed trip snapshot, return Money once and release crews. Locked/busy/unaffordable/overstaffed/invalid starts do nothing. Recall, shortages and either tier-three prestige release crews without payout or refund.",
     "TIER01-AC03: Money supply quantities show total price; moving controls spends nothing. Confirmed affordable purchases add pending equipment slots or worker speed with no current effect; invalid purchases preserve state.",
     "TIER01-AC04: Fund expedition activates the paid pending manifest once, replaces the previous active manifest, clears remaining Money and fully resets lower layers. Shared preview/command and confirmation disclose loss; cancellation/failure preserves state.",
     "TIER01-AC05: Money expedition funding milestones are deferred by owner; no funding counter, threshold reward or extra funding charge is implemented.",
@@ -204,6 +204,14 @@
       "requires_owner": true,
       "decided_by": "user",
       "evidence_reference": "Latest explicit request: Rename trade to money, 2026-12-04"
+    },
+    {
+      "id": "OWNER-CARAVAN-SCALE",
+      "question": "How do caravan provisions and duration scale?",
+      "answer": "Each Merchant costs 100 Food and adds 30 base game seconds of travel; existing active worker speed applies to that duration.",
+      "requires_owner": true,
+      "decided_by": "user",
+      "evidence_reference": "Latest explicit requests: 100 food per merchant; 30s per merchant, 2026-12-04"
     }
   ],
   "dependencies": [
@@ -239,7 +247,7 @@
     "evidence_reference": "Original owner full-cycle request; clarified gameplay answers and Trade milestone deferral on 2026-12-04; latest explicit owner correction to unlock both nodes"
   },
   "artifact_status": "validated_owner_unlock_correction",
-  "source_revision": "006381fde30270b607cf630f46cd4f64dd20be96",
+  "source_revision": "712e1edc29d45449a7ba224719e39cc6e550a8d3",
   "source_branch": "existing PR30 head on latest published main",
   "working_branch": "docs/trade-time-plan",
   "delivery_sequence": [
@@ -295,7 +303,7 @@
     "Preparation specifies exact new rules/save/browser/balance files and updates canonical design/developer routes",
     "Implementation runs focused new checks and repository-required npm test; all runtime checks are presently not run"
   ],
-  "previous_source_revision": "4fdf67dd2857c53cbed553bcfdd0c11d60f06342",
+  "previous_source_revision": "006381fde30270b607cf630f46cd4f64dd20be96",
   "integration_worktree_branch": "codex/trade-time-cycle",
   "stack_parent": {
     "pr": 31,
@@ -306,9 +314,9 @@
   "implementation_branch": "codex/trade-time-runs-20261204",
   "initial_tuning": {
     "caravan": {
-      "duration_seconds": 30,
-      "food_per_merchant": 2,
-      "money_per_merchant": 5
+      "food_per_merchant": 100,
+      "money_per_merchant": 5,
+      "duration_seconds_per_merchant": 30
     },
     "supplies": {
       "slots": {

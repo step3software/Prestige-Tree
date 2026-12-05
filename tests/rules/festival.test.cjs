@@ -8,7 +8,7 @@ function game(t) {
     return {p,D,e,engine};
 }
 test('Time uses truly free workers once and excludes all actual caravan labor', t=>{
-    const {p,D,e}=game(t);p.points=new D(8);p.food.points=p.water.points=new D(100);
+    const {p,D,e}=game(t);p.points=new D(8);p.food.points=new D(300);p.water.points=new D(100);
     e.dispatch('gather');e.dispatch('water');
     const free=e.supply().availableWorkers;e.advance(1);
     assert.ok(Math.abs(p.freeTime.points.toNumber()-free/60)<1e-10);

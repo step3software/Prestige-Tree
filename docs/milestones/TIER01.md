@@ -2,7 +2,7 @@
 
 **Status:** Implemented and verified candidate in PR #30 under the original full-cycle request and clarified owner decisions. The latest owner correction supersedes earlier branch-selection semantics. Native milestone acceptance, merge and deployment are not claimed.
 **Repository:** `step3software/Prestige-Tree`; existing PR #30, `docs/trade-time-plan` → `main`.
-**Correction source:** `006381fde30270b607cf630f46cd4f64dd20be96`, reconciled from PR head `c77d5ec` and published main `5277932`. Current Orcha main is `586790248887386372f7d1562de25c13df8be9f5`.
+**Correction source:** `712e1edc29d45449a7ba224719e39cc6e550a8d3`, reconciled from PR head `c77d5ec` and published main `5277932`. Current Orcha main is `efb03acc586c291ae57226ec7806fccfa9239fb2`.
 **Companions:** [Structured plan](TIER01.plan.json), [preparation](TIER01.preparation.md), [evidence/history](TIER01.evidence.json).
 
 ## Owner decisions and scope
@@ -17,7 +17,7 @@ Both new prestiges initially reset **everything below**: Population/stores, Craf
 
 These are reversible engineering defaults to exercise and calibrate, not owner-approved timing targets. Time units are worker-minutes: one free worker produces one Time per game minute. The single economy update and saved subsecond remainder own all production and challenge clocks.
 
-- Caravan: one active trip, 30 game seconds, 2 Food per Merchant paid on departure, 5 Money per Merchant on return. Crew/reward/duration are saved snapshots; changed staffing affects the next trip. Zero selected means off while idle. Shortage recall yields no Money/refund.
+- Caravan: one active trip, 30 game seconds per Merchant (divided by active worker speed), 100 Food per Merchant paid on departure, 5 Money per Merchant on return. Crew/reward/duration are saved snapshots; changed staffing affects the next trip. Zero selected means off while idle. Shortage recall yields no Money/refund.
 - Supplies: Equipment slots cost `10 * 2^pendingLevel` per level, at most 3 pending/active levels; each active level adds one copy to every existing equipment/housing tier. Worker speed costs `5 * 2^pendingLevel`, at most 4; active multiplier is `1 + 0.25 * level`. Quantity controls make no purchase until the explicit Buy action. Pending and active are separate canonical manifests.
 - Fund expedition requires at least one paid pending supply, rotates manifests once, clears Money and lower layers; no separate funding debit or milestone counter exists.
 - Festival: minimum 1 Time; spend the entire balance. Proposed multiplier is `1 + sqrt(Time / 100) * (1 + 0.1 * total completed challenge levels)`. Before challenge rewards: 25/100/400/900 Time gives 1.5/2/3/4× growth. Multiply eligible growth rate without bypassing supplies or housing.

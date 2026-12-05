@@ -1,7 +1,7 @@
 {
   "milestone_id": "step3software/Prestige-Tree#TIER01",
-  "plan_sha256": "cbf83f71801a59cedb58d397e13c327bc9e2dd128eeda5c99ba8318f31cd39be",
-  "base_revision": "006381fde30270b607cf630f46cd4f64dd20be96",
+  "plan_sha256": "3d10222039c64ac3704c305bc982c0b2000ce2b076227582f83a09b22a960283",
+  "base_revision": "712e1edc29d45449a7ba224719e39cc6e550a8d3",
   "implementation_branch": "codex/trade-time-runs-20261204",
   "publication_branch": "docs/trade-time-plan",
   "validation_commands": [
@@ -14,7 +14,8 @@
     "Preserve branch-entry/current-main contracts; verify labor, reset, save and live UI outcomes.",
     "Review/fix in scope, push coherent commits to original PR30; leave unmerged/undeployed.",
     "Latest owner correction: each branch becomes permanent only on its own prestige; challenges require a first Festival.",
-    "Owner naming correction: Money replaces Trade in labels, accessible names and current documentation; save keys and gameplay stay unchanged."
+    "Owner naming correction: Money replaces Trade in labels, accessible names and current documentation; save keys and gameplay stay unchanged.",
+    "Owner caravan tuning: 100 Food and 30 base seconds per Merchant, scaled by active worker speed. Validate below/exact costs, crew snapshots, old paid trips, reload and legal campaigns. No repricing of in-flight trips."
   ],
   "open_questions": [],
   "file_changes": [
@@ -389,7 +390,7 @@
   ],
   "user_outcome_map": [
     "TIER01-AC01: Organization milestone 10 makes both Money and Time available without selection controls. Each branch remains permanently unlocked only after its own prestige; re-earn milestone 10 for the other. Higher resets clear all lower progress.",
-    "TIER01-AC02: Food-provisioned caravans reserve the selected 1–5 Merchants for a fixed trip snapshot, return Money once and release crews. Locked/busy/unaffordable/overstaffed/invalid starts do nothing. Recall, shortages and either tier-three prestige release crews without payout or refund.",
+    "TIER01-AC02: Caravans cost 100 Food and 30 base seconds per selected Merchant, adjusted by active speed, and reserve the selected 1–5 Merchants for a fixed trip snapshot, return Money once and release crews. Locked/busy/unaffordable/overstaffed/invalid starts do nothing. Recall, shortages and either tier-three prestige release crews without payout or refund.",
     "TIER01-AC03: Money supply quantities show total price; moving controls spends nothing. Confirmed affordable purchases add pending equipment slots or worker speed with no current effect; invalid purchases preserve state.",
     "TIER01-AC04: Fund expedition activates the paid pending manifest once, replaces the previous active manifest, clears remaining Money and fully resets lower layers. Shared preview/command and confirmation disclose loss; cancellation/failure preserves state.",
     "TIER01-AC05: Money expedition funding milestones are deferred by owner; no funding counter, threshold reward or extra funding charge is implemented.",

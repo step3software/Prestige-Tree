@@ -10,18 +10,69 @@ function game(t) {
 }
 test('caravan pays Food once, snapshots actual crew and returns Money exactly once', t => {
     const {p, D, e} = game(t);
-    p.points = new D(8); p.food.points = p.water.points = new D(100);
+    p.points = new D(8); p.food.points = new D(300); p.water.points = new D(100);
     assert.equal(e.setMerchants(2), true);
     assert.equal(e.sendCaravan(), true);
-    assert.equal(p.food.points.toNumber(), 96);
+    assert.equal(p.food.points.toNumber(), 100);
     assert.equal(e.supply().merchants, 2);
     const before = JSON.stringify(p);
     assert.equal(e.sendCaravan(), false); assert.equal(JSON.stringify(p), before);
     e.setMerchants(5); assert.equal(p.civ.trade.caravan.workers, 2);
-    e.advance(29); assert.equal(p.money.points.toNumber(), 0);
+    e.advance(59); assert.equal(p.money.points.toNumber(), 0);
     e.advance(1); assert.equal(p.money.points.toNumber(), 10);
     assert.equal(e.supply().merchants, 0);
     e.advance(30); assert.equal(p.money.points.toNumber(), 10);
+});
+
+test('each Merchant costs 100 Food and adds 30 base seconds; one Food short never launches', t => {
+    for (const merchants of [1, 2, 3, 4, 5]) {
+        const {engine, p, D, e} = game(t);
+        p.points = new D(8);
+        e.setMerchants(merchants);
+        const cost = 100 * merchants;
+        p.food.points = new D(cost - 1);
+        const before = JSON.stringify(p);
+        assert.equal(e.summary().trade.caravan.cost, cost);
+        assert.equal(e.summary().trade.caravan.nextDuration, 30 * merchants);
+        assert.equal(e.sendCaravan(), false);
+        assert.equal(JSON.stringify(p), before);
+        p.food.points = new D(cost);
+        assert.equal(e.sendCaravan(), true);
+        assert.equal(p.food.points.toNumber(), 0);
+        assert.equal(p.civ.trade.caravan.duration, 30 * merchants);
+        assert.equal(p.civ.trade.caravan.workers, merchants);
+        const loaded = createBalanceEngine(engine.exportPlayer());
+        t.after(loaded.dispose);
+        assert.equal(loaded.player.civ.trade.caravan.duration, 30 * merchants);
+    }
+    const {p, D, e} = game(t);
+    p.money.points = new D(5);
+    e.buySupply('speed');
+    e.prestige('money');
+    p.food.points = new D(300);
+    e.setMerchants(2);
+    assert.equal(e.summary().trade.caravan.nextDuration, 48);
+    assert.equal(e.sendCaravan(), true);
+    e.setMerchants(1);
+    assert.equal(p.civ.trade.caravan.duration, 48, 'changing the next crew does not reprice the trip');
+});
+
+test('a previously paid fixed-duration caravan keeps its saved contract after reload', t => {
+    const {engine, p, D, e} = game(t);
+    p.food.points = new D(300);
+    e.setMerchants(2);
+    assert.equal(e.sendCaravan(), true);
+    // Construct the old two-Merchant, 30-second contract; its provisions are paid.
+    p.civ.trade.caravan.duration = p.civ.trade.caravan.remaining = 30;
+    const loaded = createBalanceEngine(engine.exportPlayer());
+    t.after(loaded.dispose);
+    assert.equal(loaded.player.civ.trade.caravan.duration, 30);
+    assert.equal(loaded.player.food.points.toNumber(), 100, 'loading never charges provisions again');
+    loaded.advance(29);
+    assert.equal(loaded.player.money.points.toNumber(), 0);
+    loaded.advance(1);
+    assert.equal(loaded.player.money.points.toNumber(), 10);
+    assert.equal(loaded.player.civ.trade.caravan.remaining, 0);
 });
 test('invalid, unaffordable, overstaffed dispatch and purchases mutate nothing; recall pays nothing', t => {
     const {p, D, e} = game(t);
@@ -30,7 +81,7 @@ test('invalid, unaffordable, overstaffed dispatch and purchases mutate nothing; 
     }
     e.setMerchants(5); p.food.points = new D(1);
     let before = JSON.stringify(p); assert.equal(e.sendCaravan(), false); assert.equal(JSON.stringify(p), before);
-    p.food.points = new D(20); e.dispatch('gather');
+    p.food.points = new D(600); e.dispatch('gather');
     before = JSON.stringify(p); assert.equal(e.sendCaravan(), false); assert.equal(JSON.stringify(p), before);
     e.recall('gather'); e.setMerchants(1); assert.equal(e.sendCaravan(), true);
     const paid = p.food.points.toNumber(); e.recallCaravan();
@@ -72,7 +123,7 @@ test('active supply cap gates each tier, and later pending speed cannot reprice 
     assert.equal(p.civ.actions.gather.duration, duration);
 });
 test('Population loss recalls an overcommitted Merchant crew without refund or payout', t => {
-    const {p,D,e}=game(t);p.points=new D(6);p.food.points=p.water.points=new D(100);
+    const {p,D,e}=game(t);p.points=new D(6);p.food.points=new D(600);p.water.points=new D(100);
     e.setMerchants(5);assert.equal(e.sendCaravan(),true);assert.equal(e.dispatch('gather'),true);
     p.food.points=p.water.points=new D(0);e.advance(26);
     assert.equal(e.supply().merchants,0);assert.equal(p.money.points.toNumber(),0);
@@ -81,7 +132,7 @@ test('Population loss recalls an overcommitted Merchant crew without refund or p
 });
 test('lower prestige preview and command agree on caravan recall versus founder staffing retention', t=>{
     for(const merchants of [1,5]){
-        const {p,D,e}=game(t);p.points=new D(12);p.shelter.homes=1;p.shelter.points=new D(12);p.food.points=p.water.points=new D(100);
+        const {p,D,e}=game(t);p.points=new D(12);p.shelter.homes=1;p.shelter.points=new D(12);p.food.points=new D(600);p.water.points=new D(100);
         e.setMerchants(merchants);assert.equal(e.sendCaravan(),true);assert.equal(e.dispatch('water'),true);
         const plan=e.prestigePreview('craft');
         assert.equal(plan.recallTradeCaravan,merchants===5);
