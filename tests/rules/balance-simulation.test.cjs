@@ -17,7 +17,10 @@ test('fresh active/regular campaigns complete both tier-three prestiges in eithe
    assert.ok(run.actions.caravan>0&&run.actions.supplies>0);
    const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);
    assert.equal(engine.player.civ.trade.runs,1);assert.equal(engine.player.civ.festival.runs,1);
-   assert.ok(engine.session.modRules.civilization.node('money').unlocked&&engine.session.modRules.civilization.node('freeTime').unlocked);
+   for(const id of ['money','freeTime']){
+    assert.equal(engine.session.modRules.civilization.node(id).unlocked,false);
+    assert.ok(engine.session.modRules.civilization.summary().nodes.some(node=>node.id===id));
+   }
    assert.equal(engine.player.organization.best.toNumber(),0,'last higher prestige clears lower milestones again');
   }
   assert.ok(Math.abs(fixed.simulatedSeconds-rough.simulatedSeconds)<=15,strategy+' checkpoint drift');
@@ -26,19 +29,29 @@ test('fresh active/regular campaigns complete both tier-three prestiges in eithe
  }
 });
 
-test('fresh Spring challenge uses real new Time, survives active/regular section policies and replays deterministically after reload',t=>{
+test('Spring rebuilding policies keep Time gated and the deadline running, with deterministic reload',t=>{
  // Constructed section grants milestone progress and 1 Time for a real first
  // Festival. The challenge start then clears lower layers. This proves the
  // challenge section, not the unplayed prefix.
  for(const cadence of [5,20]){
   const engine=createBalanceEngine();t.after(engine.dispose);const p=engine.player,e=engine.session.modRules.civilization,D=p.points.constructor;
-  p.organization.points=p.organization.best=p.organization.total=new D(10);p.points=new D(48);assert.equal(e.prestige('organization'),true);p.freeTime.points=new D(1);assert.equal(e.prestige('freeTime'),true);assert.equal(e.startFestivalChallenge('spring'),true);
+  p.organization.points=p.organization.best=p.organization.total=new D(10);p.points=new D(48);assert.equal(e.prestige('organization'),true);p.freeTime.points=new D(1);assert.equal(e.prestige('freeTime'),true);
+  assert.equal(e.startFestivalChallenge('spring'),false);
+  p.organization.best=new D(10);
+  assert.equal(e.startFestivalChallenge('spring'),true);
   const policy=createPolicy(engine,{...strategies['active-balanced'],decisionSeconds:cadence});
-  for(let time=0;time<900&&!e.summary().festival.qualifies;time+=cadence){policy.act(time);engine.advance(cadence);}
-  assert.ok(e.summary().festival.qualifies,'fresh Spring meets new-Time requirement before 900 seconds at '+cadence+'s checks');
+  for(let time=0;time<900;time+=cadence){policy.act(time);engine.advance(cadence);}
+  assert.equal(e.node('freeTime').unlocked,false);
+  assert.equal(p.freeTime.points.toNumber(),0);
+  assert.equal(p.civ.festival.earned,0);
+  assert.equal(p.civ.festival.elapsed,900);
+  assert.equal(e.summary().festival.qualifies,false);
   const saved=engine.exportPlayer(),loaded=createBalanceEngine(saved);t.after(loaded.dispose);
-  assert.equal(e.prestige('freeTime'),true);assert.equal(loaded.session.modRules.civilization.prestige('freeTime'),true);
-  assert.equal(engine.exportPlayer(),loaded.exportPlayer());assert.equal(p.civ.festival.levels.spring,1);
+  assert.equal(e.prestige('freeTime'),false);assert.equal(loaded.session.modRules.civilization.prestige('freeTime'),false);
+  assert.equal(engine.exportPlayer(),loaded.exportPlayer());assert.equal(p.civ.festival.levels.spring,0);
+  engine.advance(1);loaded.advance(1);
+  assert.equal(p.civ.festival.elapsed,901);
+  assert.equal(engine.exportPlayer(),loaded.exportPlayer());
  }
 });
 

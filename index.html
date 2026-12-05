@@ -68,7 +68,18 @@
             <section class="tree-section" aria-labelledby="tree-title"><h2 id="tree-title">Resource tree</h2><div class="resource-tree"><div class="resource-tier" v-for="(row,index) in rows" :key="index" v-show="row.length"><div class="node-row" :class="{'foundation-nodes': index === 0}"><div class="node-cell" v-for="node in row" :key="node.id"><button class="treeNode resource-node" :class="{selected: player.tab === node.id, locked: !node.unlocked, can: node.unlocked, resetNotify: node.canPrestige}" :style="{backgroundColor: node.unlocked ? node.color : undefined}" :aria-pressed="player.tab === node.id" :aria-label="node.name + (node.unlocked ? ', ' + number(node.value) + ' ' + node.unit : ', locked. ' + node.requirement)" @click="select(node.id)">{{node.symbol}}</button><span class="node-label">{{node.name}}</span><span class="node-value">{{node.unlocked ? number(node.value) : 'Locked'}}<small v-if="node.unlocked && node.unit"> {{node.unit}}</small></span><span class="node-hint" v-if="node.canPrestige">Prestige available</span></div></div></div></div></section>
             <section id="resource-panel" tabindex="-1" class="resource-panel" :class="selected.id" aria-labelledby="resource-title">
                 <div class="resource-summary"><h2 id="resource-title" :style="{color:selected.color}">{{selected.name}}</h2><strong v-if="selected.id !== 'energy'" class="resource-total storage-line">{{number(selected.value)}}<span v-if="civ.storage[selected.id]"> / {{number(civ.storage[selected.id])}}</span> <small>{{selected.unit}}</small></strong></div><p class="resource-description">{{selected.description}}</p>
-                <template v-if="!selected.unlocked"><p>{{selected.requirement}}</p></template>
+                <template v-if="!selected.unlocked">
+                    <div class="unlock-note" data-testid="tier-three-locked"><h3>{{selected.requirement}}</h3></div>
+                    <template v-if="selected.id === 'money'">
+                        <p v-if="civ.trade.active.slots || civ.trade.active.speed" data-testid="active-supplies">Active supplies: Equipment slots +{{civ.trade.active.slots}} · Worker speed {{number(civ.trade.speed,2)}}×</p>
+                        <p v-if="civ.trade.pending.slots || civ.trade.pending.speed" data-testid="pending-supplies">Next-run supplies: {{civ.trade.pending.slots}} slot levels · {{civ.trade.pending.speed}} speed levels</p>
+                        <p v-if="civ.trade.caravan.remaining">Caravan: {{civ.trade.caravan.workers}} Merchants · {{number(civ.trade.caravan.remaining)}}s · {{civ.trade.caravan.reward}} Money</p>
+                    </template>
+                    <template v-if="selected.id === 'freeTime'">
+                        <p v-if="player.civ.festival.runs" data-testid="festival-bonus">Festival: Growth {{number(civ.festival.currentBonus,2)}}×</p>
+                        <p v-if="civ.festival.target" data-testid="locked-challenge-progress">{{civ.festival.target.name}} level {{civ.festival.target.level + 1}} · {{number(civ.festival.elapsed)}} / {{civ.festival.target.deadline}}s · {{number(civ.festival.earned,2)}} / {{number(civ.festival.target.required,2)}} new Time</p>
+                    </template>
+                </template>
                 <template v-else>
                     <section v-if="selected.id === 'money'" class="tier-three" aria-label="Money runs">
                         <div class="section-heading"><h3>Caravan</h3><span>{{number(civ.trade.caravan.remaining || civ.trade.caravan.nextDuration)}}s · {{civ.trade.caravan.remaining ? civ.trade.caravan.reward : civ.trade.caravan.nextReward}} Money</span></div>
