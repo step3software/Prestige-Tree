@@ -13,8 +13,7 @@ test('milestone ten never spends Craft or starts equipment from a retired enable
     p.civ.improvements.crafting = true;
     p.civ.autoBuild = true;
     p.craft.points = new D(20);
-    p.organization.points = new D(10);
-    p.organization.best = new D(10);
+    p.organization.points=new D(10);p.organization.best=new D(10);
     p.organization.total = new D(10);
     const equipment = {...p.civ.equipment};
     engine.advance(10);
@@ -30,8 +29,7 @@ test('dev save reload drops the retired toggle while preserving paid constructio
     const {engine, p, e, D} = game(t);
     p.civ.improvements.crafting = true;
     p.craft.points = new D(20);
-    p.organization.points = new D(10);
-    p.organization.best = new D(10);
+    p.organization.points=new D(10);p.organization.best=new D(10);
     assert.equal(e.startProject('foodBaskets'), true);
     const raw = JSON.parse(atob(engine.exportPlayer()));
     raw.civ.autoBuild = true;

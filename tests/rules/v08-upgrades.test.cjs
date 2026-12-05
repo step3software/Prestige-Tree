@@ -7,9 +7,9 @@ function game(t,input){const engine=createBalanceEngine(input);t.after(engine.di
 
 test('Abundance activates at milestone five without a purchase or currency payment',t=>{
     const {p,e}=game(t);
-    p.organization.best=new Decimal(4);
+    p.organization.points=p.organization.best=new Decimal(4);
     assert.equal(e.supply().abundance.enabled,false);
-    p.organization.best=new Decimal(5);
+    p.organization.points=p.organization.best=new Decimal(5);
     const before=JSON.stringify(p);
     assert.equal(e.supply().abundance.enabled,true);
     assert.equal(e.upgrades('shelter').some(u=>u.id==='abundance'),false);

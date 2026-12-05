@@ -42,9 +42,9 @@ test('Timber frames previews exact retained huts and cancel, confirm and reload 
  expect(errors).toEqual([]);
 });
 
-test('buyables require Organization while upgrades spend it and milestones survive reload',async({page})=>{
+test('buyables require Organization while upgrades spend it and current milestones update through reload',async({page})=>{
  const errors=await open(page,false);
- await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(50);p.organization.best=new Decimal(7);p.organization.points=new Decimal(3);p.points=new Decimal(20);p.shelter.homes=3;p.shelter.points=new Decimal(20);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(3);});
+ await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(50);p.organization.best=new Decimal(7);p.organization.points=new Decimal(7);p.points=new Decimal(20);p.shelter.homes=3;p.shelter.points=new Decimal(20);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(3);});
  await node(page,'Food').click();
  const explore=page.getByRole('button',{name:/^Explore farther afield/});
  const farming=page.getByRole('button',{name:/^Cultivated fields/});
@@ -57,18 +57,18 @@ test('buyables require Organization while upgrades spend it and milestones survi
   await page.screenshot({path:'test-results/organization-prices-'+width+'.png',fullPage:true});
  }
  await explore.click();
- expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(3);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(7);
  await farming.click();
- expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(1);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(5);
  await node(page,'Organization').click();
- await expect(page.getByText(/12 Population; gain exactly 1 Organization/)).toBeVisible();
+ await expect(page.getByText(/28 Population; gain exactly 1 Organization/)).toBeVisible();
  await expect(page.getByText('3 Organization · Overseers · Active',{exact:true})).toBeVisible();
- await expect(page.getByText(/1 Coordination held/)).toBeVisible();
+ await expect(page.getByText(/5 Coordination held/)).toBeVisible();
  await expect(page.getByRole('button',{name:/^Work rosters/})).toHaveCount(0);
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.summary().rostersAvailable)).toBe(true);
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
- await expect(page.getByText(/12 Population; gain exactly 1 Organization/)).toBeVisible();
- await expect(page.getByText(/1 Coordination held/)).toBeVisible();
+ await expect(page.getByText(/28 Population; gain exactly 1 Organization/)).toBeVisible();
+ await expect(page.getByText(/5 Coordination held/)).toBeVisible();
  await expect(page.getByText('3 Organization · Overseers · Active',{exact:true})).toBeVisible();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.total.toNumber())).toBe(50);
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.project)).toBe('gather-tools');
@@ -285,7 +285,7 @@ test('Organization previews exact buyable protection earned by the next mileston
     expect(await page.evaluate(()=>gameUI.session.saveState.player.water.sites)).toBe(0);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.food.routes.gather)).toBe(0);
     await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=new Decimal(0);});
-    await expect(page.getByText('4 Organization · Fire · Active',{exact:true})).toBeVisible();
+    await expect(page.getByText('4 Organization · Fire · Locked',{exact:true})).toBeVisible();
     await expect(page.getByRole('button',{name:/^Auto-build:/})).toHaveCount(0);
     expect(errors).toEqual([]);
 });
@@ -294,7 +294,7 @@ test('Hunt unlocks at Organization two without Craft and route work leaves Organ
  const errors=await open(page,false);await node(page,'Shelter').click();await expect(page.getByRole('button',{name:/Build a new hut/})).toHaveCount(0);
  await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(1);gameUI.session.saveState.player.organization.points=new Decimal(1);});
  await expect(page.getByRole('button',{name:/Build a new hut/})).toBeVisible();
- await node(page,'Food').click();await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toHaveCount(0);await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(2);gameUI.session.saveState.player.organization.points=new Decimal(2);gameUI.session.saveState.player.organization.best=new Decimal(2);});
+ await node(page,'Food').click();await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toHaveCount(0);await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(2);gameUI.session.saveState.player.organization.points=new Decimal(2);gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(2);});
  await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toBeVisible();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.craft.points.toNumber())).toBe(0);
  await page.getByRole('button',{name:'Send Hunt',exact:true}).click();
@@ -341,7 +341,7 @@ test('keyboard navigation and narrow reflow retain named, usable controls',async
         await expect(page.getByRole('button',{name:'Send Collect water',exact:true})).toBeVisible();
         expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1)).toBe(true);
     }
-    await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.best=new Decimal(3);});
+    await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=p.organization.best=new Decimal(3);});
     await node(page,'Food').click();await page.selectOption('#priority','food');await node(page,'Water').click();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.priority)).toBe('food');
     await page.emulateMedia({reducedMotion:'reduce'});

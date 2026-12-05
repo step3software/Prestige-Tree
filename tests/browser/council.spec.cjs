@@ -7,7 +7,7 @@ async function open(page){
  await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());return errors;
 }
 async function stage(page){await page.evaluate(()=>{
- const p=gameUI.session.saveState.player;p.organization.total=new Decimal(9);p.organization.best=new Decimal(8);p.organization.points=new Decimal(3);
+ const p=gameUI.session.saveState.player;p.organization.total=new Decimal(9);p.organization.points=p.organization.best=new Decimal(8);p.organization.points=new Decimal(9);
  p.points=new Decimal(100);p.shelter.homes=23;p.shelter.points=new Decimal(100);
  p.civ.improvements.crafting=true;
  });}
@@ -19,7 +19,7 @@ async function home(page,control){await control.focus();await page.keyboard.pres
 
 test('Council of Elders lives in Organization, keeps independent staffing and reloads 125-repeat queues',async({page})=>{
  const errors=await open(page);await expect(page.getByTestId('council-panel')).toHaveCount(0);
- await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(8);p.organization.best=new Decimal(8);});
+ await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(8);p.organization.points=p.organization.best=new Decimal(8);});
  await expect(page.getByTestId('council-panel')).toHaveCount(0);await stage(page);await expect(page.getByTestId('council-panel')).toHaveCount(0);await resource(page,'Organization').click();
  await expect(page.getByRole('heading',{name:'Council of Elders',exact:true})).toBeVisible();
  const scale=page.locator('#worker-scale'),checked=scale.getByRole('checkbox',{checked:true});
@@ -56,7 +56,7 @@ test('Council suspension preserves work and rejected locked imports keep the cur
  const errors=await open(page);await stage(page);await keyboardStep(page,'worker-scale',5);
  await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;s.modRules.civilization.dispatch('gather');p.points=new Decimal(5);});
  await expect(page.getByTestId('council-staffing')).toContainText('Staffing suspended');
- const result=await page.evaluate(()=>{const s=gameUI.session,codec=s.saveCommands.saveCodec(),p=s.saveState.player;const before=codec.encodePlayer(p).text,raw=JSON.parse(atob(before));raw.organization.total='8';const loaded=s.loadPlayer(btoa(JSON.stringify(raw)));return {ok:loaded.ok,same:codec.encodePlayer(s.saveState.player).text===before,remaining:p.civ.actions.gather.remaining};});
+ const result=await page.evaluate(()=>{const s=gameUI.session,codec=s.saveCommands.saveCodec(),p=s.saveState.player;const before=codec.encodePlayer(p).text,raw=JSON.parse(atob(before));raw.civ.councilScale=6;const loaded=s.loadPlayer(btoa(JSON.stringify(raw)));return {ok:loaded.ok,same:codec.encodePlayer(s.saveState.player).text===before,remaining:p.civ.actions.gather.remaining};});
  expect(result.ok).toBe(false);expect(result.same).toBe(true);expect(result.remaining).toBe(10);expect(errors).toEqual([]);
 });
 

@@ -134,9 +134,9 @@ test('Abundance is at five, spring at six, farming at seven and later milestones
         [6, 'Gravity-fed spring'], [7, 'Farming'], [8, 'Irrigation'], [9, 'Council of Elders'], [10, 'Money and Time'],
     ]);
     assert.equal(rules.supply().abundance.enabled, false);
-    p.organization.best = new D(5); assert.equal(rules.supply().abundance.enabled, true);
+    p.organization.points=p.organization.best = new D(5); assert.equal(rules.supply().abundance.enabled, true);
     p.craft.points = new D(10); assert.equal(rules.buyUpgrade('gravity'), false);
-    p.organization.best = new D(6); assert.equal(rules.buyUpgrade('gravity'), true);
+    p.organization.points=p.organization.best = new D(6); assert.equal(rules.buyUpgrade('gravity'), true);
     p.craft.points = new D(10); assert.equal(rules.buyUpgrade('farming'), false);
-    p.food.points = new D(50); p.organization.best = new D(7); assert.equal(rules.buyUpgrade('farming'), true);
+    p.food.points = new D(50); p.organization.points=p.organization.best = new D(7); assert.equal(rules.buyUpgrade('farming'), true);
 });

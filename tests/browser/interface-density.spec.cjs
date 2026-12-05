@@ -377,8 +377,8 @@ test('Energy and Council reuse compact rows and rejected staffing never moves co
     await page.addStyleTag({content:'[data-testid=fire-rates] { font-size: 14px; }'});
     await page.evaluate(()=>{
         const p=gameUI.session.saveState.player;
-        p.organization.total=new Decimal(9);p.organization.best=new Decimal(8);
-        p.organization.points=new Decimal(3);p.points=new Decimal(50);
+        p.organization.total=new Decimal(9);p.organization.points=p.organization.best=new Decimal(8);
+        p.organization.points=new Decimal(9);p.points=new Decimal(50);
     });
     await node(page,'Energy').click();
     await expect(page.getByTestId('council-panel').locator('p')).toHaveCount(0);

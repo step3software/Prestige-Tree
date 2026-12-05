@@ -1,0 +1,278 @@
+{
+  "request": "Use current held currency for all resource milestones; remove lifetime and peak-balance unlocks.",
+  "repository": "step3software/Prestige-Tree",
+  "branch": "codex/current-organization-milestones",
+  "baseRevision": "8bc2b623292032d13c1170b778c1b22a18222681",
+  "standards": {
+    "orchaRevision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+    "documents": {
+      "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+      "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+      "docs/agent-workflows/fix.md": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+      "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+      "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+      "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+      "docs/agent-workflows/review.md": "379555aac41b4e83472f3fc188904e77769c3497bc93585b3b5e50b101f8539d",
+      "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+      "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+      "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+      "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd"
+    },
+    "projectRevision": "8bc2b623292032d13c1170b778c1b22a18222681",
+    "projectDocuments": {
+      "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+      ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+      "README.md": "85fe33d21d9aae2e73767bf4d36bf93fbd30e955eabd1557108e5aeeb6d20595",
+      "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+      "docs/developer-guide.md": "f30eca10d5a87760b3ab68cab31cc50a1006eeaae945ab86eeb1d5796b5c6d14",
+      "docs/civilization.md": "e0ca47be552d85e182d04535d4dc3a7930edaae8a4dd7a9ebfc107e446fbbea0"
+    }
+  },
+  "behavior": [
+    "resourceMilestoneAvailable is the shared current-held threshold owner for all ten Organization milestones and their runtime consumers.",
+    "Spending deactivates thresholds, automatic benefits, Council and Money/Time access; prospective reset retention includes only current balance plus that reset gain.",
+    "Historical best/total remain statistics. An old best may validate an already-paid caravan snapshot but never grants another dispatch.",
+    "Paid trips/construction and purchased upgrades retain their contracts. Inactive saved selections/queues remain bounded, reload safely, and do not reserve labor or grant unavailable benefits. Normal prestige resets still apply."
+  ],
+  "providedSaveCheck": {
+    "policies": [
+      "dev",
+      "prod"
+    ],
+    "held": 8,
+    "historicalPeak": 8,
+    "total": 10,
+    "fundedRuns": 1,
+    "activeMilestones": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "CouncilAvailable": false,
+    "originalSaveUnchanged": true
+  },
+  "coverage": [
+    {
+      "requirement": "Current threshold at below/at/above; lifetime/peak cannot activate rewards",
+      "proof": "tests/rules/current-milestones.test.cjs, current-coordination.test.cjs, council-of-elders.test.cjs; all ten boundaries and codec round trips",
+      "result": "passed"
+    },
+    {
+      "requirement": "Spending, retry denial, re-earning, reset retention and branch relocking",
+      "proof": "current-coordination, current-milestones, timber-frames, trade, milestone-ten-unlocks rule suites; real commands and native browser confirmations",
+      "result": "passed"
+    },
+    {
+      "requirement": "Saved dormant assignments remain bounded; paid work keeps its snapshots and paused queues survive labor reconciliation",
+      "proof": "current-milestones and codec/fire/council suites; loss from nine to eight, ten saved supervisors over a current cap of five, Population eight, reload/advance",
+      "result": "passed"
+    },
+    {
+      "requirement": "RC-01 through RC-08 affected-code navigation, state ownership, contracts and regression evidence",
+      "proof": "README -> developer guide -> resourceMilestoneAvailable -> consumers/codec -> current-milestones tests; focused snapshots plus full package/static/sensitivity/rule/browser stages",
+      "result": "passed within affected scope"
+    },
+    {
+      "requirement": "ID-01 through ID-05: deliberate text, density and stable controls",
+      "proof": "Only existing attached Organization/Fire help and status text changed; no added visible row. Range bounds preserve existing saved values without new controls. Existing interface-density journeys check supported viewports and temporary feedback bounds. New Council journeys rendered at 1280 and 320 pixels and screenshots visually inspected.",
+      "result": "passed within affected scope"
+    },
+    {
+      "requirement": "Single canonical save/runtime, no invented unlock flags or legacy operating path",
+      "proof": "Existing fields retained; current predicate at runtime, detached validation allows bounded dormant selections; existing dev/prod codec tests and provided save exercised",
+      "result": "passed"
+    }
+  ],
+  "checks": {
+    "build": "passed",
+    "packageAndTemplateCompilation": "passed",
+    "syntax": "passed",
+    "lexicalAndTypeBoundaries": "passed",
+    "staticSensitivity": "passed",
+    "prestigeMutationSensitivity": "passed",
+    "rulesWithoutBalance": {
+      "passed": 259,
+      "failed": 0
+    },
+    "balance": {
+      "passed": 20,
+      "failed": 0,
+      "command": "node --test --test-reporter=spec tests/rules/balance-simulation.test.cjs"
+    },
+    "chromium": {
+      "coveredJourneys": 79,
+      "result": "passed",
+      "isolatedPort": 4397,
+      "fullRun": "78 passed; historical fishing fixture failed its former 11-free-worker expectation because current Council now correctly reserves one worker.",
+      "recheck": "Updated expectation to 10 free workers; all three remove-fishing browser journeys passed on recheck. The other 76 journeys were unchanged and already passed.",
+      "command": "node node_modules/@playwright/test/cli.js test --config ../tmp/current-milestones-playwright.config.cjs"
+    },
+    "diffWhitespace": "passed",
+    "providedSaveBothPolicies": "Council inactive with held 8, historical peak 8, total 10; no input mutation"
+  },
+  "baselineRegression": "All four new current-milestone tests failed on the original implementation, then passed after the fix.",
+  "fixtureChanges": "Historical peak-only fixture grants now hold the required currency. Expectations for persistent/lifetime gates were rewritten for current gates. The Council queue fixture holds nine instead of three, lowering upkeep; its horizon is 1600 instead of 1280 seconds to allow capacity backpressure while still asserting exactly 125 completions and fixed/rough/reload parity.",
+  "changedPaths": {
+    "README.md": {
+      "review": "inspected",
+      "sha256": "ff85822e1c287d76b2fdf37da4303ec35fb3e2d54a26fbc7e2b0a45156fc446b"
+    },
+    "docs/civilization.md": {
+      "review": "inspected",
+      "sha256": "11fb3e3ddf112189193e0974561b020e0cc8e9b7d0fe31a6a04fb9ccd58bc7a5"
+    },
+    "docs/developer-guide.md": {
+      "review": "inspected",
+      "sha256": "2fb1683354a582265b0ba57f1a3df8855eb5323c25512cf1a76f5aa42a18212a"
+    },
+    "index.html": {
+      "review": "inspected",
+      "sha256": "726e60a0793788325890077e1c440fd02f0f8df6299afb25d8ad9a764418c6e3"
+    },
+    "js/civilization.js": {
+      "review": "inspected",
+      "sha256": "395f545b7998d32537d6f6695445826cd1fa29f9498a6dd5b1e76c1169f83ad9"
+    },
+    "js/components.js": {
+      "review": "inspected",
+      "sha256": "0ec682c55a482db4fffea0885e490dc776dfc5d0195fa9a531964e3589ef56d0"
+    },
+    "scripts/balance/sections.cjs": {
+      "review": "inspected",
+      "sha256": "079ff342a33364c1c02cefdded8bf1116c5505a907b20a45463d01afa920c34e"
+    },
+    "tests/browser/civilization.spec.cjs": {
+      "review": "inspected",
+      "sha256": "0f6e63a8a6e66c0f5372b8fdd1df33a83ec29c888a95abc8c5e1d5a31b77eca8"
+    },
+    "tests/browser/council.spec.cjs": {
+      "review": "inspected",
+      "sha256": "ef6561abd68d43630decb484612ed47ed662ce226817dedf68536bb45de7d14f"
+    },
+    "tests/browser/energy.spec.cjs": {
+      "review": "inspected",
+      "sha256": "8460de4fdf6a95d4564295da5ff79cca22041adea2278c34ff173da52f99b2e3"
+    },
+    "tests/browser/interface-density.spec.cjs": {
+      "review": "inspected",
+      "sha256": "f8957ed5f5a0a5fa1c520bd993770647a46ca55988753c664fbf02979d5ab5b3"
+    },
+    "tests/browser/remove-auto-build.spec.cjs": {
+      "review": "inspected",
+      "sha256": "df147d908d346ee46096b95a2728aa066577563a22a0510d23ee0f41a7fdc7f7"
+    },
+    "tests/browser/remove-fishing.spec.cjs": {
+      "review": "inspected",
+      "sha256": "260439c453ea31c927f184149600d4b03dc7350f7ab3779fb8c9e62c755a8fdd"
+    },
+    "tests/browser/trade-time.spec.cjs": {
+      "review": "inspected",
+      "sha256": "e61557d7661c1cb4e93d90203ddb008536d569a4b32757677f4d88358dea5677"
+    },
+    "tests/browser/wattle-daub.spec.cjs": {
+      "review": "inspected",
+      "sha256": "b5c70288c359091d467ec78ae7fe516453130f00c3337afa600d30e9d248dfeb"
+    },
+    "tests/rules/abundance-growth.test.cjs": {
+      "review": "inspected",
+      "sha256": "15ced9ddde3e4cdd21ef34ca8f49c62998794783d7d8d7a0cde2f4d1a2682f77"
+    },
+    "tests/rules/balance-simulation.test.cjs": {
+      "review": "inspected",
+      "sha256": "9d42fb3beb2a90be5d036ae6f71a3944898ff9818e6a66c1c978bb5bb42c7227"
+    },
+    "tests/rules/civ-saves.test.cjs": {
+      "review": "inspected",
+      "sha256": "9dd87b6775854b957f3c4ca23a1cf83971c7a9c9c394f62d8684ada399c5ac4a"
+    },
+    "tests/rules/council-of-elders.test.cjs": {
+      "review": "inspected",
+      "sha256": "75882fa30efe8653e7ac8ee0ffe86ca23f4bed7ede032a6222f27058ff8d99ea"
+    },
+    "tests/rules/craft-buyables.test.cjs": {
+      "review": "inspected",
+      "sha256": "115c4d35f782b17f7e15c800db8197487109a1519afbde0e5a3b6f86b8d35f2f"
+    },
+    "tests/rules/current-coordination.test.cjs": {
+      "review": "inspected",
+      "sha256": "fb32c45d446e5464434096e71aa770f5d02cdf743df49d21864b6de567046b4c"
+    },
+    "tests/rules/energy.test.cjs": {
+      "review": "inspected",
+      "sha256": "ddff3c9f1afb279e61c662fb68be26a1551f6a909cbae8121a81152896784fad"
+    },
+    "tests/rules/festival.test.cjs": {
+      "review": "inspected",
+      "sha256": "3b46ce3bd1a485b4b98a579ee9a85ddecbd2dc87e27b1022401d9d0ad8588a22"
+    },
+    "tests/rules/food-buyables.test.cjs": {
+      "review": "inspected",
+      "sha256": "c8ec1bbef126f14ed4306c03672172598a9cafa1b94968c7337d05852886742d"
+    },
+    "tests/rules/food-storage.test.cjs": {
+      "review": "inspected",
+      "sha256": "5c230add0a40ba7dad0371bdb58f525a942c9f1eabed6bf48abc60ae2476f4b9"
+    },
+    "tests/rules/food-upkeep.test.cjs": {
+      "review": "inspected",
+      "sha256": "87241b7c3096c4b9b99b1d0b4897bdc8b1bc29462ab9a4136e13d9c84d8cfbac"
+    },
+    "tests/rules/materials.test.cjs": {
+      "review": "inspected",
+      "sha256": "d796df5eeb682efa014cf9dd63dbbc605c43fe128feedc3eb2ae11fb2df76c64"
+    },
+    "tests/rules/milestone-benefits.test.cjs": {
+      "review": "inspected",
+      "sha256": "5799c021096c8ea271a31c328d573bb12ce5f139af851621a5e7d1422dc5fd50"
+    },
+    "tests/rules/milestone-ten-unlocks.test.cjs": {
+      "review": "inspected",
+      "sha256": "e191104e7da5b3ad8c339522addf27ae00df26832bb5188ddc7d1c0215f30ee2"
+    },
+    "tests/rules/remove-auto-build.test.cjs": {
+      "review": "inspected",
+      "sha256": "d32085df08be1a9f2ab4102322bef5d4349e679be9ce23605e09e006aac637dc"
+    },
+    "tests/rules/remove-fishing.test.cjs": {
+      "review": "inspected",
+      "sha256": "0511d6e1eb747990d422621ce03f3e43c2784f8d666691c032bc4150ac545aa4"
+    },
+    "tests/rules/tier01-saves.test.cjs": {
+      "review": "inspected",
+      "sha256": "6fe0c93e51ce34d7049dc10160493835d55e05d98544c5e6a9b6e3daf33623bb"
+    },
+    "tests/rules/timber-frames.test.cjs": {
+      "review": "inspected",
+      "sha256": "9376f2c0b072895fe2b84b5c6611feb587338d4aedaf7ad45c7d0d1285093848"
+    },
+    "tests/rules/trade.test.cjs": {
+      "review": "inspected",
+      "sha256": "222217d2650d07827e26d815594bbc63e0bc4d571237ddc2067c55c371eca989"
+    },
+    "tests/rules/v08-upgrades.test.cjs": {
+      "review": "inspected",
+      "sha256": "ef0151b5b01dc38c5efd1da6a850a593360fe456ade8624a4f272a60dbb09e3a"
+    },
+    "tests/rules/wattle-daub.test.cjs": {
+      "review": "inspected",
+      "sha256": "4dd9a895378edd2f70229e7378688b1ed03138ca1bf2955a84a37ff708f1f5a8"
+    },
+    "tests/rules/current-milestones.test.cjs": {
+      "review": "inspected",
+      "sha256": "e62fe5d13456dc5db10ac7aa4e461b40210cc8599e81601840f9957671d976aa"
+    },
+    "tests/browser/current-milestones.spec.cjs": {
+      "review": "inspected",
+      "sha256": "95bbfa924adf5a9ebf56e1bd773ee94d1818c7ee791848343787f6029c1e54cd"
+    }
+  },
+  "limits": [
+    "Synthetic and rendered verification do not establish actual-user acceptance or a production deployment.",
+    "No merge, deployment, service activation or native delivery-milestone transition is included."
+  ]
+}

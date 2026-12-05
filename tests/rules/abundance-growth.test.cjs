@@ -5,9 +5,9 @@ const Decimal = require('../../js/technical/break_eternity.js');
 function game(t) {
     const engine = createBalanceEngine(); t.after(engine.dispose);
     const p = engine.player, e = engine.session.modRules.civilization;
-    // Earned milestone 5 enables the curves without changing held upkeep.
-    p.organization.best=new Decimal(5);
-    p.food.points = new Decimal(5); p.water.points = new Decimal(5);
+    // Current milestone 5 enables the curves and determines actual upkeep.
+    p.organization.points=p.organization.best=new Decimal(5);
+    p.food.points = new Decimal(3); p.water.points = new Decimal(3);
     return {engine,p,e};
 }
 function housing(p, homes) { p.shelter.homes=homes; p.shelter.points=new Decimal(8+4*homes); }
@@ -21,16 +21,16 @@ test('Food, Water and Shelter independently add zero to three to the growth mult
     close(e.supply().abundance.water.bonus,0);
     close(e.supply().abundance.shelter.bonus,0);
     close(e.supply().abundance.multiplier,4);
-    p.food.points=new Decimal(5);p.water.points=new Decimal(50);
+    p.food.points=new Decimal(3);p.water.points=new Decimal(50);
     close(e.supply().abundance.food.bonus,0);
     close(e.supply().abundance.water.bonus,3);
     close(e.supply().abundance.multiplier,4);
-    p.water.points=new Decimal(5);housing(p,6);
+    p.water.points=new Decimal(3);housing(p,6);
     close(e.supply().abundance.shelter.bonus,3);
     close(e.supply().abundance.multiplier,4);
     p.food.points=new Decimal(100);p.water.points=new Decimal(50);
     close(e.supply().abundance.multiplier,10);
-    p.food.points=new Decimal(5);
+    p.food.points=new Decimal(3);
     close(e.supply().abundance.water.bonus,3);
     close(e.supply().abundance.shelter.bonus,3);
     close(e.supply().abundance.multiplier,7,'No multiplication or weakest-input gate');
@@ -38,14 +38,15 @@ test('Food, Water and Shelter independently add zero to three to the growth mult
 
 test('reserve curves are zero through sixty seconds of actual upkeep and full near capacity', t => {
     const {p,e} = game(t);
-    for(const value of [0,4,5]) {
+    const threshold=e.supply().abundance.food.threshold;
+    for(const value of [0,threshold-1,threshold]) {
         p.food.points=new Decimal(value);
         close(e.supply().abundance.food.bonus,0);
     }
-    p.food.points=new Decimal(5.01);
+    p.food.points=new Decimal(threshold+0.01);
     assert.ok(e.supply().abundance.food.bonus>0);
     for(const [stock, bonus] of [[26.375,0.46875],[47.75,1.5],[69.125,2.53125],[90.5,3],[100,3]]) {
-        p.food.points=new Decimal(stock);
+        p.food.points=new Decimal(threshold+(stock-5)/95*(100-threshold));
         close(e.supply().abundance.food.bonus,bonus);
     }
     p.points=new Decimal(8);housing(p,1);p.organization.points=new Decimal(10);
@@ -57,7 +58,7 @@ test('reserve curves are zero through sixty seconds of actual upkeep and full ne
 
 test('small full stores cannot claim abundance when they cannot hold sixty seconds of upkeep', t => {
     const {p,e} = game(t);
-    p.points=new Decimal(120);housing(p,30);
+    p.points=new Decimal(160);housing(p,40);
     p.food.points=new Decimal(100);p.water.points=new Decimal(50);
     close(e.supply().abundance.food.bonus,0);
     close(e.supply().abundance.water.bonus,0);
@@ -84,7 +85,7 @@ test('housing curve uses unbuffed fill time, tapers at sixty seconds and account
 
 test('normal growth remains twelve seconds per person while full abundance reaches ten times that rate', t => {
     const baseline=game(t);housing(baseline.p,1);
-    baseline.p.points=new Decimal(7);baseline.p.food.points=new Decimal(7);baseline.p.water.points=new Decimal(7);
+    baseline.p.organization.points=new Decimal(0);baseline.p.points=new Decimal(7);baseline.p.food.points=new Decimal(7);baseline.p.water.points=new Decimal(7);
     baseline.engine.advance(12);
     assert.equal(baseline.p.points.toNumber(),8);
     close(baseline.p.civ.growth,0);

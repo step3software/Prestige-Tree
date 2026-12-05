@@ -73,7 +73,7 @@ test('Food jars guard predecessor, Fire access and payment; canceled work does n
     const locked=e.projects('food').find(item=>item.id==='foodJars');
     assert.equal(locked.requirement,'Reach Organization milestone 4 to unlock Fire.');
     assert.equal(e.startProject('foodJars'),false);
-    p.organization.best=new D(4);p.civ.fire=0;
+    p.organization.points=p.organization.best=new D(4);p.civ.fire=0;
     const before=engine.exportPlayer();assert.equal(e.startProject('foodJars'),false);assert.equal(engine.exportPlayer(),before);
     p.civ.fire=1;const craft=p.craft.points.toNumber();
     assert.equal(e.startProject('foodJars'),true);assert.equal(p.civ.fire,0.5);assert.equal(p.craft.points.toNumber(),craft-2);

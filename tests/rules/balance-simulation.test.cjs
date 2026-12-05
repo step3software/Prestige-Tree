@@ -66,7 +66,7 @@ test('Spring rebuilding policies keep Time gated and the deadline running, with 
   const engine=createBalanceEngine();t.after(engine.dispose);const p=engine.player,e=engine.session.modRules.civilization,D=p.points.constructor;
   p.organization.points=p.organization.best=p.organization.total=new D(10);p.points=new D(48);assert.equal(e.prestige('organization'),true);p.freeTime.points=new D(1);assert.equal(e.prestige('freeTime'),true);
   assert.equal(e.startFestivalChallenge('spring'),false);
-  p.organization.best=new D(10);
+  p.organization.points=p.organization.best=new D(10);
   assert.equal(e.startFestivalChallenge('spring'),true);
   const policy=createPolicy(engine,{...strategies['active-balanced'],decisionSeconds:cadence});
   for(let time=0;time<900;time+=cadence){policy.act(time);engine.advance(cadence);}
@@ -116,7 +116,7 @@ test('Timber frames rebuilds from retained huts on active and regular checks wit
  // Buy the upgrade and use real reset/build commands; no accepted pacing target.
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
- p.organization.best=new D(3);p.craft.points=new D(3);p.civ.improvements.crafting=true;
+ p.organization.points=p.organization.best=new D(3);p.craft.points=new D(3);p.civ.improvements.crafting=true;
  p.shelter.homes=5;p.shelter.points=new D(28);p.points=new D(12);
  assert.equal(e.buyUpgrade('joinery'),true);
  const start=seed.exportPlayer();
@@ -425,12 +425,12 @@ test('saved checkpoints are validated, isolated and cannot inject development sp
 });
 
 test('Council supports exactly 125 finite repeats with 25 paid supervisors across active/regular cadences and reload',t=>{
- // Constructed section fixture grants MS8, nine lifetime Organization, rosters,
+ // Constructed section fixture holds nine current Organization, granting Council and rosters,
  // 40 people, eight huts, Clay, a spring and three pipe levels. This isolates capacity/exhaustion;
  // the fresh-game policy test above establishes legal Council reachability.
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
- p.organization.total=new D(9);p.organization.best=new D(8);p.organization.points=new D(3);
+ p.organization.total=new D(9);p.organization.points=p.organization.best=new D(8);p.organization.points=new D(9);
  p.points=new D(40);p.shelter.homes=8;p.shelter.points=new D(40);
  p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.civ.improvements.gravity=true;p.civ.equipment.pipes=3;p.food.points=new D(6);p.water.points=new D(50);
  assert.equal(e.setCouncilScale(5),true);assert.equal(e.setOverseers('food',25),true);
@@ -441,7 +441,9 @@ test('Council supports exactly 125 finite repeats with 25 paid supervisors acros
   const outcomes=[];
   for(const step of [1,5]){
    let engine=createBalanceEngine(start);t.after(()=>engine.dispose());
-   for(let elapsed=0;elapsed<1280;elapsed+=cadence){
+   // At nine held Organization upkeep is lower than the former three-held fixture.
+   // Allow Food-capacity backpressure to drain all 125 finite repeats.
+   for(let elapsed=0;elapsed<1600;elapsed+=cadence){
     for(let time=0;time<cadence;time+=step)engine.advance(Math.min(step,cadence-time));
     if(elapsed+cadence===700){const save=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(save);}
    }

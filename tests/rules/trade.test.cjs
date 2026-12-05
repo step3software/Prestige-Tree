@@ -49,7 +49,7 @@ test('each Merchant costs 100 Food and adds 30 base seconds; one Food short neve
     p.money.points = new D(5);
     e.buySupply('speed');
     e.prestige('money');
-    p.organization.best = new D(10);
+    p.organization.points=p.organization.best = new D(10);
     p.food.points = new D(300);
     e.setMerchants(2);
     assert.equal(e.summary().trade.caravan.nextDuration, 48);
@@ -162,7 +162,7 @@ test('active supply cap gates each tier, and later pending speed cannot reprice 
     p.civ.equipment.digging = 4;
     assert.equal(e.projects('food').find(row=>row.id==='digging').available, false);
     e.dispatch('gather'); const duration = p.civ.actions.gather.duration;
-    p.organization.best = new D(10);
+    p.organization.points=p.organization.best = new D(10);
     p.money.points = new D(100); assert.equal(e.buySupply('speed',4), true);
     assert.equal(p.civ.actions.gather.duration, duration);
 });

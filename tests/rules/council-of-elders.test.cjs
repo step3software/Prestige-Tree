@@ -3,19 +3,17 @@ const assert=require('node:assert/strict');
 const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
 function game(t,save){const engine=createBalanceEngine(save);t.after(engine.dispose);const p=engine.player;return {engine,p,e:engine.session.modRules.civilization,D:p.points.constructor};}
 function stage(p,D){
- p.organization.total=new D(9);p.organization.best=new D(8);p.organization.points=new D(3);
+ p.organization.total=new D(9);p.organization.points=p.organization.best=new D(8);p.organization.points=new D(9);
  p.points=new D(100);p.shelter.homes=23;p.shelter.points=new D(100);
  p.civ.improvements.crafting=true;
 }
-test('Council alone unlocks automatically at nine lifetime Organization, independent of spending',t=>{
- const {p,e,D}=game(t);assert.equal(p.civ.councilScale,1);
- p.organization.points=new D(9);p.organization.best=new D(9);p.organization.total=new D(8);
- assert.equal(e.councilAvailable(),false);assert.equal(e.setCouncilScale(2),false);
- p.organization.total=new D(9);p.organization.points=new D(0);p.organization.best=new D(3);
- assert.equal(e.councilAvailable(),true);assert.equal(e.organizationMilestones()[8].earned,true);
- assert.equal(e.supply().councilWorkers,1);assert.equal(e.supply().availableWorkers,4);
- assert.equal(e.workerLimit(),5);
+test('Council uses current nine Organization and ignores lifetime and peak history',t=>{
+ const {p,e,D}=game(t);p.organization.total=new D(100);p.organization.points=p.organization.best=new D(100);
+ p.organization.points=new D(8);assert.equal(e.councilAvailable(),false);assert.equal(e.setCouncilScale(2),false);
+ p.organization.points=new D(9);assert.equal(e.councilAvailable(),true);assert.equal(e.organizationMilestones()[8].earned,true);
+ assert.equal(e.supply().councilWorkers,1);assert.equal(e.supply().availableWorkers,4);assert.equal(e.workerLimit(),5);
 });
+
 test('every scale raises real-worker limits without assigning staff or changing multiplier controls',t=>{
  const {p,e,D}=game(t);stage(p,D);
  for(let scale=1;scale<=5;scale++){
@@ -74,26 +72,26 @@ test('missing Council field migrates to one; scaled staffing, queues and work re
  e.setCouncilScale(5);e.setOverseers('food',25);e.setOverseers('huts',25);e.setRepeat('gather',125);e.setHutRepeat(125);e.setFireTenders(25);e.dispatch('gather');e.startProject('shelter-home');
  const save=engine.exportPlayer(),loaded=game(t,save);assert.equal(loaded.engine.exportPlayer(),save);
  assert.equal(loaded.e.summary().foodRepeatCap,125);assert.equal(loaded.e.supply().councilWorkers,5);
- for(const change of [r=>r.civ.councilScale=0,r=>r.civ.councilScale=6,r=>r.civ.councilScale=1.5,r=>r.civ.councilScale='2',r=>r.civ.councilScale=null,r=>r.organization.total='8',r=>r.civ.overseers.food=26,r=>r.civ.fireTenders=26,r=>r.civ.actions.gather.repeat=126,r=>r.civ.hutRepeat=126]){
+ for(const change of [r=>r.civ.councilScale=0,r=>r.civ.councilScale=6,r=>r.civ.councilScale=1.5,r=>r.civ.councilScale='2',r=>r.civ.councilScale=null,r=>r.civ.overseers.food=26,r=>r.civ.fireTenders=26,r=>r.civ.actions.gather.repeat=126,r=>r.civ.hutRepeat=126]){
   const candidate=JSON.parse(atob(save));change(candidate);assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(candidate))).ok,false);assert.equal(engine.exportPlayer(),save);
  }
  for(const bad of [0,6,1.5,NaN,Infinity,'2',null,undefined]){assert.equal(e.setCouncilScale(bad),false);assert.equal(engine.exportPlayer(),save);}
 });
 test('progression exposes Farming, Abundance, Irrigation and Council at the planned thresholds',t=>{
  const {p,e,D}=game(t);
- p.organization.best=new D(5);assert.equal(e.upgrades('food').some(x=>x.id==='farming'),false);
- p.organization.best=new D(7);assert.equal(e.upgrades('food').some(x=>x.id==='farming'),true);
+ p.organization.points=p.organization.best=new D(5);assert.equal(e.upgrades('food').some(x=>x.id==='farming'),false);
+ p.organization.points=p.organization.best=new D(7);assert.equal(e.upgrades('food').some(x=>x.id==='farming'),true);
  assert.equal(e.supply().abundance.enabled,true);
  p.civ.improvements.farming=true;
- p.organization.best=new D(7);assert.equal(e.supply().abundance.enabled,true);assert.equal(e.summary().irrigationAvailable,false);
- p.organization.best=new D(8);assert.equal(e.summary().irrigationAvailable,true);assert.equal(e.councilAvailable(),false);
- p.organization.total=new D(9);assert.equal(e.councilAvailable(),true);
+ p.organization.points=p.organization.best=new D(7);assert.equal(e.supply().abundance.enabled,true);assert.equal(e.summary().irrigationAvailable,false);
+ p.organization.points=p.organization.best=new D(8);assert.equal(e.summary().irrigationAvailable,true);assert.equal(e.councilAvailable(),false);
+ p.organization.points=new D(9);assert.equal(e.councilAvailable(),true);
  assert.deepEqual(e.organizationMilestones().slice(3,9).map(x=>x.name),['Fire','Abundance','Gravity-fed spring','Farming','Irrigation','Council of Elders']);
 });
 
-test('lifetime Council does not bypass the Fire gate in commands or detached save validation',t=>{
- const {engine,p,e,D}=game(t);p.organization.total=new D(9);p.organization.best=new D(3);p.organization.points=new D(0);
- assert.equal(e.setCouncilScale(2),true);assert.equal(e.setFireTenders(1),false);
- const before=engine.exportPlayer(),candidate=JSON.parse(atob(before));candidate.civ.fireTenders=1;
- assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(candidate))).ok,false);assert.equal(engine.exportPlayer(),before);
+test('historical Council cannot bypass current Fire gates; dormant selections reload without effects',t=>{
+ const {engine,p,e,D}=game(t);p.organization.total=new D(100);p.organization.best=new D(100);p.organization.points=new D(0);
+ assert.equal(e.setCouncilScale(2),false);assert.equal(e.setFireTenders(1),false);
+ p.civ.councilScale=2;p.civ.fireTenders=1;
+ const loaded=game(t,engine.exportPlayer());assert.equal(loaded.e.councilAvailable(),false);assert.equal(loaded.e.supply().fireTenders,0);
 });

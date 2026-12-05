@@ -12,7 +12,7 @@ test('Energy is the first foundation node and derives its amount from the existi
 
 test('Energy selection round-trips while old saves gain only navigation defaults and invalid tabs remain atomic',t=>{
  const engine=createBalanceEngine(undefined, {migrationMode:'prod'});t.after(engine.dispose);const p=engine.player,D=p.points.constructor;
- p.organization.best=new D(4);p.civ.fire=3;p.tab='energy';
+ p.organization.points=p.organization.best=new D(4);p.civ.fire=3;p.tab='energy';
  const saved=engine.exportPlayer(),loaded=createBalanceEngine(saved, {migrationMode:'prod'});t.after(loaded.dispose);
  assert.equal(loaded.player.tab,'energy');assert.equal(loaded.player.civ.fire,3);
  const old=JSON.parse(atob(saved));delete old.energy;old.tab='food';

@@ -29,7 +29,7 @@ for (const first of ['money', 'freeTime']) {
         p.organization.points = p.organization.best = p.organization.total = new D(9);
         p.points = new D(44);
         assert.equal(e.prestige('organization'), true);
-        p.organization.points = new D(0);
+        p.organization.points = new D(10);
         p.points = new D(12);
         assert.equal(e.prestige('craft'), true);
         p.money.points = new D(20);
@@ -79,7 +79,7 @@ test('historical saves require milestone ten for actions and retain prestiged no
         raw.civ.tierThreeUnlocked = {money: ['money', 'unprestiged'].includes(source), freeTime: source === 'freeTime'};
         raw.money.unlocked = source === 'money';
         raw.freeTime.unlocked = source === 'freeTime';
-        if (source === 'earned') raw.organization.best = '10';
+        if (source === 'earned') raw.organization.points = raw.organization.best = '10';
         if (source === 'money') raw.civ.trade.runs = 1;
         if (source === 'freeTime') raw.civ.festival.runs = 1;
         const loaded = game(t, Buffer.from(JSON.stringify(raw)).toString('base64'), migrationMode);
@@ -126,7 +126,7 @@ test('challenges require a first Festival without consuming Time on rejected ent
     assert.equal(e.prestige('freeTime'), true);
     assert.equal(e.startFestivalChallenge('spring'), false);
     assert.equal(e.summary().festival.targets[0].requirement, 'Reach Organization milestone 10');
-    p.organization.best = new D(10);
+    p.organization.points = p.organization.best = new D(10);
     assert.equal(e.startFestivalChallenge('spring'), true);
     assert.equal(e.node('freeTime').unlocked, false);
     const locked = JSON.stringify(p);
@@ -165,7 +165,7 @@ test('completed runs never bypass the gate; active bonuses and pending supplies 
     const loaded = game(t, engine.exportPlayer());
     assert.equal(loaded.p.tab, 'money');
     assert.equal(loaded.p.civ.trade.pending.speed, 1);
-    loaded.p.organization.best = new loaded.D(10);
+    loaded.p.organization.points = loaded.p.organization.best = new loaded.D(10);
     for (const id of ['money', 'freeTime']) assert.equal(loaded.e.node(id).unlocked, true);
     assert.equal(loaded.e.buySupply('speed'), true);
     assert.equal(loaded.e.prestige('money'), true);

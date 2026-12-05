@@ -43,7 +43,7 @@ test('bigger game requires current Organization and rounds each successive crew'
 test('both route buyables require held Organization without spending and keep work across reload', t => {
     for (const [id,route] of [['gather-tools','gather'],['hunt-tools','hunt']]) {
         const {engine,p,e} = game(t);
-        p.organization.best = new Decimal(10);
+        p.organization.points=p.organization.best = new Decimal(10);
         p.organization.points = new Decimal(2);
         assert.equal(e.projects('food').find(project=>project.id===id).organizationRequired,2);
         assert.equal(e.startProject(id),true);
