@@ -24,7 +24,7 @@ test('the actual tenth Organization prestige automatically reveals both nodes, w
 });
 
 for (const first of ['money', 'freeTime']) {
-    test(`${first} stays unlocked after prestige; the other requires earning milestone ten again`, t => {
+    test(`${first} prestige relocks both actions while retained progress remains visible`, t => {
         const {engine, p, e, D} = game(t);
         p.organization.points = p.organization.best = p.organization.total = new D(9);
         p.points = new D(44);
@@ -38,11 +38,14 @@ for (const first of ['money', 'freeTime']) {
         const other = first === 'money' ? 'freeTime' : 'money';
         assert.equal(e.prestige(first), true);
         assert.equal(p.organization.best.toNumber(), 0);
-        assert.equal(e.node(first).unlocked, true);
+        assert.equal(e.node(first).unlocked, false);
         assert.equal(e.node(other).unlocked, false);
+        for (const id of ['money', 'freeTime']) assert.ok(e.summary().nodes.some(node => node.id === id));
+        p.tab = first;
         const loaded = game(t, engine.exportPlayer());
-        assert.equal(loaded.e.node(first).unlocked, true);
+        assert.equal(loaded.e.node(first).unlocked, false);
         assert.equal(loaded.e.node(other).unlocked, false);
+        assert.equal(loaded.p.tab, first, 'reload keeps a selected locked node with retained progress');
         if (other === 'freeTime') {
             const time = loaded.p.freeTime.points.toString();
             loaded.e.advance(1);
@@ -59,14 +62,14 @@ for (const first of ['money', 'freeTime']) {
         assert.equal(loaded.e.prestige('organization'), true);
         assert.equal(loaded.e.node(other).unlocked, true);
         assert.equal(loaded.e.prestige(other), true);
-        for (const id of ['money', 'freeTime']) assert.equal(loaded.e.node(id).unlocked, true);
+        for (const id of ['money', 'freeTime']) assert.equal(loaded.e.node(id).unlocked, false);
         assert.equal(loaded.p.civ.trade.runs, 1);
         assert.equal(loaded.p.civ.festival.runs, 1);
         assert.equal(Object.hasOwn(loaded.p.civ, 'tierThreeChoice'), false);
     });
 }
 
-test('historical saves derive access from earned milestone ten and actual prestige counts under either save policy', t => {
+test('historical saves require milestone ten for actions and retain prestiged nodes under either save policy', t => {
     const {engine} = game(t);
     const base = JSON.parse(Buffer.from(engine.exportPlayer(), 'base64').toString());
     for (const migrationMode of ['dev', 'prod']) for (const source of ['earned', 'money', 'freeTime', 'unprestiged']) {
@@ -80,7 +83,10 @@ test('historical saves derive access from earned milestone ten and actual presti
         if (source === 'money') raw.civ.trade.runs = 1;
         if (source === 'freeTime') raw.civ.festival.runs = 1;
         const loaded = game(t, Buffer.from(JSON.stringify(raw)).toString('base64'), migrationMode);
-        for (const id of ['money', 'freeTime']) assert.equal(loaded.e.node(id).unlocked, source === 'earned' || source === id);
+        for (const id of ['money', 'freeTime']) {
+            assert.equal(loaded.e.node(id).unlocked, source === 'earned');
+            assert.equal(loaded.e.summary().nodes.some(node => node.id === id), source === 'earned' || source === id);
+        }
         assert.equal(loaded.p.civ.trade.runs, source === 'money' ? 1 : 0);
         assert.equal(loaded.p.civ.festival.bonus, 1);
         assert.equal(Object.hasOwn(loaded.p.civ, 'tierThreeChoice'), false);
@@ -118,5 +124,50 @@ test('challenges require a first Festival without consuming Time on rejected ent
     assert.equal(JSON.stringify(p), before);
     assert.equal(e.summary().festival.targets[0].requirement, 'Hold a first Festival');
     assert.equal(e.prestige('freeTime'), true);
+    assert.equal(e.startFestivalChallenge('spring'), false);
+    assert.equal(e.summary().festival.targets[0].requirement, 'Reach Organization milestone 10');
+    p.organization.best = new D(10);
     assert.equal(e.startFestivalChallenge('spring'), true);
+    assert.equal(e.node('freeTime').unlocked, false);
+    const locked = JSON.stringify(p);
+    assert.equal(e.startFestivalChallenge('spring'), false);
+    assert.equal(e.prestige('freeTime'), false);
+    assert.equal(JSON.stringify(p), locked);
+    e.advance(1);
+    assert.equal(p.freeTime.points.toNumber(), 0);
+    assert.equal(p.civ.festival.elapsed, 1, 'challenge deadline continues while rebuilding Organization');
+});
+
+test('completed runs never bypass the gate; active bonuses and pending supplies survive its boundary', t => {
+    const {engine, p, e, D} = game(t);
+    p.civ.trade.runs = p.civ.festival.runs = 1;
+    p.civ.trade.active = {slots: 2, speed: 2};
+    p.civ.trade.pending = {slots: 1, speed: 1};
+    p.civ.festival.bonus = 3;
+    p.money.points = new D(50);
+    p.freeTime.points = new D(4);
+    p.tab = 'money';
+    for (const threshold of [0, 9]) {
+        p.organization.best = p.organization.points = new D(threshold);
+        const before = JSON.stringify(p);
+        for (const id of ['money', 'freeTime']) assert.equal(e.node(id).unlocked, false);
+        assert.equal(e.setMerchants(1), false);
+        assert.equal(e.sendCaravan(), false);
+        assert.equal(e.buySupply('speed'), false);
+        assert.equal(e.prestige('money'), false);
+        assert.equal(e.prestige('freeTime'), false);
+        assert.equal(e.startFestivalChallenge('spring'), false);
+        assert.equal(JSON.stringify(p), before);
+        assert.equal(e.summary().trade.speed, 1.5);
+        assert.equal(e.summary().trade.cap, 5);
+        assert.equal(e.summary().festival.currentBonus, 3);
+    }
+    const loaded = game(t, engine.exportPlayer());
+    assert.equal(loaded.p.tab, 'money');
+    assert.equal(loaded.p.civ.trade.pending.speed, 1);
+    loaded.p.organization.best = new loaded.D(10);
+    for (const id of ['money', 'freeTime']) assert.equal(loaded.e.node(id).unlocked, true);
+    assert.equal(loaded.e.buySupply('speed'), true);
+    assert.equal(loaded.e.prestige('money'), true);
+    for (const id of ['money', 'freeTime']) assert.equal(loaded.e.node(id).unlocked, false);
 });

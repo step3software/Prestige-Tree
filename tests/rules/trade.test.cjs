@@ -49,6 +49,7 @@ test('each Merchant costs 100 Food and adds 30 base seconds; one Food short neve
     p.money.points = new D(5);
     e.buySupply('speed');
     e.prestige('money');
+    p.organization.best = new D(10);
     p.food.points = new D(300);
     e.setMerchants(2);
     assert.equal(e.summary().trade.caravan.nextDuration, 48);
@@ -109,7 +110,8 @@ test('paid pending supplies do nothing until Fund expedition; full reset overrid
     assert.equal(e.councilAvailable(), false); assert.equal(e.node('freeTime').unlocked, false);
     assert.equal(e.summary().trade.cap, 4); assert.equal(e.summary().trade.speed, 1.5);
     assert.ok(Math.abs(e.actionDefinition('gather').duration - 10 / 1.5) < 1e-10);
-    assert.equal(e.node('money').unlocked, true); assert.equal(e.node('freeTime').unlocked, false);
+    assert.equal(e.node('money').unlocked, false); assert.equal(e.node('freeTime').unlocked, false);
+    assert.ok(e.summary().nodes.some(node => node.id === 'money'));
 });
 test('selected supplies quote a combined price without spending and fund atomically', t => {
     const {p, D, e} = game(t);
@@ -160,7 +162,8 @@ test('active supply cap gates each tier, and later pending speed cannot reprice 
     p.civ.equipment.digging = 4;
     assert.equal(e.projects('food').find(row=>row.id==='digging').available, false);
     e.dispatch('gather'); const duration = p.civ.actions.gather.duration;
-    p.money.points = new D(100); e.buySupply('speed',4);
+    p.organization.best = new D(10);
+    p.money.points = new D(100); assert.equal(e.buySupply('speed',4), true);
     assert.equal(p.civ.actions.gather.duration, duration);
 });
 test('Population loss recalls an overcommitted Merchant crew without refund or payout', t => {

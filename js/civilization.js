@@ -134,7 +134,7 @@ function createCivilizationRules({ saveState }) {
         return organizationRewards.map(reward => ({...reward, earned: reward.requirement === 9 ? lifetime >= 9 : progress >= reward.requirement}));
     }
     function amountTotal(id) { return player()[id].total.toNumber(); }
-    // Availability is earned milestone access or a completed prestige in that branch.
+    // Layer flags track action access; retained progress keeps a locked node visible.
     function syncTierThreeAccess(data) {
         for (const id of ["money", "freeTime"]) {
             data[id].unlocked = resourceAvailable(id, data);
@@ -275,7 +275,11 @@ function createCivilizationRules({ saveState }) {
         const index = festivalTargets.indexOf(target), level = p.civ.festival.levels[id];
         const unlocked = resourceAvailable("freeTime") && p.civ.festival.runs > 0 && (index === 0 || p.civ.festival.levels[festivalTargets[index - 1].id] > 0);
         const required = Math.max(0.05, target.deadline / 30) * Math.pow(1.5, level);
-        return {...target, level, required, unlocked, requirement: p.civ.festival.runs === 0 ? "Hold a first Festival" : unlocked ? "" : "Complete a level of " + festivalTargets[index - 1].name, canStart: unlocked && Number.isFinite(required), active: p.civ.festival.challenge === id};
+        let requirement = "";
+        if (!resourceAvailable("freeTime")) requirement = "Reach Organization milestone 10";
+        else if (p.civ.festival.runs === 0) requirement = "Hold a first Festival";
+        else if (!unlocked) requirement = "Complete a level of " + festivalTargets[index - 1].name;
+        return {...target, level, required, unlocked, requirement, canStart: unlocked && Number.isFinite(required), active: p.civ.festival.challenge === id};
     }
     function festivalMultiplier(time) {
         const levels = Object.values(player().civ.festival.levels).reduce((sum, level) => sum + level, 0);
@@ -302,7 +306,7 @@ function createCivilizationRules({ saveState }) {
         return {gain: canPrestige ? 1 : 0, canPrestige, title: isMoney ? "Fund expedition" : "Hold festival", spent: amount(id),
             incoming: isMoney ? incoming : festival.bonus, price: isMoney ? price : 0, festival,
             resetText: "all lower-layer progress: Population to 5, Food/Water to 10, housing to 8; Craft/Organization amounts, best/total, upgrades, materials, milestones, equipment, huts, construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart",
-            keepText: "branches already prestiged, the other branch's currency and active bonus, completed challenge levels; re-earn milestone 10 for an unprestiged branch"};
+            keepText: "active supplies, the other branch's currency and active bonus, completed challenge levels; re-earn Organization milestone 10 for Money and Time actions"};
     }
     function resetLowerLayers() {
         const p = player(), retained = {trade: p.civ.trade, festival: p.civ.festival};
@@ -1094,9 +1098,15 @@ function createCivilizationRules({ saveState }) {
     // Save validation must use its detached candidate, not the active player.
     function resourceAvailable(id, data = player()) {
         if (id === "fire") return fireAvailable(data);
-        if (["money", "freeTime"].includes(id)) return data.organization.best.max(data.organization.points).gte(10) ||
-            (id === "money" ? data.civ.trade.runs : data.civ.festival.runs) > 0;
+        if (["money", "freeTime"].includes(id)) return data.organization.best.max(data.organization.points).gte(10);
         return tier(id) <= 1;
+    }
+    function resourceVisible(id, data = player()) {
+        // Retained contracts stay inspectable without granting another run.
+        if (resourceAvailable(id, data)) return true;
+        if (id === "money") return data.civ.trade.runs > 0 || data.money.points.gt(0) || Object.values(data.civ.trade.pending).some(level => level > 0);
+        if (id === "freeTime") return data.civ.festival.runs > 0 || data.freeTime.points.gt(0);
+        return false;
     }
     function node(id) {
         const p = player(), isEnergy = id === "energy", isPrestige = tier(id) === 1, isTierThree = ["money", "freeTime"].includes(id);
@@ -1106,7 +1116,7 @@ function createCivilizationRules({ saveState }) {
         return {id, name: isEnergy ? "Energy" : names[id], color:colors[id], symbol:symbols[id], tier: tier(id), icon: icons[id], description: isEnergy ? "Manage Fire, Cooks and fuel." : descriptions[id], unlocked,
             value: isEnergy ? new Decimal(p.civ.fire) : p[id].points, unit: isEnergy ? "Fire" : id === "shelter" ? "housing" : id === "freeTime" ? "Time" :
                 id === "money" ? "Money" : id === "organization" ? "coordination" : id === "education" ? "knowledge" : id === "culture" ? "influence" : "",
-            requirement: isEnergy ? "Reach Organization 4 to unlock Fire." : isPrestige ? prestigeRequirements(id) : tier(id) === 2 ? "Reach Organization milestone 10 to unlock Money and Time." : "Earn 5 Money and 3 free hours in total",
+            requirement: isEnergy ? "Reach Organization 4 to unlock Fire." : isPrestige ? prestigeRequirements(id) : isTierThree ? "Reach Organization 10 to unlock " + names[id] + "." : "Earn 5 Money and 3 free hours in total",
             canPrestige: prestigeGain(id) > 0, prestigeGain: prestigeGain(id), prestigePreview: isPrestige || isTierThree ? prestigePreview(id) : null,
             organizationMilestones: id === "organization" ? organizationMilestones() : [], organizationEarned: amountTotal("organization"), organizationHeld: amount("organization"),
             buyableRetention: buyableRetentionText(id),
@@ -1117,7 +1127,7 @@ function createCivilizationRules({ saveState }) {
     function summary() {
         const p = player(), s = supply(), project = projectDefinition(p.civ.project);
         const next = s.bottleneck.startsWith("Water") ? "water" : s.bottleneck.startsWith("Food") || s.bottleneck === "Production" ? "food" : "shelter";
-        return {...s, trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), workerLimit: workerLimit(), cookingVessels: projects("fire").map(project => ({...project, canStart: canStartProject(project.id)})), fireUpgrades: upgrades("fire"), materialRows: materialRows(), shortage: shortageStatus(), irrigation: p.civ.irrigation, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), foodOrdersPaused: !s.overseerWorkers && Object.values(p.civ.actions).some(action => action.repeat > 0), hutOrdersPaused: !s.foremanWorkers && p.civ.hutRepeat > 0, rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: organizationProgress() >= 8 && owns("farming"), housing: housing(), growth: p.civ.growth, nodes: ["energy", ...Object.keys(names).filter(id => resourceAvailable(id))].map(node),
+        return {...s, trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), workerLimit: workerLimit(), cookingVessels: projects("fire").map(project => ({...project, canStart: canStartProject(project.id)})), fireUpgrades: upgrades("fire"), materialRows: materialRows(), shortage: shortageStatus(), irrigation: p.civ.irrigation, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), foodOrdersPaused: !s.overseerWorkers && Object.values(p.civ.actions).some(action => action.repeat > 0), hutOrdersPaused: !s.foremanWorkers && p.civ.hutRepeat > 0, rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: organizationProgress() >= 8 && owns("farming"), housing: housing(), growth: p.civ.growth, nodes: ["energy", ...Object.keys(names).filter(id => resourceVisible(id))].map(node),
             project: project ? {...project, jobs: p.civ.projectJobs, workers: p.civ.projectWorkers, paused: p.civ.projectWorkers === 0, progress: Math.min(1, p.civ.projectWork / project.work)} : null,
             next, advice: s.growing ? "Your supplies and housing support another person." :
                 s.bottleneck.includes("reserves") ? "Restore supplies before the shortage countdown runs out." :
@@ -1467,9 +1477,11 @@ function createCivilizationRules({ saveState }) {
         }
         // Previously paid fixed-duration trips remain valid; new starts scale by crew.
         const trip = trade.caravan;
+        // The earlier permanent-access candidate could save a paid trip below MS10.
+        const retainedCaravanAccess = resourceAvailable("money", data) || trade.runs > 0;
         if (Object.keys(trip).sort().join() !== "duration,remaining,reward,workers" || ![trip.duration, trip.remaining, trip.reward].every(finite) ||
             !count(trip.workers) || trip.workers > 5 || trip.remaining > trip.duration ||
-            (trip.remaining > 0 ? !resourceAvailable("money", data) || trip.workers < 1 || trip.reward !== 5 * trip.workers || trip.duration < 15 || trip.duration > 30 * trip.workers : trip.duration || trip.workers || trip.reward)) throw new Error("Invalid caravan contract");
+            (trip.remaining > 0 ? !retainedCaravanAccess || trip.workers < 1 || trip.reward !== 5 * trip.workers || trip.duration < 15 || trip.duration > 30 * trip.workers : trip.duration || trip.workers || trip.reward)) throw new Error("Invalid caravan contract");
         if (!trade.runs && Object.values(trade.active).some(Boolean)) throw new Error("Unfunded active supplies");
         if (!finite(festival.bonus) || festival.bonus < 1 || !finite(festival.elapsed) || !finite(festival.earned) ||
             !count(festival.runs) || festival.earned > data.freeTime.points.toNumber() + 1e-8) throw new Error("Invalid Festival progress");
@@ -1515,7 +1527,7 @@ function createCivilizationRules({ saveState }) {
         for (const id of ["money", "freeTime"]) {
             if (data[id].unlocked !== resourceAvailable(id, data)) throw new Error("Invalid branch discovery");
         }
-        if (!resourceAvailable(data.tab, data)) data.tab = "food";
+        if (!resourceVisible(data.tab, data)) data.tab = "food";
         // These 0.1 priorities belonged to continuous production. Current repeat
         // orders offer short-trip or large-harvest ordering only.
         if (["water", "shelter"].includes(civ.priority)) civ.priority = "balanced";

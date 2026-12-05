@@ -30,3 +30,23 @@ test('storage denial preserves durable Money state and original ptr; saving reco
     runtime.io.storageError=false;assert.equal(runtime.run('gameUI.commands.save()'),true);
     assert.equal(runtime.run('p.civ.trade.active.speed'),1);runtime.run('s.dispose()');
 });
+
+test('an already-paid caravan from the permanent-access candidate survives the new action gate',t=>{
+    const {engine,p,e,D}=game(t);
+    p.organization.best=new D(10);p.civ.trade.runs=1;
+    p.food.points=new D(100);
+    assert.equal(e.sendCaravan(),true);
+    const raw=JSON.parse(Buffer.from(engine.exportPlayer(),'base64').toString());
+    raw.organization.points=raw.organization.best=raw.organization.total='0';
+    raw.money.unlocked=true;raw.tab='money';
+    const loaded=game(t,Buffer.from(JSON.stringify(raw)).toString('base64'));
+    assert.equal(loaded.e.node('money').unlocked,false);
+    assert.equal(loaded.p.tab,'money');
+    const before=JSON.stringify(loaded.p);
+    assert.equal(loaded.e.sendCaravan(),false);
+    assert.equal(JSON.stringify(loaded.p),before);
+    loaded.e.advance(30);
+    assert.equal(loaded.p.money.points.toNumber(),5);
+    assert.equal(loaded.p.civ.trade.caravan.remaining,0);
+    assert.equal(loaded.e.sendCaravan(),false);
+});
