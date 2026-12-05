@@ -161,7 +161,7 @@ test('Craft requires only Population, granting one at twelve then one per two mo
     }
 });
 
-test('Organization requires only Population, scales with currently held Coordination and never grants bulk',t=>{
+test('Organization requires only Population, scales with currently held Organization and never grants bulk',t=>{
     const {p,e}=game(t);shortage(p,'both',1);
     for(let earned=0;earned<3;earned++){
         p.organization.points=new Decimal(earned);

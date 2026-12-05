@@ -19,7 +19,8 @@ function createPolicy(engine,settings,onAction=()=>{}){
   }
   function act(time){
     const p=engine.player;
-    for(const id of ['wattleDaub','crafting','clay','copper','waterReserves','rationing','gravity','farming','hearth','relief','sluice','autonomousFood']){
+    // House retention is purchased; milestone ten no longer preserves huts.
+    for(const id of ['wattleDaub','joinery','crafting','clay','copper','waterReserves','rationing','gravity','farming','hearth','relief','sluice','autonomousFood']){
       if(economy.buyUpgrade(id))record('upgrade',id,time);
     }
     const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0);
@@ -80,7 +81,10 @@ function createPolicy(engine,settings,onAction=()=>{}){
       // Save for permanent knowledge before optional physical equipment, which
       // resets on prestige. After milestone ten build one of each family.
       const equipment=economy.equipmentProjects().find(item=>(item.level<1||['foodBaskets','water-storage','clayPots'].includes(item.id)&&item.level<3)&&economy.canStartProject(item.id));
-      const next=p.shelter.points.lt(targetHousing)?'shelter-home':
+      // The equipment checkpoint needs a brick hut; rebuild its predecessors
+      // after prestige instead of relying on the removed milestone-ten retention.
+      const needsBrickHut=p.organization.points.gte(10)&&p.civ.improvements.clay&&p.civ.equipment.bricks<1;
+      const next=p.shelter.points.lt(targetHousing)||needsBrickHut?'shelter-home':
         p.organization.points.gte(10)&&p.civ.improvements.copper&&(p.craft.points.gte(equipmentCraftReserve)||developingEquipment)&&equipment?equipment.id:null;
       if(next && economy.startProject(next))record('construction',next.split('-')[0],time,next);
     }

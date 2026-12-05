@@ -76,7 +76,7 @@ function createCivilizationRules({ saveState }) {
         autonomousFood: {effect: "Food crews: 0 workers", resource: "food", name: "Autonomous food production", description: "All Food crews become worker-free. Repeat orders keep production running.", costs: {money: 120, freeTime: 10, craft: 12, education: 8}},
         jars: {effect: "+20 storage per jar · first adds +20 carrying", resource: "water", name: "Earthenware jars", description: "Each jar adds +20 Water storage; only the first adds +20 manual collection. Earlier baskets keep their effect.", costs: {craft: 2}},
         hearth: {effect: "+50 Food storage / up to +4 Food per min per 10 people", resource: "fire", name: "Shared hearths", description: "Every 10 current Population adds +50 Food storage and up to +4 Food/min, scaled by Fire fullness. Income is outside Cooking.", costs: {fire: 3}},
-        joinery: {effect: "Keep 1 hut per 2 earned milestones", resource: "shelter", name: "Timber frames", description: "Keep 1 built hut per 2 earned Organization milestones on tier 2 resets (Craft and Organization).", costs: {craft: 2}},
+        joinery: {effect: "Keep 1 hut per 2 Organization", resource: "shelter", name: "Timber frames", description: "Keep 1 built hut per 2 current Organization, rounded down, on Craft and Organization resets. Count the Organization gained by this reset.", costs: {craft: 2}},
         wattleDaub: {effect: "Growth +20% per completed hut", resource: "shelter", name: "Wattle and daub", description: "Plaster woven walls for sheltered homes. Each completed hut adds 20% growth: 1 hut gives 1.2×, 2 give 1.4×. Hut tiers and starting housing do not add extra bonuses. Stacks with Abundance and Festivals; supplies and housing still limit growth.", costs: {craft: 1}},
         builderTools: {effect: "Construction speed 2×", resource: "shelter", name: "Construction tools", description: "Double construction speed. Projects still reserve a builder.", costs: {craft: 3}},
     };
@@ -112,7 +112,7 @@ function createCivilizationRules({ saveState }) {
     // This progression table owns unlock gates and specific retention.
     // Resource milestones always compare the current held balance.
     const organizationRewards = [
-        {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["joinery", "wattleDaub"], retains: "", reward: "Build basic huts. Unlock Wattle and daub (1 Craft): +20% growth per completed hut. Timber frames (2 Craft) keeps 1 built hut per 2 earned milestones on tier 2 resets. Crafting unlocks material improvements."},
+        {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["joinery", "wattleDaub"], retains: "", reward: "Build basic huts. Unlock Wattle and daub (1 Craft): +20% growth per completed hut. Timber frames (2 Craft) keeps 1 built hut per 2 current Organization on tier 2 resets. Crafting unlocks material improvements."},
         {id: "hunting", requirement: 2, name: "Hunting", upgrades: [], retains: "", reward: "Unlock Hunt, Explore farther afield and Hunt bigger game. Each new route level requires 2 + its current level in held Organization, without spending it."},
         {id: "overseers", requirement: 3, name: "Overseers", upgrades: [], benefits: ["preparedMaterials", "extendedExpeditions", "workRosters"], retains: "", reward: "Queue Food expeditions and huts. Automatically gain Prepared materials (automatic hut work −25%), Extended expeditions (length 1–5×) and Work rosters (assign more overseers)."},
         {id: "reservoir-records", requirement: 4, name: "Fire", upgrades: ["hearth"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking divides Food upkeep by 1–5; expedition yields stay unchanged. Unlock Shared hearths (3 Fire)."},
@@ -121,7 +121,7 @@ function createCivilizationRules({ saveState }) {
         {id: "well-records", requirement: 7, name: "Farming", upgrades: ["farming"], retains: "", reward: "Unlock Cultivated fields. Equipment levels and their costs reset on prestige."},
         {id: "hunting-records", requirement: 8, name: "Irrigation", upgrades: ["sluice", "rationing", "relief"], retains: "hunt-tools", reward: "Irrigate Farming cycles. Unlock Emergency rations and Mutual aid. Keep bigger-game levels."},
         {id: "irrigation", requirement: 9, name: "Council of Elders", upgrades: [], retains: "", reward: "At nine held Organization, automatically reveal Worker scale (1-5×). Reserve 1-5 Council workers to raise Food/Hut overseer and Fire tender limits."},
-        {id: "settlement-orders", requirement: 10, name: "Money and Time", upgrades: ["autonomousFood"], retains: "shelter-home", reward: "Unlock Money and Time. Keep huts."},
+        {id: "settlement-orders", requirement: 10, name: "Money and Time", upgrades: ["autonomousFood"], retains: "", reward: "Unlock Money and Time."},
     ];
     /** One current-balance rule for resource milestones, including reset previews. */
     function resourceMilestoneAvailable(resource, requirement, data = player(), held = data[resource].points.toNumber()) {
@@ -1012,9 +1012,8 @@ function createCivilizationRules({ saveState }) {
         const organizationTotal = amountTotal("organization") + (id === "organization" ? gain : 0);
         const organizationHeld = amount("organization") + (id === "organization" ? gain : 0);
         const kept = Object.fromEntries(Object.keys(buyableNames).map(buyable => [buyable, retention(buyable, organizationHeld)]));
-        // Prospective current Organization determines this reset's retention.
-        const earnedMilestones = organizationMilestones(organizationHeld).filter(reward => reward.earned).length;
-        const retainedHuts = kept["shelter-home"] ? p.shelter.homes : Math.min(p.shelter.homes, owns("joinery") ? Math.floor(earnedMilestones / 2) : 0);
+        // Include this reset's Organization gain; milestone ten grants no hut protection.
+        const retainedHuts = Math.min(p.shelter.homes, owns("joinery") ? Math.floor(organizationHeld / 2) : 0);
         const retainedEquipment = Object.fromEntries(equipmentIds.map(buyable => [buyable, kept[buyable] ? equipmentLevel(buyable) : 0]));
         // Timber frames keeps the oldest tiers first. Retained physical huts
         // retain their own capacity; material knowledge never upgrades them.
@@ -1122,7 +1121,7 @@ function createCivilizationRules({ saveState }) {
         const symbols = {energy:"E",food:"F",water:"W",shelter:"S",craft:"C",organization:"O",money:"$",freeTime:"T",education:"E",culture:"Cu"};
         return {id, name: isEnergy ? "Energy" : names[id], color:colors[id], symbol:symbols[id], tier: tier(id), icon: icons[id], description: isEnergy ? "Manage Fire, Cooks and fuel." : descriptions[id], unlocked,
             value: isEnergy ? new Decimal(p.civ.fire) : p[id].points, unit: isEnergy ? "Fire" : id === "shelter" ? "housing" : id === "freeTime" ? "Time" :
-                id === "money" ? "Money" : id === "organization" ? "coordination" : id === "education" ? "knowledge" : id === "culture" ? "influence" : "",
+                id === "money" ? "Money" : id === "organization" ? "Organization" : id === "education" ? "knowledge" : id === "culture" ? "influence" : "",
             requirement: isEnergy ? "Reach Organization 4 to unlock Fire." : isPrestige ? prestigeRequirements(id) : isTierThree ? "Reach Organization 10 to unlock " + names[id] + "." : "Earn 5 Money and 3 free hours in total",
             canPrestige: prestigeGain(id) > 0, prestigeGain: prestigeGain(id), prestigePreview: isPrestige || isTierThree ? prestigePreview(id) : null,
             organizationMilestones: id === "organization" ? organizationMilestones() : [], organizationEarned: amountTotal("organization"), organizationHeld: amount("organization"),

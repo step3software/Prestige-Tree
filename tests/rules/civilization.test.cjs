@@ -161,17 +161,16 @@ test('milestones retain Food equipment, protected construction and trips while h
     assert.equal(r.run('p.shelter.homes'),0);
 });
 
-test('milestone ten keeps only named buyables on both prestiges',t=>{
+test('milestone ten keeps named expedition buyables but resets huts and hut work on both prestiges',t=>{
     for(const id of ['craft','organization']){
         const r=game(t);prepared(r);r.run('p.points=new Decimal(52)');
         r.run('p.organization.total=new Decimal(10);p.organization.points=new Decimal(10);p.food.routes.gather=2;p.food.routes.hunt=2;p.shelter.homes=11;p.shelter.points=new Decimal(52);p.shelter.comfort=2;e.startProject("shelter-home");s.advance(2);p.food.points=new Decimal(50);p.water.points=new Decimal(50)');
-        const work=r.run('p.civ.projectWork');
         assert.equal(r.run('e.prestige("'+id+'")'),true);
         for(const field of ['p.food.routes.gather','p.food.routes.hunt'])assert.equal(r.run(field),2,field);
         for(const field of ['p.food.routes.farm','p.food.sites'])assert.equal(r.run(field),0,field);
-        assert.equal(r.run('p.shelter.homes'),11);
-        assert.equal(r.run('p.civ.project'),'shelter-home');
-        assert.equal(r.run('p.civ.projectWork'),work);
+        assert.equal(r.run('p.shelter.homes'),0);
+        assert.equal(r.run('p.civ.project'),'');
+        assert.equal(r.run('p.civ.projectWork'),0);
         assert.equal(r.run('p.food.points.toNumber()'),10);
         assert.equal(r.run('p.water.points.toNumber()'),10);
         assert.equal(r.run('p.points.toNumber()'),5);

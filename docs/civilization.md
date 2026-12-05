@@ -114,7 +114,7 @@ Once a family is visible, its locked next tier keeps a disabled button containin
 
 Busy, locked, capped, unstaffed and unaffordable commands have no effects. Canceling or losing construction on prestige refunds no payment. Counts arrive only at completion. Active jobs save their purchased tier and total required work; subsequent material purchases and reload never reprice, transform or charge that work again. Existing dispatched trips retain their snapshots.
 
-Ordinary equipment counts and all their purchase slots reset on both prestiges, even at milestone 10. Learned materials remain, so previously unlocked families reappear at their work-only first tier. Physical huts retain only the counts protected by Timber frames or milestone 10; retained huts keep their exact tiers and capacity, with oldest/basic tiers retained first. Their retained counts continue to occupy those slots. No Water-container, well or Fire retention rule protects ordinary equipment prices.
+Ordinary equipment counts and all their purchase slots reset on both prestiges, even at milestone 10. Learned materials remain, so previously unlocked families reappear at their work-only first tier. Physical huts retain only the counts protected by Timber frames; retained huts keep their exact tiers and capacity, with oldest/basic tiers retained first. Their retained counts continue to occupy those slots. No Water-container, well or Fire retention rule protects ordinary equipment prices.
 
 ## Council of Elders
 
@@ -134,7 +134,7 @@ Huts are available at Organization milestone 1, allowing the eight-person foundi
 
 Food and hut orders unlock at 3. Prepared materials, Extended expeditions and Work rosters activate immediately at milestone 3: supervised huts need 25% less work, expedition length can be 1–5×, and overseer staffing can increase. These benefits cost no currency and require their current held Organization threshold. Gravity-fed spring and Mutual aid each cost 1 Organization; Cultivated fields costs 2 Organization, alongside their other resource prices. These purchases spend once and immediately re-evaluate current milestone access. The first Organization point needs 8 Population; later points need `8 + 4 * current Organization`. Spending can deactivate milestones; restoring the current threshold reactivates them. Upgrade payments and buyable Organization requirements use the live balance.
 
-Fire remains at 4, Abundance at 5, spring at 6, Farming at 7, Farming-only irrigation at 8, Council of Elders at nine current held Organization, and hut retention at 10. Milestone 6 no longer retains the removed well. Exploration retention moves with Abundance to 5 and bigger-game retention at 8. Removed base buyables are Provisioning, Food baskets, Improve the well, river traps and Farming tools. Their commands and purchase controls are gone.
+Fire remains at 4, Abundance at 5, spring at 6, Farming at 7, Farming-only irrigation at 8, Council of Elders at nine current held Organization, and Money/Time at 10. Milestone 6 no longer retains the removed well. Exploration retention moves with Abundance to 5 and bigger-game retention at 8. Removed base buyables are Provisioning, Food baskets, Improve the well, river traps and Farming tools. Their commands and purchase controls are gone.
 
 ## Fire capacity, tending and Cooking
 
@@ -204,13 +204,13 @@ New games can view the three material unlocks in Craft. Material spending owns e
 | 7 | Cultivated fields | None |
 | 8 | Farming-only irrigation, Emergency rations, Mutual aid | Hunt bigger game |
 | 9 | Council of Elders (nine current held Organization) | None |
-| 10 | Unlock Money and Time | Huts |
+| 10 | Unlock Money and Time | None |
 
 Equipment never inherits retention from a resource layer. Its canonical levels own both effects and costs and reset together.
 
 Council, all other resource milestones and specific buyable retention use current held Organization. Newly earned unlocks and specific retention apply immediately on that Organization prestige. Both Craft and Organization use the same retention rules. The UI preview and native confirmation share the command's prospective reset plan.
 
-With Timber frames, Craft and Organization resets retain up to one completed hut per two earned Organization milestones, rounded down, capped by the huts already built. A milestone earned by the current Organization reset counts immediately; spending Organization reduces future retention. Historical peak and total do not raise the cap. Before milestone 10, unbuilt hut work still resets. At milestone 10 all huts and current hut construction remain protected, with or without Timber frames. Equipment resets before retained housing is calculated, so retained housing is `8 + 4 × retained huts`; Population independently returns to 5. Unprotected construction loses progress, while protected construction retains its progress and paused/active state. Trips whose equipment resets return without yield; other trips may return if the smaller founding population cannot staff them. The preview names these outcomes before confirmation. Retained jobs are checked against the post-reset five-person budget, with Food and hut orders off.
+With Timber frames, Craft and Organization resets retain `min(completed huts, floor(current Organization / 2))` huts. Include the Organization earned by that reset. Spending Organization reduces future retention; historical peak, lifetime total and the number of milestones do not determine it. Ten Organization protects five huts and twelve protects six. Without Timber frames, no huts survive either reset. Milestone 10 grants no hut or construction protection; unfinished hut work always resets. Retained huts keep their oldest tiers first, with housing `8 + 4 × retained huts + retained thatched huts + 2 × retained brick huts`; Population independently returns to 5. Other protected construction retains its progress and paused/active state. Trips whose equipment resets return without yield; other trips may return if the smaller founding population cannot staff them. The preview names these outcomes before confirmation. Retained jobs are checked against the post-reset five-person budget, with Food and hut orders off.
 
 Holding or spending Craft has no automatic expedition-yield or gravity-flow effect. Craft is a currency for explicit upgrades and construction. Knowledge retains its existing yield/flow effect. Organization speeds construction and reduces upkeep. There is no general auto-builder; equipment is purchased manually and an old saved toggle cannot start projects.
 

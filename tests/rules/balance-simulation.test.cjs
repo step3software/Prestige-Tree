@@ -111,36 +111,43 @@ test('Cooking and burnout section agrees across active/regular checks, rough/fix
  for(const result of outcomes)assert.equal(result,outcomes[0]);
 });
 
-test('Timber frames rebuilds from retained huts on active and regular checks with fixed-step parity',t=>{
- // Synthetic section start grants MS3, five huts and 2 Craft, skipping the prefix.
- // Buy the upgrade and use real reset/build commands; no accepted pacing target.
- const seed=createBalanceEngine();t.after(seed.dispose);
- const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
- p.organization.points=p.organization.best=new D(3);p.craft.points=new D(3);p.civ.improvements.crafting=true;
- p.shelter.homes=5;p.shelter.points=new D(28);p.points=new D(12);
- assert.equal(e.buyUpgrade('joinery'),true);
- const start=seed.exportPlayer();
- for(const [profile,cadence] of [['active',5],['regular',20]]){
-  const outcomes=[];
-  for(const step of [1,5]){
-   const engine=createBalanceEngine(start);t.after(engine.dispose);
-   const rules=engine.session.modRules.civilization;
-   assert.equal(rules.prestige('craft'),true);
-   assert.equal(engine.player.shelter.homes,1);
-   assert.equal(rules.startProject('shelter-home'),true);
-   let elapsed=0;
-   while(engine.player.shelter.homes===1&&elapsed<120){
-    for(let time=0;time<cadence;time+=step)engine.advance(Math.min(step,cadence-time));
-    elapsed+=cadence;
+test('Timber frames rebuilds below and above Organization ten on active/regular checks with fixed-step parity',t=>{
+ // Synthetic starts skip the prefix: Organization 3/five basic huts and
+ // Organization 12/nine huts (three of each tier). No accepted pacing target.
+ for(const scenario of [
+  {organization:3,homes:5,roofs:0,bricks:0,housing:28,retained:1,rebuiltHousing:16},
+  {organization:12,homes:9,roofs:3,bricks:3,housing:53,retained:6,rebuiltHousing:41},
+ ]){
+  const seed=createBalanceEngine();t.after(seed.dispose);
+  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
+  p.organization.points=p.organization.best=new D(scenario.organization);
+  p.craft.points=new D(3);p.civ.improvements.crafting=true;
+  p.civ.improvements.clay=scenario.bricks>0;
+  p.shelter.homes=scenario.homes;p.civ.equipment.roofs=scenario.roofs;p.civ.equipment.bricks=scenario.bricks;
+  p.shelter.points=new D(scenario.housing);p.points=new D(12);
+  assert.equal(e.buyUpgrade('joinery'),true);
+  const start=seed.exportPlayer();
+  for(const [profile,cadence] of [['active',5],['regular',20]]){
+   const outcomes=[];
+   for(const step of [1,5]){
+    const engine=createBalanceEngine(start);t.after(engine.dispose);
+    const rules=engine.session.modRules.civilization;
+    assert.equal(rules.prestige('craft'),true);
+    assert.equal(engine.player.shelter.homes,scenario.retained);
+    assert.equal(rules.startProject('shelter-home'),true);
+    let elapsed=0;
+    while(engine.player.shelter.homes===scenario.retained&&elapsed<120){
+     for(let time=0;time<cadence;time+=step)engine.advance(Math.min(step,cadence-time));
+     elapsed+=cadence;
+    }
+    assert.equal(engine.player.shelter.homes,scenario.retained+1);
+    assert.equal(engine.player.shelter.points.toNumber(),scenario.rebuiltHousing);
+    assert.ok(elapsed<=120,'Rebuild finishes before the bounded section horizon');
+    outcomes.push([elapsed,engine.exportPlayer()]);engine.assertIsolated();
    }
-   assert.equal(engine.player.shelter.homes,2);
-   assert.equal(engine.player.shelter.points.toNumber(),16);
-   assert.ok(elapsed<=120,'Rebuild finishes before the bounded section horizon');
-   outcomes.push([elapsed,engine.exportPlayer()]);
-   engine.assertIsolated();
+   assert.deepEqual(outcomes[0],outcomes[1]);
+   console.log(profile+' Timber frames at '+scenario.organization+' Organization: keep '+scenario.retained+'/'+scenario.homes+' huts, rebuild in '+outcomes[0][0]+'s; 1s/5s identical (synthetic).');
   }
-  assert.deepEqual(outcomes[0],outcomes[1]);
-  console.log(profile+' Timber frames section: keep 1/5 huts, rebuild to 2 in '+outcomes[0][0]+'s; 1s/5s advancement identical (synthetic).');
  }
 });
 
@@ -151,6 +158,15 @@ test('abundance rebuilds legally reached high shelter after actual starvation wi
   const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);
   const p=engine.player,e=engine.session.modRules.civilization;
   if(p.civ.project)e.cancelProject();
+  // Build the high-capacity recovery fixture legally; the opening no longer
+  // inherits every pre-prestige hut from milestone ten.
+  const cadence=strategy==='regular'?20:5;
+  for(let time=0;p.shelter.points.lt(44)&&time<300;time+=cadence){
+   if(!p.civ.project)e.startProject('shelter-home');
+   for(const id of ['water','gather','hunt','farm'])e.dispatch(id);
+   engine.advance(cadence);
+  }
+  assert.ok(p.shelter.points.gte(44),'Legal construction establishes the high-Shelter recovery fixture');
   for(const id of ['gather','hunt','farm']){
    if(p.civ.actions[id].remaining)e.recall(id);
    e.setRepeat(id,0);
@@ -357,10 +373,13 @@ test('regular policy keeps 20-second hauling checks when spring supply cannot su
  assert.ok(run.recentActions.every(action=>action.time<=transition?action.time%20===0:(action.time-transition)%300===0));
  assert.ok(run.actions.construction>=4);
 });
-test('both active branch orders and adaptive regular play reach the opening using earned automation',()=>{
+test('both active branch orders and adaptive regular play rebuild housing and reach the opening using earned automation',t=>{
  for(const strategy of ['active-balanced','active-organization','regular']){
   const run=simulate({strategy,horizonSeconds:14400,wallBudgetSeconds:15});
   assert.equal(run.status,'endgame',strategy);
+  const checkpoint=createBalanceEngine(run.checkpoint);t.after(checkpoint.dispose);
+  assert.equal(checkpoint.player.civ.improvements.joinery,true,'Legal play buys Timber frames');
+  assert.ok(checkpoint.player.civ.equipment.bricks>=1,'Legal play rebuilds a brick hut after prestige');
   assert.equal(run.sections.find(row=>row.id==='endgame').status,'reached');
   assert.ok(run.actions.prestige>=2&&run.actions.construction>=3);
   assert.ok(run.actions.automation>=1);

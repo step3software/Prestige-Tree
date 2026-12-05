@@ -35,7 +35,7 @@ test('milestone ten has manual equipment controls after reloading an old enabled
     expect(await page.evaluate(() => gameUI.session.saveState.player.civ.project)).toBe('');
     await page.getByRole('button', {name: /^Organization,/}).click();
     await page.getByText('10 Organization · Money and Time · Active', {exact: true}).hover();
-    await expect(page.getByText('Unlock Money and Time. Keep huts.', {exact: true})).toBeVisible();
+    await expect(page.getByText('Unlock Money and Time.', {exact: true})).toBeVisible();
     await expect(page.getByText('Unlock auto-building. Keep huts.', {exact: true})).toHaveCount(0);
     expect(errors).toEqual([]);
 });
