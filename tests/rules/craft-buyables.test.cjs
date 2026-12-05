@@ -1,7 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
-const equipment = ['roofs','hunting','water-storage','digging','jars','bricks','clayPots','pipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'];
+const equipment = ['roofs','hunting','water-storage','digging','jars','bricks','clayPots','pipes','copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'];
 function game(t, save) {
     const engine = createBalanceEngine(save,{migrationMode:"prod"}); t.after(engine.dispose);
     const p = engine.player, e = engine.session.modRules.civilization, D = p.points.constructor;
@@ -139,7 +139,7 @@ test('repeatable tools, housing, pipes and vessels apply real effects after cons
     const g=game(t);fund(g);
     finish(g,'shelter-home');assert.equal(g.p.shelter.points.toNumber(),12);
     for(let i=0;i<3;i++)finish(g,'water-storage');assert.equal(g.e.supply().storage.water,80);finish(g,'jars');assert.equal(g.e.supply().storage.water,100);
-    const flow=g.e.supply().passiveProduction.water;finish(g,'pipes');assert.ok(Math.abs(g.e.supply().passiveProduction.water-flow*2)<1e-8);
+    const flow=g.e.supply().passiveProduction.water;finish(g,'pipes');assert.ok(Math.abs(g.e.supply().passiveProduction.water-flow-5)<1e-8);
     const duration=g.e.actionDefinition('farm').duration;finish(g,'sickles');finish(g,'sickles');assert.equal(g.e.actionDefinition('farm').duration,duration*.75**2);
     finish(g,'hunting');const hunt=g.e.actionDefinition('hunt');finish(g,'butchery');assert.equal(g.e.actionDefinition('hunt').workers,hunt.workers);assert.equal(g.e.actionDefinition('hunt').reward,hunt.reward*1.5);
     for(let i=0;i<3;i++)finish(g,'clayPots');finish(g,'copperPots');g.p.points=new g.D(8);g.p.food.points=new g.D(50);g.p.water.points=new g.D(50);assert.equal(g.e.setCooks(3),true);g.p.civ.fire=10;g.e.dispatch('gather');assert.equal(g.e.fireStatus().cookingMultiplier,3.5);

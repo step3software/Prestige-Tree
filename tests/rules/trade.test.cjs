@@ -8,6 +8,34 @@ function game(t) {
     p.points=new D(48);e.prestige('organization');
     return {engine, p, D, e};
 }
+
+test('both supplies cost 1, 10, 100, 1000 and 10000 Money and stop after five levels', t => {
+    for (const id of ['slots', 'speed']) {
+        const {p, D, e, engine} = game(t);
+        assert.equal(e.supplyPurchase(id, 5).price, 11111);
+        for (const [level, price] of [1, 10, 100, 1000, 10000].entries()) {
+            assert.equal(e.supplyPurchase(id).max, 5);
+            assert.equal(e.supplyPurchase(id).price, price);
+            p.money.points = new D(price - 1);
+            const before = engine.exportPlayer();
+            assert.equal(e.buySupply(id), false);
+            assert.equal(engine.exportPlayer(), before);
+            p.money.points = new D(price);
+            assert.equal(e.buySupply(id), true);
+            assert.equal(p.civ.trade.pending[id], level + 1);
+            assert.equal(p.money.points.toNumber(), 0);
+        }
+        assert.equal(e.buySupply(id), false);
+        assert.equal(e.supplyPurchase(id, 1).valid, false);
+        assert.equal(e.prestige('money'), true, 'Already paid supplies need no second payment');
+        assert.equal(p.civ.trade.active[id], 5);
+        const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
+        const summary = loaded.session.modRules.civilization.summary();
+        assert.equal(summary.trade.cap, id === 'slots' ? 8 : 3);
+        assert.equal(summary.trade.speed, id === 'speed' ? 2.25 : 1);
+        assert.equal(loaded.player.civ.trade.active[id], 5);
+    }
+});
 test('caravan pays Food once, snapshots actual crew and returns Money exactly once', t => {
     const {p, D, e} = game(t);
     p.points = new D(8); p.food.points = new D(300); p.water.points = new D(100);
@@ -87,7 +115,7 @@ test('invalid, unaffordable, overstaffed dispatch and purchases mutate nothing; 
     e.recall('gather'); e.setMerchants(1); assert.equal(e.sendCaravan(), true);
     const paid = p.food.points.toNumber(); e.recallCaravan();
     assert.equal(p.food.points.toNumber(), paid); assert.equal(p.money.points.toNumber(), 0);
-    for (const [id, count] of [['speed',0], ['slots',4], ['speed',1.5], ['unknown',1], ['speed',1]]) {
+    for (const [id, count] of [['speed',0], ['slots',6], ['speed',1.5], ['unknown',1], ['speed',1]]) {
         before = JSON.stringify(p); assert.equal(e.buySupply(id,count), false); assert.equal(JSON.stringify(p), before);
     }
 });
@@ -99,7 +127,7 @@ test('paid pending supplies do nothing until Fund expedition; full reset overrid
     p.civ.equipment.digging = 3;
     assert.equal(e.startProject('shelter-home'), true);
     assert.equal(e.buySupply('slots',1), true); assert.equal(e.buySupply('speed',2), true);
-    assert.equal(p.money.points.toNumber(), 75);
+    assert.equal(p.money.points.toNumber(), 88);
     assert.equal(e.summary().trade.cap, 3); assert.equal(e.summary().trade.speed, 1);
     const old = JSON.stringify(p); e.prestigePreview('money'); assert.equal(JSON.stringify(p), old);
     assert.equal(e.prestige('money'), true);
@@ -116,21 +144,21 @@ test('paid pending supplies do nothing until Fund expedition; full reset overrid
 test('selected supplies quote a combined price without spending and fund atomically', t => {
     const {p, D, e} = game(t);
     const quantities = {slots: 1, speed: 2};
-    p.money.points = new D(24);
+    p.money.points = new D(11);
     const before = JSON.stringify(p);
     const plan = e.tierThreePreview('money', quantities);
-    assert.equal(plan.price, 25);
+    assert.equal(plan.price, 12);
     assert.deepEqual(plan.incoming, quantities);
     assert.equal(plan.canPrestige, false);
     assert.equal(e.prestige('money', quantities), false);
     assert.equal(JSON.stringify(p), before);
     assert.equal(e.tierThreePreview('money', {slots: 0, speed: 0}).canPrestige, false);
-    assert.equal(e.tierThreePreview('money', {slots: 0, speed: 1}).price, 5);
-    for (const invalid of [null, {}, {slots: -1, speed: 1}, {slots: 4, speed: 1}, {slots: 0, speed: 5}, {slots: 0, speed: 1.5}, {slots: 0, speed: NaN}]) {
+    assert.equal(e.tierThreePreview('money', {slots: 0, speed: 1}).price, 1);
+    for (const invalid of [null, {}, {slots: -1, speed: 1}, {slots: 6, speed: 1}, {slots: 0, speed: 6}, {slots: 0, speed: 1.5}, {slots: 0, speed: NaN}]) {
         assert.equal(e.prestige('money', invalid), false);
         assert.equal(JSON.stringify(p), before);
     }
-    p.money.points = new D(25);
+    p.money.points = new D(12);
     assert.equal(e.tierThreePreview('money', quantities).canPrestige, true);
     assert.equal(e.prestige('money', quantities), true);
     assert.deepEqual(p.civ.trade.active, quantities);
@@ -142,15 +170,15 @@ test('selected supplies quote a combined price without spending and fund atomica
 });
 test('funding credits already paid supplies and prices only additional selected levels', t => {
     const {p, D, e} = game(t);
-    p.money.points = new D(30);
+    p.money.points = new D(110);
     assert.equal(e.buySupply('speed', 1), true);
     const quantities = {slots: 0, speed: 2};
     const before = JSON.stringify(p);
-    assert.equal(e.tierThreePreview('money', quantities).price, 30);
+    assert.equal(e.tierThreePreview('money', quantities).price, 110);
     assert.deepEqual(e.tierThreePreview('money', quantities).incoming, {slots: 0, speed: 3});
     assert.equal(e.prestige('money', quantities), false);
     assert.equal(JSON.stringify(p), before);
-    p.money.points = new D(30);
+    p.money.points = new D(110);
     assert.equal(e.prestige('money', quantities), true);
     assert.deepEqual(p.civ.trade.active, {slots: 0, speed: 3});
 });
@@ -163,7 +191,7 @@ test('active supply cap gates each tier, and later pending speed cannot reprice 
     assert.equal(e.projects('food').find(row=>row.id==='digging').available, false);
     e.dispatch('gather'); const duration = p.civ.actions.gather.duration;
     p.organization.points=p.organization.best = new D(10);
-    p.money.points = new D(100); assert.equal(e.buySupply('speed',4), true);
+    p.money.points = new D(1111); assert.equal(e.buySupply('speed',4), true);
     assert.equal(p.civ.actions.gather.duration, duration);
 });
 test('Population loss recalls an overcommitted Merchant crew without refund or payout', t => {

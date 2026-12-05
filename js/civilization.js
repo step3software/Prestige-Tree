@@ -50,14 +50,15 @@ function createCivilizationRules({ saveState }) {
     const improvementDefinitions = {
         crafting: {effect: "Thatched huts · basic equipment", resource: "craft", name: "Crafting", description: "Unlock three thatched huts and Crafting equipment; these copies cost work only.", costs: {craft: 10}},
         clay: {effect: "Ceramic equipment", resource: "craft", name: "Clay", description: "Unlock jar and brick-hut tiers, plus new cooking-vessel and pipe stacks.", costs: {craft: 20}},
-        copper: {effect: "Copper equipment", resource: "craft", name: "Copper working", description: "Unlock the copper-vessel tier and new axe, knife and sickle stacks.", costs: {craft: 30}},
+        copper: {effect: "Copper equipment", resource: "craft", name: "Copper working", description: "Unlock copper vessels and pipes, plus axe, knife and sickle stacks.", costs: {craft: 30}},
         roofs: {effect: "+5 housing per new hut", resource: "shelter", name: "Thatched huts", description: "+5 housing for each newly built thatched hut.", costs: {craft: 0}},
         bricks: {effect: "+6 housing per new hut", resource: "shelter", name: "Brick huts", description: "+6 housing for each newly built brick hut.", costs: {craft: 2}},
         clayPots: {effect: "Cooking fuel −25%", resource: "fire", name: "Clay cooking pots", description: "Cooking consumes 25% less Fire. These vessels are separate from Water-storage jars.", costs: {craft: 2}},
         copperPots: {effect: "Food-upkeep divisor bonus +25% · fuel −25%", resource: "fire", name: "Copper pots", description: "New copper vessels reduce fuel use by 25% and add 25% to the fueled Food-upkeep divisor bonus.", costs: {craft: 3}},
         copperAxes: {effect: "Hut construction speed 2×", resource: "shelter", name: "Copper axes", description: "Double hut construction speed; builders are still required.", costs: {craft: 3}},
         sickles: {effect: "Farming time −25%", resource: "food", name: "Copper sickles", description: "New Farming trips take 25% less time with the same crew and reward.", costs: {craft: 3}},
-        pipes: {effect: "Spring flow 2×", resource: "water", name: "Fired-clay pipes", description: "Double spring flow. Manual hauling remains available. Pay Fire once, without ongoing fuel use.", costs: {craft: 2, fire: 2}},
+        pipes: {effect: "Spring flow +5 Water/min", resource: "water", name: "Fired-clay pipes", description: "Add 5 Water/min to spring flow per pipe. Pay Fire once, without ongoing fuel use.", costs: {craft: 2, fire: 2}},
+        copperPipes: {effect: "Spring flow +10 Water/min", resource: "water", name: "Copper pipes", description: "Add 10 Water/min to spring flow per pipe; clay pipes keep their bonus.", costs: {craft: 3}},
         lashings: {effect: "Hut work scaling 1.35× → 1.25×", resource: "shelter", name: "Cord lashings", description: "Hut construction work scales by 1.25 per hut instead of 1.35.", costs: {craft: 1}},
         digging: {effect: "Gather yield +25%", resource: "food", name: "Digging sticks", description: "Gathering returns 25% more Food with the same crew and duration.", costs: {craft: 0}},
         butchery: {effect: "Hunt yield +50%", resource: "food", name: "Copper knives", description: "Hunting returns 50% more Food with the same crew and duration.", costs: {craft: 3}},
@@ -80,20 +81,23 @@ function createCivilizationRules({ saveState }) {
         wattleDaub: {effect: "Growth +20% per completed hut", resource: "shelter", name: "Wattle and daub", description: "Plaster woven walls for sheltered homes. Each completed hut adds 20% growth: 1 hut gives 1.2×, 2 give 1.4×. Hut tiers and starting housing do not add extra bonuses. Stacks with Abundance and Festivals; supplies and housing still limit growth.", costs: {craft: 1}},
         builderTools: {effect: "Construction speed 2×", resource: "shelter", name: "Construction tools", description: "Double construction speed. Projects still reserve a builder.", costs: {craft: 3}},
     };
-    const equipmentIds = ["roofs", "hunting", "water-storage", "digging", "jars", "bricks", "clayPots", "pipes", "copperAxes", "butchery", "copperPots", "sickles", "foodBaskets", "foodJars"];
+    const equipmentIds = ["roofs", "hunting", "water-storage", "digging", "jars", "bricks", "clayPots", "pipes", "copperPipes", "copperAxes", "butchery", "copperPots", "sickles", "foodBaskets", "foodJars"];
     const equipmentLevel = id => player().civ.equipment[id];
     const equipmentStacks = [
         {name: "Food storage", tiers: ["foodBaskets", "foodJars"]},
         {name: "Water containers", tiers: ["water-storage", "jars"]},
         {name: "Cooking vessels", tiers: ["clayPots", "copperPots"]},
-        ...["hunting", "digging", "pipes", "copperAxes", "butchery", "sickles"].map(id => ({name: improvementDefinitions[id].name, tiers: [id]})),
+        ...["hunting", "digging", "pipes", "copperAxes", "butchery", "sickles"].map(id => ({
+            name: id === "pipes" ? "Pipes" : improvementDefinitions[id].name,
+            tiers: id === "pipes" ? ["pipes", "copperPipes"] : [id],
+        })),
     ];
     const owns = id => equipmentIds.includes(id) ? equipmentLevel(id) > 0 : player().civ.improvements[id];
     // Every copy uses its material price, including the first tier in a family.
     const materialDefinitions = [
         {id: "crafting", craftPerCopy: 0, items: ["roofs", "hunting", "water-storage", "digging", "foodBaskets"]},
         {id: "clay", craftPerCopy: 2, items: ["jars", "bricks", "clayPots", "pipes", "foodJars"]},
-        {id: "copper", craftPerCopy: 3, items: ["copperAxes", "butchery", "copperPots", "sickles"]},
+        {id: "copper", craftPerCopy: 3, items: ["copperAxes", "butchery", "copperPots", "sickles", "copperPipes"]},
     ];
     const materialFor = id => materialDefinitions.find(row => row.items.includes(id));
     const materialItem = id => materialFor(id) || materialDefinitions.some(row => row.id === id);
@@ -228,7 +232,7 @@ function createCivilizationRules({ saveState }) {
         ["month", "Month", 180], ["week", "Week", 120], ["day", "Day", 60], ["hour", "Hour", 30],
         ["minute", "Minute", 10], ["second", "Second", 1],
     ].map(([id, name, deadline]) => ({id, name, deadline}));
-    const supplyDefinitions = {slots: {name: "Equipment slots", price: 10, max: 3}, speed: {name: "Worker speed", price: 5, max: 4}};
+    const supplyDefinitions = {slots: {name: "Equipment slots", price: 1, max: 5}, speed: {name: "Worker speed", price: 1, max: 5}};
     function emptyCaravan() { return {remaining: 0, duration: 0, workers: 0, reward: 0}; }
     function workerSpeed() { return 1 + 0.25 * player().civ.trade.active.speed; }
     function equipmentCap() { return 3 + player().civ.trade.active.slots; }
@@ -261,7 +265,7 @@ function createCivilizationRules({ saveState }) {
     function supplyPurchase(id, quantity = 1) {
         const def = supplyDefinitions[id], p = player();
         const valid = !!def && Number.isSafeInteger(quantity) && quantity >= 0 && p.civ.trade.pending[id] + quantity <= def.max;
-        const price = valid ? def.price * Math.pow(2, p.civ.trade.pending[id]) * (Math.pow(2, quantity) - 1) : 0;
+        const price = valid ? def.price * Math.pow(10, p.civ.trade.pending[id]) * (Math.pow(10, quantity) - 1) / 9 : 0;
         return {id, name: def?.name || "Unknown supply", quantity, price, valid, max: def?.max || 0, pending: def ? p.civ.trade.pending[id] : 0,
             active: def ? p.civ.trade.active[id] : 0, canBuy: valid && quantity > 0 && resourceAvailable("money") && p.money.points.gte(price)};
     }
@@ -375,7 +379,7 @@ function createCivilizationRules({ saveState }) {
         }
     }
     const knowledgeEffect = () => 1 + amount("education") * 0.12;
-    const waterFlow = () => personUpkeep() * 8 * knowledgeEffect() * Math.pow(2, equipmentLevel("pipes"));
+    const waterFlow = () => personUpkeep() * 8 * knowledgeEffect() + 5 * equipmentLevel("pipes") + 10 * equipmentLevel("copperPipes");
     function fireAvailable(data = player()) {
         return resourceMilestoneAvailable("organization", 3, data);
     }
@@ -733,7 +737,7 @@ function createCivilizationRules({ saveState }) {
             "water-storage": "+10 Water storage per copy; only the first also adds +10 manual collection.", jars: "+20 Water storage per copy; only the first also adds +20 manual collection.",
             digging: "Gathering yield ×1.25 per level.", butchery: "Hunting yield ×1.5 per level.",
             clayPots: "Cooking fuel use ×0.75 per vessel.", copperPots: "Cooking fuel use ×0.75 and +25% Food-upkeep divisor bonus per vessel.",
-            pipes: "Spring flow ×2 per level.", copperAxes: "Hut building speed ×2 per level.",
+            pipes: "Spring flow +5 Water/min per pipe.", copperPipes: "Spring flow +10 Water/min per pipe.", copperAxes: "Hut building speed ×2 per level.",
             sickles: "New Farming trip time ×0.75 per level.",
         };
         const fireCost = ["jars", "foodJars"].includes(id) ? 0.5 * Math.pow(1.5, level) : id === "pipes" ? definition.costs.fire : 0;
@@ -1447,6 +1451,8 @@ function createCivilizationRules({ saveState }) {
     }
     /** One-time bonus conversion; current expeditions only pay their saved reward. */
     function migrateData(data, migrationMode = "prod") {
+        // Add the new counter before historical exact-inventory validation.
+        if (data.civ?.equipment && !Object.hasOwn(data.civ.equipment, "copperPipes")) data.civ.equipment.copperPipes = 0;
         // Retire the old selection model at ingress, without granting bonuses.
         if (data.civ && Number(data.version || 0) < 0.99) {
             const civ = data.civ, known = civ.tierThreeUnlocked;
@@ -1492,7 +1498,8 @@ function createCivilizationRules({ saveState }) {
         for (const id of ["money", "freeTime"]) if (!Number.isFinite(data[id].points.toNumber())) throw new Error("Invalid tier-three currency");
         if (!count(trade.merchants) || trade.merchants > 5 || !count(trade.runs)) throw new Error("Invalid Merchant staffing");
         for (const manifest of [trade.pending, trade.active]) {
-            if (Object.keys(manifest).sort().join() !== "slots,speed" || !count(manifest.slots) || manifest.slots > 3 || !count(manifest.speed) || manifest.speed > 4) throw new Error("Invalid expedition supplies");
+            if (Object.keys(manifest).sort().join() !== "slots,speed" ||
+                !Object.entries(supplyDefinitions).every(([id, definition]) => count(manifest[id]) && manifest[id] <= definition.max)) throw new Error("Invalid expedition supplies");
         }
         // Previously paid fixed-duration trips remain valid; new starts scale by crew.
         const trip = trade.caravan;

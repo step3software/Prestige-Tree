@@ -23,11 +23,11 @@ function createPolicy(engine,settings,onAction=()=>{}){
     for(const id of ['wattleDaub','joinery','crafting','clay','copper','waterReserves','rationing','gravity','farming','hearth','relief','sluice','autonomousFood']){
       if(economy.buyUpgrade(id))record('upgrade',id,time);
     }
-    const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0);
+    const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0);
     const developingEquipment=p.organization.points.gte(10)&&p.civ.improvements.copper&&['foodBaskets','water-storage','clayPots','hunting','digging','pipes','copperAxes','butchery','sickles'].some(id=>p.civ.equipment[id]>0);
-    // Bank 24 Craft for the equipment section and four for the next Clay builds.
+    // Bank for the equipment section, including three clay pipes and one copper pipe.
     // Spending Organization on upgrades changes which Craft batches reach this point.
-    const equipmentCraftReserve=28;
+    const equipmentCraftReserve=35;
     const nextMaterial=!p.civ.improvements.crafting?12:!p.civ.improvements.clay?25:!p.civ.improvements.copper?35:finishedEquipment?0:equipmentCraftReserve;
     // Before staffed orders, retain the original legal Organization/Craft bootstrap.
     // Later bank material purchases in bounded population cycles rather than
@@ -80,7 +80,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
       const targetHousing=p.organization.points.lt(10)?Math.max(12,economy.organizationPopulationRequirement(),p.craft.points.lt(nextMaterial)?24:0):24;
       // Save for permanent knowledge before optional physical equipment, which
       // resets on prestige. After milestone ten build one of each family.
-      const equipment=economy.equipmentProjects().find(item=>(item.level<1||['foodBaskets','water-storage','clayPots'].includes(item.id)&&item.level<3)&&economy.canStartProject(item.id));
+      const equipment=economy.equipmentProjects().find(item=>(item.level<1||['foodBaskets','water-storage','clayPots','pipes'].includes(item.id)&&item.level<3)&&economy.canStartProject(item.id));
       // The equipment checkpoint needs a brick hut; rebuild its predecessors
       // after prestige instead of relying on the removed milestone-ten retention.
       const needsBrickHut=p.organization.points.gte(10)&&p.civ.improvements.clay&&p.civ.equipment.bricks<1;

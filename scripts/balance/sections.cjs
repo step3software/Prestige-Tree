@@ -14,8 +14,9 @@ const sections = [
   {id:'council-staffed',name:'Council scale raised with actual workers',test:p=>p.organization.points.gte(10)&&p.civ.councilScale>=1},
   {id:'food-storage-woven',name:'Woven Food storage',test:p=>p.civ.equipment.foodBaskets>0},
   {id:'food-storage-earthenware',name:'Earthenware Food storage',test:p=>p.civ.equipment.foodJars>0},
+  {id:'copper-pipes',name:'Copper spring pipes completed',test:p=>p.civ.equipment.copperPipes>0},
   {id:'endgame',name:'Opening chapter complete',test:p=>p.civ.improvements.overseer && p.civ.improvements.gravity && p.civ.improvements.farming && p.organization.points.gte(10) && p.civ.improvements.copper &&
-    ['roofs','bricks','hunting','digging','jars','clayPots','pipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0)},
+    ['roofs','bricks','hunting','digging','jars','clayPots','pipes','copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0)},
   {id:'trade-discovered',name:'Money unlocked',test:(p,s)=>s.modRules.civilization.resourceAvailable('money')},
   {id:'time-discovered',name:'Time unlocked',test:(p,s)=>s.modRules.civilization.resourceAvailable('freeTime')},
   {id:'money-prestige',name:'First funded expedition',test:p=>p.civ.trade.runs>0},

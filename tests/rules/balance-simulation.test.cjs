@@ -6,6 +6,32 @@ const {simulate}=require('../../scripts/balance/simulate.cjs');
 const {compareReference}=require('../../scripts/balance/report.cjs');
 const {createRuntime}=require('../support/game-runtime.cjs');
 
+test('Copper pipe section completes through active and regular policies with matched fixed/rough observations', t => {
+ // Constructed section skips the prefix: MS10, Copper knowledge, three clay
+ // pipes and funded equipment/housing. It isolates the next pipe-tier purchase.
+ const seed=createBalanceEngine();t.after(seed.dispose);
+ const p=seed.player,D=p.points.constructor;
+ p.organization.points=p.organization.best=new D(10);
+ p.craft.points=p.craft.total=new D(100);p.food.points=new D(10000);p.water.points=new D(10000);
+ for(const id of ['crafting','clay','copper','gravity','farming','joinery','wattleDaub','relief'])p.civ.improvements[id]=true;
+ for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=3;
+ p.civ.equipment.copperPipes=0;p.shelter.homes=9;p.shelter.points=new D(53);
+ const encodedPlayer=seed.exportPlayer();
+ for(const strategy of ['active-balanced','regular']){
+  const runs=['fixed','rough'].map(mode=>simulate({strategy,mode,encodedPlayer,stopAt:'copper-pipes',horizonSeconds:300,stepSeconds:1}));
+  for(const run of runs){
+   assert.equal(run.status,'checkpoint');
+   const loaded=createBalanceEngine(run.checkpoint);t.after(loaded.dispose);
+   assert.equal(loaded.player.civ.equipment.copperPipes,1);
+   assert.equal(loaded.player.civ.equipment.pipes,3);
+   assert.ok(loaded.session.modRules.civilization.supply().passiveProduction.water>25);
+  }
+  assert.ok(Math.abs(runs[0].simulatedSeconds-runs[1].simulatedSeconds)<=15);
+  assert.deepEqual(runs[0].actions,runs[1].actions);
+  console.log(`${strategy} copper pipe section: fixed ${runs[0].simulatedSeconds}s / rough ${runs[1].simulatedSeconds}s.`);
+ }
+});
+
 test('Wattle and daub section buys legally and matches active/regular checks across fixed/rough chunks', t => {
  // Constructed MS1 section: one completed basic hut, 100 Food/50 Water,
  // five people, MS1 and one Craft. No prefix reachability claim. Buy once at
@@ -229,9 +255,7 @@ test('legal active and regular play drain Food queues and stop hut orders at the
    assert.ok(p.civ.actions[id].completed>=completed+5,id+' completed five queued repeats');
   }
   const huts=p.shelter.homes,additionalHuts=Math.min(5,9-huts);
-  const requiredPipes=p.civ.equipment.pipes+1;
-  for(let wait=0;wait<3600&&p.civ.equipment.pipes<requiredPipes;wait+=cadence){support();if(!p.civ.project)e.startProject('pipes');engine.advance(cadence);}
-  assert.ok(p.civ.equipment.pipes>=requiredPipes,'Build pipes for five additional huts');
+  assert.ok(p.civ.equipment.copperPipes>=1,'Opening already built copper pipes; reserve Craft for the remaining huts');
   assert.equal(e.setHutRepeat(5),true);
   for(let wait=0;wait<3600&&p.shelter.homes<huts+additionalHuts;wait+=cadence){support();engine.advance(cadence);}
   assert.equal(p.shelter.homes,huts+additionalHuts);
@@ -394,8 +418,13 @@ test('both active branch orders and adaptive regular play rebuild housing and re
 test('legal developed settlements need hauling above sustainable spring supply and recover Water through real crews',t=>{
  const run=simulate({strategy:'active-balanced',horizonSeconds:14400});assert.equal(run.status,'endgame');
  const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);const p=engine.player,e=engine.session.modRules.civilization;
- for(let time=0;time<600&&p.points.lt(e.supply().support);time+=5){for(const id of ['gather','hunt','farm'])e.setRepeat(id,5);e.dispatch('water');engine.advance(5);}
- assert.ok(e.supply().passiveProduction.water<e.supply().demand,'Eight-person baseline and finite wells do not supply unlimited population');
+ for(let time=0;time<600&&(p.shelter.homes<9||p.points.lt(e.supply().support));time+=5){
+  for(const id of ['gather','hunt','farm'])e.setRepeat(id,5);
+  if(!p.civ.project&&p.shelter.homes<9)e.startProject('shelter-home');
+  e.dispatch('water');engine.advance(5);
+ }
+ assert.equal(p.shelter.homes,9);
+ assert.ok(e.supply().passiveProduction.water<e.supply().demand,'The finite additive pipe supply needs hauling above its supported Population');
  for(const id of ['gather','hunt','farm'])e.setRepeat(id,0);
  // Finish a real haul before measuring drawdown. No in-flight delivery may
  // mask passive insufficiency, and the shorter window avoids a population
@@ -445,13 +474,13 @@ test('saved checkpoints are validated, isolated and cannot inject development sp
 
 test('Council supports exactly 125 finite repeats with 25 paid supervisors across active/regular cadences and reload',t=>{
  // Constructed section fixture holds fifty current Organization, granting Council and rosters,
- // 40 people, eight huts, Clay, a spring and three pipe levels. This isolates capacity/exhaustion;
+ // 40 people, eight huts, Clay/Copper, a spring, three clay pipes and one copper pipe. This isolates capacity/exhaustion;
  // the fresh-game policy test above establishes legal Council reachability.
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
  p.organization.total=new D(9);p.organization.points=p.organization.best=new D(8);p.organization.points=new D(50);
  p.points=new D(40);p.shelter.homes=8;p.shelter.points=new D(40);
- p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.civ.improvements.gravity=true;p.civ.equipment.pipes=3;p.food.points=new D(6);p.water.points=new D(50);
+ p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.civ.improvements.copper=true;p.civ.improvements.gravity=true;p.civ.equipment.pipes=3;p.civ.equipment.copperPipes=1;p.food.points=new D(6);p.water.points=new D(50);
  assert.equal(e.setCouncilScale(5),true);assert.equal(e.setOverseers('food',25),true);
  assert.equal(e.setRepeat('gather',125),true);assert.equal(e.setRepeat('gather',126),false);
  assert.equal(e.supply().overseerWorkers,25);assert.equal(e.supply().councilWorkers,5);assert.equal(e.supply().availableWorkers,10);

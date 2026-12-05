@@ -17,7 +17,7 @@ test('old milestone-ten saves reveal both nodes without fabricating prestige cou
 });
 test('malformed manifests, crews, clocks, locked levels and discoveries reject without replacing live state',t=>{
     const {engine,p}=game(t);const codec=engine.session.saveCommands.saveCodec();const original=engine.exportPlayer();
-    const mutations=[r=>r.civ.trade.pending.slots=4,r=>r.civ.trade.active.speed=-1,r=>r.civ.trade.caravan={remaining:20,duration:30,workers:6,reward:30},r=>r.civ.festival.elapsed=-1,r=>r.civ.festival.levels.second=1,r=>r.civ.trade.runs=-1,r=>r.civ.festival.earned=1];
+    const mutations=[r=>r.civ.trade.pending.slots=6,r=>r.civ.trade.active.speed=-1,r=>r.civ.trade.caravan={remaining:20,duration:30,workers:6,reward:30},r=>r.civ.festival.elapsed=-1,r=>r.civ.festival.levels.second=1,r=>r.civ.trade.runs=-1,r=>r.civ.festival.earned=1];
     for(const mutate of mutations){const raw=JSON.parse(Buffer.from(original,'base64').toString());mutate(raw);assert.equal(codec.decodePlayer(raw).ok,false);assert.equal(engine.player,p);assert.equal(engine.exportPlayer(),original);}
 });
 test('storage denial preserves durable Money state and original ptr; saving recovers with the same active manifest',t=>{

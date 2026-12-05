@@ -1,0 +1,118 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+  },
+  "source": "4069ea265b8721a8800fb66f340b81fb7272264d",
+  "local_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "0faf3f5faa7789c2ac21b8a3f7d841d4a2346e33bd05bb65a4b6ada716206983",
+    "docs/developer-guide.md": "7ec89172984bb214f623978655c4cf444fd0f9e8feb38cb1df8176cd220b3be6",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "92f0641bf89a8ec5c6596cbee1e52d0267f11bddbae1f2b893302de68f339e33",
+    "docs/balance-testing.md": "6763ae380975e7fc3647c9e74baf3dcf70bb606355a861a348694133816a71fe"
+  },
+  "repository": "step3software/Prestige-Tree",
+  "branch": "codex/additive-pipes",
+  "base_branch": "main",
+  "scope": [
+    "Clay pipes add 5 Water/min per copy; Copper pipes add 10 Water/min per copy in the existing material stack.",
+    "Both supply types have five levels priced 1, 10, 100, 1000 and 10000 Money.",
+    "Owner canceled expedition milestones; no milestone features or UI were added."
+  ],
+  "requirements_to_evidence": {
+    "additive_pipe_flow": [
+      "js/civilization.js: waterFlow, equipmentStacks, materialDefinitions",
+      "tests/rules/pipes.test.cjs",
+      "tests/browser/materials.spec.cjs: pipe tiers"
+    ],
+    "supply_prices_and_caps": [
+      "js/civilization.js: supplyDefinitions, supplyPurchase, validateTierThreeData",
+      "tests/rules/trade.test.cjs: five-level pricing, bulk quotes, insufficient funds, pending credits and funding",
+      "tests/browser/trade-time.spec.cjs: five choices, quoted totals, cancellation and reload"
+    ],
+    "save_and_reset_preservation": [
+      "tests/rules/pipes.test.cjs: both migration policies, paid work and malformed counters",
+      "tests/rules/craft-buyables.test.cjs: both lower prestiges",
+      "tests/rules/tier01-saves.test.cjs and trade.test.cjs: five-level active supplies"
+    ],
+    "readable_code": [
+      "README.md -> docs/developer-guide.md -> js/civilization.js -> pipes.test.cjs / trade.test.cjs",
+      "Existing domain owners changed directly."
+    ],
+    "interface_density": [
+      "Existing pipe effect/count/cost rows and supply quantity rows reused; no rows or controls added.",
+      "1280px/320px pipe journeys check 200px buttons, content fit, stable masthead, keyboard purchase and reload.",
+      "1280px/390px/320px Money journeys check five choices, quotes, cancellation, funding, stationary controls and horizontal fit."
+    ]
+  },
+  "balance_observations": {
+    "fresh_game_opening_seconds": {
+      "active-balanced": 4065,
+      "active-organization": 4090,
+      "regular": 4725
+    },
+    "copper_section_seconds": {
+      "fixed_1s": 12,
+      "rough": 15
+    },
+    "copper_section_fixture": "Constructed MS10, Copper knowledge, three clay pipes, other equipment, nine huts and 100 Craft; prefix skipped.",
+    "accepted_timing_target": null,
+    "rough_fixed_tolerance_seconds": 15
+  },
+  "validation": {
+    "build": "passed",
+    "package_and_template_compile": "passed",
+    "syntax": "passed",
+    "static": "passed",
+    "static_sensitivity": "passed",
+    "rules": {
+      "passed": 285,
+      "failed": 0
+    },
+    "gameplay_sensitivity": "passed",
+    "targeted_browser": {
+      "passed": 13,
+      "failed": 0
+    },
+    "full_browser": {
+      "passed": 83,
+      "failed": 0
+    },
+    "browser_configuration": "Normal project config with isolated loopback port 4319; existing 4173 server left untouched.",
+    "command": "All npm test stages in normal order; browser stage uses --config ../additive-pipes-playwright.config.cjs to select the isolated port."
+  },
+  "limits": [
+    "Synthetic engine/Chromium evidence; no real-user pacing or screen-reader acceptance.",
+    "No merge, deployment, activation or milestone changes."
+  ],
+  "candidate_content_sha256": {
+    "README.md": "ce4f7676f31ad55607f29dad409fd9ad9c6daf805395d1215e4a9b0f12016c87",
+    "docs/balance-testing.md": "3099c339819f803eb7156c88f3a51de871caeda33700ab3899a79ad31c78f900",
+    "docs/civilization.md": "08119e9e9328153bf6008523181c1c05d7383df5992cb6da9c2c9fe1df351971",
+    "docs/developer-guide.md": "1323840e67b84415175face14453eddac4571b7ca9c7b3f959aa6d8bb15df5cc",
+    "js/civilization.js": "8645c0db55202c3ee919b33c84e2520d820f98ddd1a25ff3dc117358f32fc27c",
+    "scripts/balance/policy.cjs": "241a8e59be455aba9b6cb1859c58fa11dde2e8a774db7cb1003a8cb055edec61",
+    "scripts/balance/sections.cjs": "941c0f09c73e4e92b48fdf94af1dc8a89e97060258469e1ac90f69974e98cd4c",
+    "tests/browser/materials.spec.cjs": "a6cd7aba3579a820f8e78df709095ed602e61e50c1985c7d6af0b9be8cd0ef97",
+    "tests/browser/trade-time.spec.cjs": "226f822d75f3f462efbcc4b9e81d884411630cd678b53afafdc1377fd3022a28",
+    "tests/rules/balance-simulation.test.cjs": "79741952c8fed6cd71a79807fd63daec2cd24af0712ff6af14343301227ddaa5",
+    "tests/rules/craft-buyables.test.cjs": "123422bcc1b37410f1576c774e612c349e18ac18d8ac37eadfedeafad58a3de8",
+    "tests/rules/energy-craft-compatibility.test.cjs": "6ab16cac97ba2088b1bb0fbbc445f858cc849e7425c8589d4e6c35400ab604fc",
+    "tests/rules/material-prices.test.cjs": "a45dd35b7b1d06e2520a50505b82c57a90d2055c4a750be27f1cbb6a8e742632",
+    "tests/rules/tier01-saves.test.cjs": "175cef14ab3375a3fbc6ba46940bb19c3247da002befcd8fb42f3f57f408a6d8",
+    "tests/rules/trade.test.cjs": "2360a5e21d70a93bb7b75c9a6faf6f9e30c2bf35de0c172dc6dc1cb122df5285",
+    "tests/rules/pipes.test.cjs": "9febdb0a602709ad946cefea6f4457174cb7c779939ba4d9a7c61fc313c26f79"
+  }
+}
