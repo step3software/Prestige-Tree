@@ -244,7 +244,7 @@ Year → Month → Week → Day → Hour → Minute → Second is independent of
 
 A completed calendar level adds +10% of the Festival's growth bonus **above 1×**. The qualifying Festival includes that new level exactly once. A fully completed challenge cannot be started again. Its completion count, deadline and last goal remain inspectable.
 
-The calendar start rule is still unresolved: this draft retains the existing full lower-layer reset and starts the clock immediately. That makes Second unreachable while Organization 10 must be rebuilt. [TIME-START-01](time-challenges.verification.json) records the pending owner choice between retaining the settlement while clearing Time and delaying the deadline until milestone 10 is regained. Constructed boundary tests do not prove that full-reset journey playable; keep this draft unmerged until the choice is implemented and verified.
+Calendar starts retain the full lower-layer reset and start the clock immediately. That makes Second unreachable while Organization 10 must be rebuilt. The owner explicitly accepted this current limitation on December 6, 2026: “That's okay it doesn't need to be possible yet.” [TIME-START-01](time-challenges.verification.json) records that disposition. Second remains a future progression target; this limitation does not block the current delivery. Constructed boundary tests verify mechanics without claiming that full-reset journey is playable. Changing the reset or clock rule remains separate future work.
 
 ### Seasonal challenges
 

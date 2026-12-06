@@ -109,7 +109,8 @@
       "one Festival with level-squared Time, starting at 1; owner accepted proposal",
       "Spring Rain; Summer reduced Water production and lower consumption reward",
       "Autumn reduced Food production and more storage, explicitly accepted",
-      "Winter Cold reduces Food production and work speed"
+      "Winter Cold reduces Food production and work speed",
+      "Owner accepted Second being unreachable for now; no reset or clock change is required for this delivery."
     ],
     "engineering_tuning": [
       "50% constraint factors",
@@ -125,7 +126,8 @@
     "build_package": "33 assets, locked Vue 3.5.46; identity and 5 compiled templates passed",
     "static_syntax": "21 shipped scripts, authored lexical/global and JS boundary checks passed",
     "sensitivity": "static invalid interface/write cases and both real prestige Population-reset mutations detected",
-    "scope_note": "Full suites precede a final presentation-only subsecond formatter fallback and comment cleanup; final focused/static/package checks rerun. No real player data, browser profile or deployment used."
+    "scope_note": "Full suites precede a final presentation-only subsecond formatter fallback and comment cleanup; final focused/static/package checks rerun. No real player data, browser profile or deployment used.",
+    "documentation_continuation": "Owner disposition, canonical requirement and PR handoff reconciled; local links, JSON parse, changed-file hashes and git whitespace checked. No gameplay source changed; application tests not rerun."
   },
   "layout": [
     {
@@ -284,7 +286,7 @@
         "seasonal constraints/rewards",
         "detached migration and atomic rejection"
       ],
-      "result": "passed focused rules and complete 292-rule run; exact parent-codec fixture; unresolved Second reachability is identified separately"
+      "result": "passed focused rules and complete 292-rule run; exact parent-codec fixture; Second reachability is recorded separately as an owner-accepted current limitation"
     },
     {
       "paths": [
@@ -342,7 +344,7 @@
     },
     {
       "path": "docs/civilization.md",
-      "sha256": "e50045d9723111ed9fe930b1ec040609ba8402ed36be901a66ed25510d894b79",
+      "sha256": "05fd0ee81f3a1650b374848bfe64dd33b46069a5ac2c55cafdc0c9cd1983de52",
       "status": "inspected; mapped to focused or mechanical checks"
     },
     {
@@ -402,15 +404,22 @@
     }
   ],
   "review": {
-    "disposition": "incomplete_pending_calendar_start_decision",
+    "disposition": "reviewed_with_owner_accepted_reachability_limitation",
     "finding": {
       "id": "TIME-START-01",
       "severity": "high",
       "trigger": "Start Second from current full lower-layer reset",
       "consequence": "The one-second literal deadline cannot include rebuilding Organization 10; tests granting restored access prove mechanics only",
       "source": "startFestivalChallenge -> resetLowerLayers -> resourceAvailable; housing starts at 8, requiring multiple simulation ticks before MS10",
-      "owner_question": "Keep the settlement and clear Time when starting calendar challenges, or start the deadline only when Organization 10 is regained? Seasonal starts retain full reset.",
-      "status": "Awaiting owner answer; no alternative silently selected"
+      "owner_question": "Resolved: current impossibility is acceptable; future reachability does not need to be implemented now.",
+      "status": "Accepted by owner on December 6, 2026; no current delivery blocker and no reset/clock change selected.",
+      "classification": "owner_accepted_current_limitation",
+      "owner_decision": {
+        "date": "2026-12-06",
+        "source": "Owner response in this conversation",
+        "quote": "That's okay it doesn't need to be possible yet",
+        "scope": "Accepts current Second reachability limitation; does not authorize new reset/clock behavior, merge, deployment or milestone acceptance."
+      }
     },
     "limitations": [
       "No human pacing target or actual-user acceptance",
