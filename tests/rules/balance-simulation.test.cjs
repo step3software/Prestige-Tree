@@ -6,6 +6,30 @@ const {simulate}=require('../../scripts/balance/simulate.cjs');
 const {compareReference}=require('../../scripts/balance/report.cjs');
 const {createRuntime}=require('../support/game-runtime.cjs');
 
+test('active and regular checks complete each final route level then respect the shared cap', t => {
+ // Constructed section skips the prefix: held MS10, two levels of both routes,
+ // full founding stores. This measures final construction, not prefix pacing.
+ for (const cadence of [5, 20]) {
+  const seed=createBalanceEngine();t.after(seed.dispose);
+  const p=seed.player,D=p.points.constructor;
+  p.organization.points=p.organization.best=new D(10);
+  p.food.routes.gather=p.food.routes.hunt=2;
+  p.food.points=p.water.points=new D(100);
+  const engine=createBalanceEngine(seed.exportPlayer());t.after(engine.dispose);
+  const e=engine.session.modRules.civilization;
+  let time=0;
+  for (;time<120;time+=cadence) {
+   for (const id of ['gather-tools','hunt-tools']) e.startProject(id);
+   engine.advance(cadence);
+   if (engine.player.food.routes.gather===3&&engine.player.food.routes.hunt===3) break;
+  }
+  assert.ok(time<120,'Both final route levels complete within the bounded section');
+  assert.equal(e.canStartProject('gather-tools'),false);
+  assert.equal(e.canStartProject('hunt-tools'),false);
+  assert.equal(engine.player.organization.points.toNumber(),10);
+ }
+});
+
 test('Copper pipe section completes through active and regular policies with matched fixed/rough observations', t => {
  // Constructed section skips the prefix: MS10, Copper knowledge, three clay
  // pipes and funded equipment/housing. It isolates the next pipe-tier purchase.

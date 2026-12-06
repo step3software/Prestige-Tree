@@ -12,6 +12,59 @@ function game(t) {
 }
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, actual + ' != ' + expected);
 
+test('both route buyables stop at three plus active Money slots and keep their completed count visible', t => {
+    for (const slots of [0, 2, 5]) for (const [id, route] of [['gather-tools', 'gather'], ['hunt-tools', 'hunt']]) {
+        const {engine, p, e} = game(t);
+        p.organization.points = new Decimal(20);
+        if (slots) {
+            p.money.points = new Decimal(11111);
+            assert.equal(e.buySupply('slots', slots), true);
+            assert.equal(e.prestige('money'), true);
+            p.organization.points = new Decimal(20);
+        }
+        const cap = 3 + slots;
+        p.food.routes[route] = cap - 1;
+        // Pending supplies do not extend the current run's purchase cap.
+        p.civ.trade.pending.slots = 5;
+        assert.equal(e.startProject(id), true);
+        p.food.points = p.water.points = new Decimal(1000);
+        e.advance(p.civ.projectRequiredWork + 1);
+        assert.equal(p.food.routes[route], cap);
+        const card = e.node('food').projects.find(project => project.id === id);
+        assert.equal(card.level, cap);
+        assert.equal(card.maxLevel, cap);
+        assert.match(card.tierCounts, new RegExp(': ' + cap + '/' + cap + '$'));
+        assert.equal(card.canStart, false);
+        const before = engine.exportPlayer();
+        assert.equal(e.startProject(id), false);
+        assert.equal(engine.exportPlayer(), before);
+        const loaded = createBalanceEngine(before); t.after(loaded.dispose);
+        assert.equal(loaded.player.food.routes[route], cap);
+        assert.equal(loaded.session.modRules.civilization.canStartProject(id), false);
+    }
+});
+
+test('pre-cap saves keep over-cap routes and paid construction without allowing another purchase', t => {
+    const {engine, p, e} = game(t);
+    p.organization.points = new Decimal(20);
+    p.food.routes.gather = 2;
+    assert.equal(e.startProject('gather-tools'), true);
+    const requiredWork = p.civ.projectRequiredWork;
+    p.food.routes.gather = 4;
+    p.food.routes.hunt = 5;
+    const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
+    assert.equal(loaded.player.civ.projectRequiredWork, requiredWork);
+    loaded.player.food.points = loaded.player.water.points = new Decimal(1000);
+    loaded.session.modRules.civilization.advance(requiredWork + 1);
+    assert.equal(loaded.player.food.routes.gather, 5);
+    assert.equal(loaded.player.food.routes.hunt, 5);
+    for (const project of loaded.session.modRules.civilization.node('food').projects.filter(project => project.id.endsWith('-tools'))) {
+        assert.equal(project.level, 5);
+        assert.equal(project.maxLevel, 3);
+        assert.equal(project.canStart, false);
+    }
+});
+
 test('exploring farther trades longer trips for compounded yields and rising work', t => {
     const {engine, p, e} = game(t);
     assert.equal(e.startProject('gather-tools'), true);
