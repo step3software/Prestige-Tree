@@ -1,0 +1,76 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/fix.md": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+  },
+  "source": "63817357b644cbc90f60158eafe9c6e8fa03a067",
+  "local_start": "cb07c50be50e0ce5606dc7c9a4ae50f7c47ca758",
+  "base": "949de3f004c6bd30e970670704129d95b04fa461",
+  "repository": "step3software/Prestige-Tree",
+  "branch": "codex/additive-pipes",
+  "pr": 43,
+  "replayed_commits": [
+    {
+      "original": "34a614dbe58347c6486d846568935bad6873b415",
+      "rebased": "dd0c6704a6436b8c487dc79793d00f07c3198cf1"
+    },
+    {
+      "original": "cb07c50be50e0ce5606dc7c9a4ae50f7c47ca758",
+      "rebased": "672e7ccd59a96134ac7b6a1162da54ada99fc13a"
+    },
+    {
+      "original": "63817357b644cbc90f60158eafe9c6e8fa03a067",
+      "rebased": "626f3de2566ec5d8d8efe0bc31f3382e20a5ad07"
+    }
+  ],
+  "conflict_resolution": [
+    "Preserved main Fire/Organization thresholds, Council worker scaling and its updated fixtures.",
+    "Preserved main Maxed labels and one set of per-tier counts; removed locked-unbuilt placeholders and unavailable price rows.",
+    "Retained additive clay/copper pipe flow, five-level supply pricing and the newer route-buyable cap commit.",
+    "Updated pipe/material assertions to the canonical retained-tier display without changing purchase guards."
+  ],
+  "local_contracts": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "docs/developer-guide.md": "798a2fc6c91e31bb49f5c9774ecf316b2ccb9d78b5e557bba8702580ed6957a0",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+  },
+  "validation": {
+    "build": "passed",
+    "package_and_template_compile": "passed",
+    "syntax": "passed",
+    "static": "passed",
+    "static_sensitivity": "passed",
+    "rules": {
+      "passed": 296,
+      "failed": 0
+    },
+    "gameplay_sensitivity": "passed",
+    "browser": {
+      "unique_tests_passed": 89,
+      "initial_full_suite": {
+        "passed": 87,
+        "failed": 2
+      },
+      "focused_rerun": {
+        "passed": 2,
+        "failed": 0
+      },
+      "resolution": "Route assertions now check the single canonical per-tier count, preserving main's removal of duplicate Level text. No runtime changes were needed for these failures."
+    },
+    "browser_config": "Normal project configuration with isolated loopback port 4319.",
+    "commit_preservation": "Range-diff maps all three original commits to their rebased counterparts.",
+    "whitespace": "passed"
+  },
+  "historical_evidence": "Previous verification files retain the immutable source revisions and observations from their own runs."
+}

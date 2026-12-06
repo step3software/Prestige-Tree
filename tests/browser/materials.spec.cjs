@@ -29,12 +29,12 @@ for (const width of [1280,320]) test(`buyables hide unbuilt locks and keep disab
  expect((await baskets.boundingBox()).height).toBe(200);
  await page.evaluate(()=>gameUI.commands.save());await page.reload();
  await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
- await expect(baskets).toBeDisabled();await expect(baskets).toContainText('Level 3 / 3');
+ await expect(baskets).toBeDisabled();await expect(baskets).toContainText('Tightly woven baskets: 3/3');
  await node(page,'Craft').click();await page.getByTestId('material-clay').locator('.material-unlock').press('Enter');
  await node(page,'Water').click();await expect(baskets).toHaveCount(0);
  const jars=page.getByTestId('buyable-jars');await expect(jars).toBeEnabled();
  await jars.press('Enter');await page.evaluate(()=>gameUI.session.advance(30));
- await expect(jars).toContainText('Level 1 / 3');
+ await expect(jars).toContainText('Earthenware jars: 1/3');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  expect(errors).toEqual([]);
 });
@@ -73,7 +73,7 @@ for (const width of [1280, 320]) test(`pipe tiers add flow and retain one purcha
   expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().passiveProduction.water)).toBeCloseTo(base+5*copy);
  }
  const copper=page.getByTestId('buyable-copperPipes');
- await expect(copper).toHaveCount(0);await expect(clay).toBeDisabled();await expect(clay).toContainText('Level 3 / 3');
+ await expect(copper).toHaveCount(0);await expect(clay).toBeDisabled();await expect(clay).toContainText('Fired-clay pipes: 3/3');
  await node(page,'Craft').click();await page.getByTestId('material-copper').locator('.material-unlock').press('Enter');
  await node(page,'Water').click();
  await expect(clay).toHaveCount(0);await expect(copper).toBeEnabled();
@@ -88,7 +88,7 @@ for (const width of [1280, 320]) test(`pipe tiers add flow and retain one purcha
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().passiveProduction.water)).toBeCloseTo(base+25);
  await page.evaluate(()=>gameUI.commands.save());await page.reload();
  await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
- await expect(copper).toContainText('Level 1 / 3');
+ await expect(copper).toContainText('Copper pipes: 1/3');
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.equipment.copperPipes)).toBe(1);
  await copper.scrollIntoViewIfNeeded();
  await page.screenshot({path:`test-results/pipes-${width}.png`,fullPage:true});

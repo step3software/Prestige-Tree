@@ -17,7 +17,7 @@ for (const width of [1280, 320]) test(`route buyables share count, card and acti
     const equipment = page.getByTestId('buyable-digging');
     for (const [id, name] of [['gather-tools','Explore farther afield'], ['hunt-tools','Hunt bigger game']]) {
         const card = page.getByTestId('buyable-' + id);
-        await expect(card).toContainText('Level 2 / 3');
+        await expect(card).not.toContainText('Level');
         await expect(card).toContainText(name + ': 2/3');
         await expect(card).toContainText('Work only');
         const style = element => {
@@ -28,7 +28,6 @@ for (const width of [1280, 320]) test(`route buyables share count, card and acti
         await card.focus(); await page.keyboard.press('Enter');
         await expect(card).toBeDisabled();
         await page.evaluate(() => gameUI.session.advance(30));
-        await expect(card).toContainText('Level 3 / 3');
         await expect(card).toContainText(name + ': 3/3');
         await expect(card).toBeDisabled();
         await expect(card).not.toContainText('Requires');
@@ -45,7 +44,7 @@ for (const width of [1280, 320]) test(`route buyables share count, card and acti
         p.civ.improvements.crafting = true;
     });
     for (const id of ['gather-tools', 'hunt-tools']) {
-        await expect(page.getByTestId('buyable-' + id)).toContainText('Level 0 / 5');
+        await expect(page.getByTestId('buyable-' + id)).toContainText('0/5');
         await expect(page.getByTestId('buyable-' + id)).toBeEnabled();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

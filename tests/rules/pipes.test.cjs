@@ -33,7 +33,8 @@ test('copper pipe construction requires Copper and three clay pipes, charges onc
     p.civ.improvements.clay = true; p.craft.points = new D(30);
     p.civ.equipment.pipes = 3;
     assert.equal(rules.startProject('copperPipes'), false);
-    assert.equal(rules.projects('water').find(item => item.id === 'copperPipes').requirement, 'Learn Copper working in Craft.');
+    assert.equal(rules.projects('water').some(item => item.id === 'copperPipes'), false);
+    assert.equal(rules.projects('water').find(item => item.id === 'pipes').completed, true);
     p.civ.improvements.copper = true; p.civ.equipment.pipes = 2;
     assert.equal(rules.startProject('copperPipes'), false);
     p.civ.equipment.pipes = 3; p.craft.points = new D(2.99);
