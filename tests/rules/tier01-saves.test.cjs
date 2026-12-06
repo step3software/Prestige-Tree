@@ -50,3 +50,49 @@ test('an already-paid caravan from the permanent-access candidate survives the n
     assert.equal(loaded.p.civ.trade.caravan.remaining,0);
     assert.equal(loaded.e.sendCaravan(),false);
 });
+
+test('dev retires replaced calendar levels without granting Year or losing seasonal rewards and balances', t => {
+    const {engine} = game(t);
+    const {save} = require('../fixtures/calendar-parent-949de3f.json');
+    const migrated = game(t, save);
+    assert.equal(migrated.p.civ.festival.levels.year, 0);
+    assert.equal(migrated.p.civ.festival.levels.month, 0);
+    assert.equal(migrated.p.civ.festival.levels.winter, 1);
+    assert.equal(migrated.p.civ.festival.bonus, 3);
+    assert.equal(migrated.p.civ.festival.runs, 5);
+    assert.equal(migrated.p.civ.festival.challenge, '');
+    assert.equal(migrated.p.freeTime.points.toNumber(), 9);
+    assert.equal(migrated.p.money.points.toNumber(), 27);
+    assert.equal(migrated.p.civ.festival.earned, 0);
+    const again = game(t, migrated.engine.exportPlayer());
+    assert.deepEqual(again.p.civ.festival, migrated.p.civ.festival);
+    const original = engine.exportPlayer();
+    const prod = createBalanceEngine(undefined, {migrationMode: 'prod'}); t.after(prod.dispose);
+    assert.equal(prod.session.saveCommands.saveCodec().decodePlayer(save).ok, false, 'unhandled prod conversion preserves original');
+    assert.equal(engine.exportPlayer(), original);
+    const raw = JSON.parse(Buffer.from(save, 'base64').toString());
+    raw.civ.festival.levels.month = -1;
+    assert.equal(engine.session.saveCommands.saveCodec().decodePlayer(raw).ok, false, 'migration rejects malformed surviving data');
+});
+
+test('new calendar clocks and fresh-Time counters survive reload and game-time chunks at the minute deadline', t => {
+    const {engine, p, e, D} = game(t);
+    p.organization.points = p.organization.best = new D(10);
+    p.civ.festival.runs = 1;
+    for (const id of ['year', 'month', 'week', 'day', 'hour']) p.civ.festival.levels[id] = 1;
+    assert.equal(e.startFestivalChallenge('minute'), true);
+    // Constructed section: grant restored access and paid supplies to isolate
+    // the last two seconds. This does not prove the reset/rebuild prefix.
+    p.organization.points = p.organization.best = new D(10);
+    p.civ.festival.elapsed = 58;
+    p.civ.festival.earned = 0.9; p.freeTime.points = new D(0.9);
+    p.food.points = p.water.points = new D(100);
+    const loaded = game(t, engine.exportPlayer());
+    e.advance(2);
+    for (let i = 0; i < 8; i++) loaded.e.advance(0.25);
+    assert.equal(engine.exportPlayer(), loaded.engine.exportPlayer());
+    assert.equal(e.summary().festival.elapsed, 60);
+    assert.equal(e.summary().festival.qualifies, true);
+    e.advance(1);
+    assert.equal(e.summary().festival.qualifies, false);
+});

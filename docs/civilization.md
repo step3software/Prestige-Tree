@@ -224,9 +224,42 @@ Send one caravan at a time from Money. Select 1–5 Merchants (zero is idle/off)
 
 Select Equipment slots and Worker speed with the quantity controls; there are no separate Buy buttons. Selection alone spends nothing. Slot levels cost 10, 20, 40 Money, max 3; speed costs 5, 10, 20, 40, max 4. Fund expedition shows their combined price and requires enough Money for the entire selection and at least one incoming level. Confirmation activates the selected manifest once and clears remaining Money. Previously paid pending supplies count toward the incoming manifest and are not charged again; new levels start at the next price. Active slots raise every existing equipment/housing tier's three-copy cap by one per level. Active speed is `1 + 0.25 * level` for future caravan/expedition durations and construction work snapshots; no retroactive repricing. Money funding milestones are explicitly deferred.
 
-Unlocked Time accrues at one Time per genuinely free whole worker per game minute. Hold festival spends the **entire current balance**, with a 1-Time normal minimum. New growth multiplier is `1 + sqrt(Time / 100) * (1 + 0.1 * completed challenge levels)`, replacing the prior bonus. Before challenge rewards, 25/100/400 Time gives 1.5/2/3×. Growth still requires housing and Food/Water eligibility.
+Unlocked Time accrues at one Time per genuinely free whole worker per game minute. Hold festival spends the **entire current balance**, with a 1-Time minimum. New growth multiplier is `1 + sqrt(Time / 100) * (1 + 0.1 * completed calendar levels)`, replacing the prior bonus. Before calendar rewards, 25/100/400 Time gives 1.5/2/3×. Seasonal levels grant their own rewards below. Growth still requires housing and Food/Water eligibility.
 
-After at least one completed Festival, starting/retrying a challenge clears Time and all lower layers, retains the previously activated Festival bonus, and begins a fresh clock/new-Time counter. Offline simulation counts. Targets are Spring 900s, Summer 600s, Autumn 450s, Winter 300s, Month 180s, Week 120s, Day 60s, Hour 30s, Minute 10s and Second 1s. Names are progression labels. A target unlocks after one level in its predecessor. Each next level requires `max(0.05, deadline / 30) * 1.5^completedLevels` newly earned Time within its unchanged deadline. Equality succeeds. Short targets use that threshold below the normal 1-Time minimum. Each level rewards once (+10% of the Festival bonus above 1×); success ends the attempt, and later entry advances to the next level. Failed Festivals can restart the same level after Organization milestone 10 is re-earned.
+After at least one completed Festival, an attempt starts with fresh Time and a fresh game-time/new-Time counter; the previously activated Festival bonus is retained. The Festival completing level `L` must spend at least `L²` Time earned in this attempt: 1, 4, 9, 16 and so on. Several smaller Festivals cannot add up to one completion. Equality at the deadline succeeds. A normal Festival that fails the challenge goal can still replace the active growth bonus and restart the attempt; no level or challenge reward is awarded. Offline **simulated** seconds count, rather than raw time away from the game.
+
+### Calendar challenges
+
+Year → Month → Week → Day → Hour → Minute → Second is independent of seasons. One completed level in the immediately larger challenge unlocks the smaller one; completing all of its levels is unnecessary. Each deadline is fixed across every level of that challenge.
+
+| Challenge | Literal simulated deadline | Available levels | Last Festival requirement |
+| --- | --- | --- | --- |
+| Year | 365 days | 1 | 1 Time |
+| Month | 30 days | 12 | 144 Time |
+| Week | 7 days | 4 | 16 Time |
+| Day | 24 hours | 7 | 49 Time |
+| Hour | 60 minutes | 24 | 576 Time |
+| Minute | 60 seconds | 60 | 3,600 Time |
+| Second | 1 second | 60 | 3,600 Time |
+
+A completed calendar level adds +10% of the Festival's growth bonus **above 1×**. The qualifying Festival includes that new level exactly once. A fully completed challenge cannot be started again. Its completion count, deadline and last goal remain inspectable.
+
+The calendar start rule is still unresolved: this draft retains the existing full lower-layer reset and starts the clock immediately. That makes Second unreachable while Organization 10 must be rebuilt. [TIME-START-01](time-challenges.verification.json) records the pending owner choice between retaining the settlement while clearing Time and delaying the deadline until milestone 10 is regained. Constructed boundary tests do not prove that full-reset journey playable; keep this draft unmerged until the choice is implemented and verified.
+
+### Seasonal challenges
+
+Spring → Summer → Autumn → Winter is a separate chain. One completed predecessor level unlocks the next season. Attempts have no deadline; earn the level's `L²` Time while its constraint is active, then hold one Festival. Starting/retrying a season resets Time and all lower layers as before. Rewards are permanent, derive from completed levels and survive every prestige; an active constraint lasts until a successful Festival or a different challenge is started.
+
+| Season | Active constraint | Permanent reward after `L` completed levels |
+| --- | --- | --- |
+| Spring — Rain | Construction speed ×0.5 | Construction speed ×`(1 + 0.1L)` |
+| Summer — Drought | Manual and passive Water output ×0.5 | Water upkeep ÷`(1 + 0.1L)` |
+| Autumn — Lean harvest | Food expedition and passive Food output ×0.5 | Food storage ×`(1 + 0.2L)` |
+| Winter — Cold | Food output ×0.5 and work speed ×0.5 | Food upkeep ÷`(1 + 0.1L)` before Cooking |
+
+Work speed follows the existing owner for new expedition/caravan durations and construction snapshots. Rain also changes new construction snapshots; saved paid work keeps its quoted contract. Storage includes equipment and Shared hearths before Autumn's multiplier. Production penalties change output, not consumption; efficiency rewards change consumption, not production. Cooking's funded one-second quote still owns its debit. Seasonal levels no longer also add a generic Festival-growth reward. Existing activated bonuses remain until replaced by the next Festival. The 50% constraints and gradual reward factors are initial engineering tuning, not measured human pacing targets.
+
+The detached codec adds Year at zero. For old records without Year, current **dev** policy retires the replaced non-season levels and cancels an old active calendar attempt without refund or fabricated Year completion. Seasonal levels, balances, runs and the activated bonus survive. The normalized export is stable on reload. **Prod** rejects an old record carrying affected calendar progress until a preservation conversion is defined, retaining the original save for its matching older artifact; it does not silently discard that progress. Current over-cap levels, completed active targets and unmet prerequisites reject atomically.
 
 | State | Craft/Organization prestige | Either tier-three prestige |
 | --- | --- | --- |
