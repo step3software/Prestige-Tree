@@ -1,0 +1,30 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+  },
+  "source": "cb07c50be50e0ce5606dc7c9a4ae50f7c47ca758",
+  "canonical_source": "4069ea265b8721a8800fb66f340b81fb7272264d",
+  "local_documents": {
+    "AGENTS.md": "23688aa3af3b8f578e35957f8cedb43d2b0de0fe7372770dc140fc137daeec09",
+    ".orcha/repository.json": "eef0cc43ef8e89fc062f9497b482e53c7c45bbe4e92cbbfe6e8c41299cd41745",
+    "README.md": "ce4f7676f31ad55607f29dad409fd9ad9c6daf805395d1215e4a9b0f12016c87",
+    "docs/developer-guide.md": "5159f701f626f00c028d7c90fc5ba81659d4650ab67c3f5439434a515bb9df18",
+    "docs/!general-info.md": "9e9625f33ffcaf916ed77780d1bae8345e0da3c7dad37f9986a3aac5b20ae95f",
+    "docs/civilization.md": "38b3fdb08df02855d51b8d397f5635105542c25bdad6fc0955ec1c78c16a3507",
+    "docs/balance-testing.md": "3099c339819f803eb7156c88f3a51de871caeda33700ab3899a79ad31c78f900"
+  },
+  "scope": "Route buyable counts, shared card styling and 3 + active Money slots cap",
+  "parent_pr": "https://github.com/step3software/Prestige-Tree/pull/43",
+  "branch": "codex/money-expedition-unlocks"
+}

@@ -789,7 +789,11 @@ function createCivilizationRules({ saveState }) {
                 description: "Each level multiplies trip time by 1.2 and yield by 1.5; crew unchanged.", work: work(14, p.food.routes.gather)},
             {id: "hunt-tools", effect: "Crew 1.5× · yield 2× / level", name: buyableNames["hunt-tools"], organizationRequired: 2 + p.food.routes.hunt,
                 description: "Each level multiplies crew by 1.5, rounded up, and yield by 2; trip time unchanged.", work: work(14, p.food.routes.hunt)},
-        ].concat(equipment);
+        ].map(project => {
+            const level = p.food.routes[project.id.split("-")[0]], cap = equipmentCap();
+            return {...project, level, stackName: project.name, available: level < cap,
+                tierCounts: project.name + ": " + level + "/" + cap};
+        }).concat(equipment);
         if (id === "shelter" && (includeLocked || featureAvailable("huts"))) return [
             housingProject(),
         ].concat(equipment);
@@ -823,7 +827,7 @@ function createCivilizationRules({ saveState }) {
                     if (equipment.roofs > 0) builtTier = "roofs";
                     if (equipment.bricks > 0) builtTier = "bricks";
                     visible = housingProject(builtTier);
-                } else return [];
+                } else if (!["gather-tools", "hunt-tools"].includes(project.id)) return [];
             }
             return [{...visible, maxLevel: equipmentCap(), canStart: visible.available !== false && canStartProject(visible.id)}];
         });
