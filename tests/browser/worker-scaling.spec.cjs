@@ -1,0 +1,47 @@
+const {test, expect} = require('@playwright/test');
+const {installPausedClock} = require('../support/paused-clock.cjs');
+const resource = (page, name) => page.getByRole('button', {name:new RegExp('^'+name+',')});
+
+for (const width of [1280, 320]) test(`zero staffing, Organization cap and maxed buyables at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height:900});
+    await installPausedClock(page);
+    const errors=[]; page.on('pageerror', error=>errors.push(error.message));
+    await page.goto('/'); await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();
+        p.organization.points=new Decimal(10);p.points=new Decimal(20);
+        p.shelter.homes=6;p.civ.equipment.roofs=3;p.shelter.points=new Decimal(35);
+        p.civ.improvements.crafting=true;p.civ.equipment.foodBaskets=3;
+        p.civ.fire=10;
+    });
+    await resource(page,'Food').click();
+    const basket=page.getByTestId('buyable-foodBaskets');
+    await expect(basket).toBeDisabled();await expect(basket).toContainText('Maxed');
+    await expect(basket).toContainText('Woven food baskets: 3/3');
+    await expect(basket).not.toContainText(/Level|Learn/);
+    const food=page.locator('#overseer-workers-food').getByRole('checkbox').first();
+    await food.press('Space');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.overseers.food)).toBe(0);
+    await resource(page,'Organization').click();
+    const council=page.locator('#worker-scale');
+    await expect(council.getByRole('checkbox')).toHaveCount(1);
+    await expect(council).toContainText('0 / 1 workers · 1×');
+    await council.getByRole('checkbox').press('Space');
+    await expect(council).toContainText('1 / 1 workers · 1.5×');
+    await council.getByRole('checkbox').press('Space');
+    await expect(page.getByTestId('council-staffing')).toHaveText('0 reserved');
+    await resource(page,'Energy').click();
+    const cooks=page.locator('#cooks').getByRole('checkbox').first();
+    await cooks.press('Space');await expect(page.getByTestId('cooking-status')).toContainText('÷1.5');
+    await cooks.press('Space');await expect(page.getByTestId('cooking-status')).toContainText('÷1');
+    await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();
+    await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.councilScale)).toBe(0);
+    await resource(page,'Shelter').click();
+    const hut=page.getByTestId('buyable-shelter-home');
+    await expect(hut).toBeDisabled();await expect(hut).toContainText('Thatched huts: 3/3');
+    await expect(hut).not.toContainText(/Level|Learn/);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.screenshot({path:`test-results/buyables-scaling-${width}.png`,fullPage:true});
+    expect(errors).toEqual([]);
+});

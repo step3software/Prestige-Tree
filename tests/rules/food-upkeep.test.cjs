@@ -19,7 +19,7 @@ test('Cooking reduces Food upkeep by its funded divisor while Water and trip yie
     const baseDemand = rules.supply().demand, reward = rules.actionDefinition('gather').reward;
     for (let cooks = 0; cooks <= 5; cooks++) {
         assert.equal(rules.setCooks(cooks), true);
-        near(rules.supply().consumption.food, baseDemand / Math.max(1, cooks));
+        near(rules.supply().consumption.food, baseDemand / (cooks === 1 ? 1.5 : Math.max(1, cooks)));
         near(rules.supply().consumption.water, baseDemand);
         assert.equal(rules.actionDefinition('gather').reward, reward);
     }
@@ -127,16 +127,16 @@ test('pre-0.96 bonuses fold into paid snapshots once; historical paid Water copi
     }
 });
 
-test('Abundance is at five, spring at six, farming at seven and later milestones stay at eight through ten', t => {
+test('Abundance is at four, spring at five, farming at six and later milestones stay at eight through ten', t => {
     const {p, D, rules} = game(t);
     assert.deepEqual(rules.organizationMilestones().map(row => [row.requirement, row.name]), [
-        [1, 'Build huts'], [2, 'Hunting'], [3, 'Overseers'], [4, 'Fire'], [5, 'Abundance'],
-        [6, 'Gravity-fed spring'], [7, 'Farming'], [8, 'Irrigation'], [9, 'Council of Elders'], [10, 'Money and Time'],
+        [1, 'Build huts'], [2, 'Hunting'], [3, 'Fire'], [4, 'Abundance'], [5, 'Gravity-fed spring'],
+        [6, 'Farming'], [7, 'Overseers'], [8, 'Irrigation'], [9, 'Council of Elders'], [10, 'Money and Time'],
     ]);
-    assert.equal(rules.supply().abundance.enabled, false);
-    p.organization.points=p.organization.best = new D(5); assert.equal(rules.supply().abundance.enabled, true);
+    p.organization.points = new D(3); assert.equal(rules.supply().abundance.enabled, false);
+    p.organization.points=p.organization.best = new D(4); assert.equal(rules.supply().abundance.enabled, true);
     p.craft.points = new D(10); assert.equal(rules.buyUpgrade('gravity'), false);
-    p.organization.points=p.organization.best = new D(6); assert.equal(rules.buyUpgrade('gravity'), true);
+    p.organization.points=p.organization.best = new D(5); assert.equal(rules.buyUpgrade('gravity'), true);
     p.craft.points = new D(10); assert.equal(rules.buyUpgrade('farming'), false);
-    p.food.points = new D(50); p.organization.points=p.organization.best = new D(7); assert.equal(rules.buyUpgrade('farming'), true);
+    p.food.points = new D(50); p.organization.points=p.organization.best = new D(6); assert.equal(rules.buyUpgrade('farming'), true);
 });

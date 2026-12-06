@@ -9,7 +9,7 @@ async function open(page){
 }
 async function stage(page,total=4){await page.evaluate(total=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(total);p.organization.points=new Decimal(total);p.points=new Decimal(12);p.shelter.homes=2;p.shelter.points=new Decimal(16);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(10);},total);await page.getByRole('button',{name:/^Energy,/}).click();}
 
-test('MS4 reveals a red Fire bar, exact upgrades and separate keyboard tending/Cooks controls through reload',async({page})=>{
+test('Fire has separate keyboard tending and Cooking controls that persist with expedition settings',async({page})=>{
  // Exact codec comparisons exclude wall-clock offline work while reloading.
  await page.clock.setFixedTime(new Date('2026-11-28T05:00:00Z'));
  const errors=await open(page);await expect(page.getByTestId('fire-panel')).toHaveCount(0);await stage(page);
@@ -21,7 +21,7 @@ test('MS4 reveals a red Fire bar, exact upgrades and separate keyboard tending/C
  await page.evaluate(()=>gameUI.session.advance(40));
  await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'3 Fire tenders'})).toBeVisible();await page.keyboard.press('Escape');
  const cooking=page.locator('#cooks');await cooking.locator('input[value="5"]').press('Space');await expect(cooking.getByRole('checkbox',{checked:true})).toHaveCount(5);
- await page.evaluate(()=>{const p=gameUI.session.saveState.player;});
+ await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=new Decimal(7);});
  await page.getByRole('button',{name:/^Food,/}).click();await page.getByLabel('Gather expedition length').selectOption('5');
  await page.getByRole('button',{name:'Send Gather',exact:true}).click();await page.evaluate(()=>gameUI.session.advance(2));
  await page.getByRole('button',{name:/^Energy,/}).click();
@@ -52,14 +52,14 @@ test('Clay jars are repeatable Craft equipment with upfront Fire and a builder',
  const jar=page.getByTestId('water-buyables').getByRole('button',{name:/^Earthenware jars/});
  await expect(jar).toContainText('2 Craft');await expect(jar).toContainText('0.5 Fire');await jar.click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(9.5);
- await page.evaluate(()=>gameUI.session.advance(20));await expect(jar).toContainText('Level 1');await expect(jar).toContainText('2 Craft');
+ await page.evaluate(()=>gameUI.session.advance(20));await expect(jar).toContainText('Earthenware jars: 1/3');await expect(jar).toContainText('2 Craft');
  await expect(page.locator('.storage-line')).toContainText('/ 100');await expect(page.locator('.action-stats').filter({hasText:/44 Water/})).toBeVisible();
- await jar.click();await page.evaluate(()=>gameUI.session.advance(25));await expect(jar).toContainText('Level 2');
+ await jar.click();await page.evaluate(()=>gameUI.session.advance(25));await expect(jar).toContainText('Earthenware jars: 2/3');
  await expect(page.locator('.storage-line')).toContainText('/ 120');await expect(page.locator('.action-stats').filter({hasText:/44 Water/})).toBeVisible();expect(errors).toEqual([]);
 });
 
 test('empty Fire leaves Food running, rejected staffing restores the indicators and prestige explains its reset',async({page})=>{
- const errors=await open(page);await stage(page);await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(8);p.civ.cooks=5;p.civ.fire=0;});
+ const errors=await open(page);await stage(page,3);await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(8);p.civ.cooks=5;p.civ.fire=0;});
  await page.getByRole('button',{name:/^Food,/}).click();await page.getByRole('button',{name:'Send Gather',exact:true}).click();
  await page.getByRole('button',{name:/^Energy,/}).click();
  await expect(page.getByTestId('cooking-status')).toContainText('Fuel limited');await page.evaluate(()=>gameUI.session.advance(10));

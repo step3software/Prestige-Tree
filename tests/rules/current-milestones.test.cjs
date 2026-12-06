@@ -34,7 +34,7 @@ test('Organization payment deactivates Council and re-earning current nine resto
 });
 test('paid work and saved staffing survive a falling threshold, pause above its current limit and reload', t => {
     const {engine,p,e,D}=game(t);
-    p.organization.points=p.organization.best=new D(9);p.organization.total=new D(100);
+    p.organization.points=p.organization.best=new D(20);p.organization.total=new D(100);
     p.points=new D(60);p.craft.points=new D(10);p.shelter.homes=3;p.shelter.points=new D(20);
     assert.equal(e.setCouncilScale(2),true);
     assert.equal(e.setOverseers('food',10),true);

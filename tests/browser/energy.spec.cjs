@@ -10,7 +10,7 @@ test('yellow Energy E stays left of Food and opens the Fire requirement with key
   // Read one layout frame: resizing can scroll the previously focused button.
   const cells=await page.locator('.foundation-nodes .node-cell').evaluateAll(nodes=>nodes.map(node=>{const b=node.getBoundingClientRect();return {x:b.x,y:b.y};}));
   expect(cells[0].x).toBeLessThan(cells[1].x);for(const cell of cells)expect(cell.y).toBeCloseTo(cells[0].y,0);
-  await e.press('Enter');await expect(page.locator('#resource-title')).toHaveText('Energy');await expect(page.getByTestId('energy-locked')).toContainText('Organization 4');
+  await e.press('Enter');await expect(page.locator('#resource-title')).toHaveText('Energy');await expect(page.getByTestId('energy-locked')).toContainText('Organization 3');
   await expect(page.getByTestId('fire-panel')).toHaveCount(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await food(page).click();
  }

@@ -57,7 +57,7 @@ test('export/import round trip retains the simulation remainder and building pro
 
 test('active crews and repeat orders survive a codec round trip without duplicate yield',t=>{
     const r=open(t);
-    r.run('p.craft.points=new Decimal(1);p.organization.points=new Decimal(1);p.organization.total=new Decimal(5);p.organization.points=new Decimal(5);p.food.points=new Decimal(30);e.buyUpgrade("overseer");e.setRepeat("gather",1);e.dispatch("gather");e.dispatch("water");s.advance(3);var encoded=s.saveCommands.saveCodec().encodePlayer(p).text');
+    r.run('p.craft.points=new Decimal(1);p.organization.points=new Decimal(1);p.organization.total=new Decimal(7);p.organization.points=new Decimal(7);p.food.points=new Decimal(30);e.buyUpgrade("overseer");e.setRepeat("gather",1);e.dispatch("gather");e.dispatch("water");s.advance(3);var encoded=s.saveCommands.saveCodec().encodePlayer(p).text');
     const target=open(t);target.io.prompt=r.run('encoded');
     assert.equal(target.run('gameUI.commands.importSave()'),true);
     target.run('p=s.saveState.player');

@@ -30,7 +30,7 @@ test('holding or spending Craft never changes expedition yields or gravity flow'
 test('Food sliders reject invalid targets atomically and share one dedicated Overseer',t=>{
     const {p,e}=game(t);
     assert.equal(e.setRepeat('gather',1),false);
-    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);
+    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);
     for(const [id,target] of [['water',1],['missing',1],['gather',-1],['gather',6],['gather',1.5],['gather',NaN],['farm',1]]){
         const before=JSON.stringify(p);
         assert.equal(e.setRepeat(id,target),false);
@@ -47,7 +47,7 @@ test('Food sliders reject invalid targets atomically and share one dedicated Ove
 
 test('five queued Food repeats decrement once per successful start and stop at zero',t=>{
     const {engine,p,e}=game(t);
-    p.points=new Decimal(8);p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);
+    p.points=new Decimal(8);p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);
     p.food.points=new Decimal(10);p.water.points=new Decimal(50);
     e.setRepeat('gather',5);engine.advance(1);
     assert.equal(p.civ.actions.gather.jobs,1);
@@ -74,7 +74,7 @@ test('five queued Food repeats decrement once per successful start and stop at z
 
 test('full stores, missing crews and active manual jobs never consume queued Food repeats',t=>{
     const {engine,p,e}=game(t);
-    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);p.food.points=new Decimal(100);
+    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);p.food.points=new Decimal(100);
     e.setRepeat('hunt',5);engine.advance(1);
     assert.equal(p.civ.actions.hunt.repeat,5,'Full storage waits');
     e.dispatch('water');e.startProject('food-site');
@@ -95,7 +95,7 @@ test('five queued huts use one builder, decrement on start and stop even with ge
     assert.equal(e.setHutRepeat(1),false);
     p.points=new Decimal(12);p.craft.points=new Decimal(2);p.civ.improvements.hearth=true;p.civ.equipment["water-storage"]=10;
     p.food.points=new Decimal(450);p.water.points=new Decimal(450);
-    p.civ.improvements.hutForeman=true;p.organization.points=p.organization.points.max(3);
+    p.civ.improvements.hutForeman=true;p.organization.points=p.organization.points.max(7);
     for(const target of [-1,6,1.2])assert.equal(e.setHutRepeat(target),false);
     assert.equal(e.setHutRepeat(5),true);
     engine.advance(1);
@@ -113,7 +113,7 @@ test('five queued huts use one builder, decrement on start and stop even with ge
 
 test('busy construction preserves hut repeats and the saved queue resumes without charging twice',t=>{
     const {engine,p,e}=game(t);
-    p.civ.improvements.hutForeman=true;p.organization.points=p.organization.points.max(3);
+    p.civ.improvements.hutForeman=true;p.organization.points=p.organization.points.max(7);
     p.organization.points=new Decimal(7);p.craft.points=new Decimal(1);assert.equal(e.startProject('water-storage'),true);
     e.setHutRepeat(5);engine.advance(1);
     assert.equal(p.civ.hutRepeat,5);
@@ -129,7 +129,7 @@ test('busy construction preserves hut repeats and the saved queue resumes withou
 
 test('shortages preserve hut batch work and never overcommit managers or crews',t=>{
     const {engine,p,e}=game(t);
-    p.points=new Decimal(8);p.civ.improvements.hutForeman=true;p.organization.points=p.organization.points.max(3);p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);
+    p.points=new Decimal(8);p.civ.improvements.hutForeman=true;p.organization.points=p.organization.points.max(7);p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);
     e.setHutRepeat(2);e.setRepeat('hunt',1);
     p.food.points=new Decimal(0);p.water.points=new Decimal(0);
     e.startProject('shelter-home',2);e.dispatch('hunt');
@@ -180,7 +180,7 @@ test('migration pauses orders if the new Overseer cannot fit, preserving active 
 });
 
 test('current batch saves reject malformed counts and overbooked crews without replacing state',t=>{
-    const {engine,p,e}=game(t);p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);
+    const {engine,p,e}=game(t);p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);
     e.setRepeat('gather',3);engine.advance(1);
     const saved=engine.exportPlayer(),before=JSON.stringify(p);
     for(const mutate of [raw=>raw.civ.actions.gather.repeat=6,raw=>raw.civ.actions.gather.repeat=true,
@@ -194,7 +194,7 @@ test('current batch saves reject malformed counts and overbooked crews without r
 test('multi-job batches, managers, growth and shortages are identical across saved online/offline chunks',t=>{
     const {engine,p,e}=game(t);
     p.points=new Decimal(20);p.food.points=new Decimal(50);p.water.points=new Decimal(50);
-    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);p.civ.improvements.hutForeman=true;p.organization.points=p.organization.points.max(3);
+    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);p.civ.improvements.hutForeman=true;p.organization.points=p.organization.points.max(7);
     e.setHutRepeat(3);e.setRepeat('gather',5);e.setRepeat('hunt',5);
     engine.advance(3);
     const one=game(t,engine.exportPlayer()),many=game(t,engine.exportPlayer());

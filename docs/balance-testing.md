@@ -204,9 +204,9 @@ Housing tiers cap at three copies each and add capacity only for newly completed
 
 ## Council of Elders section
 
-The legal fresh-game active and regular policies raise Worker scale after nine lifetime Organization, reserve actual workers and use the canonical limit for Food overseer targets. The catalog records Council unlock and a scale above 1 separately. The opening test asserts a real successful scale command and a reached staffed checkpoint. Farming/Abundance/Irrigation gates are 7/5/8; other retention remains unchanged.
+The legal fresh-game active and regular policies assign Council workers after ten held Organization, reserve actual workers and use the canonical limit for Food overseer targets. The catalog records Council unlock and at least one assigned worker separately. The opening test asserts a real successful scale command and a reached staffed checkpoint. Farming/Abundance/Irrigation gates are 6/4/8; other retention remains unchanged.
 
-A constructed section fixture grants MS8, nine lifetime Organization, Work rosters, 40 Population, eight huts, 6 Food, 50 Water, a spring and three pipe levels (with Clay knowledge). It skips the prefix and isolates 25 actual Food supervisors plus five Council workers, a 125-repeat maximum, exact exhaustion, release and mid-queue reload. Active/regular checks at 5/20 seconds each compare 1s/5s advancement over 1,280 game seconds for identical saves. The normal fresh-game policy proves reachability separately; no pacing target is accepted. Current measured outcomes and calibrated source hashes are in [Council verification](council-of-elders.verification.md).
+A constructed section fixture grants fifty held Organization, Work rosters, 40 Population, eight huts, 6 Food, 50 Water, a spring and three pipe levels (with Clay knowledge). It isolates 25 Food supervisors plus five Council workers, a 125-repeat maximum, exact exhaustion, release and mid-queue reload. Active/regular checks at 5/20 seconds compare 1s/5s advancement until all 125 trips finish, bounded by 4,600 game seconds. The higher Organization lowers upkeep, so full Food storage can delay queued starts. The normal fresh-game policy proves reachability separately; no pacing target is accepted. Earlier observations remain in [Council verification](council-of-elders.verification.md).
 
 ## Cooking upkeep and reserves (0.96)
 
@@ -224,7 +224,7 @@ The legal opening policy no longer buys Prepared materials, Extended expeditions
 
 ## Organization prices and requirements
 
-Route starts check held Organization without consuming it. The legal policy uses the actual upgrade prices, including 1 Organization for the spring/Mutual aid and 2 for Cultivated fields. Earn back spent Coordination through normal Population prestiges; peak milestones and lifetime Council remain earned. The 28-Craft policy reserve also funds follow-up construction despite the changed prestige batches. Keep legal active/regular openings, bounded sections and chunk/reload parity checks. Timings remain synthetic observations, not accepted pacing targets.
+Route starts check held Organization without consuming it. The legal policy uses the actual upgrade prices, including 1 Organization for the spring/Mutual aid and 2 for Cultivated fields. Earn back spent Coordination through normal Population prestiges; milestones and Council re-evaluate the current held balance. The 28-Craft policy reserve also funds follow-up construction despite the changed prestige batches. Keep legal active/regular openings, bounded sections and chunk/reload parity checks. Timings remain synthetic observations, not accepted pacing targets.
 
 
 ## Money and Time campaigns (0.99)
