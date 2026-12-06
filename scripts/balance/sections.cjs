@@ -28,6 +28,8 @@ const sections = [
   {id:'speed-supplies-unlocked',name:'Worker-speed supplies learned',test:p=>p.civ.trade.unlocks.speed},
   {id:'time-prestige',name:'First Festival',test:p=>p.civ.festival.runs>0},
   {id:'tier-three-cycle',name:'Both tier-three runs complete',test:p=>p.civ.trade.runs>0&&p.civ.festival.runs>0},
+  ...['spring','summer','autumn','winter','year','month','week','day','hour','minute','second'].map(id=>({
+    id:'festival-'+id,name:id+' challenge level completed',test:p=>p.civ.festival.levels[id]>0})),
 ];
 const progressionLayers=['food','water','shelter','craft','organization'];
 module.exports={sections,progressionLayers};
