@@ -5,6 +5,7 @@ const Decimal = require('../../js/technical/break_eternity.js');
 
 function game(t) {
     const engine = createBalanceEngine();
+    engine.player.civ.trade.unlocks = {slots: true, speed: true};
     // Established-settlement fixture: retain activities already discovered before this test.
     Object.assign(engine.player.civ.features,{huts:true,hunting:true,buyables:false}); engine.player.civ.improvements.crafting=true; engine.player.organization.points=new Decimal(7);
     t.after(engine.dispose);

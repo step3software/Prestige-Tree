@@ -99,7 +99,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
       if(canTrade&&economy.resourceAvailable('money')&&p.civ.trade.runs===0){
         economy.setMerchants(1);
         if(economy.sendCaravan())record('caravan','money',time);
-        if(economy.buySupply('speed',1))record('supplies','money',time);
+        if(economy.buySupply('food',1))record('supplies','money',time);
         if(economy.prestige('money'))record('tier-prestige','money',time);
       }
       if(canFestival&&economy.resourceAvailable('freeTime')&&p.civ.festival.runs===0&&economy.prestige('freeTime'))record('tier-prestige','freeTime',time);

@@ -554,3 +554,40 @@ test('active and regular legal policies reach woven and earthenware Food storage
   console.log(strategy+' legal Food storage: 3 woven baskets and first earthenware jar by '+time+' simulated seconds; capacity '+e.supply().storage.food+' (no accepted pacing target).');
  }
 });
+
+test('earned caravan income unlocks and funds all four supply types at active and regular cadence', t => {
+ // Each prefix is legally played from a new game; the continuation grants no
+ // resources. Compare 1s/5s steps at the same 5s/20s manual decision cadence.
+ for (const strategy of ['active-balanced', 'regular']) {
+  const prefix=simulate({strategy,horizonSeconds:14400});
+  assert.equal(prefix.status,'endgame');
+  const cadence=strategy==='regular'?20:5, outcomes=[];
+  for (const step of [1,5]) {
+   const engine=createBalanceEngine(prefix.checkpoint);t.after(engine.dispose);
+   const p=engine.player,e=engine.session.modRules.civilization;
+   const policy=createPolicy(engine,strategies[strategy]);
+   const learned={};let elapsed=0,caravans=0;
+   for (;elapsed<3600;elapsed+=cadence) {
+    if(e.supply().storage.water<=100)e.startProject('jars');
+    policy.act(elapsed);
+    e.setMerchants(1);
+    if(e.sendCaravan())caravans++;
+    for(const [kind,id,cost] of [['slots','supply-slots',10],['speed','supply-speed',100]]) {
+     if(!p.civ.trade.unlocks[kind]&&p.money.points.lt(cost))assert.equal(e.buyUpgrade(id),false);
+     if(e.buyUpgrade(id))learned[kind]=elapsed;
+    }
+    if(p.civ.trade.unlocks.slots&&p.civ.trade.unlocks.speed&&e.prestige('money',{food:1,water:1,slots:1,speed:1}))break;
+    for(let part=0;part<cadence;part+=step)engine.advance(Math.min(step,cadence-part));
+   }
+   assert.ok(elapsed<3600,'Actual caravan earnings fund the unlocks and manifest');
+   assert.ok(learned.speed>learned.slots);
+   assert.ok(caravans>=23);
+   assert.deepEqual(p.civ.trade.active,{food:1,water:1,slots:1,speed:1});
+   assert.equal(p.food.points.toNumber(),110);assert.equal(p.water.points.toNumber(),110);
+   assert.deepEqual(p.civ.trade.unlocks,{slots:true,speed:true});
+   outcomes.push({elapsed,learned,caravans,save:engine.exportPlayer()});engine.assertIsolated();
+  }
+  assert.deepEqual(outcomes[0],outcomes[1]);
+  console.log(strategy+' supply continuation: '+outcomes[0].elapsed+'s, cap at '+outcomes[0].learned.slots+'s, speed at '+outcomes[0].learned.speed+'s; '+outcomes[0].caravans+' caravans; exact 1s/5s parity (synthetic).');
+ }
+});

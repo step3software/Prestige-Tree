@@ -1,0 +1,130 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/fix.md": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3"
+  },
+  "source": "88e7251021e390b234ec731db45cb32f47019d24",
+  "local_start": "88e7251021e390b234ec731db45cb32f47019d24",
+  "base": "949de3f004c6bd30e970670704129d95b04fa461",
+  "repository": "step3software/Prestige-Tree",
+  "branch": "codex/additive-pipes",
+  "pr": 43,
+  "local_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "a3ad4e9ffa6fb6ad18e535eb7c6f68fffd5469f8ce8f20c588775027497cc996",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/developer-guide.md": "f2565f59ee2a33d8275fb8f0b4b0879cb53bcbab6c4a075c2ea89bd2547b6f4b",
+    "docs/civilization.md": "109ee7c92cf268e28dfdf2c393dbc5f94a8afa7b30373f37a01c8855cb22d1c3",
+    "docs/balance-testing.md": "a349eeb9cb82c3bc53681d1c88fa8b96566ed3af22d60dc64e8d74ba08d037df"
+  },
+  "requirements_to_evidence": {
+    "initial_types": [
+      "Food/Water selectors only until learned; Money actions still require current Organization 10.",
+      "js/civilization.js: supplyDefinitions, supplyUnlocked, summary",
+      "tests/rules/supply-unlocks.test.cjs; tests/browser/supply-unlocks.spec.cjs"
+    ],
+    "unlocks": [
+      "One-time 10 Money caps / 100 Money speed upgrades; retained through all prestiges.",
+      "supplyUnlockDefinitions -> supplyUpgradeView -> buyUpgrade -> trade.unlocks",
+      "Exact/one-short, repeated purchase, locked calls, lower/Time resets and reload checks."
+    ],
+    "prices": [
+      "Each of four types: five levels at 1/10/100/1000/10000 Money. Food/Water additionally cost 100 resource per level.",
+      "supplyPurchase -> tierThreePreview -> tierThreePrestige share Money/resource quotes and guards.",
+      "New Food/Water price checks plus existing full five-level cap/speed coverage, pending credits, shortage atomicity and native confirmation cancellation."
+    ],
+    "effects": [
+      "100 starting stock per active Food/Water level; cap/speed retain their established effects. Pending levels remain inactive.",
+      "settlementStart shared by lower/higher preview and resets.",
+      "Combined manifest funding, replacement, reset and reload checks."
+    ],
+    "saves": [
+      "Version 1.0 migration at detached codec ingress; paid old slots/speed infer unlocks; new stock counters zero.",
+      "Actual 0.99 source-codec fixture from 88e7251, constructed paid project and supplies; both dev/prod, balances/work preserved, repeated reload identical.",
+      "Malformed current fields reject without replacing state."
+    ],
+    "density": [
+      "Existing compact supply rows and generic upgrade grid reused. Initial two rows; progressed four rows are needed for four independent purchases. No new persistent instructions outside existing help.",
+      "1280/390/320px keyboard, overflow, above-fold caravan, affordability, cancel/fund and reload browser journeys.",
+      "Visual inspection of narrow progressed Money screenshot: prices wrap legibly, controls remain within width, existing upgrade shape retained."
+    ],
+    "developer_route": [
+      "README -> docs/developer-guide.md -> docs/civilization.md -> supplyDefinitions/supplyUnlockDefinitions/supplyPurchase/tierThreePreview -> focused rules/browser and balance continuation."
+    ]
+  },
+  "balance": {
+    "prefix": "Legally played fresh active/regular opening; continuation grants no resources, workers or progress. Builds an additional Water jar through the real command to exceed the 100 Water supply price after upkeep.",
+    "manual_seconds": {
+      "active": 5,
+      "regular": 20
+    },
+    "continuation_seconds": {
+      "active": {
+        "cap_unlock": 60,
+        "speed_unlock": 660,
+        "funding": 690
+      },
+      "regular": {
+        "cap_unlock": 80,
+        "speed_unlock": 880,
+        "funding": 920
+      }
+    },
+    "caravans_started": 24,
+    "manifest": {
+      "food": 1,
+      "water": 1,
+      "slots": 1,
+      "speed": 1
+    },
+    "parity": "Exact saved state with 1s/5s steps for each manual cadence.",
+    "fresh_both_prestige_orders_seconds": {
+      "active_money_first": 5025,
+      "regular_money_first": 6080,
+      "active_time_first": 5050,
+      "regular_time_first": 6100
+    },
+    "limits": "Synthetic bounded policies; no accepted human pacing target or optimal-strategy claim. Expedition milestones remain deferred."
+  },
+  "validation": {
+    "build": "passed",
+    "package_templates": "passed",
+    "syntax": "passed",
+    "static": "passed",
+    "static_sensitivity": "passed",
+    "rules": {
+      "passed": 303,
+      "failed": 0
+    },
+    "prestige_sensitivity": "Both real Population-reset mutations detected after fixture buys the speed unlock.",
+    "browser": {
+      "unique_cases_passed": 92,
+      "full_run_passed": 82,
+      "affected_fixture_rerun_passed": 10,
+      "unresolved_failures": 0,
+      "notes": "Initial failures were old version assertions, old two-counter fixture data and renamed canonical manifest labels; all ten affected cases passed after updating fixtures. Chromium on isolated loopback port 4319; production source unchanged during reruns."
+    },
+    "diff_check": "passed"
+  },
+  "runtime_hashes": {
+    "js/civilization.js": "96450165678da6b52300163d94a265e1a7f2ba047acf23beb1d636538d33db8c",
+    "js/components.js": "b9710d79b7a25e760947c006f2666e72dd32a05050ffb2c465b5b692389ea2b2",
+    "js/mod.js": "f59e7d80a93d8863dcd290169289e88a8a4250cbb60da5ec8b3d669afb7e0f7b",
+    "index.html": "ae621eb4733e14ea51d1da7992fbb90dd667e44a900b7bcfa13336748d0d2616",
+    "scripts/balance/policy.cjs": "88e112dbb2cf62576a816b944deaa4187efc8ad907368eb92f2c2d38dcbb7bc2",
+    "scripts/balance/sections.cjs": "c2bb28c7b639045b29d5d50579c911c3f76c02ece40c6b9c34c13111a0057811"
+  },
+  "outcome": "Initial Food/Water supplies, persistent 10/100 Money cap/speed unlocks, five-level geometric prices, atomic resource funding and preserved paid legacy state."
+}

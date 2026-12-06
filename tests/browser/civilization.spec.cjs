@@ -539,13 +539,13 @@ test('Craft panel describes spending without an automatic production bonus',asyn
 
 
 for(const version of ['v06','v07']){
- test('v0.9 browser startup accepts the historical '+version+' save',async({page})=>{
+ test('v1.0 browser startup accepts the historical '+version+' save',async({page})=>{
     const input=require('../fixtures/civ-v08-migration.json')[version];
     await page.addInitScript(encoded=>localStorage.setItem('civ-prestige-tree',encoded),input);
     const errors=await open(page);
-    await page.getByRole('button',{name:'About & credits'}).click();await expect(page.locator('.chapter')).toContainText('v0.9');
+    await page.getByRole('button',{name:'About & credits'}).click();await expect(page.locator('.chapter')).toContainText('v1.0');
     await expect(page.locator('#save-recovery')).toBeHidden();
-    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('0.99');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('1.0');
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'fishing'))).toBe(false);
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'wellLining'))).toBe(false);
     expect(errors).toEqual([]);

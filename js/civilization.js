@@ -217,7 +217,7 @@ function createCivilizationRules({ saveState }) {
         return {remaining: 0, duration: 0, workers: 0, reward: 0, jobs: 0, completed: 0, repeat: 0};
     }
     function defaults() {
-        return {trade: {merchants: 1, caravan: emptyCaravan(), pending: {slots: 0, speed: 0}, active: {slots: 0, speed: 0}, runs: 0},
+        return {trade: {merchants: 1, caravan: emptyCaravan(), pending: emptySupplies(), active: emptySupplies(), unlocks: {slots: false, speed: false}, runs: 0},
             festival: {bonus: 1, elapsed: 0, earned: 0, challenge: "", levels: Object.fromEntries(festivalTargets.map(target => [target.id, 0])), runs: 0}, councilScale: 0, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, projectWorkers: 1, projectJobs: 1, hutRepeat: 0,
             features: {huts: false, hunting: false, buyables: false},
             overseers: {food: 1, huts: 1}, expeditionMultipliers: {gather: 1, hunt: 1, farm: 1},
@@ -232,7 +232,30 @@ function createCivilizationRules({ saveState }) {
         ["month", "Month", 180], ["week", "Week", 120], ["day", "Day", 60], ["hour", "Hour", 30],
         ["minute", "Minute", 10], ["second", "Second", 1],
     ].map(([id, name, deadline]) => ({id, name, deadline}));
-    const supplyDefinitions = {slots: {name: "Equipment slots", price: 1, max: 5}, speed: {name: "Worker speed", price: 1, max: 5}};
+    const supplyDefinitions = {
+        food: {name: "Food supplies", description: "+100 starting Food per active level. Each level also costs 100 Food.", resource: "food", price: 1, max: 5},
+        water: {name: "Water supplies", description: "+100 starting Water per active level. Each level also costs 100 Water.", resource: "water", price: 1, max: 5},
+        slots: {name: "Equipment slots", description: "Each active level adds one copy to every equipment and hut tier.", resource: "", price: 1, max: 5},
+        speed: {name: "Worker speed", description: "Each active level gives +25% worker speed for future trips and construction.", resource: "", price: 1, max: 5},
+    };
+    const supplyUnlockDefinitions = {
+        "supply-slots": {supply: "slots", name: "Equipment-slot supplies", effect: "Unlock buyable-cap supplies", description: "Unlock equipment-slot supplies. Each activated level adds one copy to every buyable tier. This unlock survives all prestiges.", cost: 10},
+        "supply-speed": {supply: "speed", name: "Worker-speed supplies", effect: "Unlock work-speed supplies", description: "Unlock worker-speed supplies. Each activated level adds 25% worker speed. This unlock survives all prestiges.", cost: 100},
+    };
+    function emptySupplies() { return {food: 0, water: 0, slots: 0, speed: 0}; }
+    function settlementStart(manifest = player().civ.trade.active) {
+        return {...startingSettlement, food: startingSettlement.food + 100 * manifest.food, water: startingSettlement.water + 100 * manifest.water};
+    }
+    function supplyManifestText(manifest) {
+        const labels = {food: level => "Food +" + 100 * level, water: level => "Water +" + 100 * level,
+            slots: level => "Buyable cap +" + level, speed: level => "Worker speed " + (1 + 0.25 * level) + "×"};
+        return Object.keys(supplyDefinitions).filter(id => manifest[id] > 0).map(id => labels[id](manifest[id])).join(" · ") || "None";
+    }
+    function supplyUnlocked(id) { return ["food", "water"].includes(id) || player().civ.trade.unlocks[id] === true; }
+    function supplyUpgradeView(id) {
+        const definition = supplyUnlockDefinitions[id], owned = player().civ.trade.unlocks[definition.supply];
+        return {id, ...definition, owned, canBuy: !owned && resourceAvailable("money") && player().money.points.gte(definition.cost), costText: definition.cost + " Money"};
+    }
     function emptyCaravan() { return {remaining: 0, duration: 0, workers: 0, reward: 0}; }
     function workerSpeed() { return 1 + 0.25 * player().civ.trade.active.speed; }
     function equipmentCap() { return 3 + player().civ.trade.active.slots; }
@@ -264,15 +287,19 @@ function createCivilizationRules({ saveState }) {
     }
     function supplyPurchase(id, quantity = 1) {
         const def = supplyDefinitions[id], p = player();
-        const valid = !!def && Number.isSafeInteger(quantity) && quantity >= 0 && p.civ.trade.pending[id] + quantity <= def.max;
+        const unlocked = !!def && supplyUnlocked(id);
+        const valid = !!def && Number.isSafeInteger(quantity) && quantity >= 0 && (unlocked || quantity === 0) && p.civ.trade.pending[id] + quantity <= def.max;
         const price = valid ? def.price * Math.pow(10, p.civ.trade.pending[id]) * (Math.pow(10, quantity) - 1) / 9 : 0;
-        return {id, name: def?.name || "Unknown supply", quantity, price, valid, max: def?.max || 0, pending: def ? p.civ.trade.pending[id] : 0,
-            active: def ? p.civ.trade.active[id] : 0, canBuy: valid && quantity > 0 && resourceAvailable("money") && p.money.points.gte(price)};
+        const resourceCost = valid && def.resource ? 100 * quantity : 0;
+        return {id, name: def?.name || "Unknown supply", description: def?.description || "", resource: def?.resource || "", resourceCost, unlocked,
+            quantity, price, valid, max: def?.max || 0, pending: def ? p.civ.trade.pending[id] : 0,
+            active: def ? p.civ.trade.active[id] : 0, canBuy: valid && unlocked && quantity > 0 && resourceAvailable("money") && p.money.points.gte(price) && (!resourceCost || p[def.resource].points.gte(resourceCost))};
     }
     function buySupply(id, quantity = 1) {
         const purchase = supplyPurchase(id, quantity);
         if (!purchase.canBuy) return false;
         player().money.points = player().money.points.sub(purchase.price);
+        if (purchase.resourceCost) player()[purchase.resource].points = player()[purchase.resource].points.sub(purchase.resourceCost);
         player().civ.trade.pending[id] += quantity;
         player().civ.message = purchase.name + " purchased for the next Money run; current effects unchanged.";
         return true;
@@ -303,23 +330,29 @@ function createCivilizationRules({ saveState }) {
             canHold: resourceAvailable("freeTime") && Number.isFinite(time) && Number.isFinite(bonus) && time >= minimum,
             targets: festivalTargets.map(item => challengeView(item.id))};
     }
-    function tierThreePreview(id, supplyQuantities = {slots: 0, speed: 0}) {
+    function tierThreePreview(id, supplyQuantities = emptySupplies()) {
         const p = player(), isMoney = id === "money", festival = festivalView();
-        const purchases = Object.keys(supplyDefinitions).map(kind => supplyPurchase(kind, supplyQuantities?.[kind] ?? NaN));
-        const valid = purchases.every(purchase => purchase.valid);
+        const purchases = Object.keys(supplyDefinitions).map(kind => supplyPurchase(kind,
+            supplyQuantities && Object.hasOwn(supplyQuantities, kind) ? supplyQuantities[kind] : 0));
+        const valid = !!supplyQuantities && typeof supplyQuantities === "object" && !Array.isArray(supplyQuantities) &&
+            Object.keys(supplyQuantities).every(kind => Object.hasOwn(supplyDefinitions, kind)) && purchases.every(purchase => purchase.valid);
         const price = purchases.reduce((total, purchase) => total + purchase.price, 0);
+        const resourceCosts = {food: 0, water: 0};
+        for (const purchase of purchases) if (purchase.resourceCost) resourceCosts[purchase.resource] += purchase.resourceCost;
         const incoming = Object.fromEntries(purchases.map(purchase => [purchase.id, purchase.pending + (purchase.valid ? purchase.quantity : 0)]));
-        const canFund = resourceAvailable("money") && valid && Object.values(incoming).some(level => level > 0) && p.money.points.gte(price);
+        const canFund = resourceAvailable("money") && valid && Object.values(incoming).some(level => level > 0) && p.money.points.gte(price) &&
+            Object.entries(resourceCosts).every(([resource, cost]) => p[resource].points.gte(cost));
         const canPrestige = isMoney ? canFund : festival.canHold;
+        const start = settlementStart(isMoney ? incoming : p.civ.trade.active);
         return {gain: canPrestige ? 1 : 0, canPrestige, title: isMoney ? "Fund expedition" : "Hold festival", spent: amount(id),
-            incoming: isMoney ? incoming : festival.bonus, price: isMoney ? price : 0, festival,
-            resetText: "all lower-layer progress: Population to 5, Food/Water to 10, housing to 8; Craft/Organization amounts, best/total, upgrades, materials, milestones, equipment, huts, construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart",
-            keepText: "active supplies, the other branch's currency and active bonus, completed challenge levels; re-earn Organization milestone 10 for Money and Time actions"};
+            incoming: isMoney ? incoming : festival.bonus, incomingText: supplyManifestText(incoming), resourceCosts, startingSettlement: start, price: isMoney ? price : 0, festival,
+            resetText: "all lower-layer progress: Population to 5, Food to " + start.food + ", Water to " + start.water + ", housing to 8; Craft/Organization amounts, best/total, upgrades, materials, milestones, equipment, huts, construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart",
+            keepText: "supply unlocks, active supplies, the other branch's currency and active bonus, completed challenge levels; re-earn Organization milestone 10 for Money and Time actions"};
     }
     function resetLowerLayers() {
-        const p = player(), retained = {trade: p.civ.trade, festival: p.civ.festival};
+        const p = player(), retained = {trade: p.civ.trade, festival: p.civ.festival}, supplies = settlementStart();
         for (const id of ["food", "water", "shelter", "craft", "organization"]) {
-            const start = id === "shelter" ? 8 : ["food", "water"].includes(id) ? 10 : 0;
+            const start = id === "shelter" ? 8 : ["food", "water"].includes(id) ? supplies[id] : 0;
             Object.assign(p[id], {first: 0, unlocked: ["food", "water", "shelter"].includes(id), points: new Decimal(start), best: new Decimal(start), total: new Decimal(start),
                 buyables: {}, clickables: {}, spentOnBuyables: new Decimal(0), upgrades: [], milestones: [], primeMiles: [], achievements: [], challenges: {}, activeChallenge: null, unlockOrder: 0, timePlayed: 0});
         }
@@ -338,8 +371,9 @@ function createCivilizationRules({ saveState }) {
         if (!plan.canPrestige) return false;
         const p = player();
         if (id === "money") {
+            for (const [resource, cost] of Object.entries(plan.resourceCosts)) p[resource].points = p[resource].points.sub(cost);
             p.civ.trade.active = {...plan.incoming};
-            p.civ.trade.pending = {slots: 0, speed: 0};
+            p.civ.trade.pending = emptySupplies();
             p.civ.trade.runs++;
         } else {
             const festival = p.civ.festival;
@@ -928,10 +962,19 @@ function createCivilizationRules({ saveState }) {
         return materialDefinitions.map(row => upgradeView(row.id));
     }
     function upgrades(resource) {
+        if (resource === "money") return Object.keys(supplyUnlockDefinitions).map(supplyUpgradeView);
         return Object.entries(improvementDefinitions).filter(([id, item]) => item.resource === resource && !materialItem(id) && !["overseer", "hutForeman"].includes(id))
             .map(([id]) => upgradeView(id)).filter(item => item.available).sort((a, b) => upgradeRequirement(a.id) - upgradeRequirement(b.id));
     }
     function buyUpgrade(id) {
+        if (Object.hasOwn(supplyUnlockDefinitions, id)) {
+            const upgrade = supplyUpgradeView(id);
+            if (!upgrade.canBuy) return false;
+            player().money.points = player().money.points.sub(upgrade.cost);
+            player().civ.trade.unlocks[upgrade.supply] = true;
+            player().civ.message = upgrade.name + " unlocked. Choose supplies for the next expedition.";
+            return true;
+        }
         if (equipmentIds.includes(id)) return startProject(id);
         if (!Object.hasOwn(improvementDefinitions, id) || ["overseer", "hutForeman"].includes(id)) return false;
         const upgrade = upgradeView(id);
@@ -1083,7 +1126,8 @@ function createCivilizationRules({ saveState }) {
             committed -= p.civ.actions[action].workers;
         }
         const recallTradeCaravan = p.civ.trade.caravan.remaining > 0 && committed + p.civ.trade.caravan.workers > startingSettlement.population;
-        const reset = ["Population returns to " + startingSettlement.population, "Food and Water stores restart at " + startingSettlement.food + " each", "growth, irrigation and shortage countdown", "stored Fire resets to 0; Fire tenders and Cooks released (0 assigned)", "Food and hut repeat orders switch off; Overseer and foreman released"];
+        const start = settlementStart();
+        const reset = ["Population returns to " + startingSettlement.population, "stores restart at " + start.food + " Food / " + start.water + " Water", "growth, irrigation and shortage countdown", "stored Fire resets to 0; Fire tenders and Cooks released (0 assigned)", "Food and hut repeat orders switch off; Overseer and foreman released"];
         const ownedResetBuyables = resetBuyables.filter(buyable => buyable !== "shelter-home" && buyableLevel(buyable) > 0);
         reset.push(ownedResetBuyables.length ? "buyables: " + ownedResetBuyables.map(buyable => buyableNames[buyable]).join(", ") : "unprotected buyables (none currently owned)");
         if (p.shelter.homes > retainedHuts) reset.push((p.shelter.homes - retainedHuts) + " built huts; housing capacity becomes " + retainedHousing);
@@ -1094,7 +1138,7 @@ function createCivilizationRules({ saveState }) {
         if (retainedHuts > 0) keep.push(retainedHuts + " built huts (" + retainedHousing + " housing)");
         if (keptBuyables.length) keep.push("protected buyables: " + keptBuyables.map(buyable => buyableNames[buyable]).join(", "));
         if (p.civ.project && !resetConstruction) keep.push("current construction");
-        return {gain, organizationTotal, organizationHeld, retainedHuts, retainedEquipment, kept, resetBuyables, keptBuyables, resetConstruction, recalledActions, recallTradeCaravan, startingSettlement,
+        return {gain, organizationTotal, organizationHeld, retainedHuts, retainedEquipment, kept, resetBuyables, keptBuyables, resetConstruction, recalledActions, recallTradeCaravan, startingSettlement: start,
             resetText: reset.join("; "), keepText: keep.join("; ")};
     }
     function prestige(id, supplyQuantities) {
@@ -1115,8 +1159,8 @@ function createCivilizationRules({ saveState }) {
         if (plan.resetConstruction) { p.civ.preparedHut = false; p.civ.project = ""; p.civ.projectTier = ""; p.civ.projectRequiredWork = 0; p.civ.projectWork = 0; p.civ.projectWorkers = 1; p.civ.projectJobs = 1; }
         for (const action of plan.recalledActions) Object.assign(p.civ.actions[action], {remaining: 0, duration: 0, workers: 0, reward: 0, jobs: 0});
         p.points = new Decimal(startingSettlement.population);
-        player().food.points = new Decimal(startingSettlement.food);
-        player().water.points = new Decimal(startingSettlement.water);
+        player().food.points = new Decimal(plan.startingSettlement.food);
+        player().water.points = new Decimal(plan.startingSettlement.water);
         p.civ.shortage = {elapsed: 0, losses: 0};
         for (const action of Object.values(p.civ.actions)) action.repeat = 0;
         p.civ.hutRepeat = 0;
@@ -1176,7 +1220,7 @@ function createCivilizationRules({ saveState }) {
     function summary() {
         const p = player(), s = supply(), project = projectDefinition(p.civ.project);
         const next = s.bottleneck.startsWith("Water") ? "water" : s.bottleneck.startsWith("Food") || s.bottleneck === "Production" ? "food" : "shelter";
-        return {...s, trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), councilWorkerCap: councilWorkerCap(), councilMultiplier: workerMultiplier(councilAvailable() && p.civ.councilScale <= councilWorkerCap() ? p.civ.councilScale : 0), workerLimit: workerLimit(), cookingVessels: projectViews("fire"), fireUpgrades: upgrades("fire"), materialRows: materialRows(), shortage: shortageStatus(), irrigation: p.civ.irrigation, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), foodOrdersPaused: !s.overseerWorkers && Object.values(p.civ.actions).some(action => action.repeat > 0), hutOrdersPaused: !s.foremanWorkers && p.civ.hutRepeat > 0, rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: resourceMilestoneAvailable("organization", 8) && owns("farming"), housing: housing(), growth: p.civ.growth, nodes: ["energy", ...Object.keys(names).filter(id => resourceVisible(id))].map(node),
+        return {...s, trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, activeText: supplyManifestText(p.civ.trade.active), pendingText: supplyManifestText(p.civ.trade.pending), supplies: Object.keys(supplyDefinitions).filter(supplyUnlocked).map(id => supplyPurchase(id, 0)), speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), councilWorkerCap: councilWorkerCap(), councilMultiplier: workerMultiplier(councilAvailable() && p.civ.councilScale <= councilWorkerCap() ? p.civ.councilScale : 0), workerLimit: workerLimit(), cookingVessels: projectViews("fire"), fireUpgrades: upgrades("fire"), materialRows: materialRows(), shortage: shortageStatus(), irrigation: p.civ.irrigation, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), foodOrdersPaused: !s.overseerWorkers && Object.values(p.civ.actions).some(action => action.repeat > 0), hutOrdersPaused: !s.foremanWorkers && p.civ.hutRepeat > 0, rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: resourceMilestoneAvailable("organization", 8) && owns("farming"), housing: housing(), growth: p.civ.growth, nodes: ["energy", ...Object.keys(names).filter(id => resourceVisible(id))].map(node),
             project: project ? {...project, jobs: p.civ.projectJobs, workers: p.civ.projectWorkers, paused: p.civ.projectWorkers === 0, progress: Math.min(1, p.civ.projectWork / project.work)} : null,
             next, advice: s.growing ? "Your supplies and housing support another person." :
                 s.bottleneck.includes("reserves") ? "Restore supplies before the shortage countdown runs out." :
@@ -1477,6 +1521,16 @@ function createCivilizationRules({ saveState }) {
     }
     /** One-time bonus conversion; current expeditions only pay their saved reward. */
     function migrateData(data, migrationMode = "prod") {
+        if (Number(data.version || 0) < 1 && data.civ?.trade) {
+            const trade = data.civ.trade;
+            for (const manifest of [trade.pending, trade.active]) {
+                if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) throw new Error("Invalid historical supplies");
+                for (const id of ["food", "water"]) if (!Object.hasOwn(manifest, id)) manifest[id] = 0;
+            }
+            if (!Object.hasOwn(trade, "unlocks")) {
+                trade.unlocks = Object.fromEntries(["slots", "speed"].map(id => [id, [trade.pending, trade.active].some(manifest => Number.isSafeInteger(manifest[id]) && manifest[id] > 0)]));
+            }
+        }
         // Add the new counter before historical exact-inventory validation.
         if (data.civ?.equipment && !Object.hasOwn(data.civ.equipment, "copperPipes")) data.civ.equipment.copperPipes = 0;
         // Retire the old selection model at ingress, without granting bonuses.
@@ -1523,9 +1577,12 @@ function createCivilizationRules({ saveState }) {
         const finite = value => Number.isFinite(value) && value >= 0;
         for (const id of ["money", "freeTime"]) if (!Number.isFinite(data[id].points.toNumber())) throw new Error("Invalid tier-three currency");
         if (!count(trade.merchants) || trade.merchants > 5 || !count(trade.runs)) throw new Error("Invalid Merchant staffing");
+        if (!trade.unlocks || Object.keys(trade.unlocks).sort().join() !== "slots,speed" ||
+            Object.values(trade.unlocks).some(value => typeof value !== "boolean")) throw new Error("Invalid supply unlocks");
         for (const manifest of [trade.pending, trade.active]) {
-            if (Object.keys(manifest).sort().join() !== "slots,speed" ||
+            if (Object.keys(manifest).sort().join() !== "food,slots,speed,water" ||
                 !Object.entries(supplyDefinitions).every(([id, definition]) => count(manifest[id]) && manifest[id] <= definition.max)) throw new Error("Invalid expedition supplies");
+            if (["slots", "speed"].some(id => manifest[id] > 0 && !trade.unlocks[id])) throw new Error("Locked expedition supplies");
         }
         // Previously paid fixed-duration trips remain valid; new starts scale by crew.
         const trip = trade.caravan;

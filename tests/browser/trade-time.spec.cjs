@@ -7,7 +7,7 @@ async function open(page, branch){
         const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();
         p.organization.points=p.organization.best=p.organization.total=new Decimal(9);
         p.points=new Decimal(44);s.modRules.civilization.prestige('organization');
-        p.points=new Decimal(8);p.food.points=new Decimal(300);p.water.points=new Decimal(50);
+        p.points=new Decimal(8);p.food.points=new Decimal(300);p.water.points=new Decimal(50);p.civ.trade.unlocks={slots:true,speed:true};
     });
     await page.getByRole('button',{name:new RegExp(`^${branch},`)}).tap();
     return errors;
@@ -51,7 +51,7 @@ for(const width of [1280,390,320]){
         await speed.nth(1).focus();await page.keyboard.press('Space');
         await expect(fund).toHaveText('Fund expedition · 11 Money');
         await expect(fund).toBeDisabled();
-        await expect(page.getByText('Incoming: 0 slot levels · 2 speed levels. Replaces active supplies.',{exact:true})).toBeVisible();
+        await expect(page.getByText('Incoming: Worker speed 1.5×. Replaces active supplies.',{exact:true})).toBeVisible();
         await speed.first().tap();
         await expect(fund).toHaveText('Fund expedition · 1 Money');
         await speed.first().tap();

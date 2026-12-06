@@ -5,6 +5,7 @@ const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
 function game(t, save, migrationMode) {
     const engine = createBalanceEngine(save, {migrationMode});
     t.after(engine.dispose);
+    if (!save) engine.player.civ.trade.unlocks = {slots: true, speed: true};
     return {engine, p: engine.player, e: engine.session.modRules.civilization, D: engine.player.points.constructor};
 }
 
@@ -141,8 +142,8 @@ test('challenges require a first Festival without consuming Time on rejected ent
 test('completed runs never bypass the gate; active bonuses and pending supplies survive its boundary', t => {
     const {engine, p, e, D} = game(t);
     p.civ.trade.runs = p.civ.festival.runs = 1;
-    p.civ.trade.active = {slots: 2, speed: 2};
-    p.civ.trade.pending = {slots: 1, speed: 1};
+    p.civ.trade.active = {food:0,water:0,slots: 2, speed: 2};
+    p.civ.trade.pending = {food:0,water:0,slots: 1, speed: 1};
     p.civ.festival.bonus = 3;
     p.money.points = new D(50);
     p.freeTime.points = new D(4);

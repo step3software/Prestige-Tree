@@ -38,7 +38,8 @@ for (const width of [1280, 320]) test(`route buyables share count, card and acti
     await expect(page.getByTestId('buyable-hunt-tools')).toBeDisabled();
     await page.evaluate(() => {
         const s = gameUI.session, p = s.saveState.player, e = s.modRules.civilization;
-        p.money.points = new Decimal(11);
+        p.money.points = new Decimal(21);
+        if (!e.buyUpgrade('supply-slots')) throw Error('Cap supply unlock failed');
         if (!e.buySupply('slots', 2) || !e.prestige('money')) throw Error('Funded cap fixture failed');
         p.organization.points = new Decimal(10);
         p.civ.improvements.crafting = true;

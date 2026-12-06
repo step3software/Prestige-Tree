@@ -7,7 +7,8 @@ async function startProgressedSettlement(page) {
         const s = gameUI.session, p = s.saveState.player, rules = s.modRules.civilization;
         s.runtimeServices.gameRuntime.stop();
         p.organization.points = p.organization.best = p.organization.total = new Decimal(10);
-        p.money.points = new Decimal(20);
+        p.money.points = new Decimal(130);
+        rules.buyUpgrade('supply-slots'); rules.buyUpgrade('supply-speed');
         rules.buySupply('slots');
         rules.buySupply('speed');
         rules.prestige('money');
@@ -33,8 +34,8 @@ for (const width of [1280, 390, 320]) {
             await expect(requirement).toHaveText(`Reach Organization 10 to unlock ${name}.`);
             await expect(page.getByRole('button', {name: name === 'Money' ? /^Send caravan/ : 'Hold festival · all Time'})).toHaveCount(0);
             const benefit = page.getByTestId(name === 'Money' ? 'active-supplies' : 'festival-bonus');
-            await expect(benefit).toContainText(name === 'Money' ? 'Equipment slots +1 · Worker speed 1.25×' : 'Growth 3×');
-            if (name === 'Money') await expect(page.getByTestId('pending-supplies')).toHaveText('Next-run supplies: 0 slot levels · 1 speed levels');
+            await expect(benefit).toContainText(name === 'Money' ? 'Buyable cap +1 · Worker speed 1.25×' : 'Growth 3×');
+            if (name === 'Money') await expect(page.getByTestId('pending-supplies')).toHaveText('Next-run supplies: Worker speed 1.25×');
             const before = await benefit.boundingBox();
             await page.evaluate(() => { gameUI.session.saveState.player.civ.message = 'Your population has grown to 11.'; });
             await expect(requirement).toBeVisible();

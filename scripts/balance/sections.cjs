@@ -20,6 +20,10 @@ const sections = [
   {id:'trade-discovered',name:'Money unlocked',test:(p,s)=>s.modRules.civilization.resourceAvailable('money')},
   {id:'time-discovered',name:'Time unlocked',test:(p,s)=>s.modRules.civilization.resourceAvailable('freeTime')},
   {id:'money-prestige',name:'First funded expedition',test:p=>p.civ.trade.runs>0},
+  {id:'food-supplies',name:'Food expedition supplies active',test:p=>p.civ.trade.active.food>0},
+  {id:'water-supplies',name:'Water expedition supplies active',test:p=>p.civ.trade.active.water>0},
+  {id:'cap-supplies-unlocked',name:'Buyable-cap supplies learned',test:p=>p.civ.trade.unlocks.slots},
+  {id:'speed-supplies-unlocked',name:'Worker-speed supplies learned',test:p=>p.civ.trade.unlocks.speed},
   {id:'time-prestige',name:'First Festival',test:p=>p.civ.festival.runs>0},
   {id:'tier-three-cycle',name:'Both tier-three runs complete',test:p=>p.civ.trade.runs>0&&p.civ.festival.runs>0},
 ];
