@@ -4,7 +4,7 @@ const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
 function game(t) {
     const engine = createBalanceEngine(); t.after(engine.dispose);
     const p = engine.player, D = p.points.constructor, e = engine.session.modRules.civilization;
-    p.civ.trade.unlocks = {slots: true, speed: true};
+    p.civ.trade.unlocks = {retention: false, slots: true, speed: true};
     p.organization.points = p.organization.best = p.organization.total = new D(10);
     p.points=new D(48);e.prestige('organization');
     return {engine, p, D, e};
@@ -144,7 +144,7 @@ test('paid pending supplies do nothing until Fund expedition; full reset overrid
 });
 test('selected supplies quote a combined price without spending and fund atomically', t => {
     const {p, D, e} = game(t);
-    const quantities = {food: 0, water: 0, slots: 1, speed: 2};
+    const quantities = {food: 0, water: 0, retention: 0, slots: 1, speed: 2};
     p.money.points = new D(11);
     const before = JSON.stringify(p);
     const plan = e.tierThreePreview('money', quantities);
@@ -153,9 +153,9 @@ test('selected supplies quote a combined price without spending and fund atomica
     assert.equal(plan.canPrestige, false);
     assert.equal(e.prestige('money', quantities), false);
     assert.equal(JSON.stringify(p), before);
-    assert.equal(e.tierThreePreview('money', {slots: 0, speed: 0}).canPrestige, false);
-    assert.equal(e.tierThreePreview('money', {slots: 0, speed: 1}).price, 1);
-    for (const invalid of [null, {}, {slots: -1, speed: 1}, {slots: 6, speed: 1}, {slots: 0, speed: 6}, {slots: 0, speed: 1.5}, {slots: 0, speed: NaN}]) {
+    assert.equal(e.tierThreePreview('money', {retention: 0, slots: 0, speed: 0}).canPrestige, false);
+    assert.equal(e.tierThreePreview('money', {retention: 0, slots: 0, speed: 1}).price, 1);
+    for (const invalid of [null, {}, {retention: 0, slots: -1, speed: 1}, {retention: 0, slots: 6, speed: 1}, {retention: 0, slots: 0, speed: 6}, {retention: 0, slots: 0, speed: 1.5}, {retention: 0, slots: 0, speed: NaN}]) {
         assert.equal(e.prestige('money', invalid), false);
         assert.equal(JSON.stringify(p), before);
     }
@@ -163,7 +163,7 @@ test('selected supplies quote a combined price without spending and fund atomica
     assert.equal(e.tierThreePreview('money', quantities).canPrestige, true);
     assert.equal(e.prestige('money', quantities), true);
     assert.deepEqual(p.civ.trade.active, quantities);
-    assert.deepEqual(p.civ.trade.pending, {food: 0, water: 0, slots: 0, speed: 0});
+    assert.deepEqual(p.civ.trade.pending, {food: 0, water: 0, retention: 0, slots: 0, speed: 0});
     assert.equal(p.money.points.toNumber(), 0);
     assert.equal(p.civ.trade.runs, 1);
     assert.equal(e.prestige('money', quantities), false);
@@ -173,15 +173,15 @@ test('funding credits already paid supplies and prices only additional selected 
     const {p, D, e} = game(t);
     p.money.points = new D(110);
     assert.equal(e.buySupply('speed', 1), true);
-    const quantities = {slots: 0, speed: 2};
+    const quantities = {retention: 0, slots: 0, speed: 2};
     const before = JSON.stringify(p);
     assert.equal(e.tierThreePreview('money', quantities).price, 110);
-    assert.deepEqual(e.tierThreePreview('money', quantities).incoming, {food: 0, water: 0, slots: 0, speed: 3});
+    assert.deepEqual(e.tierThreePreview('money', quantities).incoming, {food: 0, water: 0, retention: 0, slots: 0, speed: 3});
     assert.equal(e.prestige('money', quantities), false);
     assert.equal(JSON.stringify(p), before);
     p.money.points = new D(110);
     assert.equal(e.prestige('money', quantities), true);
-    assert.deepEqual(p.civ.trade.active, {food: 0, water: 0, slots: 0, speed: 3});
+    assert.deepEqual(p.civ.trade.active, {food: 0, water: 0, retention: 0, slots: 0, speed: 3});
 });
 test('active supply cap gates each tier, and later pending speed cannot reprice an active trip', t => {
     const {p, D, e} = game(t);

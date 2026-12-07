@@ -545,7 +545,7 @@ for(const version of ['v06','v07']){
     const errors=await open(page);
     await page.getByRole('button',{name:'About & credits'}).click();await expect(page.locator('.chapter')).toContainText('v1.0');
     await expect(page.locator('#save-recovery')).toBeHidden();
-    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('1.0');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('1.01');
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'fishing'))).toBe(false);
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'wellLining'))).toBe(false);
     expect(errors).toEqual([]);

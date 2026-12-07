@@ -52,7 +52,7 @@ for (const [first, id, other, otherId] of [['Money', 'money', 'Time', 'freeTime'
             p.organization.points = p.organization.best = p.organization.total = new Decimal(9);
             p.points = new Decimal(44);
             s.modRules.civilization.prestige('organization');
-            p.money.points = new Decimal(120);
+            p.money.points = new Decimal(1020);
             s.modRules.civilization.buyUpgrade('supply-speed');
             p.freeTime.points = new Decimal(4);
             s.modRules.civilization.buySupply('speed');

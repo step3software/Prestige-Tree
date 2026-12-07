@@ -7,7 +7,7 @@ async function startProgressedSettlement(page) {
         const s = gameUI.session, p = s.saveState.player, rules = s.modRules.civilization;
         s.runtimeServices.gameRuntime.stop();
         p.organization.points = p.organization.best = p.organization.total = new Decimal(10);
-        p.money.points = new Decimal(130);
+        p.money.points = new Decimal(1120);
         rules.buyUpgrade('supply-slots'); rules.buyUpgrade('supply-speed');
         rules.buySupply('slots');
         rules.buySupply('speed');

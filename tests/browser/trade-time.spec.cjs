@@ -7,7 +7,7 @@ async function open(page, branch){
         const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();
         p.organization.points=p.organization.best=p.organization.total=new Decimal(9);
         p.points=new Decimal(44);s.modRules.civilization.prestige('organization');
-        p.points=new Decimal(8);p.food.points=new Decimal(300);p.water.points=new Decimal(50);p.civ.trade.unlocks={slots:true,speed:true};
+        p.points=new Decimal(8);p.food.points=new Decimal(300);p.water.points=new Decimal(50);p.civ.trade.unlocks={retention: false, slots: true, speed: true};
     });
     await page.getByRole('button',{name:new RegExp(`^${branch},`)}).tap();
     return errors;

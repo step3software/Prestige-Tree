@@ -15,12 +15,12 @@ test('Food and Water start unlocked and Money upgrades gate cap and speed suppli
     assert.deepEqual(rules.summary().trade.supplies.map(supply => supply.id), ['food', 'water']);
     p.money.points = new D(1000);
     const before = engine.exportPlayer();
-    for (const id of ['slots', 'speed']) {
+    for (const id of ['retention', 'slots', 'speed']) {
         assert.equal(rules.buySupply(id), false);
         assert.equal(rules.tierThreePreview('money', {[id]: 1}).canPrestige, false);
     }
     assert.equal(engine.exportPlayer(), before);
-    for (const [id, kind, cost] of [['supply-slots', 'slots', 10], ['supply-speed', 'speed', 100]]) {
+    for (const [id, kind, cost] of [['supply-retention', 'retention', 10], ['supply-slots', 'slots', 100], ['supply-speed', 'speed', 1000]]) {
         p.money.points = new D(cost - 1);
         const snapshot = engine.exportPlayer();
         assert.equal(rules.buyUpgrade(id), false); assert.equal(engine.exportPlayer(), snapshot);
@@ -30,9 +30,9 @@ test('Food and Water start unlocked and Money upgrades gate cap and speed suppli
         p.money.points = new D(1000);
         assert.equal(rules.buyUpgrade(id), false); assert.equal(p.money.points.toNumber(), 1000);
     }
-    assert.deepEqual(rules.summary().trade.supplies.map(supply => supply.id), ['food', 'water', 'slots', 'speed']);
+    assert.deepEqual(rules.summary().trade.supplies.map(supply => supply.id), ['food', 'water', 'retention', 'slots', 'speed']);
     const loaded = game(t, engine.exportPlayer());
-    assert.deepEqual(loaded.p.civ.trade.unlocks, {slots: true, speed: true});
+    assert.deepEqual(loaded.p.civ.trade.unlocks, {retention: true, slots: true, speed: true});
 });
 
 test('each Food and Water level pays its geometric Money price and 100 resource, without premature effects', t => {
@@ -60,7 +60,7 @@ test('each Food and Water level pays its geometric Money price and 100 resource,
 
 test('combined funding quotes resource costs and rejects every shortage without changing the settlement', t => {
     const {engine, p, rules, D} = game(t);
-    p.money.points = new D(10); assert.equal(rules.buyUpgrade('supply-slots'), true);
+    p.money.points = new D(100); assert.equal(rules.buyUpgrade('supply-slots'), true);
     const selected = {food: 2, water: 1, slots: 1};
     p.money.points = new D(13); p.food.points = new D(199); p.water.points = new D(100);
     const quote = rules.tierThreePreview('money', selected);
@@ -75,7 +75,7 @@ test('combined funding quotes resource costs and rejects every shortage without 
     const before = engine.exportPlayer(); rules.tierThreePreview('money', selected);
     assert.equal(engine.exportPlayer(), before, 'Selection/preview spends nothing');
     assert.equal(rules.prestige('money', selected), true);
-    assert.deepEqual(p.civ.trade.active, {food: 2, water: 1, slots: 1, speed: 0});
+    assert.deepEqual(p.civ.trade.active, {food: 2, water: 1, retention: 0, slots: 1, speed: 0});
     assert.equal(p.food.points.toNumber(), 210); assert.equal(p.water.points.toNumber(), 110);
     assert.equal(p.money.points.toNumber(), 0); assert.equal(p.civ.trade.unlocks.slots, true);
     assert.equal(rules.prestige('money', selected), false);
@@ -83,7 +83,7 @@ test('combined funding quotes resource costs and rejects every shortage without 
 
 test('active stock bonuses and learned supply types persist through lower and Time resets', t => {
     const {engine, p, rules, D} = game(t);
-    p.money.points = new D(111); p.food.points = p.water.points = new D(100);
+    p.money.points = new D(1101); p.food.points = p.water.points = new D(100);
     assert.equal(rules.buyUpgrade('supply-slots'), true); assert.equal(rules.buyUpgrade('supply-speed'), true);
     assert.equal(rules.prestige('money', {food: 1}), true);
     for (const id of ['craft', 'organization']) {
@@ -91,11 +91,11 @@ test('active stock bonuses and learned supply types persist through lower and Ti
         const preview = rules.prestigePreview(id);
         assert.equal(preview.startingSettlement.food, 110);
         assert.equal(rules.prestige(id), true); assert.equal(p.food.points.toNumber(), 110);
-        assert.deepEqual(p.civ.trade.unlocks, {slots: true, speed: true});
+        assert.deepEqual(p.civ.trade.unlocks, {retention: false, slots: true, speed: true});
     }
     p.organization.points = new D(10); p.freeTime.points = new D(1);
     assert.equal(rules.prestige('freeTime'), true); assert.equal(p.food.points.toNumber(), 110);
-    assert.deepEqual(p.civ.trade.unlocks, {slots: true, speed: true});
+    assert.deepEqual(p.civ.trade.unlocks, {retention: false, slots: true, speed: true});
     const loaded = game(t, engine.exportPlayer());
     assert.equal(loaded.p.food.points.toNumber(), 110);
 });
@@ -116,10 +116,10 @@ test('the actual old codec preserves paid supplies and work while adding zero-st
     assert.equal(raw.version, '0.99'); assert.equal(Object.hasOwn(raw.civ.trade, 'unlocks'), false);
     for (const mode of ['dev', 'prod']) {
         const {engine, p} = game(t, previous.encoded, mode);
-        assert.equal(p.version, '1.0');
-        assert.deepEqual(p.civ.trade.unlocks, {slots: true, speed: true});
-        assert.deepEqual(p.civ.trade.pending, {food: 0, water: 0, slots: 1, speed: 0});
-        assert.deepEqual(p.civ.trade.active, {food: 0, water: 0, slots: 2, speed: 1});
+        assert.equal(p.version, '1.01');
+        assert.deepEqual(p.civ.trade.unlocks, {retention: false, slots: true, speed: true});
+        assert.deepEqual(p.civ.trade.pending, {food: 0, water: 0, retention: 0, slots: 1, speed: 0});
+        assert.deepEqual(p.civ.trade.active, {food: 0, water: 0, retention: 0, slots: 2, speed: 1});
         for (const id of ['money', 'food', 'water', 'craft']) assert.equal(p[id].points.toString(), String(raw[id].points));
         assert.equal(p.civ.project, raw.civ.project); assert.equal(p.civ.projectRequiredWork, raw.civ.projectRequiredWork);
         const saved = engine.exportPlayer(), loaded = game(t, saved, mode);

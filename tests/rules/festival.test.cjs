@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
 function game(t) {
     const engine = createBalanceEngine();
-    engine.player.civ.trade.unlocks = {slots: true, speed: true}; t.after(engine.dispose);
+    engine.player.civ.trade.unlocks = {retention: false, slots: true, speed: true}; t.after(engine.dispose);
     const p=engine.player, D=p.points.constructor, e=engine.session.modRules.civilization;
     p.organization.points=p.organization.best=p.organization.total=new D(10);p.points=new D(48);e.prestige('organization');
     return {p,D,e,engine};
@@ -22,7 +22,7 @@ test('Time uses truly free workers once and excludes all actual caravan labor', 
 });
 test('Festival consumes every held Time, replaces bonus, preserves Money and clears all lower progress', t=>{
     const {p,D,e}=game(t);p.freeTime.points=new D(400);
-    p.civ.trade.runs=1;p.money.unlocked=true;p.money.points=new D(77);p.civ.trade.active={food:0,water:0,slots:2,speed:1};p.civ.trade.pending={food:0,water:0,slots:1,speed:0};
+    p.civ.trade.runs=1;p.money.unlocked=true;p.money.points=new D(77);p.civ.trade.active={food:0,water:0,retention: 0, slots: 2, speed: 1};p.civ.trade.pending={food:0,water:0,retention: 0, slots: 1, speed: 0};
     assert.equal(e.festivalMultiplier(100),2);assert.equal(e.festivalMultiplier(400),3);
     assert.equal(e.prestigePreview('freeTime').spent,400);assert.equal(e.prestige('freeTime'),true);
     assert.equal(p.freeTime.points.toNumber(),0);assert.equal(p.civ.festival.bonus,3);

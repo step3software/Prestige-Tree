@@ -555,39 +555,45 @@ test('active and regular legal policies reach woven and earthenware Food storage
  }
 });
 
-test('earned caravan income unlocks and funds all four supply types at active and regular cadence', t => {
- // Each prefix is legally played from a new game; the continuation grants no
- // resources. Compare 1s/5s steps at the same 5s/20s manual decision cadence.
+test('earned caravan income unlocks all five supply types and retention survives legal rebuilding', t => {
+ // Prefixes are legally played from new games. No continuation grants; an
+ // extra Water jar enables the 100 Water price after upkeep. Manual checks
+ // stay at 5s/20s and compare exact 1s/5s saves through funding and rebuilding.
  for (const strategy of ['active-balanced', 'regular']) {
-  const prefix=simulate({strategy,horizonSeconds:14400});
-  assert.equal(prefix.status,'endgame');
-  const cadence=strategy==='regular'?20:5, outcomes=[];
+  const prefix=simulate({strategy,horizonSeconds:14400});assert.equal(prefix.status,'endgame');
+  const cadence=strategy==='regular'?20:5,outcomes=[];
   for (const step of [1,5]) {
    const engine=createBalanceEngine(prefix.checkpoint);t.after(engine.dispose);
-   const p=engine.player,e=engine.session.modRules.civilization;
-   const policy=createPolicy(engine,strategies[strategy]);
+   const p=engine.player,e=engine.session.modRules.civilization,policy=createPolicy(engine,strategies[strategy]);
    const learned={};let elapsed=0,caravans=0;
-   for (;elapsed<3600;elapsed+=cadence) {
-    if(e.supply().storage.water<=100)e.startProject('jars');
-    policy.act(elapsed);
-    e.setMerchants(1);
+   for (;elapsed<14400;elapsed+=cadence) {
+    if(e.supply().storage.water<=100)e.startProject('jars');policy.act(elapsed);e.setMerchants(1);
     if(e.sendCaravan())caravans++;
-    for(const [kind,id,cost] of [['slots','supply-slots',10],['speed','supply-speed',100]]) {
+    for(const [kind,id,cost] of [['retention','supply-retention',10],['slots','supply-slots',100],['speed','supply-speed',1000]]) {
      if(!p.civ.trade.unlocks[kind]&&p.money.points.lt(cost))assert.equal(e.buyUpgrade(id),false);
      if(e.buyUpgrade(id))learned[kind]=elapsed;
     }
-    if(p.civ.trade.unlocks.slots&&p.civ.trade.unlocks.speed&&e.prestige('money',{food:1,water:1,slots:1,speed:1}))break;
+    if(Object.values(p.civ.trade.unlocks).every(Boolean)&&e.prestige('money',{food:1,water:1,retention:1,slots:1,speed:1}))break;
     for(let part=0;part<cadence;part+=step)engine.advance(Math.min(step,cadence-part));
    }
-   assert.ok(elapsed<3600,'Actual caravan earnings fund the unlocks and manifest');
-   assert.ok(learned.speed>learned.slots);
-   assert.ok(caravans>=23);
-   assert.deepEqual(p.civ.trade.active,{food:1,water:1,slots:1,speed:1});
+   assert.ok(elapsed<14400,'Actual caravan earnings fund every unlock and the manifest');
+   assert.ok(learned.speed>learned.slots&&learned.slots>learned.retention);assert.ok(caravans>=223);
+   assert.deepEqual(p.civ.trade.active,{food:1,water:1,retention:1,slots:1,speed:1});
    assert.equal(p.food.points.toNumber(),110);assert.equal(p.water.points.toNumber(),110);
-   assert.deepEqual(p.civ.trade.unlocks,{slots:true,speed:true});
-   outcomes.push({elapsed,learned,caravans,save:engine.exportPlayer()});engine.assertIsolated();
+   const retained={};let rebuild=0;
+   for(;rebuild<1800;rebuild+=cadence) {
+    const before={homes:p.shelter.homes,craft:p.craft.total.toNumber(),organization:p.organization.total.toNumber()};
+    policy.act(rebuild);
+    for(const kind of ['craft','organization'])if(before.homes>0&&p[kind].total.gt(before[kind])) {
+     assert.ok(p.shelter.homes>=1,'A real lower prestige keeps the completed hut');retained[kind]=rebuild;
+    }
+    if(retained.craft!==undefined&&retained.organization!==undefined)break;
+    for(let part=0;part<cadence;part+=step)engine.advance(Math.min(step,cadence-part));
+   }
+   assert.ok(rebuild<1800,'Legal rebuilding exercises both lower retention resets');
+   outcomes.push({elapsed,learned,caravans,rebuild,retained,save:engine.exportPlayer()});engine.assertIsolated();
   }
   assert.deepEqual(outcomes[0],outcomes[1]);
-  console.log(strategy+' supply continuation: '+outcomes[0].elapsed+'s, cap at '+outcomes[0].learned.slots+'s, speed at '+outcomes[0].learned.speed+'s; '+outcomes[0].caravans+' caravans; exact 1s/5s parity (synthetic).');
+  const o=outcomes[0];console.log(strategy+' supplies: retention/cap/speed at '+o.learned.retention+'/'+o.learned.slots+'/'+o.learned.speed+'s; fund '+o.elapsed+'s ('+o.caravans+' caravans); both retained lower resets by '+o.rebuild+'s of rebuilding; exact 1s/5s parity (synthetic).');
  }
 });

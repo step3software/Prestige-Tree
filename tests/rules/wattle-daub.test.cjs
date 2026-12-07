@@ -4,7 +4,7 @@ const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
 
 function game(t) {
     const engine = createBalanceEngine();
-    engine.player.civ.trade.unlocks = {slots: true, speed: true};
+    engine.player.civ.trade.unlocks = {retention: false, slots: true, speed: true};
     t.after(engine.dispose);
     const p = engine.player;
     p.craft.points = new (p.points.constructor)(1);
