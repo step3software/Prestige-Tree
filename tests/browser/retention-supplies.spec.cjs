@@ -1,0 +1,45 @@
+const {test,expect}=require('@playwright/test');
+const {installPausedClock}=require('../support/paused-clock.cjs');
+for(const width of [1280,390,320])test(`retention supply adds to Timber frames on both lower prestiges at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:900});await installPausedClock(page);
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
+ await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();p.organization.points=new Decimal(10);p.money.points=new Decimal(9);});
+ await page.getByRole('button',{name:/^Money,/}).click();
+ const unlock=page.getByRole('button',{name:/^Buyable-retention supplies/});
+ await expect(unlock).toContainText('10 Money');await expect(unlock).toBeDisabled();
+ await expect(page.getByRole('button',{name:/^Equipment-slot supplies/})).toContainText('100 Money');
+ await expect(page.getByRole('button',{name:/^Worker-speed supplies/})).toContainText('1000 Money');
+ await expect(page.locator('#supply-retention')).toHaveCount(0);
+ await page.evaluate(()=>{gameUI.session.saveState.player.money.points=new Decimal(10);});await unlock.press('Enter');
+ await expect(unlock).toContainText('Owned');await expect(unlock).toBeDisabled();
+ await expect(page.locator('#supply-retention input')).toHaveCount(5);
+ await page.locator('#supply-retention input').nth(1).press('Space');
+ const fund=page.getByRole('button',{name:/^Fund expedition/});await expect(fund).toHaveText('Fund expedition · 11 Money');
+ await page.evaluate(()=>{gameUI.session.saveState.player.money.points=new Decimal(10);});await expect(fund).toBeDisabled();
+ await page.evaluate(()=>{gameUI.session.saveState.player.money.points=new Decimal(11);});
+ const before=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
+ page.once('dialog',d=>d.dismiss());await fund.click();expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(before);
+ await fund.scrollIntoViewIfNeeded();await page.screenshot({path:`test-results/retention-money-${width}.png`,fullPage:true});
+ page.once('dialog',d=>d.accept());await fund.press('Enter');await expect(page.getByTestId('active-supplies')).toContainText('Keep 2 of each buyable');
+ for(const prestige of ['Craft','Organization']) {
+  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=new Decimal(3);p.points=new Decimal(60);p.food.points=p.water.points=new Decimal(1000);
+   for(const id of ['crafting','clay','copper','farming','joinery'])p.civ.improvements[id]=true;
+   for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=3;
+   p.shelter.homes=9;p.shelter.points=new Decimal(53);p.food.routes.gather=p.food.routes.hunt=3;
+  });
+  await page.getByRole('button',{name:new RegExp('^'+prestige+',')}).click();
+  const develop=page.getByRole('button',{name:'Develop '+prestige,exact:true});
+  const snapshot=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
+  page.once('dialog',d=>d.dismiss());await develop.click();expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(snapshot);
+  page.once('dialog',d=>{expect(d.message()).toContain('plus Timber frames');return d.accept();});await develop.press('Enter');
+  const expected=prestige==='Craft'?{homes:7,housing:42,roofs:2,bricks:2}:{homes:8,housing:47,roofs:3,bricks:2};
+  expect(await page.evaluate(()=>{const p=gameUI.session.saveState.player;return {homes:p.shelter.homes,housing:p.shelter.points.toNumber(),roofs:p.civ.equipment.roofs,bricks:p.civ.equipment.bricks};})).toEqual(expected);
+  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.equipment.hunting)).toBe(2);
+  await page.evaluate(()=>gameUI.commands.save());await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
+  expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.homes)).toBe(expected.homes);
+  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.trade.active.retention)).toBe(2);
+ }
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect(errors).toEqual([]);
+});

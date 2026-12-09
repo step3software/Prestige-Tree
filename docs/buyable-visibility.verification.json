@@ -1,0 +1,264 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+  },
+  "source": "34a614dbe58347c6486d846568935bad6873b415",
+  "local_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "8047d410c653050840ac7d1c26904aae831fb4859eb56e2d0ce25068b6f19ec8",
+    "docs/developer-guide.md": "e8e04ed974eaf43d9cbe81e69b4091880da1c73f94537d92a8f9159d4f06f728",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "e48aa0b999d54212dbb86717d0ae2fbb4effc89aca77463daa186cfdea9451e8",
+    "docs/balance-testing.md": "675e6a27e2c43f3e3476a18a4d1af5e103f448e512ad29e51f00bebbb70e0b7e"
+  },
+  "repository": "step3software/Prestige-Tree",
+  "branch": "codex/additive-pipes",
+  "base_branch": "main",
+  "base_revision": "4069ea265b8721a8800fb66f340b81fb7272264d",
+  "scope": "Hide unbuilt locked buyables; retain built tier names/counts on disabled buttons when no next purchase is available. Applies to equipment, housing and cooking vessels.",
+  "requirements_to_evidence": {
+    "display_owner": [
+      "js/civilization.js: projectViews -> node.projects / summary.cookingVessels",
+      "tests/rules/buyable-visibility.test.cjs: hidden families, retained built tiers, material unlock, busy work and supply-expanded cap"
+    ],
+    "rendered_state": [
+      "index.html: normal buyable templates reused; requirement-only template removed; unavailable cost rows omitted",
+      "tests/browser/materials.spec.cjs: keyboard purchase, completed-tier disablement, material unlock and reload at 1280/320px",
+      "tests/browser/food-upkeep.spec.cjs: completed Water jars remain visible and disabled"
+    ],
+    "canonical_guards": [
+      "projects / canStartProject / startProject retain their existing recipes, cap and prerequisite checks",
+      "Display reads do not mutate saved state; no new save fields."
+    ],
+    "density": [
+      "No new text rows or controls; removed material prompts and unavailable prices.",
+      "Matched 1280px and 320px captures preserve masthead and collection-action bounds exactly."
+    ]
+  },
+  "visual_comparison": {
+    "before": [
+      {
+        "width": 1280,
+        "built": 0,
+        "header": {
+          "x": 16,
+          "y": 10,
+          "width": 1248,
+          "height": 32
+        },
+        "action": {
+          "x": 1094,
+          "y": 291.828125,
+          "width": 156.65625,
+          "height": 44
+        },
+        "buttons": [
+          "Learn Crafting in Craft.",
+          "Fired-clay pipesSpring flow +5 Water/min per pipe. · Level 0 / 3Fired-clay pipes: 0/312 work · 1 builder · 2 Craft · 2 Fire",
+          "?"
+        ]
+      },
+      {
+        "width": 1280,
+        "built": 3,
+        "header": {
+          "x": 16,
+          "y": 10,
+          "width": 1248,
+          "height": 32
+        },
+        "action": {
+          "x": 1094,
+          "y": 291.828125,
+          "width": 156.65625,
+          "height": 44
+        },
+        "buttons": [
+          "Learn Clay in Craft."
+        ]
+      },
+      {
+        "width": 320,
+        "built": 0,
+        "header": {
+          "x": 12,
+          "y": 8,
+          "width": 296,
+          "height": 48
+        },
+        "action": {
+          "x": 168,
+          "y": 397.015625,
+          "width": 140,
+          "height": 50
+        },
+        "buttons": [
+          "Learn Crafting in Craft.",
+          "Fired-clay pipesSpring flow +5 Water/min per pipe. · Level 0 / 3Fired-clay pipes: 0/312 work · 1 builder · 2 Craft · 2 Fire",
+          "?"
+        ]
+      },
+      {
+        "width": 320,
+        "built": 3,
+        "header": {
+          "x": 12,
+          "y": 8,
+          "width": 296,
+          "height": 48
+        },
+        "action": {
+          "x": 168,
+          "y": 397.015625,
+          "width": 140,
+          "height": 50
+        },
+        "buttons": [
+          "Learn Clay in Craft."
+        ]
+      }
+    ],
+    "after": [
+      {
+        "width": 1280,
+        "built": 0,
+        "header": {
+          "x": 16,
+          "y": 10,
+          "width": 1248,
+          "height": 32
+        },
+        "action": {
+          "x": 1094,
+          "y": 291.828125,
+          "width": 156.65625,
+          "height": 44
+        },
+        "buttons": [
+          "Fired-clay pipesSpring flow +5 Water/min per pipe. · Level 0 / 3Fired-clay pipes: 0/312 work · 1 builder · 2 Craft · 2 Fire",
+          "?"
+        ]
+      },
+      {
+        "width": 1280,
+        "built": 3,
+        "header": {
+          "x": 16,
+          "y": 10,
+          "width": 1248,
+          "height": 32
+        },
+        "action": {
+          "x": 1094,
+          "y": 291.828125,
+          "width": 156.65625,
+          "height": 44
+        },
+        "buttons": [
+          "Tightly woven baskets+10 Water storage per copy; only the first also adds +10 manual collection. · Level 3 / 3Tightly woven baskets: 3/3",
+          "?"
+        ]
+      },
+      {
+        "width": 320,
+        "built": 0,
+        "header": {
+          "x": 12,
+          "y": 8,
+          "width": 296,
+          "height": 48
+        },
+        "action": {
+          "x": 168,
+          "y": 397.015625,
+          "width": 140,
+          "height": 50
+        },
+        "buttons": [
+          "Fired-clay pipesSpring flow +5 Water/min per pipe. · Level 0 / 3Fired-clay pipes: 0/312 work · 1 builder · 2 Craft · 2 Fire",
+          "?"
+        ]
+      },
+      {
+        "width": 320,
+        "built": 3,
+        "header": {
+          "x": 12,
+          "y": 8,
+          "width": 296,
+          "height": 48
+        },
+        "action": {
+          "x": 168,
+          "y": 397.015625,
+          "width": 140,
+          "height": 50
+        },
+        "buttons": [
+          "Tightly woven baskets+10 Water storage per copy; only the first also adds +10 manual collection. · Level 3 / 3Tightly woven baskets: 3/3",
+          "?"
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "rules": {
+      "passed": 288,
+      "failed": 0
+    },
+    "focused_visibility_rules": {
+      "passed": 3,
+      "failed": 0
+    },
+    "focused_browser": {
+      "passed": 18,
+      "failed": 0
+    },
+    "build": "passed",
+    "package_and_template_compile": "passed",
+    "syntax": "passed",
+    "static": "passed",
+    "static_sensitivity": "passed",
+    "gameplay_sensitivity": "passed",
+    "full_browser": {
+      "passed": 85,
+      "failed": 0
+    },
+    "browser_config": "Project configuration with isolated loopback port 4319."
+  },
+  "applied_skill": {
+    "name": "design-partner:design",
+    "mode": "interaction",
+    "documents": {
+      "SKILL.md": "cd4d4f7dc0e87408af5423f2fb73a90d9101c8802e7cd90a6789240295ecdbf9",
+      "references/modes.md": "fbca2048d005a2965376644495a7976ce056d16f4c7505dc95d84e00e35c1a01",
+      "references/foundations.md": "520641a15ca646f76d1d4c45b622f20e9b9fb4a6b478778ed89c5fac15c30385",
+      "references/accessibility.md": "e0e2eeeaeae8ab34eb6a730a3b3add08706a6ec77bfe6ca645772486ed398a05",
+      "references/verification.md": "ceed39a03e9e9f82411db4d9e8f9fd9d7071a1529fcd87e4b7f7f9f21f21fdbf"
+    }
+  },
+  "limits": [
+    "Synthetic engine/Chromium checks and rendered screenshots; no screen-reader or real-user acceptance."
+  ],
+  "candidate_worktree_sha256": {
+    "docs/civilization.md": "38b3fdb08df02855d51b8d397f5635105542c25bdad6fc0955ec1c78c16a3507",
+    "docs/developer-guide.md": "5159f701f626f00c028d7c90fc5ba81659d4650ab67c3f5439434a515bb9df18",
+    "index.html": "c81d57ce67a130b8a453ecc83ee6db3152131e30178929ac0332d83970267f2e",
+    "js/civilization.js": "f7d2a00a6e8050f4501473b452ca20f39697f74144028f9ed8a6bf4f86c5d50f",
+    "tests/browser/food-upkeep.spec.cjs": "b2548b7d52ffdf3fc2ccbb20497bf06a3c76c90ae79a4800b4e6f5cada9e4a42",
+    "tests/browser/materials.spec.cjs": "74e2a57700a4be9f9856a9433379509aab18aae40c3a19a8fd11bbe145477a32",
+    "tests/rules/buyable-visibility.test.cjs": "7577b5671e5a8b8de4b89f6420919eb69dd475fea83fbd28e2394b8cd672c192"
+  }
+}
