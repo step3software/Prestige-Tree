@@ -192,6 +192,17 @@ decision text and detailed help without changing economy state. Test with
 `civilization.spec.cjs` journeys. Compare matched fixtures, header height, first-action
 position and complete tasks; DOM visibility alone does not prove viewport placement.
 
+Equipment and route buyables show the current count beside the existing title;
+`equipmentProject().tierCounts` contains only other built tiers whose effects
+remain. Housing keeps its separately named hut cohorts. Concise `effect` values
+stay on cards; `description` supplies attached mechanics and cancellation help.
+Staffing, expedition and buyable headings omit instructions already conveyed by
+their controls or help. Money supply rows name each supply once, with distinct
+Active, Pending and Selected values; selectors retain their full accessible labels.
+The Water dispatch action reads Collect water, while its running action retains
+Recall and the unfinished-yield warning. The density suite covers these placements,
+mixed tiers and selection prices; economy commands and saved state are unchanged.
+
 ## Final checks and delivery
 
 `npm test` builds before package/syntax/static/sensitivity/rule/browser checks. Chromium tests use fresh contexts, exact package bytes and no external requests; they never read an existing browser profile. Static sensitivity requires the actual compiler to reject invalid boundary calls; gameplay sensitivity mutates the real prestige code in memory to ensure a missing Population reset is detected.
