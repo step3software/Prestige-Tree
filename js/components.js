@@ -84,6 +84,14 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         player() { return binding.player; }, allSaves() { return binding.allSaves; },
         civ() { return binding.player && modRules.civilization.summary(); },
         selected() { return modRules.civilization.node(binding.player.tab); },
+        upgradeGroups() {
+            const upgrades = this.selected.upgrades;
+            if (this.selected.id !== 'money') return [{title: 'Upgrades', upgrades}];
+            return [
+                {title: 'Caravan upgrades', upgrades: upgrades.filter(upgrade => !Object.hasOwn(upgrade, 'supply'))},
+                {title: 'New supply types', upgrades: upgrades.filter(upgrade => Object.hasOwn(upgrade, 'supply'))},
+            ];
+        },
         overseerStaffing() {
             const food = this.selected.id === 'food';
             const kind = food ? 'food' : 'huts';
@@ -145,6 +153,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         cancelProject() { return actionable(() => modRules.civilization.cancelProject()); },
         invest(id) { return actionable(() => modRules.civilization.invest(id)); },
         setMerchants(value) { return actionable(() => modRules.civilization.setMerchants(value)); },
+        setCaravanRepeat(event) { return actionable(() => modRules.civilization.setCaravanRepeat(event.target.checked)); },
         sendCaravan() {
             const view = modRules.civilization.summary().trade.caravan;
             const ok = actionable(() => modRules.civilization.sendCaravan());
