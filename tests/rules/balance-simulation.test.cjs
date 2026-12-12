@@ -32,12 +32,13 @@ test('active and regular checks complete each final route level then respect the
 
 test('Copper pipe section completes through active and regular policies with matched fixed/rough observations', t => {
  // Constructed section skips the prefix: MS10, Copper knowledge, three clay
- // pipes and funded equipment/housing. It isolates the next pipe-tier purchase.
+ // pipes, an already-paid Emergency cistern and funded equipment/housing.
+ // It isolates the next pipe-tier purchase, after the cistern Organization payment.
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor;
  p.organization.points=p.organization.best=new D(10);
  p.craft.points=p.craft.total=new D(100);p.food.points=new D(10000);p.water.points=new D(10000);
- for(const id of ['crafting','clay','copper','gravity','farming','joinery','wattleDaub','dryStone','chimneys'])p.civ.improvements[id]=true;
+ for(const id of ['crafting','clay','copper','gravity','waterReserves','farming','joinery','wattleDaub','dryStone','chimneys'])p.civ.improvements[id]=true;
  for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=3;
  p.civ.equipment.copperPipes=0;p.shelter.homes=9;p.shelter.points=new D(53);
  const encodedPlayer=seed.exportPlayer();
