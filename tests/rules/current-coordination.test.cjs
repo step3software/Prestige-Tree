@@ -39,7 +39,7 @@ test('paused orders retain counts and paid crews until current Organization is r
 });
 test('permanent upgrade guards require the current milestone and every price, then spend once',t=>{
     for(const [id,resource,milestone,cost,currencies] of [
-        ['gravity','water',5,1,{food:30,craft:2}],['joinery','shelter',1,1,{craft:3}],['farming','food',6,2,{food:45,water:25,craft:3}],
+        ['waterReserves','water',5,1,{water:20,craft:2}],['joinery','shelter',1,1,{craft:3}],['farming','food',6,2,{food:45,water:25,craft:3}],
     ]){
         const {engine,p,e,D}=game(t);p.organization.best=new D(100);p.organization.total=new D(100);
         p.organization.points=new D(milestone-1);p.food.points=p.water.points=p.craft.points=new D(50);
@@ -55,4 +55,27 @@ test('permanent upgrade guards require the current milestone and every price, th
         const loaded=game(t,engine.exportPlayer());assert.equal(loaded.p.civ.improvements[id],true);
         assert.equal(loaded.p.organization.points.toNumber(),milestone-cost);
     }
+});
+
+test('spring keeps Organization while cistern spends it once, with atomic guards and reload',t=>{
+    const {engine,p,e,D}=game(t);
+    p.organization.points=new D(4);p.food.points=new D(30);p.water.points=new D(20);p.craft.points=new D(4);
+    assert.equal(e.buyUpgrade('gravity'),false);assert.equal(e.buyUpgrade('waterReserves'),false);
+    p.organization.points=new D(5);
+    assert.equal(e.buyUpgrade('gravity'),true);
+    assert.equal(p.organization.points.toNumber(),5);
+    assert.equal(p.food.points.toNumber(),0);assert.equal(p.craft.points.toNumber(),2);
+    p.water.points=new D(19.99);const before=engine.exportPlayer();
+    assert.equal(e.buyUpgrade('waterReserves'),false);assert.equal(engine.exportPlayer(),before);
+    p.water.points=new D(20);
+    assert.equal(e.buyUpgrade('waterReserves'),true);
+    assert.equal(p.organization.points.toNumber(),4);assert.equal(p.water.points.toNumber(),0);assert.equal(p.craft.points.toNumber(),0);
+    assert.equal(e.organizationMilestones()[4].earned,false);
+    assert.equal(e.buyUpgrade('waterReserves'),false);assert.equal(e.buyUpgrade('gravity'),false);
+    assert.ok(e.supply().passiveProduction.water>0,'learned spring still works below its unlock');
+    p.food.points=new D(10);assert.equal(e.shortageStatus().grace,20);
+    const loaded=game(t,engine.exportPlayer());
+    assert.equal(loaded.p.organization.points.toNumber(),4);
+    assert.equal(loaded.p.civ.improvements.gravity,true);assert.equal(loaded.p.civ.improvements.waterReserves,true);
+    assert.deepEqual(loaded.e.upgrades('water').map(row=>row.id),['gravity','waterReserves']);
 });

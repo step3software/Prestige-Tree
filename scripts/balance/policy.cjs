@@ -20,7 +20,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
   function act(time){
     const p=engine.player;
     // House retention is purchased; milestone ten no longer preserves huts.
-    for(const id of ['wattleDaub','dryStone','joinery','chimneys','dancingFirelight','crafting','clay','copper','waterReserves','rationing','gravity','farming','hearth','sluice','autonomousFood']){
+    for(const id of ['wattleDaub','dryStone','joinery','chimneys','dancingFirelight','crafting','clay','copper','gravity','waterReserves','rationing','farming','hearth','sluice','autonomousFood']){
       if(economy.buyUpgrade(id))record('upgrade',id,time);
     }
     const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0);

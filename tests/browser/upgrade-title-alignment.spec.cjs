@@ -42,11 +42,15 @@ for (const width of [1280, 320]) {
             expect(bounds.fits).toBe(true);
         }
 
-        const expectedNames = {Water: ['Emergency cistern', 'Gravity-fed spring'], Energy: ['Dancing firelight', 'Shared hearths'], Shelter: ['Wattle and daub', 'Dry stone walls', 'Chimneys', 'Timber frames'], Craft: ['Crafting', 'Clay', 'Copper working']};
+        const expectedNames = {Water: ['Gravity-fed spring', 'Emergency cistern'], Energy: ['Dancing firelight', 'Shared hearths'], Shelter: ['Wattle and daub', 'Dry stone walls', 'Chimneys', 'Timber frames'], Craft: ['Crafting', 'Clay', 'Copper working']};
         for (const resource of ['Water', 'Energy', 'Shelter', 'Craft']) {
             await page.getByRole('button', { name: new RegExp('^' + resource + ',') }).click();
             const titles = page.locator('.project-button.upg strong');
             await expect(titles).toHaveText(expectedNames[resource].map(name => new RegExp('^' + name)));
+            if (resource === 'Water') {
+                await expect(page.getByRole('button', {name: /^Gravity-fed spring/})).not.toContainText('Organization');
+                await expect(page.getByRole('button', {name: /^Emergency cistern/})).toContainText('1 Organization');
+            }
             const card = page.locator('.project-button.upg').first();
             await expect(card).toBeEnabled();
             await expectAnchored(card, true);
