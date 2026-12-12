@@ -1198,13 +1198,13 @@ function createCivilizationRules({ saveState }) {
     }
     function prestigeGain(id) {
         if (["money", "freeTime"].includes(id)) return tierThreePreview(id).gain;
-        if (id === "craft") return Math.max(0, 1 + Math.floor((player().points.toNumber() - 12) / 2));
+        if (id === "craft") return Math.max(0, 1 + Math.floor((player().points.toNumber()) / 2));
         if (id === "organization") return player().points.gte(organizationPopulationRequirement()) ? 1 : 0;
         return 0;
     }
-    function organizationPopulationRequirement() { return 8 + 4 * amount("organization"); }
+    function organizationPopulationRequirement() { return 4 * amount("organization"); }
     function prestigeRequirements(id) {
-        return id === "craft" ? "12 Population gives 1 Craft, then +1 per 2 Population" : organizationPopulationRequirement() + " Population; gain exactly 1 Organization";
+        return id === "craft" ? "Gain 1 Craft per 2 Population" : organizationPopulationRequirement() + " Population; gain exactly 1 Organization";
     }
     /** The same prospective plan drives the UI, confirmation and reset. An
      * Organization reward earned by this prestige protects its buyables now. */
