@@ -36,7 +36,8 @@ test('hearths deliver real Food, cap at storage and stay outside Cooking',t=>{
 
 test('shortage population loss lowers storage without erasing excess stored Food',t=>{
  const {engine,p,e}=game(t);p.points=new Decimal(20);p.civ.improvements.hearth=true;p.civ.fire=10;p.food.points=new Decimal(200);p.water.points=new Decimal(0);
- engine.advance(10);assert.equal(p.points.toNumber(),19);assert.equal(e.supply().storage.food,150);assert.ok(e.supply().passiveProduction.food>3.9&&e.supply().passiveProduction.food<4);assert.ok(p.food.points.gt(150));
+ // Ten quadratic-burnout ticks leave 9.729006335987602 Fire; one population group earns 40% of that per minute.
+ engine.advance(10);assert.equal(p.points.toNumber(),19);assert.equal(e.supply().storage.food,150);near(e.supply().passiveProduction.food,3.891602534395041);assert.ok(p.food.points.gt(150));
 });
 
 test('both prestiges retain hearth ownership and derive zero benefits at five people',t=>{
