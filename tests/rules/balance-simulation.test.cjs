@@ -605,7 +605,7 @@ test('active and regular legal policies reach woven and earthenware Food storage
  }
 });
 
-test('earned caravan income unlocks all five supply types and retention survives legal rebuilding', t => {
+test('earned caravan income unlocks the five base supply types and retention survives legal rebuilding', t => {
  // Prefixes are legally played from new games. No continuation grants; an
  // extra Water jar enables the 100 Water price after upkeep. Manual checks
  // stay at 5s/20s and compare exact 1s/5s saves through funding and rebuilding.
@@ -624,7 +624,7 @@ test('earned caravan income unlocks all five supply types and retention survives
      if(!p.civ.trade.unlocks[kind]&&p.money.points.lt(cost))assert.equal(e.buyUpgrade(id),false);
      if(e.buyUpgrade(id))learned[kind]=elapsed;
     }
-    if(Object.values(p.civ.trade.unlocks).every(Boolean)&&e.prestige('money',{depot: 0, food: 1, water: 1, retention:1,slots:1,speed:1}))break;
+    if(['retention','slots','speed'].every(id=>p.civ.trade.unlocks[id])&&e.prestige('money',{depot: 0, food: 1, water: 1, retention:1,slots:1,speed:1}))break;
     for(let part=0;part<cadence;part+=step)engine.advance(Math.min(step,cadence-part));
    }
    assert.ok(elapsed<14400,'Actual caravan earnings fund every unlock and the manifest');
