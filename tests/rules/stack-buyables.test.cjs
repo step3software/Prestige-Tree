@@ -48,12 +48,12 @@ test('water stack keeps three baskets and then adds three jars without upgrading
     const g=game(t);fund(g);const {p,e}=g;e.buyUpgrade('crafting');
     assert.equal(e.startProject('jars'),false);
     for(let i=0;i<3;i++)finish(g,'water-storage');
-    assert.equal(e.actionDefinition('water').reward,24);assert.equal(e.supply().storage.water,80);
+    assert.equal(e.actionDefinition('water').reward,34);assert.equal(e.supply().storage.water,110);
     assert.equal(e.projects('water')[0].id,'water-storage');assert.equal(e.startProject('water-storage'),false);assert.equal(e.startProject('jars'),false);
-    e.buyUpgrade('clay');assert.equal(e.actionDefinition('water').reward,24);assert.equal(e.supply().storage.water,80);
+    e.buyUpgrade('clay');assert.equal(e.actionDefinition('water').reward,34);assert.equal(e.supply().storage.water,110);
     const craft=p.craft.points.toNumber();for(let i=0;i<3;i++)finish(g,'jars');
-    assert.equal(p.craft.points.toNumber(),craft-6);assert.equal(e.actionDefinition('water').reward,44);
-    assert.equal(e.supply().storage.water,140);assert.equal(e.startProject('jars'),false);g.engine.exportPlayer();
+    assert.equal(p.craft.points.toNumber(),craft-6);assert.equal(e.actionDefinition('water').reward,74);
+    assert.equal(e.supply().storage.water,230);assert.equal(e.startProject('jars'),false);g.engine.exportPlayer();
 });
 test('new copper vessels retain their own fuel discount while old clay vessels keep their original effect',t=>{
     const g=game(t);fund(g);const {p,e}=g;e.buyUpgrade('clay');e.buyUpgrade('cooking');

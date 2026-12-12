@@ -722,7 +722,7 @@ test('Water crews and yokes refill storage on active and regular checks with exa
    }
    assert.equal(engine.player.civ.actions.water.completed,2);
    assert.equal(engine.player.craft.points.toNumber(),0);
-   assert.ok(engine.player.water.points.gt(78));assert.ok(engine.player.water.points.lte(80));
+   assert.ok(engine.player.water.points.gt(108));assert.ok(engine.player.water.points.lte(110));
    results.push(engine.exportPlayer());
   }
   for(const result of results)assert.equal(result,results[0]);

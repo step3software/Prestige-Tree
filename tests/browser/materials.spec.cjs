@@ -167,7 +167,7 @@ test('Food containers keep the maxed current tier until the next material unlock
  const waterBefore=await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.water);
  for(let copy=1;copy<=3;copy++){
   await baskets.click();await page.evaluate(()=>gameUI.session.advance(30));
-  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(100+20*copy);
+  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(100+40*copy);
  }
  await expect(baskets).toBeDisabled();await expect(baskets).toContainText('Woven food baskets: 3/3');await expect(baskets).toContainText('Maxed');
  await expect(baskets).not.toContainText('Learn');
@@ -178,11 +178,11 @@ test('Food containers keep the maxed current tier until the next material unlock
  await node(page,'Food').click();await expect(jars).toBeEnabled();await expect(jars).toContainText('Earthenware food jars');
  await expect(jars).toContainText('2 Craft');await expect(jars).toContainText('0.5 Fire');
  await jars.click();await page.evaluate(()=>gameUI.session.advance(30));
- expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(200);
+ expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(300);
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.water)).toBe(waterBefore);
  await page.evaluate(()=>gameUI.commands.save());await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
  await expect(jars).toContainText('Earthenware food jars: 1/3');
- expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(200);
+ expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(300);
  const sickles=page.getByTestId('buyable-sickles');
  await node(page,'Craft').click();await page.getByTestId('material-copper').locator('.material-unlock').click();await node(page,'Food').click();
  await expect(sickles).toHaveCount(0);

@@ -101,14 +101,14 @@ test('Water buyables cap at three completed purchases, with a single carrying bo
             assert.equal(rules.startProject(id), true);
             engine.advance(Math.ceil(rules.summary().project.work));
             assert.equal(p.civ.equipment[id], level);
-            assert.equal(rules.actionDefinition('water').reward, id === 'jars' ? 44 : 24);
-            near(rules.supply().storage.water, 50 + 10 * p.civ.equipment['water-storage'] + 20 * p.civ.equipment.jars);
+            assert.equal(rules.actionDefinition('water').reward, id === 'jars' ? 74 : 34);
+            near(rules.supply().storage.water, 50 + 20 * p.civ.equipment['water-storage'] + 40 * p.civ.equipment.jars);
         }
         const before = engine.exportPlayer();
         assert.equal(rules.startProject(id), false);
         assert.equal(engine.exportPlayer(), before, 'A fourth purchase changes no work or balance');
     }
-    near(rules.supply().storage.water, 140);
+    near(rules.supply().storage.water, 230);
 });
 
 test('pre-0.96 bonuses fold into paid snapshots once; historical paid Water copies remain valid', t => {

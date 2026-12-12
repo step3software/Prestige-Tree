@@ -14,7 +14,7 @@ for(const name of ['energy','craft'])test('actual '+name+' 0.93 save migrates on
   assert.equal(p.civ.cooks,3);assert.equal(p.tab,'energy');assert.equal(p.civ.project,'');assert.equal(e.supply().builders,0);
   assert.equal(p.civ.equipment.roofs,0);assert.equal(p.civ.equipment.bricks,4);
   assert.equal(p.civ.equipment['water-storage'],raw.water.storage);assert.equal(p.civ.equipment.jars,1);
-  assert.equal(e.supply().storage.water,70+10*raw.water.storage);assert.equal(e.actionDefinition('water').reward,14+10*Math.min(1,raw.water.storage)+20);assert.equal(p.civ.equipment.copperPots,1);
+  assert.equal(e.supply().storage.water,90+20*raw.water.storage);assert.equal(e.actionDefinition('water').reward,14+20*Math.min(1,raw.water.storage)+40);assert.equal(p.civ.equipment.copperPots,1);
   assert.ok(p.craft.points.eq(new D(raw.craft.points).add(6)),'Known Food/Fire recipe refunds occur once; Cooking grants no refund');
   assert.equal(p.civ.fire,10+2*p.shelter.homes);assert.equal(p.food.storage,0);
  }else{

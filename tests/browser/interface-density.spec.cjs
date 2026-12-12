@@ -72,7 +72,7 @@ test('purchase mechanics stay in help and supply names appear once beside their 
         await expect(spears).not.toContainText('Crew size');
         await expect(spears).not.toContainText('Hunt unlocks');
         await spears.focus();
-        await expect(spears.locator('..').getByRole('tooltip')).toContainText('Crew size is unchanged');
+        await expect(spears.locator('..').getByRole('tooltip')).toContainText('Yield and crew size are unchanged');
         await page.keyboard.press('Escape');
         await expect(spears.locator('..').getByRole('tooltip')).toBeHidden();
         await expect(page.locator('.expeditions .section-description')).toHaveCount(0);
