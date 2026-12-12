@@ -241,7 +241,32 @@ function createCivilizationRules({ saveState }) {
         ["minute", "Minute", 60, "hour", 60, "1 minute"],
         ["second", "Second", 1, "minute", 60, "1 second"],
     ].map(([id, name, deadline, predecessor, maxLevels, deadlineLabel]) => ({id, name, deadline, predecessor, maxLevels, deadlineLabel}));
-    const supplyDefinitions = {slots: {name: "Equipment slots", price: 10, max: 3}, speed: {name: "Worker speed", price: 5, max: 4}};
+    const supplyDefinitions = {
+        food: {name: "Food supplies", description: "+100 starting Food per active level. Each level also costs 100 Food.", resource: "food", price: 1, max: 5},
+        water: {name: "Water supplies", description: "+100 starting Water per active level. Each level also costs 100 Water.", resource: "water", price: 1, max: 5},
+        retention: {name: "Buyable retention", description: "Keep up to one completed copy of each equipment and hut tier and each route per active level on Craft/Organization prestige. Adds to Timber frames; milestones can keep more.", resource: "", price: 1, max: 5},
+        slots: {name: "Equipment slots", description: "Each active level adds one copy to every equipment and hut tier.", resource: "", price: 1, max: 5},
+        speed: {name: "Worker speed", description: "Each active level gives +25% worker speed for future trips and construction.", resource: "", price: 1, max: 5},
+    };
+    const supplyUnlockDefinitions = {
+        "supply-retention": {supply: "retention", name: "Buyable-retention supplies", effect: "Unlock buyable retention supplies", description: "Unlock supplies that keep completed buyables on Craft/Organization prestige. Each active level keeps one copy of each tier and route, added to Timber frames. Milestones can keep more. This unlock survives all prestiges.", cost: 10},
+        "supply-slots": {supply: "slots", name: "Equipment-slot supplies", effect: "Unlock buyable-cap supplies", description: "Unlock equipment-slot supplies. Each activated level adds one copy to every buyable tier. This unlock survives all prestiges.", cost: 100},
+        "supply-speed": {supply: "speed", name: "Worker-speed supplies", effect: "Unlock work-speed supplies", description: "Unlock worker-speed supplies. Each activated level adds 25% worker speed. This unlock survives all prestiges.", cost: 1000},
+    };
+    function emptySupplies() { return {food: 0, water: 0, retention: 0, slots: 0, speed: 0}; }
+    function settlementStart(manifest = player().civ.trade.active) {
+        return {...startingSettlement, food: startingSettlement.food + 100 * manifest.food, water: startingSettlement.water + 100 * manifest.water};
+    }
+    function supplyManifestText(manifest) {
+        const labels = {food: level => "Food +" + 100 * level, water: level => "Water +" + 100 * level,
+            retention: level => "Keep " + level + " of each buyable", slots: level => "Buyable cap +" + level, speed: level => "Worker speed " + (1 + 0.25 * level) + "×"};
+        return Object.keys(supplyDefinitions).filter(id => manifest[id] > 0).map(id => labels[id](manifest[id])).join(" · ") || "None";
+    }
+    function supplyUnlocked(id) { return ["food", "water"].includes(id) || player().civ.trade.unlocks[id] === true; }
+    function supplyUpgradeView(id) {
+        const definition = supplyUnlockDefinitions[id], owned = player().civ.trade.unlocks[definition.supply];
+        return {id, ...definition, owned, canBuy: !owned && resourceAvailable("money") && player().money.points.gte(definition.cost), costText: definition.cost + " Money"};
+    }
     function emptyCaravan() { return {remaining: 0, duration: 0, workers: 0, reward: 0}; }
     function seasonalEffects() {
         const {challenge, levels} = player().civ.festival;
