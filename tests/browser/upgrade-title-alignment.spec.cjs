@@ -11,7 +11,7 @@ for (const width of [1280, 320]) {
             p.organization.points = new Decimal(10);
             p.organization.best = new Decimal(10);
             p.craft.points = new Decimal(500);
-            p.food.points = new Decimal(50);
+            p.food.points = p.water.points = new Decimal(50);
             p.civ.fire = 10;
         });
 
@@ -42,8 +42,11 @@ for (const width of [1280, 320]) {
             expect(bounds.fits).toBe(true);
         }
 
-        for (const resource of ['Water', 'Energy', 'Craft']) {
+        const expectedNames = {Water: ['Emergency cistern', 'Gravity-fed spring'], Energy: ['Dancing firelight', 'Shared hearths'], Shelter: ['Wattle and daub', 'Dry stone walls', 'Chimneys', 'Timber frames'], Craft: ['Crafting', 'Clay', 'Copper working']};
+        for (const resource of ['Water', 'Energy', 'Shelter', 'Craft']) {
             await page.getByRole('button', { name: new RegExp('^' + resource + ',') }).click();
+            const titles = page.locator('.project-button.upg strong');
+            await expect(titles).toHaveText(expectedNames[resource].map(name => new RegExp('^' + name)));
             const card = page.locator('.project-button.upg').first();
             await expect(card).toBeEnabled();
             await expectAnchored(card, true);
@@ -63,6 +66,7 @@ for (const width of [1280, 320]) {
             await expect(card).toContainText(resource === 'Craft' ? 'Learned' : 'Owned');
             await expect(card).toBeDisabled();
             await expectAnchored(card, false);
+            await expect(titles).toHaveText(expectedNames[resource].map(name => new RegExp('^' + name)));
             await page.screenshot({ path: `test-results/upgrade-titles-${resource}-${width}.png`, fullPage: true });
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

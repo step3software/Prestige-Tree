@@ -1049,13 +1049,23 @@ function createCivilizationRules({ saveState }) {
             canBuy: available && !owns(id) && Object.entries(item.costs).every(([key, cost]) => costAmount(key) >= cost),
             costText: Object.entries(item.costs).map(([key, cost]) => cost + " " + (key === "fire" ? "Fire" : names[key])).join(" · ") || "Free"};
     }
+    // Compare the highest-ranked currency first; absent currencies cost zero.
+    // Equal prices retain their authored order, including after purchase.
+    const upgradeCurrencyPriority = ["education", "freeTime", "money", "organization", "craft", "fire", "water", "food"];
+    function compareUpgradeCosts(first, second) {
+        for (const currency of upgradeCurrencyPriority) {
+            const difference = (first[currency] || 0) - (second[currency] || 0);
+            if (difference) return difference;
+        }
+        return 0;
+    }
     function materialRows() {
-        return materialDefinitions.map(row => upgradeView(row.id));
+        return materialDefinitions.map(row => upgradeView(row.id)).sort((a, b) => compareUpgradeCosts(a.costs, b.costs));
     }
     function upgrades(resource) {
-        if (resource === "money") return [...Object.keys(supplyUnlockDefinitions).map(supplyUpgradeView), ...Object.keys(tradeUpgradeDefinitions).map(tradeUpgradeView)].sort((a, b) => a.cost - b.cost);
+        if (resource === "money") return [...Object.keys(supplyUnlockDefinitions).map(supplyUpgradeView), ...Object.keys(tradeUpgradeDefinitions).map(tradeUpgradeView)].sort((a, b) => compareUpgradeCosts({money: a.cost}, {money: b.cost}));
         return Object.entries(improvementDefinitions).filter(([id, item]) => item.resource === resource && !materialItem(id) && !["overseer", "hutForeman"].includes(id))
-            .map(([id]) => upgradeView(id)).filter(item => item.available).sort((a, b) => upgradeRequirement(a.id) - upgradeRequirement(b.id));
+            .map(([id]) => upgradeView(id)).filter(item => item.available).sort((a, b) => compareUpgradeCosts(a.costs, b.costs));
     }
     function buyUpgrade(id) {
         if (Object.hasOwn(tradeUpgradeDefinitions, id)) {

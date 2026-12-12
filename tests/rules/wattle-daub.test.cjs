@@ -15,8 +15,8 @@ test('Shelter order, exact prices, Fire unlock and atomic rejected purchases', t
     assert.equal(e.buyUpgrade('chimneys'), false);
     p.organization.points = new D(3);
     const upgrades = e.upgrades('shelter');
-    assert.deepEqual(upgrades.map(u => u.id), ['wattleDaub','dryStone','joinery','chimneys']);
-    assert.deepEqual(upgrades.map(u => u.costText), ['1 Craft','2 Craft','3 Craft · 1 Organization','3 Craft · 1 Fire']);
+    assert.deepEqual(upgrades.map(u => u.id), ['wattleDaub','dryStone','chimneys','joinery']);
+    assert.deepEqual(upgrades.map(u => u.costText), ['1 Craft','2 Craft','3 Craft · 1 Fire','3 Craft · 1 Organization']);
     assert.equal(e.buyUpgrade('relief'), false);
     assert.equal(e.buyUpgrade('wattleDaub'), true); assert.equal(p.craft.points.toNumber(), 19);
     assert.equal(e.buyUpgrade('dryStone'), true); assert.equal(p.craft.points.toNumber(), 17);
