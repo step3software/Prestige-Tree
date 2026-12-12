@@ -597,3 +597,36 @@ test('earned caravan income unlocks all five supply types and retention survives
   const o=outcomes[0];console.log(strategy+' supplies: retention/cap/speed at '+o.learned.retention+'/'+o.learned.slots+'/'+o.learned.speed+'s; fund '+o.elapsed+'s ('+o.caravans+' caravans); both retained lower resets by '+o.rebuild+'s of rebuilding; exact 1s/5s parity (synthetic).');
  }
 });
+
+
+test('earned caravan upgrades progress at active and regular cadence with fixed/rough and reload parity', t => {
+ // Constructed entry: Organization 10, eight people and 80,000 Food/Water.
+ // No Money or upgrades granted. This isolates trade purchases, not the supply-building prefix.
+ const {createCaravanUpgradePolicy}=require('../../scripts/balance/policy.cjs');
+ const {sections}=require('../../scripts/balance/sections.cjs');
+ for(const cadence of [5,20]) {
+  const seed=createBalanceEngine();t.after(seed.dispose);
+  const p=seed.player,D=p.points.constructor;p.organization.points=p.organization.best=new D(10);
+  p.points=new D(8);p.food.points=p.water.points=new D(80000);
+  const input=seed.exportPlayer(),outcomes=[];
+  for(const chunk of [1,5]) {
+   let engine=createBalanceEngine(input);t.after(()=>engine.dispose());
+   let policy=createCaravanUpgradePolicy(engine),elapsed=0;const learned={};
+   for(;elapsed<12000;elapsed+=cadence) {
+    policy.act();
+    for(const [id,owned] of Object.entries(engine.player.civ.trade.upgrades))if(owned&&learned[id]===undefined)learned[id]=elapsed;
+    if(engine.player.civ.trade.repeat)break;
+    for(let part=0;part<cadence;part+=chunk)engine.advance(Math.min(chunk,cadence-part));
+    if(elapsed+cadence===1000){const save=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(save);policy=createCaravanUpgradePolicy(engine);}
+   }
+   assert.ok(elapsed<12000);assert.equal(Object.keys(learned).length,5);
+   for(const id of Object.keys(learned))assert.equal(sections.find(row=>row.id===id).test(engine.player),true);
+   const money=engine.player.money.points.toNumber();engine.advance(48);
+   assert.equal(engine.player.money.points.toNumber(),money+28,'two automatic mapped trips pay upgraded rewards');
+   assert.equal(engine.player.civ.trade.caravan.workers,1);
+   outcomes.push({elapsed,learned,save:engine.exportPlayer()});engine.assertIsolated();
+  }
+  assert.deepEqual(outcomes[0],outcomes[1]);
+  console.log('Caravan upgrades at '+cadence+'s checks: '+JSON.stringify(outcomes[0].learned)+'; exact 1s/5s parity (constructed supply stock, no accepted pacing target).');
+ }
+});

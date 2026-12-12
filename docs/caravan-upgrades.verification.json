@@ -1,0 +1,155 @@
+{
+  "feature": "Money caravan upgrades and Council limits for all staffed jobs",
+  "project": "step3software/Prestige-Tree",
+  "source": {
+    "branch": "main",
+    "revision": "51fe7dc77587e01942b2501fdef6440615921a76",
+    "selection": "Project effective AGENTS and manifest identify main; registry master alias is stale."
+  },
+  "sharedStandards": {
+    "revision": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+    "verifiedBy": "installed standards_resolver",
+    "documents": [
+      {
+        "module": "intent-routing",
+        "path": "docs/agent-workflows/intent-routing.md",
+        "sha256": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed"
+      },
+      {
+        "module": "intent-routing",
+        "path": "docs/agent-workflows/feature.md",
+        "sha256": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3"
+      },
+      {
+        "module": "data-migration",
+        "path": "docs/standards/no-legacy-modes.md",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      },
+      {
+        "module": "readable-code",
+        "path": "docs/standards/readable-code.md",
+        "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+      },
+      {
+        "path": "AGENTS.md",
+        "sha256": "6f832fe94b7a9b1a77560bf811bf6aef76da2567009db5e9d815a33f720d1888"
+      },
+      {
+        "path": "README.md",
+        "sha256": "847dab7c34dcee9a575ca90d5b50ac383b4fde239d97145fa79dd562be6d28e5"
+      },
+      {
+        "path": "standards/catalog.json",
+        "sha256": "5850f5eb70397db5dccede9b9dbbf5de27861a8cfcb8676cda6337b608532651"
+      },
+      {
+        "path": "config/repositories.json",
+        "sha256": "18cf54987abcdec4b58089eaa6091fc636e94e2f18bfeec149fb836e9a782e86"
+      },
+      {
+        "path": "docs/pr-development-coordination.md",
+        "sha256": "939b59a53584e981798733a2292b3318f00d15ee01f230cb63a87f2eaf22bf0e"
+      },
+      {
+        "path": "docs/development-workflow.md",
+        "sha256": "efee35a23b01792973ac212ef21c304610baefa23bc21b1575e6670f25fa55b6"
+      }
+    ]
+  },
+  "projectContracts": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+    },
+    {
+      "path": ".orcha/repository.json",
+      "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+    },
+    {
+      "path": "README.md",
+      "sha256": "4012dcc1453a8c5638314576ae7d1ae23b4ac4143e2bdf1d273993cf674e6b25"
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "sha256": "404e0af6c4105f633c290a00dd212500ad4ee3cdc30c6d25d954f60075577dee"
+    },
+    {
+      "path": "docs/!general-info.md",
+      "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+    },
+    {
+      "path": "docs/civilization.md",
+      "sha256": "7710f0a0e923834cb8e1370d7b4b6082aaf01b6e90d2550ae11f78a85d78ff36"
+    },
+    {
+      "path": "docs/balance-testing.md",
+      "sha256": "b150b82a97e1d2c7891ad3cc095ab6952f0777a28d0ec1641f14d4877a16db49"
+    }
+  ],
+  "authority": "User authorized implementation and pushing commits; dedicated writer-protected branch. Draft PR only, no merge/deploy or service activation.",
+  "requirements": [
+    {
+      "requirement": "Market contacts: 25 Money, +1 base Money per five held Organization per Merchant",
+      "implementation": "tradeUpgradeDefinitions, caravanView, sendCaravan",
+      "verification": "caravan-upgrades.test.cjs: exact thresholds, crew counts, Bigger wagons and paid snapshots"
+    },
+    {
+      "requirement": "Bigger wagons 50, Mapped trade routes 250, Supply depots 500, Caravan office 1000",
+      "implementation": "tradeUpgradeDefinitions, supplyMaximum, setCaravanRepeat, step",
+      "verification": "caravan-upgrades rules and browser suites: payment, ownership, all supply caps, safe repeat pause/stop, reset/reload"
+    },
+    {
+      "requirement": "Council max one per five held Organization; apply scaled limits to all staffed jobs",
+      "implementation": "councilWorkerCap, workerLimit, setCooks, setMerchants, activeCooks, caravanView; UI ranges",
+      "verification": "worker-scaling, council-of-elders, current-milestones rules; Council and worker-scaling browser suites"
+    },
+    {
+      "requirement": "Existing saves and paid trips survive without repricing",
+      "implementation": "1.02 codec ingress and snapshot validation",
+      "verification": "actual 1.01 parent fixture from source revision, both dev/prod policies; paid crew persists through Council reduction"
+    },
+    {
+      "requirement": "Canonical simulation and accessible stable controls",
+      "implementation": "existing commands, one-second tick and shared range-control; no extra timer",
+      "verification": "offline/fractional/reload parity; keyboard desktop/390/320 browser paths and screenshots"
+    }
+  ],
+  "checks": {
+    "build": "passed",
+    "package": "passed",
+    "syntax": "passed: 21 shipped scripts and 97 test/config/demo scripts",
+    "static": "passed: 20 shipped authored scripts and checked state/save/runtime/layer/UI contracts",
+    "staticSensitivity": "passed",
+    "rules": "passed: 319/319 final full rule suite, including balance, migration and Council regression checks",
+    "regressionSensitivity": "passed: real lower/higher prestige Population-reset mutations rejected",
+    "browser": "100/100 full before Council extension; 10/10 affected suites after extension including two new Council tests",
+    "diffWhitespace": "passed"
+  },
+  "balance": {
+    "method": "constructed Organization 10, eight people, supplied Food/Water stock, zero Money; real guarded upgrade/caravan policy",
+    "decisionSeconds": [
+      5,
+      20
+    ],
+    "upgradeSeconds": {
+      "active": [
+        150,
+        390,
+        930,
+        1830,
+        3605
+      ],
+      "regular": [
+        200,
+        520,
+        1240,
+        2680,
+        5520
+      ]
+    },
+    "parity": "exact 1s/5s chunks plus reload; office funds subsequent trips",
+    "limits": "Synthetic continuation, not a claim of full-prefix reachability, target pacing or actual-user acceptance."
+  },
+  "visualReview": "Desktop 1280, narrow 390 and 320 screenshots inspected; shared controls and no horizontal overflow. Browser keyboard checks do not establish screen-reader or actual-user acceptance.",
+  "remaining": "GitHub CI will run on the published PR; its result is recorded in PR checks."
+}

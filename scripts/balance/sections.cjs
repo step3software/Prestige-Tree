@@ -11,7 +11,7 @@ const sections = [
   {id:'wattle-daub',name:'Housing growth upgrade purchased',test:p=>p.civ.improvements.wattleDaub},
   ...['crafting','clay','copper'].map(id=>({id:'material-'+id,name:id+' learned',test:p=>p.civ.improvements[id]})),
   {id:'council',name:'Council of Elders unlocked',test:p=>p.organization.points.gte(9)},
-  {id:'council-staffed',name:'Council scale raised with actual workers',test:p=>p.organization.points.gte(10)&&p.civ.councilScale>=1},
+  {id:'council-staffed',name:'Council scale raised with actual workers',test:p=>p.organization.points.gte(9)&&p.civ.councilScale>=1},
   {id:'food-storage-woven',name:'Woven Food storage',test:p=>p.civ.equipment.foodBaskets>0},
   {id:'food-storage-earthenware',name:'Earthenware Food storage',test:p=>p.civ.equipment.foodJars>0},
   {id:'copper-pipes',name:'Copper spring pipes completed',test:p=>p.civ.equipment.copperPipes>0},
@@ -26,6 +26,7 @@ const sections = [
   {id:'retention-supplies',name:'Buyable retention supplies active',test:p=>p.civ.trade.active.retention>0},
   {id:'cap-supplies-unlocked',name:'Buyable-cap supplies learned',test:p=>p.civ.trade.unlocks.slots},
   {id:'speed-supplies-unlocked',name:'Worker-speed supplies learned',test:p=>p.civ.trade.unlocks.speed},
+  ...['market-contacts','bigger-wagons','mapped-trade-routes','supply-depots','caravan-office'].map(id=>({id,name:id+' purchased',test:p=>p.civ.trade.upgrades[id]})),
   {id:'time-prestige',name:'First Festival',test:p=>p.civ.festival.runs>0},
   {id:'tier-three-cycle',name:'Both tier-three runs complete',test:p=>p.civ.trade.runs>0&&p.civ.festival.runs>0},
 ];

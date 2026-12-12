@@ -116,7 +116,7 @@ test('the actual old codec preserves paid supplies and work while adding zero-st
     assert.equal(raw.version, '0.99'); assert.equal(Object.hasOwn(raw.civ.trade, 'unlocks'), false);
     for (const mode of ['dev', 'prod']) {
         const {engine, p} = game(t, previous.encoded, mode);
-        assert.equal(p.version, '1.01');
+        assert.equal(p.version, '1.02');
         assert.deepEqual(p.civ.trade.unlocks, {retention: false, slots: true, speed: true});
         assert.deepEqual(p.civ.trade.pending, {food: 0, water: 0, retention: 0, slots: 1, speed: 0});
         assert.deepEqual(p.civ.trade.active, {food: 0, water: 0, retention: 0, slots: 2, speed: 1});

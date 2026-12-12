@@ -24,11 +24,11 @@ for (const width of [1280, 320]) test(`zero staffing, Organization cap and maxed
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.overseers.food)).toBe(0);
     await resource(page,'Organization').click();
     const council=page.locator('#worker-scale');
-    await expect(council.getByRole('checkbox')).toHaveCount(1);
-    await expect(council).toContainText('0 / 1 workers · 1×');
-    await council.getByRole('checkbox').press('Space');
-    await expect(council).toContainText('1 / 1 workers · 1.5×');
-    await council.getByRole('checkbox').press('Space');
+    await expect(council.getByRole('checkbox')).toHaveCount(2);
+    await expect(council).toContainText('0 / 2 workers · 1×');
+    await council.getByRole('checkbox').first().press('Space');
+    await expect(council).toContainText('1 / 2 workers · 1.5×');
+    await council.getByRole('checkbox').first().press('Space');
     await expect(page.getByTestId('council-staffing')).toHaveText('0 reserved');
     await resource(page,'Energy').click();
     const cooks=page.locator('#cooks').getByRole('checkbox').first();
@@ -44,4 +44,28 @@ for (const width of [1280, 320]) test(`zero staffing, Organization cap and maxed
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.screenshot({path:`test-results/buyables-scaling-${width}.png`,fullPage:true});
     expect(errors).toEqual([]);
+});
+
+for (const width of [1280,320]) test(`Council scales Cook and Merchant controls at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width,height:900}); await installPausedClock(page);
+    await page.goto('/'); await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player; s.runtimeServices.gameRuntime.stop();
+        p.organization.points=p.organization.best=new Decimal(10); p.points=new Decimal(50);
+        p.food.points=new Decimal(2000); p.civ.fire=10;
+    });
+    await resource(page,'Organization').click();
+    await page.locator('#worker-scale').getByRole('checkbox').nth(1).press('Space');
+    await resource(page,'Energy').click();
+    const cooks=page.locator('#cooks').getByRole('slider');
+    await expect(cooks).toHaveAttribute('max','10');await cooks.press('End');await expect(cooks).toHaveValue('10');
+    await resource(page,'Money').click();
+    const merchants=page.locator('#merchants').getByRole('slider');
+    await expect(merchants).toHaveAttribute('max','10');await merchants.press('End');await expect(merchants).toHaveValue('10');
+    expect(await page.evaluate(()=>gameUI.session.modRules.civilization.sendCaravan())).toBe(true);
+    await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();
+    await expect(merchants).toHaveValue('10');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.trade.caravan.workers)).toBe(10);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.screenshot({path:`test-results/council-merchants-${width}.png`,fullPage:true});
 });

@@ -8,10 +8,10 @@ function game(t, save) {
     return {engine, p, D, rules: engine.session.modRules.civilization};
 }
 
-test('Council cap follows each ten held Organization and zero reserves no workers', t => {
+test('Council cap follows each five held Organization and zero reserves no workers', t => {
     const {p, D, rules} = game(t);
     p.points = new D(100);
-    for (const [held, cap] of [[9,0],[10,1],[19,1],[20,2],[59,5],[60,6]]) {
+    for (const [held, cap] of [[9,1],[10,2],[14,2],[15,3],[24,4],[25,5],[30,6]]) {
         p.organization.points = new D(held);
         assert.equal(rules.summary().councilWorkerCap, cap);
         assert.equal(rules.setCouncilScale(cap), true);
@@ -52,7 +52,7 @@ test('zero overseers require clearing queues and survive codec round trips', t =
 
 test('spending below a Council staffing cap suspends saved workers without losing paid work', t => {
     const {engine, p, D, rules} = game(t);
-    p.organization.points = new D(20); p.points = new D(50); p.craft.points = new D(3);
+    p.organization.points = new D(10); p.points = new D(50); p.craft.points = new D(3);
     assert.equal(rules.setCouncilScale(2), true);
     assert.equal(rules.setOverseers('food', 10), true);
     assert.equal(rules.setRepeat('gather', 50), true);
@@ -81,4 +81,41 @@ test('milestones three through seven advance Fire, Abundance, spring and Farming
     p.organization.points = new D(7);
     assert.equal(rules.summary().foodOrdersAvailable, true);
     assert.equal(rules.summary().rostersAvailable, true);
+});
+
+
+test('Council scales every staffed job and preserves paid Merchants when limits fall', t => {
+    const {engine,p,D,rules} = game(t);
+    p.points = new D(100); p.organization.points = p.organization.best = new D(10);
+    p.food.points = p.water.points = new D(10000); p.civ.fire = 10;
+    for (const [elders, limit] of [[1,7],[2,10]]) {
+        assert.equal(rules.setCouncilScale(elders), true);
+        for (const assign of [n => rules.setFireTenders(n), n => rules.setCooks(n), n => rules.setMerchants(n),
+            n => rules.setOverseers('food',n), n => rules.setOverseers('huts',n)]) {
+            assert.equal(assign(limit),true);
+            assert.equal(assign(limit+1),false);
+        }
+    }
+    assert.equal(rules.fireStatus().level,10);
+    assert.equal(rules.sendCaravan(),true);
+    const paid = {...p.civ.trade.caravan};
+    assert.equal(paid.workers,10); assert.equal(paid.reward,50); assert.equal(paid.duration,300);
+    const before = engine.exportPlayer();
+    assert.equal(rules.setCouncilScale(1),false); assert.equal(engine.exportPlayer(),before);
+    p.organization.points = new D(9);
+    assert.equal(rules.supply().cooks,0); assert.equal(rules.fireStatus().level,1);
+    assert.equal(rules.workerLimit(),5); assert.equal(rules.supply().merchants,10);
+    let loaded = game(t,engine.exportPlayer());
+    assert.deepEqual(loaded.p.civ.trade.caravan,paid);
+    loaded.p.organization.points = new loaded.D(10);
+    assert.equal(loaded.rules.supply().cooks,10);
+    p.organization.points = new D(10);
+    for (const assign of [n => rules.setFireTenders(n), n => rules.setCooks(n), n => rules.setMerchants(n),
+        n => rules.setOverseers('food',n), n => rules.setOverseers('huts',n)]) assert.equal(assign(0),true);
+    p.organization.points = new D(10);
+    assert.equal(rules.setCouncilScale(0),true);
+    loaded = game(t,engine.exportPlayer());
+    assert.deepEqual(loaded.p.civ.trade.caravan,paid);
+    loaded.rules.advance(300);
+    assert.equal(loaded.p.money.points.toNumber(),50);
 });
