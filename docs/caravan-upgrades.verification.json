@@ -200,5 +200,29 @@
     ],
     "change": "Remove repeated Buy once/Keep through prestige helper copy from all shared upgrade sections. Headings and cards remain.",
     "verification": "Source occurrence check and build/package template validation; final CI recorded on PR."
+  },
+  "headerGrowthFollowup": {
+    "source": "da8e643ceac658a94dbd68e034857b246336a628",
+    "standardsRevision": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+    "standardsDocuments": [
+      {
+        "path": "docs/agent-workflows/intent-routing.md",
+        "sha256": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed"
+      },
+      {
+        "path": "docs/agent-workflows/feature.md",
+        "sha256": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3"
+      },
+      {
+        "path": "docs/standards/no-legacy-modes.md",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      },
+      {
+        "path": "docs/standards/readable-code.md",
+        "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+      }
+    ],
+    "change": "Remove separate underlined growth-blocker link; existing growthHelp already includes all three canonical reasons. Preserve shortage warning.",
+    "verification": "Build and package/template checks passed. All 15 interface-density browser tests passed, including Shelter, Food reserves and Water reserves via Growth paused hover at 1280/320, stable header geometry, and keyboard/touch help. Desktop screenshot inspected."
   }
 }
