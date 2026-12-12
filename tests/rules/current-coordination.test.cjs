@@ -39,7 +39,7 @@ test('paused orders retain counts and paid crews until current Organization is r
 });
 test('permanent upgrade guards require the current milestone and every price, then spend once',t=>{
     for(const [id,resource,milestone,cost,currencies] of [
-        ['waterReserves','water',5,1,{water:20,craft:2}],['joinery','shelter',1,1,{craft:3}],['farming','food',6,2,{food:45,water:25,craft:3}],
+        ['waterReserves','water',5,1,{water:100,craft:2}],['joinery','shelter',1,1,{craft:3}],['farming','food',6,2,{food:45,water:25,craft:3}],
     ]){
         const {engine,p,e,D}=game(t);p.organization.best=new D(100);p.organization.total=new D(100);
         p.organization.points=new D(milestone-1);p.food.points=p.water.points=p.craft.points=new D(50);
@@ -48,7 +48,7 @@ test('permanent upgrade guards require the current milestone and every price, th
         assert.equal(e.upgrades(resource).find(x=>x.id===id).costs.organization,cost);
         for(const [currency,price] of Object.entries(currencies)){
             p[currency].points=new D(price-1);before=engine.exportPlayer();
-            assert.equal(e.buyUpgrade(id),false);assert.equal(engine.exportPlayer(),before);p[currency].points=new D(50);
+            assert.equal(e.buyUpgrade(id),false);assert.equal(engine.exportPlayer(),before);p[currency].points=new D(price);
         }
         assert.equal(e.buyUpgrade(id),true);assert.equal(p.organization.points.toNumber(),milestone-cost);
         assert.equal(p.organization.total.toNumber(),100);assert.equal(e.buyUpgrade(id),false);
@@ -59,15 +59,15 @@ test('permanent upgrade guards require the current milestone and every price, th
 
 test('spring keeps Organization while cistern spends it once, with atomic guards and reload',t=>{
     const {engine,p,e,D}=game(t);
-    p.organization.points=new D(4);p.food.points=new D(30);p.water.points=new D(20);p.craft.points=new D(4);
+    p.organization.points=new D(4);p.food.points=new D(0);p.water.points=new D(100);p.craft.points=new D(4);
     assert.equal(e.buyUpgrade('gravity'),false);assert.equal(e.buyUpgrade('waterReserves'),false);
     p.organization.points=new D(5);
     assert.equal(e.buyUpgrade('gravity'),true);
     assert.equal(p.organization.points.toNumber(),5);
     assert.equal(p.food.points.toNumber(),0);assert.equal(p.craft.points.toNumber(),2);
-    p.water.points=new D(19.99);const before=engine.exportPlayer();
+    p.water.points=new D(99.99);const before=engine.exportPlayer();
     assert.equal(e.buyUpgrade('waterReserves'),false);assert.equal(engine.exportPlayer(),before);
-    p.water.points=new D(20);
+    p.water.points=new D(100);
     assert.equal(e.buyUpgrade('waterReserves'),true);
     assert.equal(p.organization.points.toNumber(),4);assert.equal(p.water.points.toNumber(),0);assert.equal(p.craft.points.toNumber(),0);
     assert.equal(e.organizationMilestones()[4].earned,false);

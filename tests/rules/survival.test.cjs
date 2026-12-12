@@ -51,7 +51,7 @@ test('emergency upgrades protect their own supply and the unprepared shortage st
     for(const [resource,upgrade,total] of [['food','rationing',8],['water','waterReserves',6]]){
         const {engine,p,e}=game(t);
         p.points=new Decimal(10);p.organization.total=new Decimal(total);p.organization.points=new Decimal(total);p.craft.points=new Decimal(2);
-        p.food.points=new Decimal(resource==='food'?20:50);p.water.points=new Decimal(resource==='water'?20:50);
+        p.food.points=new Decimal(resource==='food'?20:50);p.water.points=new Decimal(resource==='water'?100:50);
         assert.equal(e.buyUpgrade(upgrade),true);
         engine.advance(19);assert.equal(p.points.toNumber(),10);
         engine.advance(1);assert.equal(p.points.toNumber(),9);

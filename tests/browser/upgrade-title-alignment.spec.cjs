@@ -49,7 +49,8 @@ for (const width of [1280, 320]) {
             await expect(titles).toHaveText(expectedNames[resource].map(name => new RegExp('^' + name)));
             if (resource === 'Water') {
                 await expect(page.getByRole('button', {name: /^Gravity-fed spring/})).not.toContainText('Organization');
-                await expect(page.getByRole('button', {name: /^Emergency cistern/})).toContainText('1 Organization');
+                await expect(page.getByRole('button', {name: /^Gravity-fed spring/})).not.toContainText('Food');
+                await expect(page.getByRole('button', {name: /^Emergency cistern/})).toContainText('100 Water · 2 Craft · 1 Organization');
             }
             const card = page.locator('.project-button.upg').first();
             await expect(card).toBeEnabled();
