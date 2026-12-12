@@ -76,6 +76,8 @@ For abundance: automatic milestone-4 benefit in `organizationRewards` -> `milest
 
 For survival: follow shortageStatus() -> advanceShortage() -> releaseUnavailableWorkers() in js/civilization.js and the focused survival rule suite. It checks deadlines, accelerating loss, recovery, upgrade effects, solo-survivor play, Overseer/foreman reservations, prestige eligibility/restarts, migration and chunk parity. Shortage state belongs to player.civ; the UI derives its warning from the same calculation.
 
+Buyable layout lives in `civ.css` (`.project-button.buyable`) and the two buyable templates in `index.html`. Names stay at the top across purchasable, blocked and maxed states; costs use `.project-cost` at the bottom when present. Reset direct-child margins so inherited automatic margins on tier counts cannot redistribute vertical space. Verify with `npx playwright test tests/browser/buyable-title-alignment.spec.cjs` at desktop and narrow widths.
+
 ## State and simulation contracts
 
 Population is `player.points` (Decimal). Food, Water, Shelter and the other resource layers have session-owned player records. The reserved Time resource uses the internal ID `freeTime`: root `player.time` remains the runtime clock timestamp. No population or food/water global exists.
