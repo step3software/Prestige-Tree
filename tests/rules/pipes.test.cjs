@@ -45,7 +45,7 @@ test('copper pipe construction requires Copper and three clay pipes, charges onc
     for (let copy = 1; copy <= 3; copy++) {
         assert.equal(rules.startProject('copperPipes'), true);
         assert.equal(p.craft.points.toNumber(), 9 - 3 * copy);
-        assert.equal(p.civ.fire, 0, 'Copper pipes have no firing charge');
+        assert.equal(p.civ.fire, 3, 'Copper pipes cost 3 fire');
         const loaded = game(t, engine.exportPlayer());
         const work = Math.ceil(p.civ.projectRequiredWork);
         engine.advance(work); loaded.engine.advance(work);
