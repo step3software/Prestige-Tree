@@ -68,14 +68,14 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const firelight = this.civ.firelightGrowth;
             const lines = [status];
             if (this.civ.springGrowth > 1) lines.push('Spring: ' + this.number(this.civ.springGrowth, 2) + '× growth');
-            if (firelight.enabled) lines.push('Dancing firelight: ' + this.number(firelight.multiplier, 2) + '× growth · +20% × √current Fire');
-            if (huts.enabled) lines.push('Chimneys: ' + this.number(huts.multiplier, 2) + '× growth · +20% × √completed huts');
+            if (firelight.enabled) lines.push('Dancing firelight: ' + this.number(firelight.multiplier, 2) + '× growth');
+            if (huts.enabled) lines.push('Chimneys: ' + this.number(huts.multiplier, 2) + '× growth');
             if (!abundance.enabled) return lines.join('\n');
             return [...lines, 'Abundance: ' + this.number(abundance.multiplier, 2) + '× growth' + (this.civ.growing ? '' : ' · paused'),
                 'Food: +' + this.number(abundance.food.bonus * 100, 0) + '% · ' + this.number(abundance.food.coverageSeconds, 0) + 's reserve',
                 'Water: +' + this.number(abundance.water.bonus * 100, 0) + '% · ' + this.number(abundance.water.coverageSeconds, 0) + 's reserve',
-                'Shelter: +' + this.number(abundance.shelter.bonus * 100, 0) + '% · ' + this.number(abundance.shelter.freePlaces, 0) + ' spaces',
-                'Potential multiplier; supplies and housing must still support growth.'].join('\n');
+                'Shelter: +' + this.number(abundance.shelter.bonus * 100, 0) + '% · ' + this.number(abundance.shelter.freePlaces, 0) + ' spaces']
+                .join('\n');
         },
         eventSummary() {
             if (binding.player.offTime && binding.player.offTime.remain >= 1) return 'Offline progress: ' + Math.ceil(binding.player.offTime.remain) + 's';
