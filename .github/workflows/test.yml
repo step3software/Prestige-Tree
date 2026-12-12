@@ -1,8 +1,6 @@
 name: Game regressions
 on:
-  pull_request:
-  push:
-    branches: [main, codex/civ-resource-opening, codex/tst01-testing-milestone, codex/sav01-save-boundaries, codex/sim01-runtime-lifecycle, codex/lay01-layer-content, codex/dev01-state-contracts, codex/ui01-vue-interface]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

@@ -17,6 +17,30 @@ The server exposes the exact generated `dist/` bytes on `http://127.0.0.1:8000/`
 
 Verify dev command configuration and build-before-serve ordering without starting a server or filesystem watcher: `node --test tests/rules/dev-command.test.cjs`. These checks inject an inert server; they do not claim a live watch/restart exercise.
 
+## Manual GitHub Actions
+
+[Game regressions](../.github/workflows/test.yml) runs only through `workflow_dispatch`;
+pushes and pull-request activity do not start it. Finish focused local checks and
+push the ready branch, then run the existing regression job once for that published
+head. From the worktree, with an authenticated GitHub CLI:
+
+```powershell
+$branch = git branch --show-current
+gh workflow run test.yml --repo step3software/Prestige-Tree --ref $branch
+gh run list --repo step3software/Prestige-Tree --workflow test.yml --branch $branch --event workflow_dispatch --limit 5 --json databaseId,headSha,status,conclusion,url
+```
+
+Match `headSha` to `git rev-parse HEAD`, then use `gh run watch <run-id> --repo
+step3software/Prestige-Tree --exit-status` and record the run URL/result in the PR.
+After this change reaches `main`, the Actions page also offers **Run workflow**
+with a branch selector. CLI dispatch can validate this existing workflow on the
+feature branch before merge. Report any rejected dispatch as blocked, not passed.
+Code or workflow changes require a fresh run when the revised branch is ready,
+not after each intermediate push. For documentation-only follow-ups, record the
+previous tested SHA and verify the executable/workflow files are unchanged
+instead of spending another run. Existing job steps, read-only
+permissions, timeout and failure artifacts remain unchanged.
+
 ## Owning modules
 
 | Behavior | Entry and owner | Focused check |

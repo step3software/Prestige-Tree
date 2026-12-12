@@ -32,6 +32,12 @@ default-off coordinator. Publish focused changes as unmerged PRs to this fork's
 `main`; leave upstream and protected branches untouched. Release or transfer
 only owned protection after verified completion.
 
+GitHub Actions runs are manual-only. After the intended changes are ready and
+focused local checks pass, push the branch and explicitly dispatch the Game
+regressions workflow once for that branch. Verify the run matches the published
+head and report its result; do not trigger runs for each intermediate commit.
+See the [manual CI commands](docs/developer-guide.md#manual-github-actions).
+
 Questions, investigations and reviews remain read-only. Onboarding does not
 enroll or accept milestones, authorize unrelated implementation, activate
 automation, change permissions, merge or deploy. The manifest retains existing
