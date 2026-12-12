@@ -230,11 +230,11 @@ Unlocked Time accrues at one Time per genuinely free whole worker per game minut
 
 After at least one completed Festival, an attempt starts with fresh Time and a fresh game-time/new-Time counter; the previously activated Festival bonus is retained. The Festival completing level `L` must spend at least `L²` Time earned in this attempt: 1, 4, 9, 16 and so on. Several smaller Festivals cannot add up to one completion. Equality at the deadline succeeds. A normal Festival that fails the challenge goal can still replace the active growth bonus and restart the attempt; no level or challenge reward is awarded. Offline **simulated** seconds count, rather than raw time away from the game.
 
-Only Spring and Year are initially visible. Hidden successors appear immediately after a confirmed start, including while Organization 10 must be rebuilt. Revealed challenges remain visible across retries, other challenge starts, prestiges and reloads; their actions still require Organization 10 and a first Festival. Cancelled or rejected starts reveal nothing. Saved `festival.started` flags record entry; completed levels and the current attempt also establish entry for older saves, whose missing start history is initialized once from that evidence at save ingress.
+Only Spring is initially visible. Hidden successors appear immediately after a confirmed start, including while Organization 10 must be rebuilt. Revealed challenges remain visible across retries, other challenge starts, prestiges and reloads; starting the revealed successor requires one completed level of its immediate predecessor, Organization 10 and a first Festival. Cancelled or rejected starts reveal nothing. Retained calendar history stays visible and loadable even if it predates the Winter gate; new Year starts require a completed Winter. Saved `festival.started` flags record entry; completed levels and the current attempt also establish entry for older saves, whose missing start history is initialized once from that evidence at save ingress.
 
 ### Calendar challenges
 
-Year → Month → Week → Day → Hour → Minute → Second is independent of seasons. Starting the immediately larger challenge permanently reveals the smaller one; completion is unnecessary. Each deadline is fixed across every level of that challenge.
+Winter leads into Year → Month → Week → Day → Hour → Minute → Second. Starting Winter reveals Year; completing Winter once unlocks Year’s Start button. Starting the immediately larger challenge permanently reveals the smaller one; completing one level of the larger challenge unlocks the smaller challenge’s Start button. Each deadline is fixed across every level of that challenge.
 
 | Challenge | Literal simulated deadline | Available levels | Last Festival requirement |
 | --- | --- | --- | --- |
@@ -252,7 +252,7 @@ Calendar starts retain the full lower-layer reset and start the clock immediatel
 
 ### Seasonal challenges
 
-Spring → Summer → Autumn → Winter is a separate chain. Starting a season permanently reveals the next season; completion is unnecessary. Attempts have no deadline; earn the level's `L²` Time while its constraint is active, then hold one Festival. Starting/retrying a season resets Time and all lower layers as before. Rewards are permanent, derive from completed levels and survive every prestige; an active constraint lasts until a successful Festival or a different challenge is started.
+Spring → Summer → Autumn → Winter leads into Year. Starting a season permanently reveals the next season; completing one level unlocks the next season’s Start button. Attempts have no deadline; earn the level's `L²` Time while its constraint is active, then hold one Festival. Starting/retrying a season resets Time and all lower layers as before. Rewards are permanent, derive from completed levels and survive every prestige; an active constraint lasts until a successful Festival or a different challenge is started.
 
 | Season | Active constraint | Permanent reward after `L` completed levels |
 | --- | --- | --- |

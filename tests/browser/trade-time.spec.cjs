@@ -85,7 +85,7 @@ for(const width of [1280,390,320]){
         const spring=page.getByRole('article',{name:'Spring',exact:true});
         const summer=page.getByRole('article',{name:'Summer',exact:true});
         await expect(summer).toHaveCount(0);
-        await expect(page.locator('.festival-card')).toHaveCount(2);
+        await expect(page.locator('.festival-card')).toHaveCount(1);
         await expect(spring).toContainText('Hold a first Festival');
         await expect(spring.locator('.festival-action')).toBeDisabled();
         const box=await hold.boundingBox();expect(box.y+box.height).toBeLessThan(width===1280?800:844);
@@ -122,7 +122,9 @@ for(const width of [1280,390,320]){
         await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
         await expect(page.getByTestId('challenge-progress')).toContainText('Game 0s · Festival 0 / 1 Time');
         await expect(spring).toHaveClass(/running/);
-        await expect(summer.locator('.festival-action')).toBeEnabled();
+        await expect(summer.locator('.festival-action')).toBeDisabled();
+        await expect(summer).toContainText('Complete a level of Spring');
+        await page.screenshot({path:`test-results/time-revealed-locked-${width}.png`,fullPage:true});
         const actionBefore=await spring.locator('.festival-action').boundingBox();
         const cardBefore=await spring.boundingBox();
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.festival.elapsed=901;});
@@ -149,18 +151,43 @@ for(const width of [1280,390,320]){
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
         await page.screenshot({path:`test-results/time-run-${width}.png`,fullPage:true});expect(errors).toEqual([]);
     });
-    test(`calendar deadlines, start unlocks, quadratic goals and caps at ${width}px`, async ({page}) => {
+    test(`calendar reveal on start, unlock on completion, quadratic goals and caps at ${width}px`, async ({page}) => {
         await page.setViewportSize({width, height: width === 1280 ? 800 : 844});
         const errors = await open(page, 'Time');
         const year = page.getByRole('article', {name: 'Year', exact: true});
         const month = page.getByRole('article', {name: 'Month', exact: true});
         const week = page.getByRole('article', {name: 'Week', exact: true});
-        await expect(year).toContainText('Hold a first Festival');
+        await expect(year).toHaveCount(0);
         await page.evaluate(() => {
             const s = gameUI.session, p = s.saveState.player;
             p.freeTime.points = new Decimal(1); s.modRules.civilization.prestige('freeTime');
             p.organization.points = p.organization.best = new Decimal(10);
         });
+        // Constructed seasonal progress; exercise the actual Winter-to-Year transition.
+        await page.evaluate(() => {
+            const p = gameUI.session.saveState.player;
+            for (const id of ['spring', 'summer', 'autumn']) p.civ.festival.levels[id] = 1;
+        });
+        await expect(year).toHaveCount(0);
+        const winter = page.getByRole('article', {name: 'Winter', exact: true});
+        page.once('dialog', dialog => dialog.accept()); await winter.getByRole('button', {name: /^(Start Winter|Hold festival)/}).tap();
+        await expect(year).toBeVisible();
+        await page.evaluate(() => {
+            const p = gameUI.session.saveState.player;
+            p.organization.points = p.organization.best = new Decimal(10);
+        });
+        await expect(year.getByRole('button')).toBeDisabled();
+        await expect(year).toContainText('Complete a level of Winter');
+        await page.evaluate(() => {
+            const p = gameUI.session.saveState.player;
+            p.freeTime.points = new Decimal(1); p.civ.festival.earned = 1;
+        });
+        page.once('dialog', dialog => dialog.accept()); await winter.getByRole('button', {name: /^(Start Winter|Hold festival)/}).tap();
+        await page.evaluate(() => {
+            const p = gameUI.session.saveState.player;
+            p.organization.points = p.organization.best = new Decimal(10);
+        });
+        await expect(year.getByRole('button')).toBeEnabled();
         await expect(year).toContainText('Deadline: 1 year (365 days)');
         await expect(month).toHaveCount(0);
         const before = await page.evaluate(() => JSON.stringify(gameUI.session.saveState.player));
@@ -171,6 +198,12 @@ for(const width of [1280,390,320]){
         await expect(page.getByTestId('locked-challenge-progress')).toContainText('Game 0s');
         await expect(month).toBeVisible();
         await expect(month.getByRole('button')).toBeDisabled();
+        await page.evaluate(() => {
+            const p = gameUI.session.saveState.player;
+            p.organization.points = p.organization.best = new Decimal(10);
+        });
+        await expect(month.getByRole('button')).toBeDisabled();
+        await expect(month).toContainText('Complete a level of Year');
         // Constructed exact-deadline fixture, not a claim of simulating a year.
         await page.evaluate(() => {
             const p = gameUI.session.saveState.player;
@@ -197,6 +230,9 @@ for(const width of [1280,390,320]){
             p.organization.points = p.organization.best = new Decimal(10);
         });
         await expect(month).toContainText('Game 0s · Festival 0 / 1 Time');
+        await expect(week).toBeVisible();
+        await expect(week.getByRole('button')).toBeDisabled();
+        await expect(week).toContainText('Complete a level of Month');
         const bounds = await month.getByRole('button').boundingBox();
         const card = await month.boundingBox();
         await page.evaluate(() => {

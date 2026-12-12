@@ -92,5 +92,85 @@
     "tests/browser/trade-time.spec.cjs": "415304952649bd196859aea019f028fb66aefa080f610a674e3cf455b43558d3",
     "docs/civilization.md": "1bbb46229f203eb74535e45813bb9205062fcbca662c33a7a32b1f441b2b705c",
     "docs/developer-guide.md": "b32fee41b063876b5545553e0744784f61a3585ad92488f6c8c52c9142a7ef96"
+  },
+  "start_gate_correction": {
+    "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+    "documents": {
+      "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+      "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+      "docs/agent-workflows/fix.md": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+      "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+      "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+      "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+      "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+      "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+      "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+      "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+      "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+    },
+    "original_head": "02eb352f853aade50d68bd9dd851eab3626dc7ee",
+    "base": "51fe7dc77587e01942b2501fdef6440615921a76",
+    "branch": "codex/time-challenge-rules-20261206",
+    "request": "Starting reveals the next challenge; completing one level enables its Start button. Winter precedes Year.",
+    "checks": {
+      "build": "passed",
+      "package_templates": "passed",
+      "syntax": "passed",
+      "static": "passed",
+      "static_sensitivity": "passed",
+      "prestige_sensitivity": "passed",
+      "rules": "320 passed; final expanded retained-history assertions: 12 festival tests passed",
+      "browser": "All 100 cases passed across runs: 87 unchanged cases in full run, then 13 trade-time/wattle-daub/worker-scaling cases after correcting test encoding and the Winter action selector. Isolated port 4281.",
+      "visual": "Inspected current 1280px and 320px revealed-but-locked screenshots; existing controls/status slots retained without overflow."
+    },
+    "local_contracts": {
+      "02eb352f853aade50d68bd9dd851eab3626dc7ee": {
+        "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+        ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+        "README.md": "ed66596871dd63be8531dd59d9146a475d7ab2cd29785424a867e8a6f6f16608",
+        "docs/developer-guide.md": "b32fee41b063876b5545553e0744784f61a3585ad92488f6c8c52c9142a7ef96",
+        "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+        "docs/civilization.md": "1bbb46229f203eb74535e45813bb9205062fcbca662c33a7a32b1f441b2b705c",
+        "docs/balance-testing.md": "c065acc20b8ef20a7ed9462fb152c6248a20117167e2e6394d19086d77f9b994"
+      },
+      "51fe7dc77587e01942b2501fdef6440615921a76": {
+        "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+        ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+        "README.md": "4012dcc1453a8c5638314576ae7d1ae23b4ac4143e2bdf1d273993cf674e6b25",
+        "docs/developer-guide.md": "404e0af6c4105f633c290a00dd212500ad4ee3cdc30c6d25d954f60075577dee",
+        "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+        "docs/civilization.md": "7710f0a0e923834cb8e1370d7b4b6082aaf01b6e90d2550ae11f78a85d78ff36",
+        "docs/balance-testing.md": "b150b82a97e1d2c7891ad3cc095ab6952f0777a28d0ec1641f14d4877a16db49"
+      }
+    },
+    "candidate_blob_sha256": {
+      "js/civilization.js": "fabc8f25436d50019c9cdbb1039614f7d04252104d8e72b84a5747eb687e69a4",
+      "index.html": "3616891c5db33b5798e2b8ea0c5fb7891bf91c162c762419b4d6107844145ca4",
+      "tests/rules/festival.test.cjs": "2904cd34a4fb47db6cf7d4b397454a5283a7924c28d73b27a4ff8fcd45b868df",
+      "tests/browser/trade-time.spec.cjs": "dbe462398bedf6bd3d399124574168182081846582f7a4276872f4f0c051462c",
+      "docs/civilization.md": "162bfdc98a300455945a9aee0b60644b4d3dad5860197e5967dcb9c44074d42e",
+      "docs/developer-guide.md": "ac9bf0c5eebf57f435141d9d125d17ffd0bcb7f559c4d39e61a6ec76b9ce3e30"
+    },
+    "requirement_mapping": [
+      {
+        "requirement": "Separate discovery from permission to start, including Winter to Year.",
+        "implementation": "festivalTargets.year.predecessor, challengeView.visible/unlocked, startFestivalChallenge guard",
+        "verification": "Full-chain rule journey: illegal entry atomicity, immediate reveal, restored Organization still locked, completion enables start, codec parity. Browser journeys at 1280/390/320."
+      },
+      {
+        "requirement": "Preserve progress and existing controls.",
+        "implementation": "Retained challenge entry keeps cards visible. Calendar history can predate the Winter gate without fabricated seasonal progress. Existing status/help slots reused.",
+        "verification": "Both save modes preserve started, active and completed Year history; active history can finish via Hold festival. Existing browser cancellation, keyboard, stable bounds and overflow assertions."
+      },
+      {
+        "requirement": "Current shared/project standards and source integration.",
+        "implementation": "Current Orcha resolver hashes, local contracts above; rebase existing PR onto main with supply helper repair and retention documentation retained.",
+        "verification": "Static contract/sensitivity checks, full rules and browser package checks."
+      }
+    ],
+    "limitations": [
+      "Second full-reset reachability remains owner-accepted as documented in time-challenges.verification.json.",
+      "Constructed exact-boundary fixtures establish rules and controls, not full late-game reachability or human pacing."
+    ]
   }
 }

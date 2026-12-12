@@ -233,7 +233,7 @@ function createCivilizationRules({ saveState }) {
         ["summer", "Summer", null, "spring", null, ""],
         ["autumn", "Autumn", null, "summer", null, ""],
         ["winter", "Winter", null, "autumn", null, ""],
-        ["year", "Year", 365 * 86400, "", 1, "1 year (365 days)"],
+        ["year", "Year", 365 * 86400, "winter", 1, "1 year (365 days)"],
         ["month", "Month", 30 * 86400, "year", 12, "1 month (30 days)"],
         ["week", "Week", 7 * 86400, "month", 4, "1 week (7 days)"],
         ["day", "Day", 86400, "week", 7, "1 day (24 hours)"],
@@ -333,8 +333,9 @@ function createCivilizationRules({ saveState }) {
         if (!target) return null;
         const level = p.civ.festival.levels[id];
         const completed = target.maxLevels !== null && level >= target.maxLevels;
-        const visible = !target.predecessor || challengeStarted(target.predecessor);
-        const unlocked = resourceAvailable("freeTime") && p.civ.festival.runs > 0 && visible;
+        const visible = challengeStarted(id) || !target.predecessor || challengeStarted(target.predecessor);
+        const unlocked = resourceAvailable("freeTime") && p.civ.festival.runs > 0 &&
+            (!target.predecessor || p.civ.festival.levels[target.predecessor] > 0);
         const nextLevel = completed ? level : level + 1;
         const required = nextLevel * nextLevel;
         const seasonal = seasonalEffects();
@@ -347,7 +348,7 @@ function createCivilizationRules({ saveState }) {
         let requirement = "";
         if (!resourceAvailable("freeTime")) requirement = "Reach Organization milestone 10";
         else if (p.civ.festival.runs === 0) requirement = "Hold a first Festival";
-        else if (!unlocked) requirement = "Start " + festivalTargets.find(item => item.id === target.predecessor).name;
+        else if (!unlocked) requirement = "Complete a level of " + festivalTargets.find(item => item.id === target.predecessor).name;
         return {...target, ...season, level, nextLevel, required, visible, unlocked, completed, requirement,
             canStart: unlocked && !completed && Number.isFinite(required), active: p.civ.festival.challenge === id};
     }
@@ -1712,7 +1713,8 @@ function createCivilizationRules({ saveState }) {
             if (target.maxLevels !== null && (level > target.maxLevels || (festival.challenge === target.id && level === target.maxLevels))) {
                 throw new Error("Completed Festival target");
             }
-            if (target.predecessor && challengeStarted(target.id, festival) && !challengeStarted(target.predecessor, festival)) {
+            // Calendar progress may predate the Winter entry gate; retain that earned history.
+            if (target.id !== "year" && target.predecessor && challengeStarted(target.id, festival) && !challengeStarted(target.predecessor, festival)) {
                 throw new Error("Locked Festival target");
             }
         }
