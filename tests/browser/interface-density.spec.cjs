@@ -350,7 +350,10 @@ test('resource panes retain clear section headers and brief orientation at deskt
             }
             if(name==='Food'){
                 await expect(page.getByRole('heading',{name:'Expeditions',exact:true})).toBeVisible();
-                expect(await page.locator('.work-orders').evaluate(el=>el.compareDocumentPosition(document.querySelector('.expeditions'))&Node.DOCUMENT_POSITION_PRECEDING)).toBeTruthy();
+                await expect(page.locator('.work-orders')).toHaveCount(0);
+                const planner=page.locator('.expeditions #overseer-workers-food');
+                await expect(planner).toBeVisible();
+                expect(await planner.evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.expeditions .action-row').getBoundingClientRect().top)).toBe(true);
             }
             if(['Food','Shelter','Craft','Energy'].includes(name)){
                 await page.evaluate(()=>scrollTo(0,0));
