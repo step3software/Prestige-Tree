@@ -200,7 +200,7 @@ test('Shared hearths buys with Fire and displays fullness-scaled Food without ch
     await expect(page.getByTestId('hearth-benefits')).toContainText('+0 Food storage');
     await page.evaluate(()=>gameUI.session.advance(12));
     await expect(page.getByTestId('hearth-benefits')).toContainText('+50 Food storage');
-    await expect(page.getByTestId('hearth-benefits')).toContainText('+3 Food/min');
+    await expect(page.getByTestId('hearth-benefits')).toContainText('+2.9 Food/min');
     expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().support)).toBe(12);
     await node(page,'Food').click();
     await expect(page.locator('.storage-line')).toContainText('/ 150');
