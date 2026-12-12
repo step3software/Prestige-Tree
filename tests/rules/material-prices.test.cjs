@@ -13,7 +13,7 @@ function game(t) {
 
 test('all three copies cost their material price, even the initial buyable in a family', t => {
     const groups = [
-        [0, ['foodBaskets', 'water-storage', 'hunting', 'digging']],
+        [1, ['foodBaskets', 'water-storage', 'hunting', 'digging']],
         [2, ['foodJars', 'jars', 'clayPots', 'pipes']],
         [3, ['copperPots', 'copperPipes', 'copperAxes', 'butchery', 'sickles']],
     ];
@@ -47,7 +47,7 @@ test('all three copies cost their material price, even the initial buyable in a 
 
 test('housing follows material prices while preserving 4/5/6 capacity and existing paid work', t => {
     const {engine, p, D, rules} = game(t);
-    for (const [price, expectedHousing] of [[0, 20], [0, 35], [2, 53]]) {
+    for (const [price, expectedHousing] of [[0, 20], [1, 35], [2, 53]]) {
         for (let copy = 0; copy < 3; copy++) {
             p.craft.points = new D(price);
             assert.equal(rules.projects('shelter')[0].craftCost, price);

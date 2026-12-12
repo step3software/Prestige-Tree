@@ -77,6 +77,7 @@ test('dev retains existing paid work and acquires missing defaults', t => {
     const {engine} = game(t);
     const e = engine.session.modRules.civilization;
     engine.player.civ.improvements.crafting = true;
+    engine.player.craft.points=engine.player.craft.points.add(1);
     assert.equal(e.startProject('water-storage'), true);
     assert.equal(e.dispatch('gather'), true);
     engine.advance(2.5);

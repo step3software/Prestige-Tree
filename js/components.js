@@ -24,7 +24,7 @@ function createRangeControl() {
         },
         template: `<div :id="id" class="range-control" role="group" :aria-labelledby="id + '-label'" :style="{'--range-color': color}">
             <span :id="id + '-label'" class="range-label">{{label}}</span>
-            <div v-if="max <= 5" class="range-steps">
+            <div v-if="max <= 7" class="range-steps">
                 <label v-for="level in max" :key="level" class="range-step">
                     <input type="checkbox" :value="level" :checked="level <= value" :disabled="disabled || level < min"
                         :aria-label="label + ': set ' + level" @change="toggle(level, $event)">

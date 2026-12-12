@@ -41,7 +41,7 @@ test('both prestiges reset every equipment cost even at milestone ten, then surv
         assert.equal(g.p.shelter.homes,5);assert.equal(g.p.shelter.points.toNumber(),30);
         assert.ok(equipment.filter(id=>!['roofs','bricks'].includes(id)).every(id=>g.p.civ.equipment[id]===0));
         const loaded=game(t,g.engine.exportPlayer());
-        assert.deepEqual(loaded.e.equipmentProjects(true).map(item=>item.craftCost),[0,0,2,0,0,2,3,3,3]);
+        assert.deepEqual(loaded.e.equipmentProjects(true).map(item=>item.craftCost),[1,1,2,1,1,2,3,3,3]);
         assert.ok(['crafting','clay','copper'].every(id=>loaded.p.civ.improvements[id]));
         finish(loaded,'water-storage');assert.equal(loaded.p.civ.equipment['water-storage'],1);
     }
@@ -75,7 +75,7 @@ test('prestige cancels paid equipment work and recalls boosted Food snapshots wi
     assert.equal(g.e.startProject('water-storage'),true);g.engine.advance(1);g.p.points=new g.D(12);
     const plan=g.e.prestigePreview('craft');assert.ok(plan.resetConstruction);assert.ok(plan.recalledActions.includes('gather'));
     assert.equal(g.e.prestige('craft'),true);assert.equal(g.p.civ.project,'');assert.equal(g.p.civ.actions.gather.remaining,0);
-    assert.equal(g.e.equipmentProjects(true).find(x=>x.id==='water-storage').craftCost,0);
+    assert.equal(g.e.equipmentProjects(true).find(x=>x.id==='water-storage').craftCost,1);
     g.engine.exportPlayer();
 });
 test('current saves reject malformed levels, obsolete ownership and retired projects atomically',t=>{

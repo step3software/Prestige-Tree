@@ -272,7 +272,7 @@ test('prestige preview, cancellation and confirmation match retained game state'
     expect(await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber())).toBe(10);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.food.routes.gather)).toBe(0);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.homes)).toBe(0);
-    await expect(page.getByRole('button',{name:'Develop Craft',exact:true})).toBeDisabled();
+    await expect(page.getByRole('button',{name:'Develop Craft',exact:true})).toBeEnabled();
     expect(errors).toEqual([]);
 });
 

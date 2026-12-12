@@ -44,7 +44,7 @@ test('free milestone benefits activate immediately, follow current balances and 
 test('0.96 benefit purchase flags retire once while milestones, stocks and paid work survive', t => {
     for (const mode of ['prod', 'dev']) for (const purchased of [false, true]) {
         const {engine, p, rules, D} = game(t);
-        p.organization.points=p.organization.best = new D(7); p.civ.improvements.crafting = true;
+        p.organization.points=p.organization.best = new D(7); p.civ.improvements.crafting = true;p.craft.points=new D(1);
         assert.equal(rules.startProject('foodBaskets'), true); engine.advance(2);
         const raw = JSON.parse(atob(engine.exportPlayer())); raw.version = '0.96';
         for (const id of benefits) raw.civ.improvements[id] = purchased;
