@@ -228,7 +228,12 @@ test('fresh game renders the resource tree, shared labor and current growth cons
     await page.evaluate(()=>gameUI.session.advance(60));
     await expect(page.getByTestId('population')).toHaveText('8');
     await expect(page.locator('.growth-overview').getByText(/Growth paused/)).toBeVisible();
-    await page.getByRole('button',{name:'Shelter',exact:true}).click();
+    await expect(page.locator('.population-banner .growth-blocker')).toHaveCount(0);
+    const growth=page.locator('.growth-help');
+    await growth.hover();
+    await expect(growth.getByRole('tooltip')).toContainText('Shelter limits growth.');
+    await page.keyboard.press('Escape');
+    await node(page,'Shelter').click();
     await expect(page.locator('#resource-title')).toHaveText('Shelter');
     expect(errors).toEqual([]);
 });

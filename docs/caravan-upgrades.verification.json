@@ -224,5 +224,34 @@
     ],
     "change": "Remove separate underlined growth-blocker link; existing growthHelp already includes all three canonical reasons. Preserve shortage warning.",
     "verification": "Build and package/template checks passed. All 15 interface-density browser tests passed, including Shelter, Food reserves and Water reserves via Growth paused hover at 1280/320, stable header geometry, and keyboard/touch help. Desktop screenshot inspected."
+  },
+  "headerCiFix": {
+    "source": "7556c65bfb97db2d200ae545176ad11cddff69c7",
+    "failedRun": 48990577257,
+    "cause": "Fresh-game browser journey still clicked the removed exact-name Shelter header link. Other 104 browser cases and all non-browser CI stages passed.",
+    "fix": "Assert no blocker link, verify Shelter reason via Growth help and navigate through the real Shelter resource node. No application change.",
+    "standardsRevision": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+    "standardsDocuments": [
+      {
+        "path": "docs/pr-development-coordination.md",
+        "sha256": "939b59a53584e981798733a2292b3318f00d15ee01f230cb63a87f2eaf22bf0e"
+      },
+      {
+        "path": "docs/agent-workflows/intent-routing.md",
+        "sha256": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed"
+      },
+      {
+        "path": "docs/agent-workflows/fix.md",
+        "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6"
+      },
+      {
+        "path": "docs/standards/no-legacy-modes.md",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      },
+      {
+        "path": "docs/standards/readable-code.md",
+        "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+      }
+    ]
   }
 }
