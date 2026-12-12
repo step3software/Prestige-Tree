@@ -119,10 +119,10 @@ function createCivilizationRules({ saveState }) {
         {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["joinery", "wattleDaub"], retains: "", reward: "Build basic huts. Unlock Wattle and daub (1 Craft): +20% growth per completed hut. Timber frames (2 Craft) keeps 1 built hut per 2 current Organization on tier 2 resets. Crafting unlocks material improvements."},
         {id: "hunting", requirement: 2, name: "Hunting", upgrades: [], retains: "", reward: "Unlock Hunt, Explore farther afield and Hunt bigger game. Each new route level requires 2 + its current level in held Organization, without spending it."},
         {id: "reservoir-records", requirement: 3, name: "Fire", upgrades: ["hearth"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking divides Food upkeep by 1–5; expedition yields stay unchanged. Unlock Shared hearths (3 Fire)."},
-        {id: "gathering-records", requirement: 4, name: "Abundance", upgrades: [], benefits: ["abundance"], retains: "gather-tools", reward: "Surplus Food, Water and spare housing automatically accelerate growth, up to 10×. Keep exploration levels."},
+        {id: "overseers", requirement: 4, name: "Overseers", upgrades: [], benefits: ["preparedMaterials", "extendedExpeditions", "workRosters"], retains: "", reward: "Queue Food expeditions and huts. Automatically gain Prepared materials (automatic hut work −25%), Extended expeditions (length 1–5×) and Work rosters (assign more overseers)."},
         {id: "storehouse-records", requirement: 5, name: "Gravity-fed spring", upgrades: ["gravity", "waterReserves"], retains: "", reward: "Unlock Gravity-fed spring and Emergency cistern."},
         {id: "well-records", requirement: 6, name: "Farming", upgrades: ["farming"], retains: "", reward: "Unlock Cultivated fields. Equipment levels reset on prestige unless protected by active retention supplies."},
-        {id: "overseers", requirement: 7, name: "Overseers", upgrades: [], benefits: ["preparedMaterials", "extendedExpeditions", "workRosters"], retains: "", reward: "Queue Food expeditions and huts. Automatically gain Prepared materials (automatic hut work −25%), Extended expeditions (length 1–5×) and Work rosters (assign more overseers)."},
+        {id: "gathering-records", requirement: 7, name: "Abundance", upgrades: [], benefits: ["abundance"], retains: "gather-tools", reward: "Surplus Food, Water and spare housing automatically accelerate growth, up to 10×. Keep exploration levels."},
         {id: "hunting-records", requirement: 8, name: "Irrigation", upgrades: ["sluice", "rationing", "relief"], retains: "hunt-tools", reward: "Irrigate Farming cycles. Unlock Emergency rations and Mutual aid. Keep bigger-game levels."},
         {id: "irrigation", requirement: 9, name: "Council of Elders", upgrades: [], retains: "", reward: "Reveal Council staffing. Each 5 held Organization permits one Council worker. Zero gives 1× worker limits; one gives 1.5×, two gives 2×, then 3×, 4× and so on."},
         {id: "settlement-orders", requirement: 10, name: "Money and Time", upgrades: ["autonomousFood"], retains: "", reward: "Unlock Money and Time."},
@@ -153,8 +153,8 @@ function createCivilizationRules({ saveState }) {
         if (id === "huts") return resourceMilestoneAvailable("organization", 1);
         return !!player().civ.features[id];
     }
-    function foodOrdersAvailable() { return resourceMilestoneAvailable("organization", 7); }
-    function hutOrdersAvailable() { return resourceMilestoneAvailable("organization", 7); }
+    function foodOrdersAvailable() { return milestoneBenefitAvailable("workRosters"); }
+    function hutOrdersAvailable() { return milestoneBenefitAvailable("workRosters"); }
     function councilAvailable(data = player()) { return resourceMilestoneAvailable("organization", 9, data); }
     // One worker earns a useful bonus; zero leaves the normal baseline intact.
     const workerMultiplier = workers => workers === 1 ? 1.5 : Math.max(1, workers);
@@ -646,7 +646,7 @@ function createCivilizationRules({ saveState }) {
     /** Old saves can contain orders paused by spending, with their former
      * managers reassigned to paid work. Reserve managers as crews return. */
     function orderStaffing(data) {
-        if (!resourceMilestoneAvailable("organization", 7, data)) return {food: 0, huts: 0};
+        if (!milestoneBenefitAvailable("workRosters", data)) return {food: 0, huts: 0};
         let spare = data.points.toNumber() - data.civ.trade.caravan.workers - (data.civ.project ? data.civ.projectWorkers : 0) - activeFireTenders(data) - (fireAvailable(data) ? data.civ.cooks : 0);
         for (const action of Object.values(data.civ.actions)) spare -= action.workers;
         const food = Object.values(data.civ.actions).some(action => action.repeat > 0) && data.civ.overseers.food <= workerLimit(5, data) && spare >= data.civ.overseers.food ? data.civ.overseers.food : 0;
@@ -1223,7 +1223,7 @@ function createCivilizationRules({ saveState }) {
         syncTierThreeAccess(player());
         player()[id].unlocked = true;
         const p = player();
-        if (resourceMilestoneAvailable("organization", 7)) { p.civ.improvements.overseer = true; p.civ.improvements.hutForeman = true; }
+        if (milestoneBenefitAvailable("workRosters")) { p.civ.improvements.overseer = true; p.civ.improvements.hutForeman = true; }
         for (const [buyable, level] of Object.entries(plan.retainedBuyables)) setBuyableLevel(buyable, level);
         p.shelter.homes = plan.retainedHuts;
         p.civ.equipment.roofs = plan.retainedEquipment.roofs;

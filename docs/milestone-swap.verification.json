@@ -1,0 +1,94 @@
+{
+  "change": "Swap Overseers to Organization 4 and Abundance to Organization 7",
+  "source": "60cee94bc6d65acc11e88e40816d3f4b60d28253",
+  "branch": "codex/money-caravan-upgrades",
+  "targetMainObserved": "005839d32c1cc0b197502868d2153b8a229279b7",
+  "standardsRevision": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+  "standardsDocuments": [
+    {
+      "path": "docs/agent-workflows/intent-routing.md",
+      "sha256": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed"
+    },
+    {
+      "path": "docs/agent-workflows/feature.md",
+      "sha256": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3"
+    },
+    {
+      "path": "docs/standards/no-legacy-modes.md",
+      "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+    },
+    {
+      "path": "docs/standards/readable-code.md",
+      "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+    }
+  ],
+  "projectContracts": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+    },
+    {
+      "path": ".orcha/repository.json",
+      "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+    },
+    {
+      "path": "README.md",
+      "sha256": "4012dcc1453a8c5638314576ae7d1ae23b4ac4143e2bdf1d273993cf674e6b25"
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "sha256": "932512a5fb08ea9b3bbb1e537b32220245f7b83000ccd819805a32c62089f6d1"
+    },
+    {
+      "path": "docs/!general-info.md",
+      "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+    },
+    {
+      "path": "docs/civilization.md",
+      "sha256": "78b872b867933320ceadd9c5045c91d67ff31cee108cc559655d15014c36f42f"
+    },
+    {
+      "path": "docs/balance-testing.md",
+      "sha256": "01e95783c4da063b8a2e17a3a69bd8e76aed9ac1e1e9aa78aecebc7563680822"
+    }
+  ],
+  "authority": "Explicit user-requested change on existing PR 49; no merge, deployment or service activation. Writer claims verified in both installed registries.",
+  "requirements": [
+    {
+      "requirement": "Overseers, queues, staffing and automatic benefits at four held Organization",
+      "implementation": "organizationRewards and milestoneBenefitAvailable(workRosters) for order commands, labor reservation and prestige flags",
+      "verification": "v08-upgrades and milestone-benefits threshold 3/4 tests; browser keyboard automation at exactly 4, prepared construction, finite repeats and reload"
+    },
+    {
+      "requirement": "Abundance and exploration retention at seven held Organization",
+      "implementation": "Move complete gathering-records row, retaining benefit and retention ownership",
+      "verification": "rule boundaries at 6/7 and real browser prestige from 6 to 7 retains routes; spent balances disable current benefits"
+    },
+    {
+      "requirement": "Existing paid work and saved queues survive threshold changes",
+      "implementation": "No save shape change; current-balance gates suspend unavailable work",
+      "verification": "milestone-benefits save/reload test and existing migration, current-milestone and offline parity suites"
+    }
+  ],
+  "checks": {
+    "buildPackageStatic": "passed",
+    "syntaxAndSensitivity": "passed",
+    "rules": "296 non-balance tests passed before final staffing-gate correction; 14 affected tests passed after correction; full final suite pending",
+    "browser": "100/102 full browser cases passed; old milestone row assertion corrected, then exact-four automation, six-to-seven prestige and ordering cases passed (3/3). Storage case hit a shared trace-output collision and passed in isolation (1/1). Final full CI result is recorded on PR.",
+    "balance": "final suite in progress; no pacing target or actual-user acceptance claimed"
+  },
+  "documentation": "README -> civilization milestone table / developer-guide -> organizationRewards and shared benefit helper -> threshold rules and browser journeys. Corrected stale milestone-table rows and kept current-held behavior explicit.",
+  "balanceObservations": {
+    "activeOpeningSeconds": 4405,
+    "regularOpeningSeconds": 4985,
+    "tradeFirstSeconds": {
+      "active": 8345,
+      "regular": 9020
+    },
+    "timeFirstSeconds": {
+      "active": 8235,
+      "regular": 8660
+    },
+    "notes": "Final-run observations; exact fixed/rough parity in both prestige orders. Slower progression than the earlier Abundance-at-four version. No accepted pacing target."
+  }
+}

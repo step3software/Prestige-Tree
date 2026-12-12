@@ -64,14 +64,14 @@ test('buyables require Organization while upgrades spend it and current mileston
  expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(5);
  await node(page,'Organization').click();
  await expect(page.getByText(/28 Population; gain exactly 1 Organization/)).toBeVisible();
- await expect(page.getByText('7 Organization · Overseers · Locked',{exact:true})).toBeVisible();
+ await expect(page.getByText('7 Organization · Abundance · Locked',{exact:true})).toBeVisible();
  await expect(page.getByText(/5 Organization held/)).toBeVisible();
  await expect(page.getByRole('button',{name:/^Work rosters/})).toHaveCount(0);
- expect(await page.evaluate(()=>gameUI.session.modRules.civilization.summary().rostersAvailable)).toBe(false);
+ expect(await page.evaluate(()=>gameUI.session.modRules.civilization.summary().rostersAvailable)).toBe(true);
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
  await expect(page.getByText(/28 Population; gain exactly 1 Organization/)).toBeVisible();
  await expect(page.getByText(/5 Organization held/)).toBeVisible();
- await expect(page.getByText('7 Organization · Overseers · Locked',{exact:true})).toBeVisible();
+ await expect(page.getByText('7 Organization · Abundance · Locked',{exact:true})).toBeVisible();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.total.toNumber())).toBe(50);
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.project)).toBe('gather-tools');
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.improvements.farming)).toBe(true);
@@ -80,11 +80,11 @@ test('buyables require Organization while upgrades spend it and current mileston
 
 test('Automatic milestone benefits enable expedition length and separate 25/10 overseer caps through reload',async({page})=>{
  const errors=await open(page,false);
- await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(9);p.organization.points=new Decimal(9);p.points=new Decimal(30);p.shelter.homes=6;p.shelter.points=new Decimal(32);p.civ.improvements.crafting=true;p.craft.points=new Decimal(10);p.food.points=new Decimal(50);p.water.points=new Decimal(50);});
+ await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(4);p.organization.points=new Decimal(4);p.points=new Decimal(30);p.shelter.homes=6;p.shelter.points=new Decimal(32);p.civ.improvements.crafting=true;p.craft.points=new Decimal(10);p.food.points=new Decimal(50);p.water.points=new Decimal(50);});
  await expect(page.getByRole('button',{name:/^Extended expeditions/})).toHaveCount(0);
  await node(page,'Organization').click();await expect(page.getByRole('button',{name:/^Work rosters/})).toHaveCount(0);
  await node(page,'Shelter').click();await expect(page.getByRole('button',{name:/^Prepared materials/})).toHaveCount(0);
- expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(9);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(4);
  const foreman=page.locator('#overseer-workers-shelter');
  await expect(foreman.getByRole('checkbox')).toHaveCount(5);
  await foreman.locator('input[value="2"]').focus();await page.keyboard.press('Space');
@@ -273,21 +273,21 @@ test('prestige preview, cancellation and confirmation match retained game state'
 
 test('Organization previews exact buyable protection earned by the next milestone',async({page})=>{
     const errors=await open(page);
-    await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(20);p.shelter.homes=4;p.shelter.points=new Decimal(24);p.food.routes.gather=2;p.civ.equipment["water-storage"]=2;p.organization.total=new Decimal(3);p.organization.points=new Decimal(3);p.food.points=new Decimal(50);p.water.points=new Decimal(50);});
+    await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(32);p.shelter.homes=6;p.shelter.points=new Decimal(32);p.food.routes.gather=2;p.civ.equipment["water-storage"]=2;p.organization.total=new Decimal(6);p.organization.points=new Decimal(6);p.food.points=new Decimal(50);p.water.points=new Decimal(50);});
     await node(page,'Organization').click();
     await expect(page.getByRole('heading',{name:/^Organization milestones/})).toBeVisible();
     await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Tightly woven baskets');
     await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).not.toContainText('Well improvements');
     await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Explore farther afield');
-    await expect(page.getByText('4 Organization · Abundance · Locked',{exact:true})).toBeVisible();
+    await expect(page.getByText('7 Organization · Abundance · Locked',{exact:true})).toBeVisible();
     page.once('dialog',dialog=>dialog.accept());
     await page.getByRole('button',{name:'Develop Organization',exact:true}).click();
-    await expect(page.getByText('4 Organization · Abundance · Active',{exact:true})).toBeVisible();
+    await expect(page.getByText('7 Organization · Abundance · Active',{exact:true})).toBeVisible();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.equipment["water-storage"])).toBe(0);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.water.sites)).toBe(0);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.food.routes.gather)).toBe(2);
     await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=new Decimal(0);});
-    await expect(page.getByText('4 Organization · Abundance · Locked',{exact:true})).toBeVisible();
+    await expect(page.getByText('7 Organization · Abundance · Locked',{exact:true})).toBeVisible();
     await expect(page.getByRole('button',{name:/^Auto-build:/})).toHaveCount(0);
     expect(errors).toEqual([]);
 });

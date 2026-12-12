@@ -5,11 +5,11 @@ const Decimal=require('../../js/technical/break_eternity.js');
 const fixtures=require('../fixtures/civ-v08-migration.json');
 function game(t,input){const engine=createBalanceEngine(input);t.after(engine.dispose);return {engine,p:engine.player,e:engine.session.modRules.civilization};}
 
-test('Abundance activates at milestone four without a purchase or currency payment',t=>{
+test('Abundance activates at milestone seven without a purchase or currency payment',t=>{
     const {p,e}=game(t);
-    p.organization.points=p.organization.best=new Decimal(3);
+    p.organization.points=p.organization.best=new Decimal(6);
     assert.equal(e.supply().abundance.enabled,false);
-    p.organization.points=p.organization.best=new Decimal(5);
+    p.organization.points=p.organization.best=new Decimal(7);
     const before=JSON.stringify(p);
     assert.equal(e.supply().abundance.enabled,true);
     assert.equal(e.upgrades('shelter').some(u=>u.id==='abundance'),false);
@@ -30,10 +30,10 @@ test('stock and housing cannot accelerate growth until its Abundance milestone i
     assert.equal(e.supply().abundance.enabled,true);
 });
 
-test('both overseers unlock with milestone seven without an extra purchase',t=>{
+test('both overseers unlock with milestone four without an extra purchase',t=>{
  const {p,e}=game(t);p.organization.total=new Decimal(2);p.organization.points=new Decimal(2);assert.equal(e.setRepeat('gather',5),false);assert.equal(e.setHutRepeat(5),false);
- p.organization.total=new Decimal(7);p.organization.points=new Decimal(7);assert.equal(e.setRepeat('gather',5),true);assert.equal(e.setHutRepeat(5),true);
- assert.equal(p.craft.points.toNumber(),0);assert.equal(p.organization.points.toNumber(),7);
+ p.organization.total=new Decimal(4);p.organization.points=new Decimal(4);assert.equal(e.setRepeat('gather',5),true);assert.equal(e.setHutRepeat(5),true);
+ assert.equal(p.craft.points.toNumber(),0);assert.equal(p.organization.points.toNumber(),4);
  assert.equal(e.supply().overseerWorkers,1);assert.equal(e.supply().foremanWorkers,1);
 });
 

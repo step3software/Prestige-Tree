@@ -70,15 +70,15 @@ test('spending below a Council staffing cap suspends saved workers without losin
     assert.equal(loaded.rules.supply().overseerWorkers, 10);
 });
 
-test('milestones three through seven advance Fire, Abundance, spring and Farming before Overseers', t => {
+test('milestones three through seven advance Fire, Overseers, spring and Farming before Abundance', t => {
     const {p, D, rules} = game(t);
     assert.deepEqual(rules.organizationMilestones().slice(2,7).map(m=>m.name),
-        ['Fire','Abundance','Gravity-fed spring','Farming','Overseers']);
-    p.organization.points = new D(6);
+        ['Fire','Overseers','Gravity-fed spring','Farming','Abundance']);
+    p.organization.points = new D(3);
     assert.equal(rules.summary().foodOrdersAvailable, false);
     assert.equal(rules.setRepeat('gather', 1), false);
     assert.equal(rules.summary().rostersAvailable, false);
-    p.organization.points = new D(7);
+    p.organization.points = new D(4);
     assert.equal(rules.summary().foodOrdersAvailable, true);
     assert.equal(rules.summary().rostersAvailable, true);
 });

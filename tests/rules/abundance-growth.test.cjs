@@ -5,8 +5,8 @@ const Decimal = require('../../js/technical/break_eternity.js');
 function game(t) {
     const engine = createBalanceEngine(); t.after(engine.dispose);
     const p = engine.player, e = engine.session.modRules.civilization;
-    // Current milestone 5 enables the curves and determines actual upkeep.
-    p.organization.points=p.organization.best=new Decimal(5);
+    // Current milestone 7 enables the curves and determines actual upkeep.
+    p.organization.points=p.organization.best=new Decimal(7);
     p.food.points = new Decimal(3); p.water.points = new Decimal(3);
     return {engine,p,e};
 }

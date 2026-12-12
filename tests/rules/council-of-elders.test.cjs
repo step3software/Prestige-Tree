@@ -86,7 +86,7 @@ test('progression exposes Farming, Abundance, Irrigation and Council at the plan
  p.organization.points=p.organization.best=new D(7);assert.equal(e.supply().abundance.enabled,true);assert.equal(e.summary().irrigationAvailable,false);
  p.organization.points=p.organization.best=new D(8);assert.equal(e.summary().irrigationAvailable,true);assert.equal(e.councilAvailable(),false);
  p.organization.points=new D(9);assert.equal(e.councilAvailable(),true);
- assert.deepEqual(e.organizationMilestones().slice(3,9).map(x=>x.name),['Abundance','Gravity-fed spring','Farming','Overseers','Irrigation','Council of Elders']);
+ assert.deepEqual(e.organizationMilestones().slice(3,9).map(x=>x.name),['Overseers','Gravity-fed spring','Farming','Abundance','Irrigation','Council of Elders']);
 });
 
 test('historical Council cannot bypass current Fire gates; dormant selections reload without effects',t=>{
