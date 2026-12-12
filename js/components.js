@@ -105,7 +105,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const huts = this.civ.hutGrowth;
             const firelight = this.civ.firelightGrowth;
             const lines = [status];
-            if (this.civ.springGrowth > 1) lines.push('Spring: ' + this.number(this.civ.springGrowth, 2) + '× growth');
+            if (this.civ.festivalGrowth > 1) lines.push('Festival: ' + this.number(this.civ.festivalGrowth, 2) + '× growth');
             if (firelight.enabled) lines.push('Dancing firelight: ' + this.number(firelight.multiplier, 2) + '× growth');
             if (huts.enabled) lines.push('Chimneys: ' + this.number(huts.multiplier, 2) + '× growth');
             if (!abundance.enabled) return lines.join('\n');

@@ -67,7 +67,7 @@
   },
   "verification": {
     "rules": "332 non-balance rules: 331 passed initially; obsolete cap-six import rejection changed to numeric boundary 310 and its seven-test suite then passed. All four new Civic/depot rules and all 11 trade rules passed after final price-sum correction.",
-    "browser": "Civic purchase, exact multi-gain preview/confirmation/cancel, depot funding, all-six cap-8 sliders, reload, horizontal layout: passed at 1280 and 320. Caravan/shared jobs/supply journeys passed at 1280/390/320 where applicable. Narrow screenshot inspected; desktop inspection and final CI follow.",
+    "browser": "Civic purchase, multi-gain confirmation/cancel, six cap-8 selectors, funding and reload passed at 1280/320. Both screenshots inspected. Caravan journeys at 1280/390/320 and shared Food/Water/Money rows at 1280/320 pass, including the former CI tooltip interception.",
     "balance": "Three focused sections passed: earned administrative upgrades, early Civic rebuilding, and staffed trade earning depot unlock. Organization-4 baseline/Civic: 400/395s active, 460/440s regular. Constructed depot section earns unlock at 60700s and funds three depots at 61420s with exact 1s/5s and reload parity. These isolate granted starting infrastructure/ownership and do not prove full-prefix pacing or a human target.",
     "ci": "Pending publication of this implementation."
   },
@@ -79,5 +79,6 @@
     "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
     "docs/civilization.md": "adc61e9f23c8ee12b4f10573feb3a377f188fc0dbdec20fc7a169c383a2aeb20",
     "docs/balance-testing.md": "34c09a1ddc0c15d60060b7ef94fdfee94d17c0eac9636b098c76a30262d293b5"
-  }
+  },
+  "integration": "Rebased onto owner merge 16e6d04, preserving shorter growth help. Restored the canonical festivalGrowth field so the current Festival effect remains visible."
 }
