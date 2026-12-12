@@ -77,5 +77,5 @@ test('spring keeps Organization while cistern spends it once, with atomic guards
     const loaded=game(t,engine.exportPlayer());
     assert.equal(loaded.p.organization.points.toNumber(),4);
     assert.equal(loaded.p.civ.improvements.gravity,true);assert.equal(loaded.p.civ.improvements.waterReserves,true);
-    assert.deepEqual(loaded.e.upgrades('water').map(row=>row.id),['gravity','waterReserves']);
+    assert.deepEqual(loaded.e.upgrades('water').map(row=>row.id),['buckets','gravity','waterReserves']);
 });

@@ -77,9 +77,9 @@ test('full stores, missing crews and active manual jobs never consume queued Foo
     p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);p.food.points=new Decimal(100);
     e.setRepeat('hunt',5);engine.advance(1);
     assert.equal(p.civ.actions.hunt.repeat,5,'Full storage waits');
-    e.dispatch('water');e.startProject('food-site');
+    e.setWaterWorkers(2);e.dispatch('water');e.startProject('food-site');
     p.food.points=new Decimal(10);engine.advance(1);
-    assert.equal(p.civ.actions.hunt.repeat,5,'Only one worker is free; hunting needs three');
+    assert.equal(p.civ.actions.hunt.repeat,5,'Fewer than three workers are free; hunting needs three');
     e.recall('water');e.cancelProject();
     assert.equal(e.dispatch('hunt'),true,'Manual dispatch is separate from queued repeats');
     engine.advance(1);

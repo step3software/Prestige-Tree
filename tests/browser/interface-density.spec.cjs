@@ -446,7 +446,7 @@ test('save success and storage failure reuse the header without shifting gamepla
 
 test('disabled worker help and Recall warning stay out of flow without displacing controls',async({page})=>{
     const errors=await open(page);
-    await page.evaluate(()=>gameUI.session.modRules.civilization.dispatch('gather'));
+    await page.evaluate(()=>{gameUI.session.modRules.civilization.setWaterWorkers(2);gameUI.session.modRules.civilization.dispatch('gather');});
     await node(page,'Water').click();
     const button=page.getByRole('button',{name:'Collect water',exact:true});
     const row=page.locator('.action-row').first();
@@ -528,7 +528,7 @@ test('touch help and narrow reflow preserve controls without accidental orders',
         await page.getByRole('button',{name:'Help: Send Hunt',exact:true}).tap();
         await expect(page.getByRole('tooltip').filter({hasText:'Requires 3 free workers'})).toBeVisible();
         expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.hunt.remaining)).toBe(0);
-        await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(5);gameUI.session.modRules.civilization.dispatch('gather');});
+        await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(5);gameUI.session.modRules.civilization.setWaterWorkers(2);gameUI.session.modRules.civilization.dispatch('gather');});
         await node(page,'Water').tap();
         const water=page.getByRole('button',{name:'Collect water',exact:true});
         await water.scrollIntoViewIfNeeded();

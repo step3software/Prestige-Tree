@@ -407,7 +407,7 @@ test('runtime faults disable the visible economy and retain the last durable sav
 
 test('expedition controls reserve parallel crews, block overbooking and release workers',async({page})=>{
     const errors=await open(page);
-    await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(5);});
+    await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(5);gameUI.session.modRules.civilization.setWaterWorkers(2);});
     await page.getByRole('button',{name:'Send Gather',exact:true}).click();
     await page.getByRole('button',{name:'Send Hunt',exact:true}).click();
     await expect(page.getByRole('button',{name:'Send Fish',exact:true})).toHaveCount(0);

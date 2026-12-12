@@ -17,7 +17,7 @@ test('all five people can join crews with no domestic reservation or home improv
     assert.equal(e.startProject('shelter-comfort'), false);
     assert.deepEqual(e.projects('shelter').map(item => item.id), ['shelter-home']);
     assert.equal(e.dispatch('hunt'), true);
-    assert.equal(e.dispatch('water'), true);
+    e.setWaterWorkers(2);assert.equal(e.dispatch('water'), true);
     assert.equal(e.supply().availableWorkers, 0);
     assert.equal(e.startProject('shelter-home'), false);
     assert.equal(e.supply().laborUsed, 5);

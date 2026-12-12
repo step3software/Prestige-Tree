@@ -15,7 +15,7 @@ test('Cooks unlock directly at three, reserve one worker each, and zero releases
 });
 
 test('cook staffing, Fire tenders, crews and builders share the same whole-worker budget and reject atomically',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);e.setCooks(5);e.dispatch('gather');e.startProject('shelter-home');
+ const {engine,p,e,D}=game(t);stage(p,D);e.setWaterWorkers(2);e.setCooks(5);e.dispatch('gather');e.startProject('shelter-home');
  assert.equal(e.supply().laborUsed,7);
  const before=engine.exportPlayer();
  for(const bad of [-1,6,1.5,NaN,Infinity]){assert.equal(e.setCooks(bad),false);assert.equal(engine.exportPlayer(),before);}
@@ -56,7 +56,7 @@ test('old Cooking purchases retire without refund, preserving other upgrades, st
 });
 
 test('current cook counts round-trip; invalid and overbooked staffing rejects atomically',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);e.setCooks(5);e.dispatch('gather');
+ const {engine,p,e,D}=game(t);stage(p,D);e.setWaterWorkers(2);e.setCooks(5);e.dispatch('gather');
  const encoded=engine.exportPlayer(),loaded=game(t,encoded);assert.equal(loaded.p.civ.cooks,5);
  for(const bad of [-1,6,1.5]){
   const raw=JSON.parse(atob(encoded));raw.civ.cooks=bad;assert.equal(loaded.engine.session.loadPlayer(btoa(JSON.stringify(raw))).ok,false);assert.equal(loaded.engine.exportPlayer(),encoded);

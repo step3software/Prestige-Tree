@@ -62,7 +62,7 @@ test('active crews and repeat orders survive a codec round trip without duplicat
     assert.equal(target.run('gameUI.commands.importSave()'),true);
     target.run('p=s.saveState.player');
     assert.equal(target.run('p.civ.actions.gather.remaining'),7);
-    assert.equal(target.run('p.civ.actions.water.remaining'),5);
+    assert.equal(target.run('p.civ.actions.water.remaining'),7);
     assert.equal(target.run('p.civ.actions.gather.repeat'),1);
     target.run('s.advance(7)');
     assert.equal(target.run('p.civ.actions.gather.completed'),1);
