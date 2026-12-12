@@ -18,7 +18,7 @@ for(const width of [1280,320])test(`Water collectors, yokes and first-copy text 
     await expect(page.locator('.action-stats')).toContainText('5 > 1 workers');
     await page.evaluate(()=>gameUI.session.advance(9));
     await expect(page.getByRole('button',{name:'Recall Collect water',exact:true})).toBeVisible();
-    await page.evaluate(()=>gameUI.session.advance(1));await expect(send).toBeEnabled();
+    await page.evaluate(()=>gameUI.session.advance(1));await expect(send).toBeDisabled();await expect(page.getByTestId('spoilage')).toBeVisible();
     await page.evaluate(()=>{gameUI.session.saveState.player.craft.points=new Decimal(1);});
     await yokes.click();await expect(yokes).toContainText('Owned');await expect(yokes).toBeDisabled();
     await expect(page.locator('.action-stats')).toContainText('1 worker · 10s · 28 Water');

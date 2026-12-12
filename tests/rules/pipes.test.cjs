@@ -43,9 +43,10 @@ test('copper pipe construction requires Copper and three clay pipes, charges onc
     assert.equal(engine.exportPlayer(), before, 'Rejected purchase changes no resources or workers');
     p.craft.points = new D(9);
     for (let copy = 1; copy <= 3; copy++) {
+        p.civ.fire = 3;
         assert.equal(rules.startProject('copperPipes'), true);
         assert.equal(p.craft.points.toNumber(), 9 - 3 * copy);
-        assert.equal(p.civ.fire, 3, 'Copper pipes cost 3 fire');
+        assert.equal(p.civ.fire, 0, 'Copper pipes spend exactly 3 Fire');
         const loaded = game(t, engine.exportPlayer());
         const work = Math.ceil(p.civ.projectRequiredWork);
         engine.advance(work); loaded.engine.advance(work);

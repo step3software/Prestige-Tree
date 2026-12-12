@@ -155,7 +155,7 @@ test('larger hunting crews round-trip, retain active contracts and wait safely o
     engine.advance(1);
     assert.equal(p.civ.actions.hunt.repeat, 1);
     assert.equal(p.civ.actions.hunt.remaining, 0);
-    p.points = new Decimal(12);
+    p.points = new Decimal(12);p.food.points=new Decimal(0);
     engine.advance(1);
     assert.equal(p.civ.actions.hunt.workers, 8);
     const plan = e.prestigePreview('craft');

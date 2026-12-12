@@ -44,7 +44,7 @@ test('both tier 2 resets release cooks to zero; rejected prestige leaves staffin
 
 test('old Cooking purchases retire without refund, preserving other upgrades, stocks and earned Food bonuses',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);p.civ.fire=2;p.civ.improvements.hearth=true;p.craft.points=new D(7);e.setCooks(3);e.dispatch('gather');engine.advance(2);
- const raw=JSON.parse(atob(engine.exportPlayer()));raw.version='0.91';delete raw.civ.equipment;delete raw.civ.cooks;raw.civ.cookingLevel=5;raw.civ.improvements.cooking=true;
+ const raw=JSON.parse(atob(engine.exportPlayer()));raw.version='0.91';raw.civ.trade.repeat=false;delete raw.civ.equipment;delete raw.civ.cooks;raw.civ.cookingLevel=5;raw.civ.improvements.cooking=true;
  const loaded=game(t,btoa(JSON.stringify(raw)));
  assert.equal(loaded.p.civ.cooks,0);assert.equal(Object.hasOwn(loaded.p.civ,'cookingLevel'),false);assert.equal(Object.hasOwn(loaded.p.civ.improvements,'cooking'),false);
  assert.equal(loaded.p.civ.improvements.hearth,true);assert.equal(loaded.p.civ.fire,raw.civ.fire);assert.equal(loaded.p.craft.points.toString(),String(raw.craft.points));

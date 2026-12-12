@@ -19,12 +19,12 @@ for(const width of [1280,390,320]){
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.merchants=5;});
         await expect(send).toHaveText('Send caravan · 500 Food');
         await expect(send).toBeDisabled();
-        await expect(page.locator('.tier-three .section-heading').first()).toContainText('150s');
+        await expect(page.locator('[data-job=caravan] .action-stats')).toContainText('150s');
         const box=await send.boundingBox();expect(box.y).toBeGreaterThanOrEqual(0);expect(box.y+box.height).toBeLessThan(width===1280?800:844);
         const suppliesHeading=page.getByRole('heading',{name:'Next-run supplies',exact:true});
         const headingBefore=await suppliesHeading.boundingBox();
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(1);});
-        await expect(page.getByText('Needs free workers. Choose fewer Merchants.',{exact:true})).toBeVisible();
+        await expect(page.getByRole('status').filter({hasText:'Needs free workers. Choose fewer Merchants.'})).toBeVisible();
         expect(await suppliesHeading.boundingBox()).toEqual(headingBefore);
         expect(await send.boundingBox()).toEqual(box);
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(8);});
@@ -74,7 +74,7 @@ for(const width of [1280,390,320]){
         await expect(fund).toHaveCount(0);
         await page.evaluate(()=>gameUI.commands.save());await page.reload();
         await expect(page.getByRole('heading',{name:'Money',exact:true})).toBeVisible();
-        await expect(page.getByTestId('tier-three-locked')).toContainText('Organization 10');
+        await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);
         await expect(page.getByTestId('active-supplies')).toContainText('Worker speed 1.25×');
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
         await page.screenshot({path:`test-results/trade-run-${width}.png`,fullPage:true});expect(errors).toEqual([]);
@@ -111,14 +111,14 @@ for(const width of [1280,390,320]){
         page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Spring level 1',exact:true}).tap();
         await expect(page.getByTestId('locked-challenge-progress')).toContainText('Game 0s');
         await expect(summer).toBeVisible();
-        await expect(summer.locator('.festival-action')).toBeDisabled();
+        await expect(summer.locator('.festival-action')).toHaveCount(0);
         expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.festival.levels.spring)).toBe(0);
         await expect(page.getByRole('article',{name:'Autumn',exact:true})).toHaveCount(0);
         await page.screenshot({path:`test-results/time-start-reveal-${width}.png`,fullPage:true});
         await page.evaluate(()=>gameUI.commands.save()); await page.reload();
         await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
         await expect(summer).toBeVisible();
-        await expect(summer.locator('.festival-action')).toBeDisabled();
+        await expect(summer.locator('.festival-action')).toHaveCount(0);
         await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
         await expect(page.getByTestId('challenge-progress')).toContainText('Game 0s · Festival 0 / 1 Time');
         await expect(spring).toHaveClass(/running/);
@@ -142,7 +142,7 @@ for(const width of [1280,390,320]){
         await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
         await expect(page.getByRole('button',{name:'Spring completed',exact:true})).toBeDisabled();
         await expect(spring).toContainText('1 / 1 levels complete');
-        await expect(spring).toContainText('Growth speed +100%');
+        await expect(spring).toContainText('Festival growth bonus ×2');
         await expect(spring).toHaveClass(/done/);
         await expect(summer.locator('.festival-action')).toBeEnabled();
         page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Summer level 1',exact:true}).tap();
@@ -199,7 +199,7 @@ for(const width of [1280,390,320]){
         await year.getByRole('button').focus(); await page.keyboard.press('Enter');
         await expect(page.getByTestId('locked-challenge-progress')).toContainText('Game 0s');
         await expect(month).toBeVisible();
-        await expect(month.getByRole('button')).toBeDisabled();
+        await expect(month.getByRole('button')).toHaveCount(0);
         await page.evaluate(() => {
             const p = gameUI.session.saveState.player;
             p.organization.points = p.organization.best = new Decimal(10);

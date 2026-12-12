@@ -66,9 +66,10 @@ test('Supply depots expands every cap to ten with unchanged geometric prices and
 
 test('Caravan office waits, uses selected crew, stops without losing a paid trip, and recalls safely', t => {
     const {engine,p,D,rules} = game(t);
-    assert.equal(rules.setCaravanRepeat(true),false);
+    assert.equal(rules.setCaravanRepeat(5),false);
     p.money.points = new D(1000); assert.equal(rules.buyUpgrade('caravan-office'),true);
-    p.food.points = new D(99); assert.equal(rules.setCaravanRepeat(true),true);
+    for(const value of [-1,6,1.5,true,'2',NaN]) {const before=engine.exportPlayer();assert.equal(rules.setCaravanRepeat(value),false);assert.equal(engine.exportPlayer(),before);}
+    p.food.points = new D(99); assert.equal(rules.setCaravanRepeat(5),true);
     rules.advance(1); assert.equal(p.civ.trade.caravan.remaining,0);
     p.food.points = new D(1000); p.organization.points = new D(9);
     rules.advance(1); assert.equal(p.civ.trade.caravan.remaining,0);
@@ -78,11 +79,11 @@ test('Caravan office waits, uses selected crew, stops without losing a paid trip
     assert.equal(p.civ.trade.caravan.remaining,30);
     rules.setMerchants(2); rules.advance(30);
     assert.equal(p.money.points.toNumber(),5); assert.equal(p.civ.trade.caravan.workers,2);
-    const trip = {...p.civ.trade.caravan}; assert.equal(rules.setCaravanRepeat(false),true);
+    const trip = {...p.civ.trade.caravan}; assert.equal(rules.setCaravanRepeat(0),true);
     assert.deepEqual(p.civ.trade.caravan,trip); rules.advance(60);
     assert.equal(p.money.points.toNumber(),15); assert.equal(p.civ.trade.caravan.remaining,0);
-    rules.setCaravanRepeat(true); assert.equal(p.civ.trade.caravan.workers,2);
-    assert.equal(rules.recallCaravan(),true); assert.equal(p.civ.trade.repeat,false);
+    p.food.points=new D(200);rules.setCaravanRepeat(5); assert.equal(p.civ.trade.caravan.workers,2);
+    assert.equal(rules.recallCaravan(),true); assert.equal(p.civ.trade.repeat,0);
     rules.advance(1); assert.equal(p.civ.trade.caravan.remaining,0);
     assert.doesNotThrow(()=>engine.exportPlayer());
 });
@@ -91,7 +92,7 @@ test('repeat caravans have identical offline, fractional and reload outcomes', t
     const {engine,p,D,rules} = game(t);
     p.money.points = new D(2000); p.food.points = p.water.points = new D(10000);
     for (const id of ['market-contacts','bigger-wagons','mapped-trade-routes','caravan-office']) rules.buyUpgrade(id);
-    rules.setCaravanRepeat(true); const save = engine.exportPlayer(), outcomes=[];
+    rules.setCaravanRepeat(5); const save = engine.exportPlayer(), outcomes=[];
     for (const chunk of [0.5,1,20]) {
         let run=createBalanceEngine(save); t.after(()=>run.dispose());
         for(let elapsed=0;elapsed<240;elapsed+=chunk) {
@@ -99,7 +100,9 @@ test('repeat caravans have identical offline, fractional and reload outcomes', t
             run.advance(chunk);
         }
         outcomes.push(run.exportPlayer());
-        assert.equal(run.player.money.points.toNumber(),815);
+        assert.equal(run.player.civ.trade.repeat,0);
+        assert.equal(run.player.civ.trade.caravan.remaining,0);
+        assert.equal(run.player.money.points.toNumber(),745, '675 after upgrades + exactly five 14-Money returns');
     }
     assert.equal(outcomes[0],outcomes[1]); assert.equal(outcomes[1],outcomes[2]);
 });
@@ -109,7 +112,7 @@ test('actual parent saves add unowned upgrades without repricing a paid caravan;
     for(const mode of ['dev','prod']) {
         const {engine,p,rules}=game(t,previous.save,mode);
         assert.equal(p.money.points.toNumber(),100);assert.equal(p.food.points.toNumber(),300);
-        assert.equal(p.civ.trade.repeat,false);assert.ok(Object.values(p.civ.trade.upgrades).every(value=>value===false));
+        assert.equal(p.civ.trade.repeat,0);assert.ok(Object.values(p.civ.trade.upgrades).every(value=>value===false));
         assert.equal(p.civ.trade.caravan.reward,5);assert.equal(p.civ.trade.caravan.duration,30);
         const loaded=game(t,engine.exportPlayer(),mode);assert.deepEqual(loaded.p.civ.trade,p.civ.trade);
         const before=engine.exportPlayer(),codec=engine.session.saveCommands.saveCodec();
@@ -135,4 +138,26 @@ test('Market contacts scales every five held Organization per Merchant and keeps
     const loaded=game(t,engine.exportPlayer());assert.equal(loaded.p.civ.trade.caravan.reward,36);
     const money=loaded.p.money.points.toNumber();loaded.rules.advance(60);
     assert.equal(loaded.p.money.points.toNumber(),money+36);
+});
+
+test('v1.05 caravan toggle migrates once to five queued trips without changing paid work', t => {
+    const previous=require('../fixtures/caravan-repeat-parent-v105.json');
+    const raw=JSON.parse(atob(previous.save));
+    for(const mode of ['dev','prod'])for(const enabled of [false,true]){
+        const old=structuredClone(raw);old.civ.trade.repeat=enabled;
+        const {engine,p}=game(t,btoa(JSON.stringify(old)),mode);
+        assert.equal(p.civ.trade.repeat,enabled?5:0);
+        assert.deepEqual(p.civ.trade.caravan,old.civ.trade.caravan);
+        assert.equal(p.food.points.toString(),String(old.food.points));
+        const loaded=game(t,engine.exportPlayer(),mode);
+        assert.equal(loaded.engine.exportPlayer(),engine.exportPlayer());
+        for(const invalid of [-1,6,1.5,true,'2',null]){
+            const current=JSON.parse(atob(engine.exportPlayer()));current.civ.trade.repeat=invalid;
+            assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(current))).ok,false);
+        }
+        for(const invalid of [1,'true',null]){
+            const historical=structuredClone(raw);historical.civ.trade.repeat=invalid;
+            assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(historical))).ok,false);
+        }
+    }
 });

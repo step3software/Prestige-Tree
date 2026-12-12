@@ -51,11 +51,11 @@ test('Food containers add completed capacity through three woven and three earth
     assert.equal(e.startProject('foodBaskets'),false);
     const locked=e.projects('food').find(project=>project.id==='foodBaskets');
     assert.equal(locked.available,false);assert.equal(locked.completed,true);assert.equal(locked.level,3);
-    assert.equal(e.buyUpgrade('clay'),true);assert.equal(e.supply().storage.food,220);
+    p.civ.fire=20;assert.equal(e.buyUpgrade('clay'),true);p.civ.fire=10;assert.equal(e.supply().storage.food,220);
     const clayCraft=p.craft.points.toNumber();
     for(let copy=1;copy<=3;copy++) {
         const project=e.projects('food').find(item=>item.id==='foodJars');
-        assert.equal(project.craftCost,2);assert.equal(project.fireCost,0.5*1.5**(copy-1));
+        assert.equal(project.craftCost,2);assert.equal(project.fireCost,0.5);
         finish(g,'foodJars');assert.equal(e.supply().storage.food,220+80*copy);
     }
     assert.equal(p.craft.points.toNumber(),clayCraft-6);
@@ -66,7 +66,7 @@ test('Food containers add completed capacity through three woven and three earth
 });
 
 test('Food jars guard predecessor, Fire access and payment; canceled work does not add storage',t=>{
-    const g=funded(t),{p,e,D,engine}=g;e.buyUpgrade('clay');
+    const g=funded(t),{p,e,D,engine}=g;p.civ.fire=20;assert.equal(e.buyUpgrade('clay'),true);
     assert.equal(e.startProject('foodJars'),false);
     assert.equal(e.equipmentProjects(true).find(item=>item.id==='foodBaskets').tierCounts.includes('Earthenware'),false);
     p.civ.equipment.foodBaskets=3;p.organization.points=new D(2);p.organization.best=new D(2);

@@ -42,7 +42,7 @@ test('40-second Hunt and selected levels snapshot crew, speed and reward across 
 test('retired length settings migrate once and preserve active contracts in both modes; malformed inputs are atomic',t=>{
     for(const mode of ['prod','dev']) {
         const {engine,p,D,e}=game(t,undefined,mode);p.organization.points=new D(7);
-        e.dispatch('gather');const raw=JSON.parse(atob(engine.exportPlayer()));raw.version='1.04';
+        e.dispatch('gather');const raw=JSON.parse(atob(engine.exportPlayer()));raw.version='1.04';raw.civ.trade.repeat=false;
         raw.civ.expeditionMultipliers={gather:5,hunt:2,farm:1};delete raw.civ.routeLevels;
         Object.assign(raw.civ.actions.gather,{duration:50,remaining:47,reward:30});
         const loaded=game(t,btoa(JSON.stringify(raw)),mode);
@@ -60,6 +60,6 @@ test('retired length settings migrate once and preserve active contracts in both
         assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(raw))).ok,false);
         assert.equal(engine.exportPlayer(),before);
     }
-    const old=JSON.parse(atob(before));old.version='1.04';old.civ.expeditionMultipliers={gather:6,hunt:1,farm:1};
+    const old=JSON.parse(atob(before));old.version='1.04';old.civ.trade.repeat=false;old.civ.expeditionMultipliers={gather:6,hunt:1,farm:1};
     assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(old))).ok,false);assert.equal(engine.exportPlayer(),before);
 });

@@ -72,7 +72,7 @@ test('one to five collectors each deliver a full load in ten seconds with exact 
         engine.advance(1);assert.equal(p.civ.actions.water.completed,1);
         assert.equal(e.supply().workers.water,0);
         assert.ok(p.water.points.toNumber()>Math.min(110,34*workers)-1);
-        assert.ok(p.water.points.lte(110),'storage still caps delivered loads');
+        assert.ok(p.water.points.toNumber()>34*workers-2,'The entire load arrives, with only current spoilage/upkeep deducted');
     }
 });
 
@@ -110,7 +110,7 @@ test('parent Water trip migrates intact and new crews preserve reload and fracti
         const p=engine.player,e=engine.session.modRules.civilization;
         assert.equal(p.civ.waterWorkers,1);assert.equal(p.civ.actions.water.workers,2);
         assert.equal(p.civ.actions.water.duration,8);assert.equal(p.civ.actions.water.remaining,7);
-        assert.equal(p.civ.actions.water.reward,14);assert.equal(p.version,'1.05');
+        assert.equal(p.civ.actions.water.reward,14);assert.equal(p.version,'1.06');
         engine.advance(7);assert.equal(p.civ.actions.water.completed,1);
         e.setWaterWorkers(5);e.dispatch('water');
         const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);

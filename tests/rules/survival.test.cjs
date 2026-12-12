@@ -193,7 +193,7 @@ test('shortage countdown and paused construction survive the current codec',t=>{
 test('historical Water keeper purchases become Hut foreman without starting new jobs',t=>{
     const {engine}=game(t);
     engine.session.modRules.saveMigrationMode='prod';
-    const raw=JSON.parse(atob(engine.exportPlayer()));raw.version='0.6'; delete raw.civ.equipment;raw.points='5';
+    const raw=JSON.parse(atob(engine.exportPlayer()));raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='5';
     raw.civ.improvements.waterOrders=true;raw.civ.actions.water.repeat=true;
     raw.civ.actions.hunt={remaining:15,duration:25,workers:3,reward:24,completed:0,repeat:false};
     raw.civ.actions.gather={remaining:5,duration:10,workers:1,reward:6,completed:0,repeat:false};
@@ -204,7 +204,7 @@ test('historical Water keeper purchases become Hut foreman without starting new 
     assert.equal(engine.player.civ.actions.water.repeat,0);
     assert.equal(engine.player.civ.actions.hunt.remaining,15);
     assert.equal(engine.player.civ.actions.hunt.jobs,1);
-    raw.version='0.7'; delete raw.civ.equipment;
+    raw.version='0.7';raw.civ.trade.repeat=false; delete raw.civ.equipment;
     assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(raw))).ok,false);
     assert.equal(engine.player.civ.actions.hunt.remaining,15);
 });
