@@ -13,13 +13,13 @@ test('Timber frames previews exact retained huts and cancel, confirm and reload 
  const errors=await open(page,false);
  await page.evaluate(()=>{
   const p=gameUI.session.saveState.player;
-  p.points=new Decimal(52);p.organization.points=new Decimal(11);p.organization.best=new Decimal(100);p.organization.total=new Decimal(100);
-  p.shelter.homes=9;p.civ.equipment.roofs=3;p.civ.equipment.bricks=3;p.shelter.points=new Decimal(53);p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.craft.points=new Decimal(2);
+  p.points=new Decimal(52);p.organization.points=new Decimal(12);p.organization.best=new Decimal(100);p.organization.total=new Decimal(100);
+  p.shelter.homes=9;p.civ.equipment.roofs=3;p.civ.equipment.bricks=3;p.shelter.points=new Decimal(53);p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.craft.points=new Decimal(3);
  });
  await node(page,'Shelter').click();
  const timber=page.getByRole('button',{name:/^Timber frames/});
- await expect(timber).toContainText('Keep 1 hut per 2 Organization');
- await expect(timber).toContainText('2 Craft');
+ await expect(timber).toContainText('Keep +1 hut per 2 Organization');
+ await expect(timber).toContainText('3 Craft · 1 Organization');
  await timber.focus();await page.keyboard.press('Enter');
  await expect(timber).toBeDisabled();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.craft.points.toNumber())).toBe(0);
@@ -550,7 +550,7 @@ for(const version of ['v06','v07']){
     const errors=await open(page);
     await page.getByRole('button',{name:'About & credits'}).click();await expect(page.locator('.chapter')).toContainText('v1.0');
     await expect(page.locator('#save-recovery')).toBeHidden();
-    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('1.02');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('1.03');
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'fishing'))).toBe(false);
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'wellLining'))).toBe(false);
     expect(errors).toEqual([]);

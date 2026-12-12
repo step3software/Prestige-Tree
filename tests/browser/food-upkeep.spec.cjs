@@ -96,7 +96,7 @@ test('milestone ordering and the Timber preview show the revised gates and one h
     await page.evaluate(() => {
         const p = gameUI.session.saveState.player;
         p.organization.best = new Decimal(3); p.organization.points = new Decimal(3); p.organization.total = new Decimal(3);
-        p.craft.points = new Decimal(2); p.points = new Decimal(12); p.shelter.homes = 5; p.shelter.points = new Decimal(28);
+        p.craft.points = new Decimal(3); p.points = new Decimal(12); p.shelter.homes = 5; p.shelter.points = new Decimal(28);
     });
     await resource(page, 'Shelter').click();
     const timber = page.getByRole('button', {name: /^Timber frames/});

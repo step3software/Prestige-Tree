@@ -58,7 +58,7 @@ test('spending below a Council staffing cap suspends saved workers without losin
     assert.equal(rules.setRepeat('gather', 50), true);
     assert.equal(rules.dispatch('gather'), true);
     const trip = structuredClone(p.civ.actions.gather);
-    assert.equal(rules.buyUpgrade('relief'), true);
+    assert.equal(rules.buyUpgrade('joinery'), true);
     assert.equal(rules.workerLimit(), 5);
     assert.equal(rules.supply().councilWorkers, 0);
     assert.equal(rules.supply().overseerWorkers, 0);

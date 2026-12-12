@@ -40,20 +40,21 @@ test('Timber frames keeps one hut per two current Organization on both tier 2 re
     }
 });
 
-test('Timber frames is purchasable once in Shelter for two Craft after milestone one', t => {
+test('Timber frames is purchasable once in Shelter for three Craft and one Organization after milestone one', t => {
     const {p,e,D} = game(t, 0, 0, false);
-    p.craft.points = new D(2);
+    p.craft.points = new D(3);
     assert.equal(e.upgrades('shelter').some(upgrade => upgrade.id === 'joinery'), false);
     assert.equal(e.buyUpgrade('joinery'), false);
-    assert.equal(p.craft.points.toNumber(), 2);
+    assert.equal(p.craft.points.toNumber(), 3);
     p.organization.points = p.organization.best = new D(1); p.craft.points = new D(1);
     assert.equal(e.buyUpgrade('joinery'), false);
     assert.equal(p.craft.points.toNumber(), 1);
-    p.craft.points = new D(2);
+    p.craft.points = new D(3);
     assert.equal(e.upgrades('shelter').find(upgrade => upgrade.id === 'joinery').canBuy, true);
     assert.equal(e.buyUpgrade('joinery'), true);
     assert.equal(p.craft.points.toNumber(), 0);
     assert.equal(p.shelter.points.toNumber(), 8);
+    assert.equal(p.organization.points.toNumber(),0);
     assert.equal(e.buyUpgrade('joinery'), false);
 });
 
@@ -120,7 +121,7 @@ test('v0.8 Timber frames housing converts once without changing huts, Population
     assert.equal(result.ok, true, result.error);
     assert.equal(JSON.stringify(raw), original, 'Detached conversion preserves the original');
     const loaded = createBalanceEngine(codec.encodePlayer(result.value).text); t.after(loaded.dispose);
-    assert.equal(loaded.player.version, '1.02');
+    assert.equal(loaded.player.version, '1.03');
     assert.equal(loaded.player.shelter.homes, 4);
     assert.equal(loaded.player.shelter.points.toNumber(), 24);
     assert.equal(loaded.player.points.toNumber(), p.points.toNumber());

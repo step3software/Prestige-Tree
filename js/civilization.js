@@ -70,15 +70,17 @@ function createCivilizationRules({ saveState }) {
         sluice: {effect: "Unlock auto-irrigation", resource: "water", name: "Automatic sluice", description: "Unlock automatic irrigation from surplus water.", costs: {money: 8, education: 1, craft: 3}},
         waterReserves: {effect: "Water shortage grace 20s", resource: "water", name: "Emergency cistern", description: "Double Water shortage grace and subsequent loss intervals: 20 seconds before the first loss.", costs: {water: 20, craft: 2}},
         rationing: {effect: "Food shortage grace 20s", resource: "food", name: "Emergency rations", description: "Double Food shortage grace and subsequent loss intervals: 20 seconds before the first loss.", costs: {food: 20, craft: 2}},
-        relief: {effect: "Slower losses · 4s minimum", resource: "shelter", name: "Mutual aid", description: "Loss intervals shrink by 10% instead of 20%, with at least 4 seconds between later losses.", costs: {craft: 3, organization: 1}},
         hunting: {effect: "Hunt speed 1.2× · yield 1.5× per copy", resource: "food", name: "Wooden spears", description: "Each copy makes new hunts 1.2 times faster and returns 1.5 times as much Food. Crew size is unchanged.", costs: {craft: 0}},
         overseer: {effect: "Food repeats: 5 per route", resource: "food", name: "Expedition overseer", description: "Queue up to 5 repeats per Food route, one job at a time. Each successful start uses one repeat. Queues reserve one shared Overseer, plus every running job's full crew.", costs: {food: 25, craft: 1, organization: 1}},
         farming: {effect: "Unlock Farming", resource: "food", name: "Cultivated fields", description: "Unlock long, high-yield farming cycles. Repeat with the overseer; 3 workers remain occupied per cycle.", costs: {food: 45, water: 25, craft: 3, organization: 2}},
         autonomousFood: {effect: "Food crews: 0 workers", resource: "food", name: "Autonomous food production", description: "All Food crews become worker-free. Repeat orders keep production running.", costs: {money: 120, freeTime: 10, craft: 12, education: 8}},
         jars: {effect: "+20 storage per jar · first adds +20 carrying", resource: "water", name: "Earthenware jars", description: "Each jar adds +20 Water storage; only the first adds +20 manual collection. Earlier baskets keep their effect.", costs: {craft: 2}},
         hearth: {effect: "+50 Food storage / up to +4 Food per min per 10 people", resource: "fire", name: "Shared hearths", description: "Every 10 current Population adds +50 Food storage and up to +4 Food/min, scaled by Fire fullness. Income is outside Cooking.", costs: {fire: 3}},
-        joinery: {effect: "Keep 1 hut per 2 Organization", resource: "shelter", name: "Timber frames", description: "Keep 1 built hut per 2 current Organization, rounded down, on Craft and Organization resets. Count the Organization gained by this reset.", costs: {craft: 2}},
-        wattleDaub: {effect: "Growth +20% per completed hut", resource: "shelter", name: "Wattle and daub", description: "Plaster woven walls for sheltered homes. Each completed hut adds 20% growth: 1 hut gives 1.2×, 2 give 1.4×. Hut tiers and starting housing do not add extra bonuses. Stacks with Abundance and Festivals; supplies and housing still limit growth.", costs: {craft: 1}},
+        wattleDaub: {effect: "Base hut work −20%", resource: "shelter", name: "Wattle and daub", description: "Reduce base hut work from 16 to 12.8 before per-hut scaling. Existing paid construction keeps its quoted work.", costs: {craft: 1}},
+        dryStone: {effect: "Keep 1 hut per 4 Organization", resource: "shelter", name: "Dry stone walls", description: "Keep 1 built hut per 4 current Organization, rounded down, on Craft and Organization resets. Count Organization gained by this reset. Adds to Timber frames and retention supplies.", costs: {craft: 2}},
+        joinery: {effect: "Keep +1 hut per 2 Organization", resource: "shelter", name: "Timber frames", description: "Keep an additional built hut per 2 current Organization, rounded down, on Craft and Organization resets. Count Organization gained by this reset. Adds to Dry stone walls and retention supplies.", costs: {craft: 3, organization: 1}},
+        dancingFirelight: {effect: "Growth +20% × √Fire", resource: "fire", name: "Dancing firelight", description: "Growth is multiplied by 1 + 0.2 × √current Fire. Updates as Fire rises or falls; consumes no extra fuel. Stacks with Chimneys, Abundance and Festivals; supplies and housing still limit growth.", costs: {fire: 1}},
+        chimneys: {effect: "Growth +20% × √huts", resource: "shelter", name: "Chimneys", description: "Vent hearth smoke outside. Growth is multiplied by 1 + 0.2 × √completed huts. Stacks with Abundance and Festivals; supplies and housing still limit growth. Unlocks with Fire.", costs: {craft: 3, fire: 1}},
         builderTools: {effect: "Construction speed 2×", resource: "shelter", name: "Construction tools", description: "Double construction speed. Projects still reserve a builder.", costs: {craft: 3}},
     };
     const equipmentIds = ["roofs", "hunting", "water-storage", "digging", "jars", "bricks", "clayPots", "pipes", "copperPipes", "copperAxes", "butchery", "copperPots", "sickles", "foodBaskets", "foodJars"];
@@ -116,14 +118,14 @@ function createCivilizationRules({ saveState }) {
     // This progression table owns unlock gates and specific retention.
     // Resource milestones always compare the current held balance.
     const organizationRewards = [
-        {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["joinery", "wattleDaub"], retains: "", reward: "Build basic huts. Unlock Wattle and daub (1 Craft): +20% growth per completed hut. Timber frames (2 Craft) keeps 1 built hut per 2 current Organization on tier 2 resets. Crafting unlocks material improvements."},
+        {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["wattleDaub", "dryStone", "joinery"], retains: "", reward: "Build basic huts. Unlock Wattle and daub (1 Craft): base hut work −20%; Dry stone walls (2 Craft): keep 1 hut per 4 Organization; Timber frames (3 Craft + 1 Organization): keep an additional 1 per 2 on tier 2 resets. Crafting unlocks material improvements."},
         {id: "hunting", requirement: 2, name: "Hunting", upgrades: [], retains: "", reward: "Unlock Hunt, Explore farther afield and Hunt bigger game. Each new route level requires 2 + its current level in held Organization, without spending it."},
-        {id: "reservoir-records", requirement: 3, name: "Fire", upgrades: ["hearth"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking divides Food upkeep by 1–5; expedition yields stay unchanged. Unlock Shared hearths (3 Fire)."},
+        {id: "reservoir-records", requirement: 3, name: "Fire", upgrades: ["hearth", "dancingFirelight", "chimneys"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking divides Food upkeep by 1–5; expedition yields stay unchanged. Unlock Shared hearths (3 Fire) and Chimneys (3 Craft + 1 Fire, growth +20% × √huts), and Dancing firelight (1 Fire, growth +20% × √current Fire)."},
         {id: "overseers", requirement: 4, name: "Overseers", upgrades: [], benefits: ["preparedMaterials", "extendedExpeditions", "workRosters"], retains: "", reward: "Queue Food expeditions and huts. Automatically gain Prepared materials (automatic hut work −25%), Extended expeditions (length 1–5×) and Work rosters (assign more overseers)."},
         {id: "storehouse-records", requirement: 5, name: "Gravity-fed spring", upgrades: ["gravity", "waterReserves"], retains: "", reward: "Unlock Gravity-fed spring and Emergency cistern."},
         {id: "well-records", requirement: 6, name: "Farming", upgrades: ["farming"], retains: "", reward: "Unlock Cultivated fields. Equipment levels reset on prestige unless protected by active retention supplies."},
         {id: "gathering-records", requirement: 7, name: "Abundance", upgrades: [], benefits: ["abundance"], retains: "gather-tools", reward: "Surplus Food, Water and spare housing automatically accelerate growth, up to 10×. Keep exploration levels."},
-        {id: "hunting-records", requirement: 8, name: "Irrigation", upgrades: ["sluice", "rationing", "relief"], retains: "hunt-tools", reward: "Irrigate Farming cycles. Unlock Emergency rations and Mutual aid. Keep bigger-game levels."},
+        {id: "hunting-records", requirement: 8, name: "Irrigation", upgrades: ["sluice", "rationing"], retains: "hunt-tools", reward: "Irrigate Farming cycles. Unlock Emergency rations. Keep bigger-game levels."},
         {id: "irrigation", requirement: 9, name: "Council of Elders", upgrades: [], retains: "", reward: "Reveal Council staffing. Each 5 held Organization permits one Council worker. Zero gives 1× worker limits; one gives 1.5×, two gives 2×, then 3×, 4× and so on."},
         {id: "settlement-orders", requirement: 10, name: "Money and Time", upgrades: ["autonomousFood"], retains: "", reward: "Unlock Money and Time."},
     ];
@@ -209,7 +211,7 @@ function createCivilizationRules({ saveState }) {
         else player().food.routes[id.split("-")[0]] = level;
     }
     function buyableRetentionText(resource) {
-        if (player().civ.trade.active.retention > 0) return "Keep up to " + player().civ.trade.active.retention + " copies of each buyable tier and route on Craft/Organization prestige; adds to Timber frames; milestones can keep more.";
+        if (player().civ.trade.active.retention > 0) return "Keep up to " + player().civ.trade.active.retention + " copies of each buyable tier and route on Craft/Organization prestige; adds to Dry stone walls and Timber frames; milestones can keep more.";
         const listed = projects(resource).filter(project => project.available !== false || buyableLevel(project.id) > 0).map(project => project.id);
         const kept = listed.filter(id => retention(id)).map(id => buyableNames[id]);
         const resets = listed.filter(id => !retention(id)).map(id => buyableNames[id]);
@@ -231,10 +233,10 @@ function createCivilizationRules({ saveState }) {
     }
     // One canonical owner for currency, run effects, deadlines and trip contracts.
     const festivalTargets = [
-        ["spring", "Spring", null, "", null, ""],
-        ["summer", "Summer", null, "spring", null, ""],
-        ["autumn", "Autumn", null, "summer", null, ""],
-        ["winter", "Winter", null, "autumn", null, ""],
+        ["spring", "Spring", null, "", 1, ""],
+        ["summer", "Summer", null, "spring", 1, ""],
+        ["autumn", "Autumn", null, "summer", 1, ""],
+        ["winter", "Winter", null, "autumn", 1, ""],
         ["year", "Year", 365 * 86400, "winter", 1, "1 year (365 days)"],
         ["month", "Month", 30 * 86400, "year", 12, "1 month (30 days)"],
         ["week", "Week", 7 * 86400, "month", 4, "1 week (7 days)"],
@@ -287,7 +289,7 @@ function createCivilizationRules({ saveState }) {
     function emptyCaravan() { return {remaining: 0, duration: 0, workers: 0, reward: 0}; }
     function seasonalEffects() {
         const {challenge, levels} = player().civ.festival;
-        return {construction: (1 + 0.1 * levels.spring) * (challenge === "spring" ? 0.5 : 1),
+        return {growth: 1 + levels.spring, construction: challenge === "spring" ? 0.5 : 1,
             waterProduction: challenge === "summer" ? 0.5 : 1,
             foodProduction: ["autumn", "winter"].includes(challenge) ? 0.5 : 1,
             workSpeed: challenge === "winter" ? 0.5 : 1,
@@ -371,10 +373,10 @@ function createCivilizationRules({ saveState }) {
         const required = nextLevel * nextLevel;
         const seasonal = seasonalEffects();
         const season = {
-            spring: {constraint: "Rain: construction speed ×0.5", reward: "Build speed +10%/level", effect: 1 + 0.1 * p.civ.festival.levels.spring},
-            summer: {constraint: "Drought: Water output ×0.5", reward: "Water efficiency +10%/level", effect: seasonal.waterConsumption},
-            autumn: {constraint: "Lean harvest: Food output ×0.5", reward: "Food storage +20%/level", effect: seasonal.foodStorage},
-            winter: {constraint: "Cold: Food output and work speed ×0.5", reward: "Food efficiency +10%/level", effect: seasonal.foodConsumption},
+            spring: {constraint: "Rain: construction speed ×0.5", reward: "Growth speed +100%", effect: seasonal.growth},
+            summer: {constraint: "Drought: Water output ×0.5", reward: "Water efficiency +10%", effect: seasonal.waterConsumption},
+            autumn: {constraint: "Lean harvest: Food output ×0.5", reward: "Food storage +20%", effect: seasonal.foodStorage},
+            winter: {constraint: "Cold: Food output and work speed ×0.5", reward: "Food efficiency +10%", effect: seasonal.foodConsumption},
         }[id];
         let requirement = "";
         if (!resourceAvailable("freeTime")) requirement = "Reach Organization milestone 10";
@@ -384,7 +386,7 @@ function createCivilizationRules({ saveState }) {
             canStart: unlocked && !completed && Number.isFinite(required), active: p.civ.festival.challenge === id};
     }
     function festivalMultiplier(time) {
-        const levels = festivalTargets.filter(target => target.maxLevels !== null).reduce((sum, target) => sum + player().civ.festival.levels[target.id], 0);
+        const levels = festivalTargets.filter(target => target.deadline !== null).reduce((sum, target) => sum + player().civ.festival.levels[target.id], 0);
         return 1 + Math.sqrt(time / 100) * (1 + 0.1 * levels);
     }
     function festivalView() {
@@ -392,7 +394,7 @@ function createCivilizationRules({ saveState }) {
         const minimum = target ? Math.min(1, target.required) : 1;
         const qualifies = !!target && !target.completed && (target.deadline === null || state.elapsed <= target.deadline + 1e-9) &&
             state.earned + 1e-9 >= target.required && time + 1e-9 >= target.required;
-        const bonus = festivalMultiplier(time) + (qualifies && target.maxLevels !== null ? Math.sqrt(time / 100) * 0.1 : 0);
+        const bonus = festivalMultiplier(time) + (qualifies && target.deadline !== null ? Math.sqrt(time / 100) * 0.1 : 0);
         return {time, rate: resourceAvailable("freeTime") ? occupiedWorkers().availableWorkers : 0, minimum, bonus,
             currentBonus: state.bonus, elapsed: state.elapsed, earned: state.earned, target, qualifies,
             canHold: resourceAvailable("freeTime") && Number.isFinite(time) && Number.isFinite(bonus) && time >= minimum,
@@ -547,8 +549,8 @@ function createCivilizationRules({ saveState }) {
         const resources = ["food", "water"].filter(id => p[id].points.lte(0));
         const graceFor = id => 10 * (owns(id === "food" ? "rationing" : "waterReserves") ? 2 : 1);
         const grace = resources.length ? Math.min(...resources.map(graceFor)) : 10;
-        const decay = owns("relief") ? 0.9 : 0.8;
-        const minimum = owns("relief") ? 4 : 2;
+        const decay = 0.8;
+        const minimum = 2;
         const interval = state.losses ? Math.max(minimum, grace * Math.pow(decay, state.losses)) : grace;
         return {active: resources.length > 0, resources: resources.map(id => names[id]), grace, decay, minimum, interval,
             elapsed: state.elapsed, losses: state.losses, remaining: Math.max(0, interval - state.elapsed),
@@ -794,8 +796,12 @@ function createCivilizationRules({ saveState }) {
             secondsPerPerson: growthSettings.secondsPerPerson};
     }
     function hutGrowth() {
-        const enabled = owns("wattleDaub");
-        return {enabled, multiplier: 1 + (enabled ? player().shelter.homes * growthSettings.hutGrowthBonus : 0)};
+        const enabled = owns("chimneys");
+        return {enabled, multiplier: 1 + (enabled ? Math.sqrt(player().shelter.homes) * growthSettings.hutGrowthBonus : 0)};
+    }
+    function firelightGrowth() {
+        const enabled = owns("dancingFirelight");
+        return {enabled, multiplier: 1 + (enabled ? 0.2 * Math.sqrt(player().civ.fire) : 0)};
     }
     /** One derived ledger owns current upkeep, labor and growth inputs. */
     function supply() {
@@ -816,7 +822,7 @@ function createCivilizationRules({ saveState }) {
         else if (p.food.points.lt(reserve)) bottleneck = "Food reserves";
         else if (p.water.points.lt(reserve)) bottleneck = "Water reserves";
         return {population, upkeep, demand, consumption: {food: fire.foodDemand, water: demand * season.waterConsumption}, ...labor, fire, production, passiveProduction, hearth, storage, reserve, bottleneck,
-            abundance: growthAbundance(population, demand, storage), hutGrowth: hutGrowth(),
+            abundance: growthAbundance(population, demand, storage), hutGrowth: hutGrowth(), firelightGrowth: firelightGrowth(), springGrowth: season.growth,
             growing: bottleneck === "Growing", support: housing(), capacity: production,
             efficiency: {food: 3 * knowledgeEffect(), water: 3.2 * knowledgeEffect()},
             idle: labor.spare, laborUsed: labor.laborUsed};
@@ -897,7 +903,7 @@ function createCivilizationRules({ saveState }) {
             effect: "+" + housingPerCopy + " housing for this hut",
             description: "+" + housingPerCopy + " housing for this hut. Existing huts keep their capacity. Owned: " + p.shelter.homes + ".",
             requirement: available ? "" : counts[selectedTier] >= equipmentCap() ? "All tiers complete." : material ? "Learn " + improvementDefinitions[material].name + " in Craft." : "Needs Organization milestone 1.",
-            work: 16 * Math.pow(owns("lashings") ? 1.25 : 1.35, p.shelter.homes) * (p.civ.preparedHut && p.civ.project === "shelter-home" ? 0.75 : 1)};
+            work: 16 * (owns("wattleDaub") ? 0.8 : 1) * Math.pow(owns("lashings") ? 1.25 : 1.35, p.shelter.homes) * (p.civ.preparedHut && p.civ.project === "shelter-home" ? 0.75 : 1)};
     }
     function projects(id, includeLocked = false) {
         if (!["food", "water", "shelter", "fire"].includes(id)) return [];
@@ -1128,7 +1134,7 @@ function createCivilizationRules({ saveState }) {
         while (remaining > 1e-9) {
             const growth = supply();
             if (!growth.growing) return;
-            const rate = growth.abundance.multiplier * growth.hutGrowth.multiplier * p.civ.festival.bonus / growthSettings.secondsPerPerson;
+            const rate = growth.abundance.multiplier * growth.hutGrowth.multiplier * growth.firelightGrowth.multiplier * growth.springGrowth * p.civ.festival.bonus / growthSettings.secondsPerPerson;
             const untilBirth = (1 - p.civ.growth) / rate;
             if (remaining + 1e-9 < untilBirth) {
                 p.civ.growth += remaining * rate;
@@ -1202,11 +1208,13 @@ function createCivilizationRules({ saveState }) {
         // usual number of additional huts, oldest remaining tiers first.
         const hutCounts = {basic: basicHuts(p.shelter.homes, p.civ.equipment), roofs: equipmentLevel("roofs"), bricks: equipmentLevel("bricks")};
         const retainedTiers = Object.fromEntries(Object.entries(hutCounts).map(([tier, count]) => [tier, Math.min(count, retentionLevel)]));
-        let timberRemaining = owns("joinery") ? Math.floor(organizationHeld / 2) : 0;
+        // Independent allowances add after supply retention, without counting a hut twice.
+        let shelterRemaining = (owns("dryStone") ? Math.floor(organizationHeld / 4) : 0) +
+            (owns("joinery") ? Math.floor(organizationHeld / 2) : 0);
         for (const [tier, count] of Object.entries(hutCounts)) {
-            const additional = Math.min(count - retainedTiers[tier], timberRemaining);
+            const additional = Math.min(count - retainedTiers[tier], shelterRemaining);
             retainedTiers[tier] += additional;
-            timberRemaining -= additional;
+            shelterRemaining -= additional;
         }
         retainedEquipment.roofs = retainedTiers.roofs;
         retainedEquipment.bricks = retainedTiers.bricks;
@@ -1242,7 +1250,7 @@ function createCivilizationRules({ saveState }) {
         if (recalledActions.length) reset.push(recalledActions.map(action => actionNames[action]).join(", ") + " trips return without yield");
         const keep = ["material knowledge and permanent upgrades", "Craft, Organization and later resources"];
         if (retainedHuts > 0) keep.push(retainedHuts + " built huts (" + retainedHousing + " housing)");
-        if (retentionLevel) keep.push("retention supplies: up to " + retentionLevel + " of each buyable tier and route" + (owns("joinery") ? ", plus Timber frames" : ""));
+        if (retentionLevel) keep.push("retention supplies: up to " + retentionLevel + " of each buyable tier and route" + (owns("dryStone") || owns("joinery") ? ", plus Shelter upgrades" : ""));
         // The supply floor already describes ordinary retained copies. Only
         // list stronger milestone protection instead of repeating that inventory.
         const protectedBuyables = retentionLevel ? keptBuyables.filter(buyable => kept[buyable] && retainedBuyables[buyable] > retentionLevel) : keptBuyables;
@@ -1646,7 +1654,7 @@ function createCivilizationRules({ saveState }) {
                 throw new Error("Locked historical Festival target");
             }
         }
-        const calendar = festivalTargets.filter(target => target.maxLevels !== null);
+        const calendar = festivalTargets.filter(target => target.deadline !== null);
         const activeCalendar = calendar.some(target => target.id === festival.challenge);
         if (activeCalendar || calendar.some(target => festival.levels[target.id] > 0)) {
             if (migrationMode !== "dev") throw new Error("Calendar challenges changed; retain this save with its previous game artifact until a prod conversion is defined");
@@ -1661,7 +1669,27 @@ function createCivilizationRules({ saveState }) {
     }
     /** One-time conversions; current expeditions only pay their saved reward. */
     function migrateData(data, migrationMode = "prod") {
+        // Retire Mutual aid at ingress; new Shelter purchases start unowned.
+        if (Number(data.version || 0) < 1.03 && data.civ?.improvements && Object.hasOwn(data.civ.improvements, "relief")) {
+            if (typeof data.civ.improvements.relief !== "boolean") throw new Error("Invalid historical Mutual aid");
+            delete data.civ.improvements.relief;
+        }
         migrateCalendarChallenges(data, migrationMode);
+        // Existing seasonal completions become the single permanent reward.
+        // Preserve banked Time and the paid Festival bonus; retire only a now-capped retry.
+        if (Number(data.version || 0) < 1.03 && data.civ?.festival?.levels) {
+            const festival = data.civ.festival;
+            for (const id of ["spring", "summer", "autumn", "winter"]) {
+                const level = festival.levels[id] ?? 0;
+                if (!Number.isSafeInteger(level) || level < 0) throw new Error("Invalid historical seasonal level");
+                festival.levels[id] = Math.min(1, level);
+                if (level > 0 && festival.challenge === id) {
+                    festival.challenge = "";
+                    festival.elapsed = 0;
+                    festival.earned = 0;
+                }
+            }
+        }
         if (Number(data.version || 0) < 1.02 && data.civ?.trade) {
             if (!Object.hasOwn(data.civ.trade, "upgrades")) data.civ.trade.upgrades = emptyTradeUpgrades();
             if (!Object.hasOwn(data.civ.trade, "repeat")) data.civ.trade.repeat = false;

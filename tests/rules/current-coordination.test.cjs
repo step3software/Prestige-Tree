@@ -9,14 +9,14 @@ test('spending lowers the next Population requirement and deactivates current th
     const {engine,p,e,D}=game(t);
     p.organization.points=new D(8);p.organization.best=new D(10);p.organization.total=new D(50);p.craft.points=new D(3);
     assert.equal(e.organizationPopulationRequirement(),40);
-    assert.equal(e.buyUpgrade('relief'),true);
+    assert.equal(e.buyUpgrade('joinery'),true);
     assert.equal(p.organization.points.toNumber(),7);
     assert.equal(p.organization.total.toNumber(),50);
     assert.equal(e.organizationPopulationRequirement(),36);
     assert.deepEqual(e.organizationMilestones().map(m=>m.earned),[true,true,true,true,true,true,true,false,false,false]);
     const loaded=game(t,engine.exportPlayer());
     assert.equal(loaded.e.organizationMilestones()[7].earned,false);
-    assert.equal(loaded.p.civ.improvements.relief,true);
+    assert.equal(loaded.p.civ.improvements.joinery,true);
 });
 test('historical earnings and discovery flags cannot activate any current milestone',t=>{
     const {p,e,D}=game(t);p.organization.total=new D(100);p.organization.best=new D(100);p.craft.points=new D(100);
@@ -39,7 +39,7 @@ test('paused orders retain counts and paid crews until current Organization is r
 });
 test('permanent upgrade guards require the current milestone and every price, then spend once',t=>{
     for(const [id,resource,milestone,cost,currencies] of [
-        ['gravity','water',5,1,{food:30,craft:2}],['relief','shelter',8,1,{craft:3}],['farming','food',6,2,{food:45,water:25,craft:3}],
+        ['gravity','water',5,1,{food:30,craft:2}],['joinery','shelter',1,1,{craft:3}],['farming','food',6,2,{food:45,water:25,craft:3}],
     ]){
         const {engine,p,e,D}=game(t);p.organization.best=new D(100);p.organization.total=new D(100);
         p.organization.points=new D(milestone-1);p.food.points=p.water.points=p.craft.points=new D(50);

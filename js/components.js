@@ -65,8 +65,11 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const status = this.civ.growing ? 'Progress toward the next person.' : this.civ.bottleneck + ' limits growth.';
             const abundance = this.civ.abundance;
             const huts = this.civ.hutGrowth;
+            const firelight = this.civ.firelightGrowth;
             const lines = [status];
-            if (huts.enabled) lines.push('Wattle and daub: ' + this.number(huts.multiplier, 2) + '× growth · +20% per completed hut');
+            if (this.civ.springGrowth > 1) lines.push('Spring: ' + this.number(this.civ.springGrowth, 2) + '× growth');
+            if (firelight.enabled) lines.push('Dancing firelight: ' + this.number(firelight.multiplier, 2) + '× growth · +20% × √current Fire');
+            if (huts.enabled) lines.push('Chimneys: ' + this.number(huts.multiplier, 2) + '× growth · +20% × √completed huts');
             if (!abundance.enabled) return lines.join('\n');
             return [...lines, 'Abundance: ' + this.number(abundance.multiplier, 2) + '× growth' + (this.civ.growing ? '' : ' · paused'),
                 'Food: +' + this.number(abundance.food.bonus * 100, 0) + '% · ' + this.number(abundance.food.coverageSeconds, 0) + 's reserve',

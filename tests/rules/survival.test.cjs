@@ -63,13 +63,12 @@ test('emergency upgrades protect their own supply and the unprepared shortage st
     assert.equal(e.shortageStatus().grace,10);
 });
 
-test('Mutual aid slows accelerating losses',t=>{
+test('removed Mutual aid cannot be bought or slow accelerating losses',t=>{
     const {engine,p,e}=game(t);shortage(p);
     p.organization.total=new Decimal(8);p.organization.points=new Decimal(8);p.craft.points=new Decimal(3);
-    assert.equal(e.buyUpgrade('relief'),true);
+    assert.equal(e.buyUpgrade('relief'),false);
     engine.advance(10);assert.equal(p.points.toNumber(),9);
-    engine.advance(8);assert.equal(p.points.toNumber(),9);
-    engine.advance(1);assert.equal(p.points.toNumber(),8);
+    engine.advance(8);assert.equal(p.points.toNumber(),8);
 });
 
 test('one survivor retains solo recovery actions and can grow again',t=>{

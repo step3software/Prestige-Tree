@@ -22,7 +22,7 @@ test('Organization payment deactivates Council and re-earning current nine resto
     const {engine,p,e,D}=game(t);
     p.organization.points=new D(9);p.organization.best=new D(10);p.organization.total=new D(100);
     p.craft.points=new D(3);
-    assert.equal(e.buyUpgrade('relief'),true);
+    assert.equal(e.buyUpgrade('joinery'),true);
     assert.equal(p.organization.points.toNumber(),8);
     assert.equal(e.councilAvailable(),false);
     assert.equal(e.organizationMilestones()[8].earned,false);
@@ -41,7 +41,7 @@ test('paid work and saved staffing survive a falling threshold, pause above its 
     assert.equal(e.setRepeat('gather',50),true);
     assert.equal(e.dispatch('gather'),true);
     const trip=structuredClone(p.civ.actions.gather);
-    assert.equal(e.buyUpgrade('relief'),true);
+    assert.equal(e.buyUpgrade('joinery'),true);
     assert.equal(e.workerLimit(),5);
     assert.equal(e.supply().overseerWorkers,0);
     assert.deepEqual(p.civ.actions.gather,trip);

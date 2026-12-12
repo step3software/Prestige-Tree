@@ -140,13 +140,15 @@ for(const width of [1280,390,320]){
         await expect(spring).toHaveClass(/canComplete/);
         page.once('dialog',dialog=>dialog.accept());await finish.focus();await page.keyboard.press('Enter');
         await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
-        await expect(page.getByRole('button',{name:'Start Spring level 2',exact:true})).toBeEnabled();
+        await expect(page.getByRole('button',{name:'Spring completed',exact:true})).toBeDisabled();
+        await expect(spring).toContainText('1 / 1 levels complete');
+        await expect(spring).toContainText('Growth speed +100%');
         await expect(spring).toHaveClass(/done/);
         await expect(summer.locator('.festival-action')).toBeEnabled();
-        page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Spring level 2',exact:true}).tap();
+        page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Summer level 1',exact:true}).tap();
         await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
-        await expect(page.getByTestId('challenge-progress')).toContainText('Festival 0 / 4 Time');
-        page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Retry Spring level 2',exact:true}).tap();
+        await expect(page.getByTestId('challenge-progress')).toContainText('Festival 0 / 1 Time');
+        page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Retry Summer level 1',exact:true}).tap();
         await expect(page.getByTestId('locked-challenge-progress')).toContainText('Game 0s');
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
         await page.screenshot({path:`test-results/time-run-${width}.png`,fullPage:true});expect(errors).toEqual([]);
@@ -261,7 +263,7 @@ for(const width of [1280,390,320]){
         });
         await page.reload();
         await page.evaluate(() => gameUI.session.runtimeServices.gameRuntime.stop());
-        await expect(month).toContainText('Festival 0 / 4 Time');
+        await expect(month).toContainText('Festival 0 / 1 Time');
         expect(await page.evaluate(() => gameUI.session.saveState.player.civ.festival.levels.year)).toBe(1);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await page.screenshot({path: `test-results/calendar-${width}.png`, fullPage: true});

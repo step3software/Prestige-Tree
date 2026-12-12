@@ -7,9 +7,9 @@ const near=(a,b,tolerance=1e-8)=>assert.ok(Math.abs(a-b)<tolerance,`${a} expecte
 
 test('Fire unlocks at three with Cooking/hearths while jar access moves to Clay',t=>{
  const {p,e,D}=game(t);p.civ.fire=10;assert.equal(e.fireStatus().available,false);assert.equal(e.buyUpgrade('cooking'),false);
- p.organization.total=new D(4);p.organization.points=new D(4);assert.deepEqual(e.upgrades('fire').map(x=>[x.id,x.costs.fire]),[['hearth',3]]);
+ p.organization.total=new D(4);p.organization.points=new D(4);assert.deepEqual(e.upgrades('fire').map(x=>[x.id,x.costs.fire]),[['hearth',3],['dancingFirelight',1]]);
  assert.equal(e.buyUpgrade('jars'),false);
- for(const [id,cost] of [['hearth',3]]){p.civ.fire=cost;assert.equal(e.buyUpgrade(id),true);assert.equal(p.civ.fire,0);assert.equal(e.buyUpgrade(id),false);}
+ for(const [id,cost] of [['hearth',3],['dancingFirelight',1]]){p.civ.fire=cost;assert.equal(e.buyUpgrade(id),true);assert.equal(p.civ.fire,0);assert.equal(e.buyUpgrade(id),false);}
  assert.deepEqual(e.projects('water'),[]);p.craft.points=new D(10);assert.equal(e.buyUpgrade('crafting'),true);assert.ok(e.projects('water').length>0);
  p.organization.points=new D(3);assert.equal(e.supply().abundance.enabled,false);p.organization.total=new D(8);p.organization.points=new D(8);assert.equal(e.supply().abundance.enabled,true);
 });

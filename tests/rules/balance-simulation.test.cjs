@@ -37,7 +37,7 @@ test('Copper pipe section completes through active and regular policies with mat
  const p=seed.player,D=p.points.constructor;
  p.organization.points=p.organization.best=new D(10);
  p.craft.points=p.craft.total=new D(100);p.food.points=new D(10000);p.water.points=new D(10000);
- for(const id of ['crafting','clay','copper','gravity','farming','joinery','wattleDaub','relief'])p.civ.improvements[id]=true;
+ for(const id of ['crafting','clay','copper','gravity','farming','joinery','wattleDaub','dryStone','chimneys'])p.civ.improvements[id]=true;
  for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=3;
  p.civ.equipment.copperPipes=0;p.shelter.homes=9;p.shelter.points=new D(53);
  const encodedPlayer=seed.exportPlayer();
@@ -56,33 +56,33 @@ test('Copper pipe section completes through active and regular policies with mat
  }
 });
 
-test('Wattle and daub section buys legally and matches active/regular checks across fixed/rough chunks', t => {
- // Constructed MS1 section: one completed basic hut, 100 Food/50 Water,
- // five people, MS1 and one Craft. No prefix reachability claim. Buy once at
+test('Chimneys section buys legally and matches active/regular checks across fixed/rough chunks', t => {
+ // Constructed MS3 section: one completed basic hut, 100 Food/50 Water,
+ // five people, MS3, three Craft and one Fire. No prefix reachability claim. Buy once at
  // the first 5s/20s manual check; observe the same 24 supported game seconds.
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor;
- p.organization.points=p.organization.best=new D(1);
- p.shelter.homes=1;p.shelter.points=new D(12);p.craft.points=new D(1);
+ p.organization.points=p.organization.best=new D(3);
+ p.shelter.homes=1;p.shelter.points=new D(12);p.craft.points=new D(3);p.civ.fire=1;
  p.food.points=new D(100);p.water.points=new D(50);
  const start=seed.exportPlayer(),results=[];
  for(const cadence of [5,20])for(const step of [1,5,20]){
   const engine=createBalanceEngine(start);t.after(engine.dispose);
   const economy=engine.session.modRules.civilization;
-  assert.equal(economy.buyUpgrade('wattleDaub'),true);
+  assert.equal(economy.buyUpgrade('chimneys'),true);
   for(let seconds=0;seconds<24;){
-   if(seconds>0&&seconds%cadence===0)assert.equal(economy.buyUpgrade('wattleDaub'),false);
+   if(seconds>0&&seconds%cadence===0)assert.equal(economy.buyUpgrade('chimneys'),false);
    const elapsed=Math.min(step,cadence-seconds%cadence,24-seconds);
    engine.advance(elapsed);seconds+=elapsed;
   }
   assert.equal(engine.player.points.toNumber(),7);
   assert.ok(Math.abs(engine.player.civ.growth-0.4)<1e-9);
   assert.equal(engine.player.craft.points.toNumber(),0);
-  assert.equal(engine.player.organization.points.toNumber(),1);
+  assert.equal(engine.player.organization.points.toNumber(),3);
   results.push(engine.exportPlayer());engine.assertIsolated();
  }
  for(const result of results)assert.equal(result,results[0]);
- console.log('Wattle and daub: 24s with one hut gives 2.4 people of growth (baseline 2); 5s/20s checks, 1s/5s/20s chunks, exact codec parity.');
+ console.log('Chimneys: 24s with one hut gives 2.4 people of growth (baseline 2); 5s/20s checks, 1s/5s/20s chunks, exact codec parity.');
 });
 
 test('fresh active/regular campaigns complete both tier-three prestiges in either prestige order with rough/fixed parity',t=>{
@@ -211,7 +211,7 @@ test('Timber frames rebuilds below and above Organization ten on active/regular 
  // Organization 12/nine huts (three of each tier). No accepted pacing target.
  for(const scenario of [
   {organization:3,homes:5,roofs:0,bricks:0,housing:28,retained:1,rebuiltHousing:16},
-  {organization:12,homes:9,roofs:3,bricks:3,housing:53,retained:6,rebuiltHousing:41},
+  {organization:12,homes:9,roofs:3,bricks:3,housing:53,retained:5,rebuiltHousing:35},
  ]){
   const seed=createBalanceEngine();t.after(seed.dispose);
   const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
@@ -674,4 +674,28 @@ test('earned caravan upgrades progress at active and regular cadence with fixed/
   assert.deepEqual(outcomes[0],outcomes[1]);
   console.log('Caravan upgrades at '+cadence+'s checks: '+JSON.stringify(outcomes[0].learned)+'; exact 1s/5s parity (constructed supply stock, no accepted pacing target).');
  }
+});
+
+test('Firelight and Chimneys grow together at active/regular cadence with reload and chunk parity', t => {
+ // Constructed entry skips the prefix: MS3, one hut, 3 Craft, 6 Fire, full stores.
+ const seed=createBalanceEngine();t.after(seed.dispose);
+ const p=seed.player,D=p.points.constructor;
+ p.organization.points=new D(3);p.shelter.homes=1;p.shelter.points=new D(12);
+ p.craft.points=new D(3);p.civ.fire=6;p.food.points=new D(100);p.water.points=new D(50);
+ const saved=seed.exportPlayer(),outcomes=[];
+ for(const cadence of [5,20])for(const chunk of [0.5,1,5]) {
+  let engine=createBalanceEngine(saved);t.after(()=>engine.dispose());
+  const e=engine.session.modRules.civilization;
+  assert.equal(e.buyUpgrade('chimneys'),true);assert.equal(e.buyUpgrade('dancingFirelight'),true);
+  for(let seconds=0;seconds<40;seconds+=cadence) {
+   assert.equal(engine.session.modRules.civilization.buyUpgrade('dancingFirelight'),false);
+   for(let part=0;part<cadence;part+=chunk)engine.advance(chunk);
+   if(seconds+cadence===20){const save=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(save);}
+  }
+  assert.ok(engine.player.points.gt(9),'combined growth beats the unbuffed three births');
+  assert.ok(engine.player.civ.fire<4,'burnout changes the live reward');
+  outcomes.push(engine.exportPlayer());
+ }
+ for(const save of outcomes)assert.equal(save,outcomes[0]);
+ console.log('Firelight + Chimneys: 40 supported seconds, 5s/20s purchase checks, exact 0.5s/1s/5s chunks and reload parity; no accepted pacing target.');
 });
