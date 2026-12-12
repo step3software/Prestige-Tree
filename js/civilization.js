@@ -219,7 +219,7 @@ function createCivilizationRules({ saveState }) {
     }
     function defaults() {
         return {trade: {merchants: 1, caravan: emptyCaravan(), pending: emptySupplies(), active: emptySupplies(), unlocks: {retention: false, slots: false, speed: false}, runs: 0},
-            festival: {bonus: 1, elapsed: 0, earned: 0, challenge: "", levels: Object.fromEntries(festivalTargets.map(target => [target.id, 0])), runs: 0}, councilScale: 0, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, projectWorkers: 1, projectJobs: 1, hutRepeat: 0,
+            festival: {bonus: 1, elapsed: 0, earned: 0, challenge: "", started: Object.fromEntries(festivalTargets.map(target => [target.id, false])), levels: Object.fromEntries(festivalTargets.map(target => [target.id, 0])), runs: 0}, councilScale: 0, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, projectWorkers: 1, projectJobs: 1, hutRepeat: 0,
             features: {huts: false, hunting: false, buyables: false},
             overseers: {food: 1, huts: 1}, expeditionMultipliers: {gather: 1, hunt: 1, farm: 1},
             preparedHut: false, priority: "balanced", irrigation: 0, autoIrrigate: false, shortage: {elapsed: 0, losses: 0},
@@ -324,12 +324,17 @@ function createCivilizationRules({ saveState }) {
         player().civ.message = purchase.name + " purchased for the next Money run; current effects unchanged.";
         return true;
     }
+    // Completed levels and the active attempt are also proof of entry.
+    function challengeStarted(id, festival = player().civ.festival) {
+        return festival.started[id] || festival.levels[id] > 0 || festival.challenge === id;
+    }
     function challengeView(id) {
         const p = player(), target = festivalTargets.find(item => item.id === id);
         if (!target) return null;
         const level = p.civ.festival.levels[id];
         const completed = target.maxLevels !== null && level >= target.maxLevels;
-        const unlocked = resourceAvailable("freeTime") && p.civ.festival.runs > 0 && (!target.predecessor || p.civ.festival.levels[target.predecessor] > 0);
+        const visible = !target.predecessor || challengeStarted(target.predecessor);
+        const unlocked = resourceAvailable("freeTime") && p.civ.festival.runs > 0 && visible;
         const nextLevel = completed ? level : level + 1;
         const required = nextLevel * nextLevel;
         const seasonal = seasonalEffects();
@@ -342,8 +347,8 @@ function createCivilizationRules({ saveState }) {
         let requirement = "";
         if (!resourceAvailable("freeTime")) requirement = "Reach Organization milestone 10";
         else if (p.civ.festival.runs === 0) requirement = "Hold a first Festival";
-        else if (!unlocked) requirement = "Complete a level of " + festivalTargets.find(item => item.id === target.predecessor).name;
-        return {...target, ...season, level, nextLevel, required, unlocked, completed, requirement,
+        else if (!unlocked) requirement = "Start " + festivalTargets.find(item => item.id === target.predecessor).name;
+        return {...target, ...season, level, nextLevel, required, visible, unlocked, completed, requirement,
             canStart: unlocked && !completed && Number.isFinite(required), active: p.civ.festival.challenge === id};
     }
     function festivalMultiplier(time) {
@@ -422,6 +427,7 @@ function createCivilizationRules({ saveState }) {
         if (!target?.canStart) return false;
         player().freeTime.points = new Decimal(0);
         player().civ.festival.challenge = id;
+        player().civ.festival.started[id] = true;
         resetLowerLayers();
         player().civ.message = target.name + " level " + (target.level + 1) + " started. Fresh Time run; previous Festival bonus retained.";
         return true;
@@ -1629,6 +1635,11 @@ function createCivilizationRules({ saveState }) {
         }
         // Add the new counter before historical exact-inventory validation.
         if (data.civ?.equipment && !Object.hasOwn(data.civ.equipment, "copperPipes")) data.civ.equipment.copperPipes = 0;
+        const festival = data.civ?.festival;
+        if (festival && !Object.hasOwn(festival, "started")) {
+            festival.started = Object.fromEntries(festivalTargets.map(target =>
+                [target.id, festival.levels?.[target.id] > 0 || festival.challenge === target.id]));
+        }
         // Retire the old selection model at ingress, without granting bonuses.
         if (data.civ && Number(data.version || 0) < 0.99) {
             const civ = data.civ, known = civ.tierThreeUnlocked;
@@ -1692,6 +1703,8 @@ function createCivilizationRules({ saveState }) {
         if (!finite(festival.bonus) || festival.bonus < 1 || !finite(festival.elapsed) || !finite(festival.earned) ||
             !count(festival.runs) || festival.earned > data.freeTime.points.toNumber() + 1e-8) throw new Error("Invalid Festival progress");
         const ids = festivalTargets.map(target => target.id);
+        if (Object.keys(festival.started).sort().join() !== [...ids].sort().join() ||
+            Object.values(festival.started).some(value => typeof value !== "boolean")) throw new Error("Invalid Festival starts");
         if (Object.keys(festival.levels).sort().join() !== [...ids].sort().join() || !Object.values(festival.levels).every(count) ||
             (festival.challenge !== "" && !ids.includes(festival.challenge))) throw new Error("Invalid Festival challenge");
         for (const target of festivalTargets) {
@@ -1699,11 +1712,11 @@ function createCivilizationRules({ saveState }) {
             if (target.maxLevels !== null && (level > target.maxLevels || (festival.challenge === target.id && level === target.maxLevels))) {
                 throw new Error("Completed Festival target");
             }
-            if (target.predecessor && (level || festival.challenge === target.id) && !festival.levels[target.predecessor]) {
+            if (target.predecessor && challengeStarted(target.id, festival) && !challengeStarted(target.predecessor, festival)) {
                 throw new Error("Locked Festival target");
             }
         }
-        if (!festival.runs && (festival.bonus !== 1 || festival.challenge || Object.values(festival.levels).some(Boolean))) throw new Error("Festival required before challenges or bonuses");
+        if (!festival.runs && (festival.bonus !== 1 || festival.challenge || Object.values(festival.started).some(Boolean) || Object.values(festival.levels).some(Boolean))) throw new Error("Festival required before challenges or bonuses");
     }
     function validateData(data) {
         const count = value => Number.isSafeInteger(value) && value >= 0;
