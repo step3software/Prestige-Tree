@@ -32,11 +32,13 @@ gh run list --repo step3software/Prestige-Tree --workflow test.yml --branch $bra
 
 Match `headSha` to `git rev-parse HEAD`, then use `gh run watch <run-id> --repo
 step3software/Prestige-Tree --exit-status` and record the run URL/result in the PR.
-The Actions page also offers **Run workflow** with a branch selector. The dispatch
-trigger must first exist on the default branch (`main`); before this change is
-merged, report a rejected dispatch as blocked rather than claiming a CI pass.
-New commits invalidate the earlier run's evidence. Dispatch again when the revised
-branch is ready, not after each intermediate push. Existing job steps, read-only
+After this change reaches `main`, the Actions page also offers **Run workflow**
+with a branch selector. CLI dispatch can validate this existing workflow on the
+feature branch before merge. Report any rejected dispatch as blocked, not passed.
+Code or workflow changes require a fresh run when the revised branch is ready,
+not after each intermediate push. For documentation-only follow-ups, record the
+previous tested SHA and verify the executable/workflow files are unchanged
+instead of spending another run. Existing job steps, read-only
 permissions, timeout and failure artifacts remain unchanged.
 
 ## Owning modules
