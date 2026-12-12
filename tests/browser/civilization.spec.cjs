@@ -236,10 +236,10 @@ test('construction and timely supply crews grow a settlement without exhausting 
     const errors=await open(page);
     await page.getByRole('button',{name:'Send Gather',exact:true}).click();
     await node(page,'Shelter').click();await page.getByRole('button',{name:/Build a new hut/}).click();
-    await node(page,'Water').click();await page.getByRole('button',{name:'Send Collect water',exact:true}).click();
+    await node(page,'Water').click();await page.getByRole('button',{name:'Collect water',exact:true}).click();
     await page.evaluate(()=>gameUI.session.advance(20));
 
-    await page.getByRole('button',{name:'Send Collect water',exact:true}).click();
+    await page.getByRole('button',{name:'Collect water',exact:true}).click();
     await node(page,'Food').click();await page.getByRole('button',{name:'Send Gather',exact:true}).click();
     await page.evaluate(()=>gameUI.session.advance(20));
     await node(page,'Shelter').click();
@@ -340,14 +340,14 @@ test('keyboard navigation and narrow reflow retain named, usable controls',async
         await page.setViewportSize({width,height:900});
         await node(page,'Water').focus();await page.keyboard.press('Enter');
         await expect(page.locator('#resource-title')).toHaveText('Water');
-        await expect(page.getByRole('button',{name:'Send Collect water',exact:true})).toBeVisible();
+        await expect(page.getByRole('button',{name:'Collect water',exact:true})).toBeVisible();
         expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1)).toBe(true);
     }
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=p.organization.best=new Decimal(7);});
     await node(page,'Food').click();await page.selectOption('#priority','food');await node(page,'Water').click();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.priority)).toBe('food');
     await page.emulateMedia({reducedMotion:'reduce'});
-    await expect(page.getByRole('button',{name:'Send Collect water',exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Collect water',exact:true})).toBeVisible();
     expect(errors).toEqual([]);
 });
 test('corrupt Civ storage shows recovery while preserving original bytes',async({page})=>{
@@ -408,10 +408,10 @@ test('expedition controls reserve parallel crews, block overbooking and release 
     await expect(page.getByRole('button',{name:'Send Fish',exact:true})).toHaveCount(0);
     await expect(page.getByRole('button',{name:'Recall Gather',exact:true})).toBeVisible();
     await node(page,'Water').click();
-    await expect(page.getByRole('button',{name:'Send Collect water',exact:true})).toBeDisabled();
+    await expect(page.getByRole('button',{name:'Collect water',exact:true})).toBeDisabled();
     await page.evaluate(()=>gameUI.session.advance(10));
-    await expect(page.getByRole('button',{name:'Send Collect water',exact:true})).toBeEnabled();
-    await page.getByRole('button',{name:'Send Collect water',exact:true}).click();
+    await expect(page.getByRole('button',{name:'Collect water',exact:true})).toBeEnabled();
+    await page.getByRole('button',{name:'Collect water',exact:true}).click();
     await expect(page.getByRole('button',{name:'Recall Collect water',exact:true})).toBeVisible();
     await page.getByRole('button',{name:'Recall Collect water',exact:true}).click();
     expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().workers.water)).toBe(0);
@@ -431,7 +431,7 @@ test('overseer controls repeat staffed trips and Water upgrades remove hauling w
     await node(page,'Water').click();
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.food.points=new Decimal(50);p.craft.points=new Decimal(2);});
     await page.getByRole('button',{name:/^Gravity-fed spring/}).click();
-    await expect(page.getByRole('button',{name:'Send Collect water',exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Collect water',exact:true})).toBeVisible();
     expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().workers.water)).toBe(0);
     expect(errors).toEqual([]);
 });

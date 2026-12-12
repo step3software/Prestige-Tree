@@ -34,7 +34,7 @@ test('both route buyables stop at three plus active Money slots and keep their c
         const card = e.node('food').projects.find(project => project.id === id);
         assert.equal(card.level, cap);
         assert.equal(card.maxLevel, cap);
-        assert.match(card.tierCounts, new RegExp(': ' + cap + '/' + cap + '$'));
+        assert.equal(card.tierCounts, '');
         assert.equal(card.canStart, false);
         const before = engine.exportPlayer();
         assert.equal(e.startProject(id), false);

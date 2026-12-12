@@ -22,6 +22,93 @@ async function open(page, established=false) {
 }
 const node=(page,name)=>page.getByRole('button',{name:new RegExp('^'+name+',')});
 
+test('Escape keeps focused help dismissed when hover arrives and closes pointer-only help',async({page})=>{
+    const errors=await open(page,true);
+    for(const width of [1280,390,320]){
+        await page.setViewportSize({width,height:800});
+        await node(page,'Food').click();
+        const spears=page.getByTestId('buyable-hunting');
+        const tip=spears.locator('..').getByRole('tooltip');
+        const save=page.getByRole('button',{name:'Save',exact:true});
+        await page.mouse.move(0,0);
+        await spears.focus();await expect(tip).toBeVisible();
+        const before=await spears.boundingBox();
+        await page.keyboard.press('Escape');await expect(tip).toBeHidden();
+        // Focus/scroll can deliver pointer entry after the Escape event.
+        await spears.locator('..').dispatchEvent('pointerenter',{pointerType:'mouse'});
+        await expect(tip).toBeHidden();
+        expect(await spears.boundingBox()).toEqual(before);
+        await spears.hover();await expect(tip).toBeVisible();
+        await page.keyboard.press('Escape');await expect(tip).toBeHidden();
+        await page.mouse.move(0,0);await save.focus();
+        await spears.hover();await expect(tip).toBeVisible();
+        await page.keyboard.press('Escape');await expect(tip).toBeHidden();
+        await page.mouse.move(0,0);await spears.hover();await expect(tip).toBeVisible();
+        await page.mouse.move(0,0);
+        const growth=page.locator('.growth-help');
+        await growth.focus();await expect(growth.getByRole('tooltip')).toBeVisible();
+        await spears.hover();await expect(tip).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(tip).toBeHidden();await expect(growth.getByRole('tooltip')).toBeHidden();
+        await page.mouse.move(0,0);
+    }
+    expect(errors).toEqual([]);
+});
+
+test('purchase mechanics stay in help and supply names appear once beside their selections',async({page})=>{
+    const errors=await open(page,true);
+    await page.evaluate(()=>{
+        const p=gameUI.session.saveState.player;
+        p.civ.improvements.clay=true;p.civ.equipment['water-storage']=3;
+        p.civ.trade.unlocks={retention:true,slots:true,speed:true};
+        p.civ.trade.pending.food=1;p.money.points=new Decimal(2000);
+    });
+    for(const width of [1280,390,320]){
+        await page.setViewportSize({width,height:800});
+        await node(page,'Food').click();
+        const spears=page.getByTestId('buyable-hunting');
+        await expect(spears).toContainText('Wooden spears: 0/3');
+        expect((await spears.innerText()).match(/Wooden spears/g)).toHaveLength(1);
+        await expect(spears).not.toContainText('Crew size');
+        await expect(spears).not.toContainText('Hunt unlocks');
+        await spears.focus();
+        await expect(spears.locator('..').getByRole('tooltip')).toContainText('Crew size is unchanged');
+        await page.keyboard.press('Escape');
+        await expect(spears.locator('..').getByRole('tooltip')).toBeHidden();
+        await expect(page.locator('.expeditions .section-description')).toHaveCount(0);
+        await expect(page.getByTestId('food-buyables').locator('.section-description')).toHaveCount(0);
+        await node(page,'Water').click();
+        const jars=page.getByTestId('buyable-jars');
+        await expect(jars).toContainText('Earthenware jars: 0/3');
+        await expect(jars).toContainText('Tightly woven baskets: 3/3');
+        expect((await jars.innerText()).match(/Earthenware jars/g)).toHaveLength(1);
+        await node(page,'Energy').click();
+        await expect(page.locator('.fire-panel > .section-heading .section-description')).toHaveCount(0);
+        await node(page,'Money').click();
+        const supplies=page.locator('.supply-row');
+        await expect(supplies).toHaveCount(5);
+        const food=supplies.filter({has:page.locator('#supply-food')});
+        await page.locator('#supply-food input').nth(1).press('Space');
+        await expect(food).toContainText('Active 0 · Pending 1 / 5');
+        await expect(food.locator('.supply-selection')).toHaveText('Selected 2');
+        await expect(food.locator('strong')).toHaveText('Food supplies');
+        await expect(page.locator('#supply-food').getByRole('checkbox',{name:'Food supplies: 2: set 2',exact:true})).toBeChecked();
+        expect(await food.locator('.range-label').evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
+        const fund=page.getByRole('button',{name:/^Fund expedition ·/});
+        await expect(fund).toContainText('200 Food');
+        const selected=await food.locator('#supply-food').boundingBox();
+        if(width===1280){
+            const row=await food.boundingBox();
+            expect(row.height).toBeLessThanOrEqual(60);
+            expect(selected.y+selected.height).toBeLessThanOrEqual(row.y+row.height);
+        }
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+        await page.locator('#supply-food input').first().press('Space');
+        await page.locator('#supply-food input').first().press('Space');
+    }
+    expect(errors).toEqual([]);
+});
+
 test('prestige inventories stay off the page until the Develop action needs help',async({page})=>{
     const errors=await open(page,true);
     await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(60);});
@@ -346,7 +433,7 @@ test('disabled worker help and Recall warning stay out of flow without displacin
     const errors=await open(page);
     await page.evaluate(()=>gameUI.session.modRules.civilization.dispatch('gather'));
     await node(page,'Water').click();
-    const button=page.getByRole('button',{name:'Send Collect water',exact:true});
+    const button=page.getByRole('button',{name:'Collect water',exact:true});
     const row=page.locator('.action-row').first();
     for(const width of [1280,390,320]){
         await page.setViewportSize({width,height:844});
@@ -428,12 +515,12 @@ test('touch help and narrow reflow preserve controls without accidental orders',
         expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.hunt.remaining)).toBe(0);
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(5);gameUI.session.modRules.civilization.dispatch('gather');});
         await node(page,'Water').tap();
-        const water=page.getByRole('button',{name:'Send Collect water',exact:true});
+        const water=page.getByRole('button',{name:'Collect water',exact:true});
         await water.scrollIntoViewIfNeeded();
         const before=await water.boundingBox();
         await page.evaluate(()=>gameUI.session.saveState.player.points=new Decimal(2));
         await expect(water).toBeDisabled();expect(await water.boundingBox()).toEqual(before);
-        await page.getByRole('button',{name:'Help: Send Collect water',exact:true}).tap();
+        await page.getByRole('button',{name:'Help: Collect water',exact:true}).tap();
         await expect(page.getByRole('tooltip').filter({hasText:'Requires 2 free workers'})).toBeVisible();
         expect(await water.boundingBox()).toEqual(before);
         expect(errors).toEqual([]);

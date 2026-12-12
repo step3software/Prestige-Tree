@@ -769,21 +769,32 @@ function createCivilizationRules({ saveState }) {
         const tier = stack.tiers.indexOf(id), craftCost = materialFor(id).craftPerCopy;
         const effects = {
             roofs: "+1 housing per hut per level.", bricks: "+2 housing per hut per level.",
-            foodBaskets: "+20 Food storage per basket.", foodJars: "+40 Food storage per jar; earlier baskets keep their capacity.",
-            hunting: "Hunting speed ×1.2 and yield ×1.5 per copy; crew unchanged. Hunt unlocks at Organization 2.",
-            "water-storage": "+10 Water storage per copy; only the first also adds +10 manual collection.", jars: "+20 Water storage per copy; only the first also adds +20 manual collection.",
-            digging: "Gathering yield ×1.25 per level.", butchery: "Hunting yield ×1.5 per level.",
-            clayPots: "Cooking fuel use ×0.75 per vessel.", copperPots: "Cooking fuel use ×0.75 and +25% Food-upkeep divisor bonus per vessel.",
-            pipes: "Spring flow +5 Water/min per pipe.", copperPipes: "Spring flow +10 Water/min per pipe.", copperAxes: "Hut building speed ×2 per level.",
-            sickles: "New Farming trip time ×0.75 per level.",
+            foodBaskets: "+20 Food storage / copy", foodJars: "+40 Food storage / copy",
+            hunting: "Hunt speed ×1.2 · yield ×1.5 / copy",
+            "water-storage": "+10 storage / copy · first +10 carrying", jars: "+20 storage / copy · first +20 carrying",
+            digging: "Gather yield ×1.25 / copy", butchery: "Hunt yield ×1.5 / copy",
+            clayPots: "Cooking fuel ×0.75 / copy", copperPots: "Fuel ×0.75 · Food-upkeep divisor bonus +25% / copy",
+            pipes: "Spring flow +5 Water/min per pipe.", copperPipes: "Spring flow +10 Water/min per pipe.", copperAxes: "Hut speed ×2 / copy",
+            sickles: "Farming time ×0.75 / copy",
+        };
+        const descriptions = {
+            foodJars: "Each jar adds 40 Food storage; earlier baskets keep their capacity.",
+            hunting: "Each copy makes new hunts 1.2 times faster and returns 1.5 times as much Food. Crew size is unchanged.",
+            "water-storage": "Each basket adds 10 Water storage. Only the first also adds 10 to manual collection.",
+            jars: "Each jar adds 20 Water storage. Only the first also adds 20 to manual collection; earlier baskets keep their effect.",
+            copperPots: "Each vessel reduces Cooking fuel use by 25% and adds 25% to the fueled Food-upkeep divisor bonus.",
+            pipes: "Each pipe adds 5 Water/min to spring flow. Fire is paid once, with no ongoing fuel use.",
+            copperPipes: "Each pipe adds 10 Water/min to spring flow; clay pipes keep their bonus.",
+            copperAxes: "Each copy doubles hut construction speed; builders are still required.",
+            sickles: "Each copy makes new Farming trips 25% shorter with the same crew and reward.",
         };
         const fireCost = ["jars", "foodJars"].includes(id) ? 0.5 * Math.pow(1.5, level) : id === "pipes" ? definition.costs.fire : 0;
         const available = level < equipmentCap() && stack.tiers.slice(0, tier).every(previous => equipmentLevel(previous) >= equipmentCap()) && upgradeRequirementMet(id);
         const resource = ["water-storage", "jars"].includes(id) ? "water" : definition.resource;
         const completed = stack.tiers.reduce((total, item) => total + equipmentLevel(item), 0);
         return {id, resource, name: definition.name, stackName: stack.name, level, completed: level >= equipmentCap(), craftCost, fireCost, work: 12 * Math.pow(1.35, completed),
-            tierCounts: stack.tiers.filter(item => item === id || equipmentLevel(item) > 0).map(item => (item === "water-storage" ? "Tightly woven baskets" : improvementDefinitions[item].name) + ": " + equipmentLevel(item) + "/" + equipmentCap()).join(" · "),
-            effect: effects[id], description: effects[id], available,
+            tierCounts: stack.tiers.filter(item => item !== id && equipmentLevel(item) > 0).map(item => (item === "water-storage" ? "Tightly woven baskets" : improvementDefinitions[item].name) + ": " + equipmentLevel(item) + "/" + equipmentCap()).join(" · "),
+            effect: effects[id], description: descriptions[id] || effects[id], available,
             requirement: available ? "" : equipmentRequirement(id, stack)};
     }
     function equipmentProjects(includeLocked = false) {
@@ -829,7 +840,7 @@ function createCivilizationRules({ saveState }) {
         ].map(project => {
             const level = p.food.routes[project.id.split("-")[0]], cap = equipmentCap();
             return {...project, level, stackName: project.name, available: level < cap,
-                tierCounts: project.name + ": " + level + "/" + cap};
+                tierCounts: ""};
         }).concat(equipment);
         if (id === "shelter" && (includeLocked || featureAvailable("huts"))) return [
             housingProject(),
