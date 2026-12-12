@@ -112,7 +112,7 @@ test('Second target resolves on saved one-second boundary, and lower resets do n
     regainMilestoneTen(p,D);e.startFestivalChallenge('spring');p.points=new D(12);e.advance(1);const elapsed=p.civ.festival.elapsed;e.prestige('craft');assert.equal(p.civ.festival.elapsed,elapsed);
 });
 
-test('calendar targets use literal deadlines, finite levels and one completion of the larger interval', t => {
+test('calendar targets use literal deadlines, finite levels and entry into the larger interval', t => {
     const {p, D, e} = game(t);
     const expected = [
         ['year', 365 * 86400, 1, ''], ['month', 30 * 86400, 12, 'year'],
@@ -126,11 +126,8 @@ test('calendar targets use literal deadlines, finite levels and one completion o
         assert.equal(target.deadline, deadline, id + ' deadline');
         assert.equal(target.maxLevels, maxLevels, id + ' cap');
         assert.equal(target.required, 1, id + ' first Festival');
-        if (predecessor) {
-            assert.equal(e.startFestivalChallenge(id), false, 'larger challenge is required');
-            p.civ.festival.levels[predecessor] = 1;
-        }
-        assert.equal(e.startFestivalChallenge(id), true, id + ' needs only level one of predecessor');
+        if (predecessor) assert.equal(p.civ.festival.levels[predecessor], 0, 'entry needs no completion');
+        assert.equal(e.startFestivalChallenge(id), true, id + ' needs only entry into predecessor');
         regainMilestoneTen(p, D);
     }
     assert.equal(p.civ.festival.levels.winter, 0, 'seasons do not gate calendar challenges');
@@ -190,4 +187,73 @@ test('every calendar cap rejects replay and over-cap saves, and uses the final s
     p.civ.festival.elapsed = 60;
     assert.equal(e.prestige('freeTime'), true);
     assert.equal(p.civ.festival.levels.minute, 60);
+});
+
+test('starting reveals only the successor and survives switching, resets and reload without rewards', t => {
+    const {p, D, e, engine} = game(t);
+    const visible = rules => rules.summary().festival.targets.filter(row => row.visible).map(row => row.id);
+    assert.deepEqual(visible(e), ['spring', 'year']);
+    const before = JSON.stringify(p);
+    assert.equal(e.startFestivalChallenge('spring'), false, 'first Festival still required');
+    assert.equal(JSON.stringify(p), before);
+    p.civ.festival.runs = 1;
+    for (const chain of [['spring', 'summer', 'autumn', 'winter'], ['year', 'month', 'week', 'day', 'hour', 'minute', 'second']]) {
+        for (let index = 0; index < chain.length; index++) {
+            regainMilestoneTen(p, D);
+            const id = chain[index], next = chain[index + 1];
+            if (next) {
+                assert.equal(visible(e).includes(next), false);
+                const unchanged = JSON.stringify(p);
+                assert.equal(e.startFestivalChallenge(next), false);
+                assert.equal(JSON.stringify(p), unchanged);
+            }
+            assert.equal(e.startFestivalChallenge(id), true);
+            assert.equal(p.organization.points.toNumber(), 0);
+            if (next) {
+                assert.equal(visible(e).includes(next), true, 'visible during Organization rebuild');
+                assert.equal(e.startFestivalChallenge(next), false, 'visibility does not bypass Organization');
+            }
+            assert.ok(Object.values(p.civ.festival.levels).every(level => level === 0));
+            const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
+            assert.deepEqual(visible(loaded.session.modRules.civilization), visible(e));
+        }
+    }
+    regainMilestoneTen(p, D);
+    assert.equal(e.startFestivalChallenge('spring'), true);
+    assert.equal(visible(e).length, 11, 'returning to Spring never hides later entries');
+    regainMilestoneTen(p, D);
+    p.money.points = new D(5); e.buySupply('speed');
+    assert.equal(e.prestige('money'), true);
+    assert.equal(visible(e).length, 11);
+});
+
+test('older saves retain active and completed entry evidence; malformed start history rejects', t => {
+    const {p, engine} = game(t);
+    p.civ.festival.runs = 1;
+    p.civ.festival.levels.spring = 1;
+    p.civ.festival.challenge = 'summer';
+    const saved = JSON.parse(Buffer.from(engine.exportPlayer(), 'base64').toString());
+    delete saved.civ.festival.started;
+    for (const migrationMode of ['dev', 'prod']) {
+        const loaded = createBalanceEngine(saved, {migrationMode}); t.after(loaded.dispose);
+        const rows = loaded.session.modRules.civilization.summary().festival.targets;
+        assert.equal(rows.find(row => row.id === 'autumn').visible, true);
+        assert.equal(rows.find(row => row.id === 'winter').visible, false);
+        assert.equal(loaded.player.civ.festival.started.summer, true);
+        loaded.player.organization.points = new loaded.player.points.constructor(10);
+        assert.equal(loaded.session.modRules.civilization.startFestivalChallenge('spring'), true);
+        assert.equal(loaded.session.modRules.civilization.summary().festival.targets.find(row => row.id === 'autumn').visible, true);
+        const roundTrip = createBalanceEngine(loaded.exportPlayer(), {migrationMode}); t.after(roundTrip.dispose);
+        assert.deepEqual(roundTrip.player.civ.festival, loaded.player.civ.festival);
+    }
+    const codec = engine.session.saveCommands.saveCodec();
+    for (const change of [
+        data => { data.civ.festival.started.spring = 'yes'; },
+        data => { data.civ.festival.started.winter = true; },
+        data => { data.civ.festival.runs = 0; data.civ.festival.levels.spring = 0; data.civ.festival.challenge = ''; data.civ.festival.started.spring = true; },
+    ]) {
+        const malformed = JSON.parse(Buffer.from(engine.exportPlayer(), 'base64').toString());
+        change(malformed);
+        assert.equal(codec.decodePlayer(malformed).ok, false);
+    }
 });
