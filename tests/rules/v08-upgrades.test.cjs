@@ -5,11 +5,11 @@ const Decimal=require('../../js/technical/break_eternity.js');
 const fixtures=require('../fixtures/civ-v08-migration.json');
 function game(t,input){const engine=createBalanceEngine(input);t.after(engine.dispose);return {engine,p:engine.player,e:engine.session.modRules.civilization};}
 
-test('Abundance activates at milestone four without a purchase or currency payment',t=>{
+test('Abundance activates at milestone seven without a purchase or currency payment',t=>{
     const {p,e}=game(t);
-    p.organization.points=p.organization.best=new Decimal(3);
+    p.organization.points=p.organization.best=new Decimal(6);
     assert.equal(e.supply().abundance.enabled,false);
-    p.organization.points=p.organization.best=new Decimal(5);
+    p.organization.points=p.organization.best=new Decimal(7);
     const before=JSON.stringify(p);
     assert.equal(e.supply().abundance.enabled,true);
     assert.equal(e.upgrades('shelter').some(u=>u.id==='abundance'),false);
@@ -30,17 +30,17 @@ test('stock and housing cannot accelerate growth until its Abundance milestone i
     assert.equal(e.supply().abundance.enabled,true);
 });
 
-test('both overseers unlock with milestone seven without an extra purchase',t=>{
+test('both overseers unlock with milestone four without an extra purchase',t=>{
  const {p,e}=game(t);p.organization.total=new Decimal(2);p.organization.points=new Decimal(2);assert.equal(e.setRepeat('gather',5),false);assert.equal(e.setHutRepeat(5),false);
- p.organization.total=new Decimal(7);p.organization.points=new Decimal(7);assert.equal(e.setRepeat('gather',5),true);assert.equal(e.setHutRepeat(5),true);
- assert.equal(p.craft.points.toNumber(),0);assert.equal(p.organization.points.toNumber(),7);
+ p.organization.total=new Decimal(4);p.organization.points=new Decimal(4);assert.equal(e.setRepeat('gather',5),true);assert.equal(e.setHutRepeat(5),true);
+ assert.equal(p.craft.points.toNumber(),0);assert.equal(p.organization.points.toNumber(),4);
  assert.equal(e.supply().overseerWorkers,1);assert.equal(e.supply().foremanWorkers,1);
 });
 
 test('actual v0.6 save loads into v0.9 without losing stocks, paid construction or active crews',t=>{
     const {engine,p,e}=game(t,fixtures.v06);
     const original=JSON.parse(atob(fixtures.v06));
-    assert.equal(p.version,'1.01');assert.equal(p.points.toString(),original.points);
+    assert.equal(p.version,'1.02');assert.equal(p.points.toString(),original.points);
     assert.equal(p.craft.points.toString(),original.craft.points);
     assert.equal(p.civ.project,'water-storage');assert.equal(p.civ.projectWork,original.civ.projectWork);
     assert.equal(Object.hasOwn(p.civ.actions),false,'Retired trips are cancelled without compensation');
@@ -54,7 +54,7 @@ test('actual v0.6 save loads into v0.9 without losing stocks, paid construction 
 test('actual v0.7 save preserves the remaining repeat count and active job through v0.9 reload',t=>{
     const {engine,p}=game(t,fixtures.v07);
     const original=JSON.parse(atob(fixtures.v07));
-    assert.equal(p.version,'1.01');assert.equal(p.civ.actions.gather.repeat,4);
+    assert.equal(p.version,'1.02');assert.equal(p.civ.actions.gather.repeat,4);
     assert.equal(p.civ.actions.gather.remaining,original.civ.actions.gather.remaining);
     assert.equal(p.civ.actions.gather.reward,original.civ.actions.gather.reward);
     assert.equal(p.civ.improvements.overseer,true);

@@ -7,7 +7,7 @@ async function open(page){
  await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());return errors;
 }
 async function stage(page){await page.evaluate(()=>{
- const p=gameUI.session.saveState.player;p.organization.total=new Decimal(9);p.organization.points=p.organization.best=new Decimal(8);p.organization.points=new Decimal(50);
+ const p=gameUI.session.saveState.player;p.organization.total=new Decimal(9);p.organization.points=p.organization.best=new Decimal(8);p.organization.points=new Decimal(25);
  p.points=new Decimal(100);p.shelter.homes=23;p.shelter.points=new Decimal(100);
  p.civ.improvements.crafting=true;
  });}
@@ -34,7 +34,7 @@ test('Council of Elders lives in Organization, keeps independent staffing and re
  const hutRepeats=slider(page,'repeat-huts');await end(page,hutRepeats);await expect(hutRepeats).toHaveValue('125');
  await resource(page,'Energy').click();const fire=slider(page,'fire-tenders');await end(page,fire);await expect(fire).toHaveValue('25');
  await expect(page.getByTestId('worker-ledger')).toContainText('20 workers available');
- await expect(page.locator('#cooks').getByRole('checkbox')).toHaveCount(5);await keyboardStep(page,'cooks',2);
+ await expect(slider(page,'cooks')).toHaveAttribute('max','25');await home(page,slider(page,'cooks'));await slider(page,'cooks').press('ArrowRight');await slider(page,'cooks').press('ArrowRight');
  await expect(page.getByTestId('worker-ledger')).toContainText('18 workers available');await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'2 Cooks'})).toBeVisible();await page.keyboard.press('Escape');
  await resource(page,'Food').click();await expect(page.getByLabel('Gather expedition length').locator('option')).toHaveCount(5);
  await keyboardStep(page,'worker-scale',1);await expect(checked).toHaveCount(5);
@@ -43,12 +43,12 @@ test('Council of Elders lives in Organization, keeps independent staffing and re
  await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 7'})).toContainText('Hut repeats to 35');await page.keyboard.press('Escape');
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
  await expect(checked).toHaveCount(5);await resource(page,'Food').click();await expect(food).toHaveValue('25');await expect(gather).toHaveValue('125');
- await resource(page,'Energy').click();await expect(fire).toHaveValue('25');await expect(page.locator('#cooks').getByRole('checkbox',{checked:true})).toHaveCount(2);
+ await resource(page,'Energy').click();await expect(fire).toHaveValue('25');await expect(slider(page,'cooks')).toHaveValue('2');
  await resource(page,'Organization').click();
  for(const width of [1280,320]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);const box=await scale.boundingBox();expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(width);await page.screenshot({path:'test-results/council-'+width+'.png',fullPage:true});}
  await resource(page,'Food').click();await home(page,gather);await home(page,food);
  await resource(page,'Shelter').click();await home(page,hutRepeats);await home(page,huts);
- await resource(page,'Energy').click();await home(page,fire);await keyboardStep(page,'cooks',1);await keyboardStep(page,'cooks',1);
+ await resource(page,'Energy').click();await home(page,fire);await home(page,slider(page,'cooks'));
  await keyboardStep(page,'worker-scale',1);await expect(checked).toHaveCount(1);expect(errors).toEqual([]);
 });
 

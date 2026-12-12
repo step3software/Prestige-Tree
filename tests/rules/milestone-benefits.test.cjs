@@ -72,3 +72,30 @@ test('malformed historical benefit flags and current retired keys reject atomica
         assert.equal(engine.player, p);
     }
 });
+
+
+test('Overseers unlock at four and Abundance plus exploration retention at seven using held balances', t => {
+    const {engine,p,rules,D}=game(t);
+    p.points=new D(40);p.organization.best=p.organization.total=new D(100);
+    for(const held of [3,4,6,7]) {
+        p.organization.points=new D(held);
+        assert.equal(rules.summary().foodOrdersAvailable,held>=4);
+        assert.equal(rules.summary().hutRepeatAvailable,held>=4);
+        assert.equal(rules.actionDefinition('gather').extendedAvailable,held>=4);
+        assert.equal(rules.summary().rostersAvailable,held>=4);
+        assert.equal(rules.supply().abundance.enabled,held>=7);
+        assert.equal(rules.organizationMilestones().find(m=>m.retains==='gather-tools').earned,held>=7);
+    }
+    p.organization.points=new D(4);
+    assert.equal(rules.setRepeat('gather',5),true);
+    assert.equal(rules.dispatch('gather'),true);
+    const paid={...p.civ.actions.gather};
+    p.organization.points=new D(3);
+    assert.equal(rules.summary().foodOrdersAvailable,false);
+    const loaded=game(t,engine.exportPlayer());
+    assert.deepEqual(loaded.p.civ.actions.gather,paid);
+    assert.equal(loaded.rules.summary().foodOrdersAvailable,false);
+    loaded.p.organization.points=new D(4);
+    assert.equal(loaded.rules.summary().foodOrdersAvailable,true);
+    assert.equal(loaded.rules.supply().abundance.enabled,false);
+});

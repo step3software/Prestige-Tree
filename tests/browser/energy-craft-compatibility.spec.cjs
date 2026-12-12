@@ -18,7 +18,7 @@ for(const name of ['energy','craft'])test('actual '+name+' save opens with compa
   const p=gameUI.session.saveState.player;
   return {version:p.version,craft:p.craft.points.toString(),equipment:{...p.civ.equipment},project:p.civ.project,work:p.civ.projectWork,reward:p.civ.actions.gather.reward,water:{...p.civ.actions.water},cooks:p.civ.cooks};
  });
- expect(before.version).toBe('1.01');expect(before.project).toBe(''); // Dev cancels the removed global-roof project without compensation.
+ expect(before.version).toBe('1.02');expect(before.project).toBe(''); // Dev cancels the removed global-roof project without compensation.
  await page.getByRole('button',{name:/^Water,/}).click();
  await expect(page.getByTestId('water-buyables').getByRole('button',{name:/^Tightly woven baskets/})).toContainText('Tightly woven baskets: '+before.equipment['water-storage']+'/3');
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());

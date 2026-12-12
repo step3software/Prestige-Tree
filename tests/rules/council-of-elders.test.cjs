@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
 function game(t,save){const engine=createBalanceEngine(save);t.after(engine.dispose);const p=engine.player;return {engine,p,e:engine.session.modRules.civilization,D:p.points.constructor};}
 function stage(p,D){
- p.organization.total=new D(9);p.organization.points=p.organization.best=new D(8);p.organization.points=new D(50);
+ p.organization.total=new D(9);p.organization.points=p.organization.best=new D(8);p.organization.points=new D(25);
  p.points=new D(100);p.shelter.homes=23;p.shelter.points=new D(100);
  p.civ.improvements.crafting=true;
 }
@@ -27,7 +27,7 @@ test('every scale raises real-worker limits without assigning staff or changing 
   assert.equal(e.supply().availableWorkers,100-scale*16);
   assert.equal(e.setRepeat('gather',scale*25+1),false);
   assert.equal(e.setHutRepeat(scale*25+1),false);
-  assert.equal(e.setExpeditionMultiplier('gather',6),false);assert.equal(e.setCooks(6),false);
+  assert.equal(e.setExpeditionMultiplier('gather',6),false);assert.equal(e.setCooks(e.workerLimit()+1),false);
   e.setRepeat('gather',0);e.setHutRepeat(0);e.setOverseers('food',1);e.setOverseers('huts',1);e.setFireTenders(0);
  }
  assert.equal(e.summary().rostersAvailable,true);assert.equal(e.setOverseers('food',2),true);
@@ -86,7 +86,7 @@ test('progression exposes Farming, Abundance, Irrigation and Council at the plan
  p.organization.points=p.organization.best=new D(7);assert.equal(e.supply().abundance.enabled,true);assert.equal(e.summary().irrigationAvailable,false);
  p.organization.points=p.organization.best=new D(8);assert.equal(e.summary().irrigationAvailable,true);assert.equal(e.councilAvailable(),false);
  p.organization.points=new D(9);assert.equal(e.councilAvailable(),true);
- assert.deepEqual(e.organizationMilestones().slice(3,9).map(x=>x.name),['Abundance','Gravity-fed spring','Farming','Overseers','Irrigation','Council of Elders']);
+ assert.deepEqual(e.organizationMilestones().slice(3,9).map(x=>x.name),['Overseers','Gravity-fed spring','Farming','Abundance','Irrigation','Council of Elders']);
 });
 
 test('historical Council cannot bypass current Fire gates; dormant selections reload without effects',t=>{

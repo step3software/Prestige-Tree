@@ -106,7 +106,7 @@ test('equipment effects compound, preserve dispatched snapshots and keep chunk/s
 });
 test('retired base and Fire purchases migrate once, refund known Craft and preserve Water levels, stocks and housing',t=>{
     const fixture=require('../fixtures/civ-pre-repeatables-v091.json');const g=game(t,fixture.player);
-    assert.equal(g.p.version,'1.01');assert.equal(g.p.craft.points.toNumber(),29);
+    assert.equal(g.p.version,'1.02');assert.equal(g.p.craft.points.toNumber(),29);
     assert.equal(g.p.civ.equipment['water-storage'],2);assert.equal(g.p.civ.equipment.jars,1);
     assert.equal(g.e.supply().storage.water,90);assert.equal(g.p.shelter.points.toNumber(),14);
     assert.equal(g.p.civ.equipment.roofs,0);assert.equal(g.p.civ.equipment.bricks,1);
@@ -130,7 +130,7 @@ test('malformed historical purchases reject before refunds or replacement of liv
 });
 test('the published fishing-free 0.92 model migrates into repeatable equipment without restoring fishing',t=>{
     const fixture=require('../fixtures/civ-pre-repeatables-v092.json'),g=game(t,fixture.save);
-    assert.equal(g.p.version,'1.01');assert.equal(g.p.civ.equipment['water-storage'],2);
+    assert.equal(g.p.version,'1.02');assert.equal(g.p.civ.equipment['water-storage'],2);
     assert.equal(g.e.supply().storage.water,70);assert.equal(g.p.craft.points.toNumber(),100);
     assert.equal(g.e.actionDefinition('fish'),null);assert.equal(Object.hasOwn(g.p.civ.actions,'fish'),false);
     const loaded=game(t,g.engine.exportPlayer());assert.equal(loaded.engine.exportPlayer(),g.engine.exportPlayer());

@@ -33,7 +33,7 @@ test('migrated Food has no fishing controls, releases workers and saves the curr
             food: p.food.points.toString(), craft: p.craft.points.toString()};
     });
     // Nine Organization reveals Council, but its first worker requires ten.
-    expect(state).toMatchObject({version: '1.01', project: '', workers: 11});
+    expect(state).toMatchObject({version: '1.02', project: '', workers: 11});
     expect(state.actions).not.toContain('fish');
     const original = JSON.parse(atob(fixture.save));
     expect(state.food).toBe(original.food.points);
@@ -54,7 +54,7 @@ test('migrated Food has no fishing controls, releases workers and saves the curr
         const collection = JSON.parse(atob(localStorage.getItem('civ-prestige-tree')));
         return collection[collection.set];
     });
-    expect(saved.version).toBe('1.01');
+    expect(saved.version).toBe('1.02');
     expect(saved.food.routes).not.toHaveProperty('fish');
     expect(saved.civ.actions).not.toHaveProperty('fish');
     await page.reload();

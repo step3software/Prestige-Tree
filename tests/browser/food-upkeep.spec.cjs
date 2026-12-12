@@ -90,7 +90,7 @@ test('three Water purchases add storage each time and only the first of each fam
 test('milestone ordering and the Timber preview show the revised gates and one hut per two current Organization', async ({page}) => {
     const errors = await open(page);
     await resource(page, 'Organization').click();
-    for (const row of ['4 Organization · Abundance', '5 Organization · Gravity-fed spring', '6 Organization · Farming', '7 Organization · Overseers', '8 Organization · Irrigation', '9 Organization · Council of Elders', '10 Organization · Money and Time']) {
+    for (const row of ['4 Organization · Overseers', '5 Organization · Gravity-fed spring', '6 Organization · Farming', '7 Organization · Abundance', '8 Organization · Irrigation', '9 Organization · Council of Elders', '10 Organization · Money and Time']) {
         await expect(page.locator('.organization-milestones')).toContainText(row);
     }
     await page.evaluate(() => {

@@ -178,7 +178,7 @@ test('prestige reset help opens on touch without activating or moving Develop',a
     }finally{await context.close();}
 });
 
-test('population row places work after Shelter and retains stable progress and growth help',async({page})=>{
+test('population row keeps pause reasons in Growth help and retains stable work progress',async({page})=>{
     const errors=await open(page,true);
     const work=page.getByTestId('header-work');
     const bar=work.getByRole('progressbar',{name:'Construction progress'});
@@ -186,11 +186,26 @@ test('population row places work after Shelter and retains stable progress and g
     const cancel=work.getByRole('button',{name:'Cancel project',exact:true});
     await expect(page.locator('.masthead [data-testid="header-work"]')).toHaveCount(0);
     await expect(page.locator('.population-banner > [data-testid="header-work"]')).toBeVisible();
-    await page.evaluate(()=>{const s=gameUI.session;s.saveState.player.points=new Decimal(s.modRules.civilization.summary().housing);});
-    const shelter=page.locator('.population-banner .growth-blocker');
-    await expect(shelter).toHaveText('Shelter');
-    expect(await work.evaluate(el=>el.previousElementSibling.classList.contains('growth-blocker'))).toBe(true);
-    const aligned=await page.evaluate(()=>['.population-banner h1','.growth-overview','.growth-blocker','.header-work'].map(selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {center:r.y+r.height/2,left:r.x,right:r.right};}));
+    for(const width of [1280,320]) {
+        await page.setViewportSize({width,height:800});
+        for(const reason of ['Shelter','Food reserves','Water reserves']) {
+            await page.evaluate(reason=>{
+                const s=gameUI.session,p=s.saveState.player;
+                p.points=new Decimal(reason==='Shelter'?s.modRules.civilization.summary().housing:20);
+                p.food.points=new Decimal(reason==='Food reserves'?1:50);
+                p.water.points=new Decimal(reason==='Water reserves'?1:50);
+            },reason);
+            await expect(page.locator('.population-banner .growth-blocker')).toHaveCount(0);
+            const paused=page.locator('.growth-help');
+            await expect(paused).toContainText('Growth paused');
+            await paused.hover();
+            await expect(paused.getByRole('tooltip')).toContainText(reason+' limits growth.');
+            await page.keyboard.press('Escape');await page.mouse.move(0,0);
+        }
+    }
+    await page.setViewportSize({width:1280,height:800});
+    await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.food.points=new Decimal(50);p.water.points=new Decimal(50);});
+    const aligned=await page.evaluate(()=>['.population-banner h1','.growth-overview','[data-testid=worker-ledger]','.header-work'].map(selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {center:r.y+r.height/2,left:r.x,right:r.right};}));
     expect(Math.max(...aligned.map(r=>r.center))-Math.min(...aligned.map(r=>r.center))).toBeLessThanOrEqual(2);
     expect(aligned[3].left).toBeGreaterThan(aligned[2].right);
     await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(20);});
@@ -585,6 +600,41 @@ test('Energy and Council reuse compact rows and rejected staffing never moves co
             expect(await bounds()).toEqual(recovery);
         }
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
+    expect(errors).toEqual([]);
+});
+
+test('worker task names and details keep a minimum gap at every responsive breakpoint',async({page})=>{
+    const errors=await open(page,true);
+    await page.evaluate(()=>{
+        const p=gameUI.session.saveState.player;
+        p.food.routes.gather=3;p.food.routes.hunt=3;
+        p.civ.expeditionMultipliers.gather=5;p.civ.expeditionMultipliers.hunt=5;
+    });
+    for(const width of [1920,1280,1150,1024,901,900,640,390,320]){
+        await page.setViewportSize({width,height:900});
+        for(const resource of ['Water','Food']){
+            await node(page,resource).click();
+            const rows=page.locator('.expeditions .action-row').filter({has:page.locator('.action-stats')});
+            for(const row of await rows.all()){
+                const boxes=await row.evaluate(el=>{
+                    const textBox=selector=>{
+                        const range=document.createRange();range.selectNodeContents(el.querySelector(selector));
+                        const r=range.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};
+                    };
+                    const action=el.querySelector('.action-controls').getBoundingClientRect();
+                    return [textBox('h4'),textBox('.action-stats'),{left:action.left,right:action.right,top:action.top,bottom:action.bottom}];
+                });
+                for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
+                    const a=boxes[i],b=boxes[j];
+                    const horizontalGap=Math.max(b.left-a.right,a.left-b.right);
+                    const verticalGap=Math.max(b.top-a.bottom,a.top-b.bottom);
+                    expect(horizontalGap>=12-0.5||verticalGap>=8-0.5,`${resource} at ${width}px: ${JSON.stringify({a,b})}`).toBe(true);
+                }
+            }
+            expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+            if(resource==='Water'&&[1280,1024,320].includes(width))await page.screenshot({path:`test-results/task-spacing-${width}.png`,fullPage:true});
+        }
     }
     expect(errors).toEqual([]);
 });
