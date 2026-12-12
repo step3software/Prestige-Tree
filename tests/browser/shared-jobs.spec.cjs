@@ -17,3 +17,27 @@ for(const width of [1280,320])test(`caravans, expeditions and Water share job ro
  await water.locator('#water-workers input[value="2"]').click();await water.getByRole('button',{name:'Collect water',exact:true}).click();await water.locator('#water-workers input[value="1"]').click();await expect(water.locator('.action-stats')).toHaveText('2 > 1 workers · 10s · 28 > 14 Water');await expect(water.getByRole('progressbar')).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:`test-results/shared-jobs-${width}.png`,fullPage:true});
 });
+
+for(const width of [1280,320])test(`shared queues precede job controls with semantic colors at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:900});await installPausedClock(page);await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
+ await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();p.organization.points=p.organization.best=new Decimal(10);p.points=new Decimal(20);p.food.routes.gather=p.food.routes.hunt=7;p.civ.trade.active.slots=4;p.civ.trade.upgrades['caravan-office']=true;});
+ async function check(job,ids){
+  const row=page.locator('[data-job='+job+']');
+  expect(await row.locator('.route-controls .range-control').evaluateAll(nodes=>nodes.map(node=>node.id))).toEqual(ids);
+  await expect(row.locator('#'+ids[0])).toHaveCSS('--range-color','white');
+  const boxes=await row.locator('.route-controls .range-control').evaluateAll(nodes=>nodes.map(node=>{const b=node.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right};}));
+  expect(boxes[0].y<=boxes[1].y).toBe(true);if(boxes[0].y===boxes[1].y)expect(boxes[0].right<=boxes[1].x).toBe(true);
+ }
+ await page.getByRole('button',{name:/^Money,/}).click();await check('caravan',['repeat-caravan','merchants']);
+ await expect(page.locator('#merchants')).toHaveCSS('--range-color','#f2cf54');
+ await page.getByRole('button',{name:/^Food,/}).click();
+ for(const id of ['gather','hunt']){
+  await check(id,['repeat-'+id,'route-level-'+id]);
+  await expect(page.locator('#route-level-'+id)).toHaveCSS('--range-color','#4BDC13');
+  await expect(page.locator('#route-level-'+id+' input[type=checkbox]')).toHaveCount(7);
+ }
+ await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.civ.trade.active.slots=5;p.food.routes.gather=8;});
+ await expect(page.locator('#route-level-gather input[type=range]')).toBeVisible();
+ await page.getByRole('button',{name:/^Water,/}).click();await check('water',['repeat-water','water-workers']);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

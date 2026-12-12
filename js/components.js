@@ -58,11 +58,11 @@ function createJobRow() {
             <h4>{{job.name}}</h4>
             <span v-if="job.unlocked || job.active" class="action-stats" title="Current > Next when the next trip changes. Active trips keep their crew, total duration and yield.">{{stat(job.crew,job.workers)}} {{job.workers === 1 && (!job.active || job.crew === 1) ? 'worker' : 'workers'}} · {{stat(job.runningDuration,job.duration)}}s · {{stat(job.runningReward,job.reward)}} {{unit}}</span>
             <div v-if="$slots.controls || job.repeatAvailable" class="route-controls">
-                <slot name="controls"></slot>
                 <help-tip v-if="job.repeatAvailable" :key="job.unlocked" :label="job.name + ' repeats'" :text="repeatHelp">
                     <span v-if="job.repeatCap > 5" class="repeat-count" aria-hidden="true">{{job.repeat}}/{{job.repeatCap}}</span>
-                    <range-control :id="'repeat-' + job.id" :label="job.name + ' repeats remaining: ' + job.repeat + ' / ' + job.repeatCap" :value="job.repeat" :max="Math.max(job.repeatCap,job.repeat)" :color="color" :disabled="frozen || !job.repeatCanSet" @change="$emit('repeat',$event)"></range-control>
+                    <range-control :id="'repeat-' + job.id" :label="job.name + ' repeats remaining: ' + job.repeat + ' / ' + job.repeatCap" :value="job.repeat" :max="Math.max(job.repeatCap,job.repeat)" color="white" :disabled="frozen || !job.repeatCanSet" @change="$emit('repeat',$event)"></range-control>
                 </help-tip>
+                <slot name="controls"></slot>
             </div>
             <div v-if="job.active || showSend" class="action-controls">
                 <help-tip :label="job.active ? recallLabel : sendLabel" :text="job.active ? 'Recall returns workers immediately and forfeits the unfinished yield. Paid provisions are not refunded; repeats stop.' : sendHelp">
@@ -220,7 +220,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         supplyPurchase(id) { return modRules.civilization.supplyPurchase(id, ui.supplyQuantities[id]); },
         startFestivalChallenge(id) {
             if (gameRules.tickFaulted) return false;
-            if (!effects.confirm('Start or retry ' + id + '? All current Time and every lower-layer upgrade, milestone, equipment, hut and unfinished job are lost. Population returns to 5, Food/Water to 10 and housing to 8. Keep the previous Festival bonus and the other branch; recall caravans without payout.')) return false;
+            if (!effects.confirm('Start or retry ' + id + '? All current Time and every lower-layer upgrade, milestone, equipment, hut and unfinished job are lost. Population returns to 5, Food/Water to 10 and housing to 0. Keep the previous Festival bonus and the other branch; recall caravans without payout.')) return false;
             return actionable(() => modRules.civilization.startFestivalChallenge(id));
         },
         prestige(id) {

@@ -24,15 +24,15 @@ function createCivilizationRules({ saveState }) {
         freeTime: "M12 7v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z",
         education: "M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2V4Zm9 2v15",
         culture: "M12 3c-6 0-10 4-10 10s5 9 8 9c3 0 1-5 4-5h3c6 0 6-14-5-14ZM7 8h.01M13 6h.01M18 10h.01M6 14h.01"};
-    const startingSettlement = Object.freeze({population: 5, food: 10, water: 10});
+    const startingSettlement = Object.freeze({population: 5, food: 10, water: 10, shelter: 0});
     // Each input has its own cap/range/shape. Bonuses add to normal growth;
     // using baseline fill time avoids a feedback loop between their curves.
     const growthSettings = Object.freeze({
         secondsPerPerson: 12,
         hutGrowthBonus: 0.2,
-        food: Object.freeze({maxBonus: 3, reserveSeconds: 60, fullSurplusFraction: 0.9, exponent: 1}),
-        water: Object.freeze({maxBonus: 3, reserveSeconds: 60, fullSurplusFraction: 0.9, exponent: 1}),
-        shelter: Object.freeze({maxBonus: 3, thresholdSeconds: 60, fullSeconds: 300, exponent: 1}),
+        food: Object.freeze({maxBonus: 1, reserveSeconds: 60, fullSurplusFraction: 0.9, exponent: 1}),
+        water: Object.freeze({maxBonus: 1, reserveSeconds: 60, fullSurplusFraction: 0.9, exponent: 1}),
+        shelter: Object.freeze({maxBonus: 1, thresholdSeconds: 60, fullSeconds: 300, exponent: 1}),
     });
     const player = () => saveState.player;
     const amount = id => player()[id].points.toNumber();
@@ -81,15 +81,16 @@ function createCivilizationRules({ saveState }) {
         joinery: {effect: "Keep +1 hut per 2 Organization", resource: "shelter", name: "Timber frames", description: "Keep an additional built hut per 2 current Organization, rounded down, on Craft and Organization resets. Count Organization gained by this reset. Adds to Dry stone walls and retention supplies.", costs: {craft: 3, organization: 1}},
         dancingFirelight: {effect: "Growth +20% × √Fire", resource: "fire", name: "Dancing firelight", description: "Growth is multiplied by 1 + 0.2 × √current Fire. Updates as Fire rises or falls; consumes no extra fuel. Stacks with Chimneys, Abundance and Festivals; supplies and housing still limit growth.", costs: {fire: 1}},
         chimneys: {effect: "Growth +20% × √huts", resource: "shelter", name: "Chimneys", description: "Vent hearth smoke outside. Growth is multiplied by 1 + 0.2 × √completed huts. Stacks with Abundance and Festivals; supplies and housing still limit growth. Unlocks with Fire.", costs: {craft: 3, fire: 1}},
+        bellows: {effect: "Fire per tender +25% per level", resource: "fire", name: "Leather bellows", description: "Feed the flames with a steady draft.", costs: {craft: 1}},
         builderTools: {effect: "Construction speed 2×", resource: "shelter", name: "Construction tools", description: "Double construction speed. Projects still reserve a builder.", costs: {craft: 3}},
     };
-    const equipmentIds = ["roofs", "hunting", "water-storage", "digging", "jars", "bricks", "clayPots", "pipes", "copperPipes", "copperAxes", "butchery", "copperPots", "sickles", "foodBaskets", "foodJars"];
+    const equipmentIds = ["roofs", "hunting", "water-storage", "digging", "jars", "bricks", "clayPots", "pipes", "copperPipes", "copperAxes", "butchery", "copperPots", "sickles", "foodBaskets", "foodJars", "bellows"];
     const equipmentLevel = id => player().civ.equipment[id];
     const equipmentStacks = [
         {name: "Food storage", tiers: ["foodBaskets", "foodJars"]},
         {name: "Water containers", tiers: ["water-storage", "jars"]},
         {name: "Cooking vessels", tiers: ["clayPots", "copperPots"]},
-        ...["hunting", "digging", "pipes", "copperAxes", "butchery", "sickles"].map(id => ({
+        ...["bellows", "hunting", "digging", "pipes", "copperAxes", "butchery", "sickles"].map(id => ({
             name: id === "pipes" ? "Pipes" : improvementDefinitions[id].name,
             tiers: id === "pipes" ? ["pipes", "copperPipes"] : [id],
         })),
@@ -97,7 +98,7 @@ function createCivilizationRules({ saveState }) {
     const owns = id => equipmentIds.includes(id) ? equipmentLevel(id) > 0 : player().civ.improvements[id];
     // Every copy uses its material price, including the first tier in a family.
     const materialDefinitions = [
-        {id: "crafting", craftPerCopy: 1, items: ["roofs", "hunting", "water-storage", "digging", "foodBaskets"]},
+        {id: "crafting", craftPerCopy: 1, items: ["roofs", "hunting", "water-storage", "digging", "foodBaskets", "bellows"]},
         {id: "clay", craftPerCopy: 2, items: ["jars", "bricks", "clayPots", "pipes", "foodJars"]},
         {id: "copper", craftPerCopy: 3, items: ["copperAxes", "butchery", "copperPots", "sickles", "copperPipes"]},
     ];
@@ -105,7 +106,7 @@ function createCivilizationRules({ saveState }) {
     const materialItem = id => materialFor(id) || materialDefinitions.some(row => row.id === id);
     // Roof and brick counts are completed huts of that tier, not improvements
     // applied to every hut. Learning a material never changes completed housing.
-    const housingCapacity = (homes, equipment) => 8 + 4 * homes + equipment.roofs + 2 * equipment.bricks;
+    const housingCapacity = (homes, equipment) => 4 * homes + equipment.roofs + 2 * equipment.bricks;
     const basicHuts = (homes, equipment) => homes - equipment.roofs - equipment.bricks;
     function updateHousing() { player().shelter.points = new Decimal(housingCapacity(player().shelter.homes, player().civ.equipment)); }
     const personUpkeep = () => 1 / (1 + amount("organization") * 0.06 + amount("culture") * 0.04);
@@ -124,7 +125,7 @@ function createCivilizationRules({ saveState }) {
         {id: "overseers", requirement: 4, name: "Overseers", upgrades: [], benefits: ["preparedMaterials", "workRosters"], retains: "", reward: "Queue Food expeditions and huts. Automatically gain Prepared materials (automatic hut work −25%) and Work rosters (assign more overseers)."},
         {id: "storehouse-records", requirement: 5, name: "Gravity-fed spring", upgrades: ["gravity", "waterReserves"], retains: "", reward: "Unlock Gravity-fed spring and Emergency cistern."},
         {id: "well-records", requirement: 6, name: "Farming", upgrades: ["farming"], retains: "", reward: "Unlock Cultivated fields. Equipment levels reset on prestige unless protected by active retention supplies."},
-        {id: "gathering-records", requirement: 7, name: "Abundance", upgrades: [], benefits: ["abundance"], retains: "gather-tools", reward: "Surplus Food, Water and spare housing automatically accelerate growth, up to 10×. Keep exploration levels."},
+        {id: "gathering-records", requirement: 7, name: "Abundance", upgrades: [], benefits: ["abundance"], retains: "gather-tools", reward: "Surplus Food, Water and spare housing automatically accelerate growth, up to 4×. Keep exploration levels."},
         {id: "hunting-records", requirement: 8, name: "Irrigation", upgrades: ["sluice", "rationing"], retains: "hunt-tools", reward: "Irrigate Farming cycles. Unlock Emergency rations. Keep bigger-game levels."},
         {id: "irrigation", requirement: 9, name: "Council of Elders", upgrades: [], retains: "", reward: "Reveal Council staffing. Each 5 held Organization permits one Council worker. Zero gives 1× worker limits; one gives 1.5×, two gives 2×, then 3×, 4× and so on."},
         {id: "settlement-orders", requirement: 10, name: "Money and Time", upgrades: ["autonomousFood"], retains: "", reward: "Unlock Money and Time."},
@@ -262,7 +263,7 @@ function createCivilizationRules({ saveState }) {
         "supply-speed": {supply: "speed", name: "Worker-speed supplies", effect: "Unlock work-speed supplies", description: "Unlock worker-speed supplies. Each activated level adds 25% worker speed. This unlock survives all prestiges.", cost: 1000},
     };
     const tradeUpgradeDefinitions = {
-        "civic-administration": {name: "Civic administration", effect: "+1 Organization per extra 4 Population", description: "Organization prestige grants one plus one per four Population above its current requirement. The requirement remains four times held Organization. All gain counts toward retention and milestones in this single reset. Survives all prestiges.", cost: 500},
+        "civic-administration": {name: "Civic administration", effect: "Maximum available Organization per prestige", description: "Gain the maximum available Organization on each prestige.", cost: 500},
         "market-contacts": {name: "Market contacts", effect: "+1 Money / 5 Organization / Merchant", description: "Each five currently held Organization adds 1 to the base 5 Money per Merchant on future departures. Bigger wagons doubles the total. Paid trips keep their quoted reward. Survives all prestiges.", cost: 25},
         "bigger-wagons": {name: "Bigger wagons", effect: "Caravan Food cost and Money ×2", description: "Future departures cost 200 Food per Merchant and return twice the Money. Travel time and staffing stay unchanged. Survives all prestiges.", cost: 50},
         "mapped-trade-routes": {name: "Mapped trade routes", effect: "24 base seconds per Merchant", description: "Future caravan trips take 24 base seconds per Merchant instead of 30, before active worker speed. Paid trips keep their timing. Survives all prestiges.", cost: 250},
@@ -440,13 +441,13 @@ function createCivilizationRules({ saveState }) {
         const start = settlementStart(isMoney ? incoming : p.civ.trade.active);
         return {gain: canPrestige ? 1 : 0, canPrestige, title: isMoney ? "Fund expedition" : "Hold festival", spent: amount(id),
             incoming: isMoney ? incoming : festival.bonus, incomingText: supplyManifestText(incoming), resourceCosts, startingSettlement: start, price: isMoney ? price : 0, festival,
-            resetText: "all lower-layer progress: Population to 5, Food to " + start.food + ", Water to " + start.water + ", housing to 8; Craft/Organization amounts, best/total, upgrades, materials, milestones, equipment, huts, construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart",
+            resetText: "all lower-layer progress: Population to 5, Food to " + start.food + ", Water to " + start.water + ", housing to 0; Craft/Organization amounts, best/total, upgrades, materials, milestones, equipment, huts, construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart",
             keepText: "supply unlocks, active supplies, the other branch's currency and active bonus, completed challenge levels; re-earn Organization milestone 10 for Money and Time actions"};
     }
     function resetLowerLayers() {
         const p = player(), retained = {trade: p.civ.trade, festival: p.civ.festival}, supplies = settlementStart();
         for (const id of ["food", "water", "shelter", "craft", "organization"]) {
-            const start = id === "shelter" ? 8 : ["food", "water"].includes(id) ? supplies[id] : 0;
+            const start = id === "shelter" ? startingSettlement.shelter : ["food", "water"].includes(id) ? supplies[id] : 0;
             Object.assign(p[id], {first: 0, unlocked: ["food", "water", "shelter"].includes(id), points: new Decimal(start), best: new Decimal(start), total: new Decimal(start),
                 buyables: {}, clickables: {}, spentOnBuyables: new Decimal(0), upgrades: [], milestones: [], primeMiles: [], achievements: [], challenges: {}, activeChallenge: null, unlockOrder: 0, timePlayed: 0});
         }
@@ -523,7 +524,7 @@ function createCivilizationRules({ saveState }) {
     function fireStatus() {
         const p = player(), maximum = fireCapacity(), fill = Math.min(1, p.civ.fire / maximum);
         const tenders = activeFireTenders(p);
-        const gain = tenders * (0.5 + 1.5 * fill * fill);
+        const gain = tenders * (0.5 + 1.5 * fill * fill) * (1 + 0.25 * equipmentLevel("bellows"));
         const baseFoodDemand = p.points.toNumber() * personUpkeep() * seasonalEffects().foodConsumption;
         const level = workerMultiplier(activeCooks(p));
         const consumption = 0.2 * Math.pow(level - 1, 2) * baseFoodDemand / 30 * vesselDiscount();
@@ -881,6 +882,7 @@ function createCivilizationRules({ saveState }) {
         const definition = id === "water-storage" ? {resource: "water", name: "Tightly woven baskets", costs: {craft: 0}} : improvementDefinitions[id];
         const tier = stack.tiers.indexOf(id), craftCost = materialFor(id).craftPerCopy;
         const effects = {
+            bellows: "Fire per tender +25% per level (additive)",
             roofs: "+1 housing per hut per level.", bricks: "+2 housing per hut per level.",
             foodBaskets: "+40 Food storage per level", foodJars: "+80 Food storage per level",
             hunting: "Hunt speed ×1.1 · crew ÷1.2 per level",
@@ -891,6 +893,7 @@ function createCivilizationRules({ saveState }) {
             sickles: "Farming time ×0.75 per level",
         };
         const descriptions = {
+            bellows: improvementDefinitions.bellows.description,
             foodJars: "Each jar adds 80 Food storage; earlier baskets keep their capacity.",
             hunting: "Each level makes new hunts 1.1 times faster and divides the bigger-game crew by 1.2. Round up to whole workers, minimum one. Yield is unchanged.",
             "water-storage": "Each basket adds 20 Water storage. Only the first also adds 20 to manual collection.",
@@ -1787,6 +1790,7 @@ function createCivilizationRules({ saveState }) {
             if (!Object.hasOwn(trade.unlocks, "depot")) trade.unlocks.depot = false;
             for (const manifest of [trade.pending, trade.active]) if (!Object.hasOwn(manifest, "depot")) manifest.depot = 0;
         }
+        if (Number(data.version || 0) < 1.08 && data.civ?.equipment && !Object.hasOwn(data.civ.equipment, "bellows")) data.civ.equipment.bellows = 0;
         // Add the new counter before historical exact-inventory validation.
         if (data.civ?.equipment && !Object.hasOwn(data.civ.equipment, "copperPipes")) data.civ.equipment.copperPipes = 0;
         const festival = data.civ?.festival;
@@ -1826,6 +1830,11 @@ function createCivilizationRules({ saveState }) {
             delete data.civ.expeditionMultipliers;
         }
         migrateCookStaffingData(data);
+        if (Number(data.version || 0) < 1.08 && data.civ?.equipment && data.shelter) {
+            const capacity = housingCapacity(data.shelter.homes, data.civ.equipment);
+            if (!new Decimal(data.shelter.points).eq(capacity + 8)) throw new Error("Invalid historical housing capacity");
+            data.shelter.points = String(capacity);
+        }
         if (!data.civ || Number(data.version || 0) >= 0.96) return;
         const civ = data.civ;
         for (const [id, state] of Object.entries(civ.actions || {})) {
