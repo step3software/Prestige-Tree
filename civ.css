@@ -92,10 +92,12 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .project-grid > .help-anchor { width: 100%; margin: 0; align-self: start; }
 /* One purchase height; square upgrades and rounded buyables retain distinct types. */
 .resource-panel { --purchase-height: 200px; }
-.project-button { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; height: var(--purchase-height); margin: 0; padding: 12px; font-size: 12px; line-height: 1.3; color: #000; overflow-wrap: anywhere; }
+.project-button { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; gap: 4px; height: var(--purchase-height); margin: 0; padding: 12px; font-size: 12px; line-height: 1.3; color: #000; overflow-wrap: anywhere; }
 .project-button, .project-button * { text-align: center; }
 .project-button.upg { width: 144px; border-radius: 0; }
+/* Keep purchase names fixed when ownership hides costs or tier counts change. */
 .project-button.buyable { width: 180px; }
+.project-button > * { margin: 0; }
 .project-button.can { background: var(--purchase-color, var(--points)); }
 .project-button:disabled { opacity: 1; }
 .project-button:hover { transform: none; }
@@ -109,6 +111,7 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .project-button.upg:hover { transform: none; }
 .project-button span { margin: 0; }
 .project-cost { font-size: 12px; }
+.project-button > .project-cost { margin-top: auto; }
 .prestige-box { margin: 24px 0; padding: 18px 0; border-top: 1px solid #555; border-bottom: 1px solid #555; text-align: center; }
 .prestige-box h3 { display: block; font-size: 21px; margin: 0 0 8px; text-align: center; }
 .prestige-box p { display: block; margin: 0; font-size: 13px; text-align: center; }
