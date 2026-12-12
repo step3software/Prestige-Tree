@@ -68,11 +68,13 @@ test('purchase mechanics stay in help and supply names appear once beside their 
         await node(page,'Food').click();
         const spears=page.getByTestId('buyable-hunting');
         await expect(spears).toContainText('Wooden spears: 0/3');
+        await expect(spears).toContainText('Hunt speed ×1.2 / copy');
+        await expect(spears).not.toContainText('yield');
         expect((await spears.innerText()).match(/Wooden spears/g)).toHaveLength(1);
         await expect(spears).not.toContainText('Crew size');
         await expect(spears).not.toContainText('Hunt unlocks');
         await spears.focus();
-        await expect(spears.locator('..').getByRole('tooltip')).toContainText('Crew size is unchanged');
+        await expect(spears.locator('..').getByRole('tooltip')).toContainText('Yield and crew size are unchanged');
         await page.keyboard.press('Escape');
         await expect(spears.locator('..').getByRole('tooltip')).toBeHidden();
         await expect(page.locator('.expeditions .section-description')).toHaveCount(0);

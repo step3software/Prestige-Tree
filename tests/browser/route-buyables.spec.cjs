@@ -19,6 +19,7 @@ for (const width of [1280, 320]) test(`route buyables share count, card and acti
         const card = page.getByTestId('buyable-' + id);
         await expect(card).not.toContainText('Level');
         await expect(card).toContainText(name + ': 2/3');
+        if(id==='hunt-tools') await expect(card).toContainText('yield 1.75× / level');
         await expect(card).toContainText('Work only');
         const style = element => {
             const s = getComputedStyle(element);

@@ -87,7 +87,7 @@ test('exploring farther trades longer trips for compounded yields and rising wor
 test('bigger game requires current Organization and rounds each successive crew', t => {
  const {p,e}=game(t);
  assert.equal(p.organization.total.toNumber(),0);assert.equal(e.startProject('hunt-tools'),true);e.cancelProject();
- for(const [level,workers] of [[0,3],[1,5],[2,8],[3,12]]){p.food.routes.hunt=level;assert.equal(e.actionDefinition('hunt').workers,workers);assert.equal(e.actionDefinition('hunt').reward,24*2**level);}
+ for(const [level,workers] of [[0,3],[1,5],[2,8],[3,12]]){p.food.routes.hunt=level;assert.equal(e.actionDefinition('hunt').workers,workers);assert.equal(e.actionDefinition('hunt').reward,24*1.75**level);}
  p.food.routes.hunt=1;assert.equal(e.startProject('hunt-tools'),true);e.cancelProject();e.dispatch('gather');assert.equal(e.dispatch('hunt'),false);
  e.recall('gather');p.civ.equipment.hunting=1;
  for(const [level,workers] of [[0,3],[1,5],[2,8],[3,12]]){p.food.routes.hunt=level;assert.equal(e.actionDefinition('hunt').workers,workers);}
@@ -143,7 +143,7 @@ test('larger hunting crews round-trip, retain active contracts and wait safely o
     engine.advance(19);
     assert.equal(p.food.routes.hunt, 2);
     assert.equal(p.civ.actions.hunt.workers, 5);
-    assert.equal(p.civ.actions.hunt.reward, 48);
+    assert.equal(p.civ.actions.hunt.reward, 42);
     const codec = engine.session.saveCommands.saveCodec();
     const encoded = codec.encodePlayer(p);
     assert.equal(encoded.ok, true);
@@ -185,7 +185,7 @@ test('Hunt is a permanent Organization-two unlock, independent of Craft and disc
 });
 
 
-test('Wooden spears compound hunt speed and yield without changing crews or active snapshots', t => {
+test('Wooden spears compound hunt speed only without changing crews or active snapshots', t => {
     const {engine,p,e}=game(t);
     p.food.points=new Decimal(50);p.water.points=new Decimal(50);
     assert.equal(e.dispatch('hunt'),true);
@@ -195,11 +195,11 @@ test('Wooden spears compound hunt speed and yield without changing crews or acti
         const action=e.actionDefinition('hunt');
         assert.equal(action.workers,3);
         close(action.duration,25/(1.2**copies));
-        close(action.reward,24*(1.5**copies));
+        close(action.reward,24);
         assert.equal(JSON.stringify(p.civ.actions.hunt),snapshot);
     }
     p.civ.improvements.copper=true;p.civ.equipment.butchery=1;p.food.routes.hunt=1;
-    close(e.actionDefinition('hunt').reward,24*2*(1.5**4));
+    close(e.actionDefinition('hunt').reward,24*1.75*1.5);
     assert.equal(e.actionDefinition('hunt').workers,5);
     const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);
     assert.equal(JSON.stringify(loaded.player.civ.actions.hunt),snapshot);
@@ -208,5 +208,5 @@ test('Wooden spears compound hunt speed and yield without changing crews or acti
     assert.equal(e.dispatch('hunt'),true);
     assert.equal(p.civ.actions.hunt.workers,3);
     close(p.civ.actions.hunt.duration,25/(1.2**3));
-    close(p.civ.actions.hunt.reward,24*(1.5**4));
+    close(p.civ.actions.hunt.reward,24*1.5);
 });

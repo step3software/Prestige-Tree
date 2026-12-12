@@ -68,7 +68,7 @@ test('three Water purchases add storage each time and only the first of each fam
         p.civ.improvements.crafting = true; p.civ.improvements.clay = true; p.craft.points = new Decimal(100);
     });
     await resource(page, 'Water').click();
-    for (const [name, key, reward] of [['Tightly woven baskets', 'water-storage', 24], ['Earthenware jars', 'jars', 44]]) {
+    for (const [name, key, reward] of [['Tightly woven baskets', 'water-storage', 34], ['Earthenware jars', 'jars', 74]]) {
         const button = page.getByTestId('water-buyables').getByRole('button', {name: new RegExp('^' + name)});
         for (let level = 1; level <= 3; level++) {
             await button.click(); await page.evaluate(() => gameUI.session.advance(40));
@@ -78,12 +78,12 @@ test('three Water purchases add storage each time and only the first of each fam
                 return {reward: r.actionDefinition('water').reward, storage: r.supply().storage.water, levels: {...s.saveState.player.civ.equipment}};
             });
             expect(status.reward).toBe(reward);
-            expect(status.storage).toBe(50 + 10 * status.levels['water-storage'] + 20 * status.levels.jars);
+            expect(status.storage).toBe(50 + 20 * status.levels['water-storage'] + 40 * status.levels.jars);
         }
         if (key === 'jars') { await expect(button).toBeDisabled(); await expect(button).toContainText('Maxed'); }
         expect(await page.evaluate(key => gameUI.session.modRules.civilization.startProject(key), key)).toBe(false);
     }
-    await expect(page.locator('.storage-line')).toContainText('/ 140');
+    await expect(page.locator('.storage-line')).toContainText('/ 230');
     expect(errors).toEqual([]);
 });
 

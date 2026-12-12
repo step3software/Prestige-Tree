@@ -62,19 +62,19 @@ function createCivilizationRules({ saveState }) {
         lashings: {effect: "Hut work scaling 1.35× → 1.25×", resource: "shelter", name: "Cord lashings", description: "Hut construction work scales by 1.25 per hut instead of 1.35.", costs: {craft: 1}},
         digging: {effect: "Gather yield +25%", resource: "food", name: "Digging sticks", description: "Gathering returns 25% more Food with the same crew and duration.", costs: {craft: 0}},
         butchery: {effect: "Hunt yield +50%", resource: "food", name: "Copper knives", description: "Hunting returns 50% more Food with the same crew and duration.", costs: {craft: 3}},
-        foodBaskets: {effect: "+20 Food storage per basket", resource: "food", name: "Woven food baskets", description: "+20 Food storage per basket.", costs: {}},
-        foodJars: {effect: "+40 Food storage per jar", resource: "food", name: "Earthenware food jars", description: "+40 Food storage per jar; earlier baskets keep their capacity.", costs: {craft: 2}},
+        foodBaskets: {effect: "+40 Food storage per basket", resource: "food", name: "Woven food baskets", description: "+40 Food storage per basket.", costs: {}},
+        foodJars: {effect: "+80 Food storage per jar", resource: "food", name: "Earthenware food jars", description: "+80 Food storage per jar; earlier baskets keep their capacity.", costs: {craft: 2}},
         buckets: {effect: "Carrying capacity ×2 per worker", resource: "water", name: "Carrying yokes", description: "Double each worker’s Water load, including basket and jar bonuses. Trip duration is unchanged.", costs: {craft: 1}},
         hutForeman: {effect: "Hut repeats: 5", resource: "shelter", name: "Hut foreman", description: "Queue up to 5 hut repeats, one at a time. Each successful start uses one repeat. Queued orders reserve one foreman; construction still needs its builder and full scaling work.", costs: {food: 18, craft: 1}},
         gravity: {effect: "Automatic spring flow", resource: "water", name: "Gravity-fed spring", description: "Continuous reservoir refill, without orders or workers. Pipes improve the flow.", costs: {craft: 2}},
         sluice: {effect: "Unlock auto-irrigation", resource: "water", name: "Automatic sluice", description: "Unlock automatic irrigation from surplus water.", costs: {money: 8, education: 1, craft: 3}},
         waterReserves: {effect: "Water shortage grace 20s", resource: "water", name: "Emergency cistern", description: "Double Water shortage grace and subsequent loss intervals: 20 seconds before the first loss.", costs: {water: 100, craft: 2, organization: 1}},
         rationing: {effect: "Food shortage grace 20s", resource: "food", name: "Emergency rations", description: "Double Food shortage grace and subsequent loss intervals: 20 seconds before the first loss.", costs: {food: 20, craft: 2}},
-        hunting: {effect: "Hunt speed 1.2× · yield 1.5× per copy", resource: "food", name: "Wooden spears", description: "Each copy makes new hunts 1.2 times faster and returns 1.5 times as much Food. Crew size is unchanged.", costs: {craft: 0}},
+        hunting: {effect: "Hunt speed 1.2× per copy", resource: "food", name: "Wooden spears", description: "Each copy makes new hunts 1.2 times faster. Yield and crew size are unchanged.", costs: {craft: 0}},
         overseer: {effect: "Food repeats: 5 per route", resource: "food", name: "Expedition overseer", description: "Queue up to 5 repeats per Food route, one job at a time. Each successful start uses one repeat. Queues reserve one shared Overseer, plus every running job's full crew.", costs: {food: 25, craft: 1, organization: 1}},
         farming: {effect: "Unlock Farming", resource: "food", name: "Cultivated fields", description: "Unlock long, high-yield farming cycles. Repeat with the overseer; 3 workers remain occupied per cycle.", costs: {food: 45, water: 25, craft: 3, organization: 2}},
         autonomousFood: {effect: "Food crews: 0 workers", resource: "food", name: "Autonomous food production", description: "All Food crews become worker-free. Repeat orders keep production running.", costs: {money: 120, freeTime: 10, craft: 12, education: 8}},
-        jars: {effect: "+20 storage per jar · first adds +20 carrying capacity", resource: "water", name: "Earthenware jars", description: "Each jar adds +20 Water storage; only the first adds +20 carrying capacity. Earlier baskets keep their effect.", costs: {craft: 2}},
+        jars: {effect: "+40 storage per jar · first adds +40 carrying capacity", resource: "water", name: "Earthenware jars", description: "Each jar adds +40 Water storage.", costs: {craft: 2}},
         hearth: {effect: "+50 Food storage / up to +4 Food per min per 10 people", resource: "fire", name: "Shared hearths", description: "Every 10 current Population adds +50 Food storage and up to +4 Food/min, scaled by Fire fullness. Income is outside Cooking.", costs: {fire: 3}},
         wattleDaub: {effect: "Base hut work −20%", resource: "shelter", name: "Wattle and daub", description: "Reduce base hut work from 16 to 12.8 before per-hut scaling. Existing paid construction keeps its quoted work.", costs: {craft: 1}},
         dryStone: {effect: "Keep 1 hut per 4 Organization", resource: "shelter", name: "Dry stone walls", description: "Keep 1 built hut per 4 current Organization, rounded down, on Craft and Organization resets. Count Organization gained by this reset. Adds to Timber frames and retention supplies.", costs: {craft: 2}},
@@ -542,8 +542,8 @@ function createCivilizationRules({ saveState }) {
         const fill = Math.min(1, player().civ.fire / fireCapacity());
         return {foodStorage: groups * 50, foodProduction: groups * 4 * fill};
     }
-    const storageCapacity = () => ({food: (100 + 20 * equipmentLevel("foodBaskets") + 40 * equipmentLevel("foodJars") + hearthBenefits().foodStorage) * seasonalEffects().foodStorage,
-        water: 50 + 10 * equipmentLevel("water-storage") + 20 * equipmentLevel("jars")});
+    const storageCapacity = () => ({food: (100 + 40 * equipmentLevel("foodBaskets") + 80 * equipmentLevel("foodJars") + hearthBenefits().foodStorage) * seasonalEffects().foodStorage,
+        water: 50 + 20 * equipmentLevel("water-storage") + 40 * equipmentLevel("jars")});
     function shortageStatus() {
         const p = player(), state = p.civ.shortage;
         const resources = ["food", "water"].filter(id => p[id].points.lte(0));
@@ -654,7 +654,7 @@ function createCivilizationRules({ saveState }) {
             yieldMultiplier = Math.pow(1.5, level);
         } else if (id === "hunt") {
             duration /= Math.pow(1.2, equipmentLevel("hunting"));
-            yieldMultiplier = Math.pow(2, level);
+            yieldMultiplier = Math.pow(1.75, level);
         } else {
             duration = Math.max(4, duration / (1 + level * 0.08));
             yieldMultiplier = 1 + level * 0.35;
@@ -665,8 +665,8 @@ function createCivilizationRules({ saveState }) {
         const expeditionMultiplier = base.resource === "food" && milestoneBenefitAvailable("extendedExpeditions") ? p.civ.expeditionMultipliers[id] : 1;
         duration *= expeditionMultiplier;
         const toolBonus = id === "gather" ? Math.pow(1.25, equipmentLevel("digging")) :
-            id === "hunt" ? Math.pow(1.5, equipmentLevel("butchery") + equipmentLevel("hunting")) : 1;
-        const carryingBonus = id === "water" ? 10 * Math.min(1, equipmentLevel("water-storage")) + 20 * Math.min(1, equipmentLevel("jars")) : 0;
+            id === "hunt" ? Math.pow(1.5, equipmentLevel("butchery")) : 1;
+        const carryingBonus = id === "water" ? 20 * Math.min(1, equipmentLevel("water-storage")) + 40 * Math.min(1, equipmentLevel("jars")) : 0;
         const productionFactor = base.resource === "food" ? seasonalEffects().foodProduction : seasonalEffects().waterProduction;
         const waterLoadMultiplier = id === "water" ? workers * (owns("buckets") ? 2 : 1) : 1;
         const reward = (base.reward + carryingBonus) * waterLoadMultiplier * expeditionMultiplier * toolBonus * yieldMultiplier * knowledgeEffect() * irrigationBonus * productionFactor;
@@ -850,19 +850,19 @@ function createCivilizationRules({ saveState }) {
         const tier = stack.tiers.indexOf(id), craftCost = materialFor(id).craftPerCopy;
         const effects = {
             roofs: "+1 housing per hut per level.", bricks: "+2 housing per hut per level.",
-            foodBaskets: "+20 Food storage / copy", foodJars: "+40 Food storage / copy",
-            hunting: "Hunt speed ×1.2 · yield ×1.5 / copy",
-            "water-storage": "+10 storage" + (level === 0 ? " · +10 carrying capacity" : ""), jars: "+20 storage" + (level === 0 ? " · +20 carrying capacity" : ""),
-            digging: "Gather yield ×1.25 / copy", butchery: "Hunt yield ×1.5 / copy",
-            clayPots: "Cooking fuel ×0.75 / copy", copperPots: "Fuel ×0.75 · Food-upkeep divisor bonus +25% / copy",
-            pipes: "Spring flow +5 Water/min per pipe.", copperPipes: "Spring flow +10 Water/min per pipe.", copperAxes: "Hut speed ×2 / copy",
-            sickles: "Farming time ×0.75 / copy",
+            foodBaskets: "+40 Food storage per level", foodJars: "+80 Food storage per level",
+            hunting: "Hunt speed ×1.2 per level",
+            "water-storage": "+20 storage" + (level === 0 ? " · +20 carrying capacity" : ""), jars: "+40 storage" + (level === 0 ? " · +40 carrying capacity" : ""),
+            digging: "Gather yield ×1.25 per level", butchery: "Hunt yield ×1.5 per level",
+            clayPots: "Cooking fuel ×0.75 per level", copperPots: "Fuel ×0.75 · Food-upkeep divisor bonus +25% per level",
+            pipes: "Spring flow +5 Water/min per pipe.", copperPipes: "Spring flow +10 Water/min per pipe.", copperAxes: "Hut speed ×2 per level",
+            sickles: "Farming time ×0.75 per level",
         };
         const descriptions = {
-            foodJars: "Each jar adds 40 Food storage; earlier baskets keep their capacity.",
-            hunting: "Each copy makes new hunts 1.2 times faster and returns 1.5 times as much Food. Crew size is unchanged.",
-            "water-storage": "Each basket adds 10 Water storage. Only the first also adds 10 to manual collection.",
-            jars: "Each jar adds 20 Water storage. Only the first also adds 20 to manual collection; earlier baskets keep their effect.",
+            foodJars: "Each jar adds 80 Food storage; earlier baskets keep their capacity.",
+            hunting: "Each copy makes new hunts 1.2 times faster. Yield and crew size are unchanged.",
+            "water-storage": "Each basket adds 20 Water storage. Only the first also adds 20 to manual collection.",
+            jars: "Each jar adds 40 Water storage. Only the first also adds 40 to manual collection; earlier baskets keep their effect.",
             copperPots: "Each vessel reduces Cooking fuel use by 25% and adds 25% to the fueled Food-upkeep divisor bonus.",
             pipes: "Each pipe adds 5 Water/min to spring flow. Fire is paid once, with no ongoing fuel use.",
             copperPipes: "Each pipe adds 10 Water/min to spring flow; clay pipes keep their bonus.",
@@ -916,8 +916,8 @@ function createCivilizationRules({ saveState }) {
         if (id === "food" && (includeLocked || resourceMilestoneAvailable("organization", 2))) return [
             {id: "gather-tools", effect: "Time 1.2× · yield 1.5× / level", name: buyableNames["gather-tools"], organizationRequired: 2 + p.food.routes.gather,
                 description: "Each level multiplies trip time by 1.2 and yield by 1.5; crew unchanged.", work: work(14, p.food.routes.gather)},
-            {id: "hunt-tools", effect: "Crew 1.5× · yield 2× / level", name: buyableNames["hunt-tools"], organizationRequired: 2 + p.food.routes.hunt,
-                description: "Each level multiplies crew by 1.5, rounded up, and yield by 2; trip time unchanged.", work: work(14, p.food.routes.hunt)},
+            {id: "hunt-tools", effect: "Crew 1.5× · yield 1.75× / level", name: buyableNames["hunt-tools"], organizationRequired: 2 + p.food.routes.hunt,
+                description: "Each level multiplies crew by 1.5, rounded up, and yield by 1.75; trip time unchanged.", work: work(14, p.food.routes.hunt)},
         ].map(project => {
             const level = p.food.routes[project.id.split("-")[0]], cap = equipmentCap();
             return {...project, level, stackName: project.name, available: level < cap,
