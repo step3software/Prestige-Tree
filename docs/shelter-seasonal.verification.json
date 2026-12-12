@@ -37,15 +37,22 @@
     "shelter-upgrades-parent-v102.json": "Actual 1.02 codec export at source 1b1474c; synthetic Org8 settlement, owned old Wattle/Timber/Mutual aid, paid unfinished hut. Seasonal migration tests explicitly alter historical seasonal fields atop that fixture."
   },
   "verification": {
-    "status": "Pending final full suite and parent synchronization; results will be updated before final delivery."
+    "full_suite": "Build, package/template compilation, syntax, static boundaries, static sensitivity, 338 rules/balance tests and gameplay sensitivity passed. Initial Chromium run: 107/110 passed; three viewport variants failed because the revised test incorrectly expected Month level 2 to need 1 rather than 4 Time. Application calendar behavior was correct; corrected only that expectation.",
+    "rebase": "Clean rebase onto PR49 at 2c736d4a7f185138dc20f3df2a472d0a6ee805b7. Delta from the tested implementation is parent header navigation plus its docs/tests; no civilization rules or growth changes.",
+    "final_checks": "Rebuilt combined artifact; package/template and syntax passed. All 28 focused Chromium journeys passed: fresh-game navigation, Dancing firelight, interface density, Time/calendar challenges at 1280/390/320px, and Wattle/Shelter growth at 1280/390px. Together with the initial full run, every browser journey is covered; no unresolved failures.",
+    "visual_inspection": "Inspected generated maxed-pipes and Fire desktop screenshots: titles/effects remain at the top and prices at the bottom. Inspected final Shelter and seasonal screenshots after the rebase.",
+    "pacing": "Fresh opening: active-balanced 4825s, active-organization 4725s, regular 5265s. New combined Firelight/Chimneys scenario: exact save parity after 40 supported seconds at 5s/20s decision cadence and 0.5s/1s/5s engine chunks, including reload. Constructed section inputs and no accepted pacing target are explicit in tests.",
+    "delivery": "Draft PR48 stacked on PR49; no merge or deployment. Original save migration policy retained."
   },
   "file_sha256": {
     "js/civilization.js": "69ea3bec6d8352b5ea1336c03e3cc72b93fa6e74f376139d51fc90f62035bfc8",
     "js/components.js": "e82c4eb3b5b38d945cce93e451dd8f34ed3c725e9b64f10affef291022180316",
     "js/mod.js": "3fc56ee882662fb33159ec6e7654486589316aa7643faf1a51604154fa31f586",
-    "index.html": "b5e28ed8308cc690051e29f65814a36aa53c4fcbddfddfcd9fc5c8653e06fb92",
+    "index.html": "d2bfe24ab7ac121db51ed2399dae77a5702ea527d17ee19a0b3759d2ce1b0559",
     "scripts/balance/policy.cjs": "b668ab76152c059cd45cb33c3c23190500d1041e2990dd1e153c55427a99e6b4",
     "scripts/balance/sections.cjs": "42a87631bbc81922b23f1dccfc9fd1fbb72a68643a07cc71d937bcf2095fefe0",
-    "tests/fixtures/shelter-upgrades-parent-v102.json": "1e9410dca56c629874867c1eeeb19c3f3995d559685fc3126ac4b4b11f29af65"
-  }
+    "tests/fixtures/shelter-upgrades-parent-v102.json": "f3792ce7a27303f5cd7bfa262bc29bd6eef6b96f4736dfdf46f2242ca2376bc6",
+    "tests/browser/trade-time.spec.cjs": "0a047154bc9a86e943701dcac984a9eaa2e820534fa2f4662ff509d296f4dd8d"
+  },
+  "published_implementation": "64325a81fb7539d69312cca5d6896f8d40bca8b0"
 }

@@ -263,7 +263,7 @@ for(const width of [1280,390,320]){
         });
         await page.reload();
         await page.evaluate(() => gameUI.session.runtimeServices.gameRuntime.stop());
-        await expect(month).toContainText('Festival 0 / 1 Time');
+        await expect(month).toContainText('Festival 0 / 4 Time');
         expect(await page.evaluate(() => gameUI.session.saveState.player.civ.festival.levels.year)).toBe(1);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await page.screenshot({path: `test-results/calendar-${width}.png`, fullPage: true});
