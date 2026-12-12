@@ -55,7 +55,7 @@ test('Food containers add completed capacity through three woven and three earth
     const clayCraft=p.craft.points.toNumber();
     for(let copy=1;copy<=3;copy++) {
         const project=e.projects('food').find(item=>item.id==='foodJars');
-        assert.equal(project.craftCost,2);assert.equal(project.fireCost,0.5);
+        assert.equal(project.craftCost,2);assert.equal(project.fireCost,2);
         finish(g,'foodJars');assert.equal(e.supply().storage.food,220+80*copy);
     }
     assert.equal(p.craft.points.toNumber(),clayCraft-6);
@@ -75,11 +75,11 @@ test('Food jars guard predecessor, Fire access and payment; canceled work does n
     assert.equal(e.startProject('foodJars'),false);
     p.organization.points=p.organization.best=new D(4);p.civ.fire=0;
     const before=engine.exportPlayer();assert.equal(e.startProject('foodJars'),false);assert.equal(engine.exportPlayer(),before);
-    p.civ.fire=1;const craft=p.craft.points.toNumber();
-    assert.equal(e.startProject('foodJars'),true);assert.equal(p.civ.fire,0.5);assert.equal(p.craft.points.toNumber(),craft-2);
+    p.civ.fire=3;const craft=p.craft.points.toNumber();
+    assert.equal(e.startProject('foodJars'),true);assert.equal(p.civ.fire,1);assert.equal(p.craft.points.toNumber(),craft-2);
     assert.equal(e.startProject('foodJars'),false);e.cancelProject();
     assert.equal(e.supply().storage.food,220);assert.equal(p.civ.equipment.foodJars,0);
-    assert.equal(p.civ.fire,0.5);assert.equal(p.craft.points.toNumber(),craft-2);
+    assert.equal(p.civ.fire,1);assert.equal(p.craft.points.toNumber(),craft-2);
 });
 
 test('the actual old 0.94 save gains zero Food counters without changing paid work, stocks or trips',t=>{

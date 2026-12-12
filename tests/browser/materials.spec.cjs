@@ -186,7 +186,7 @@ test('Food containers keep the maxed current tier until the next material unlock
  await expect(page.getByTestId('food-buyables')).not.toContainText('Earthenware food jars');
  await node(page,'Craft').click();await learnMaterial(page,'clay');
  await node(page,'Food').click();await expect(jars).toBeEnabled();await expect(jars).toContainText('Earthenware food jars');
- await expect(jars).toContainText('2 Craft');await expect(jars).toContainText('0.5 Fire');
+ await expect(jars).toContainText('2 Craft');await expect(jars).toContainText('2 Fire');
  await jars.click();await page.evaluate(()=>gameUI.session.advance(30));
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(300);
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.water)).toBe(waterBefore);

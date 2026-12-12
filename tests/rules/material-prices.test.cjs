@@ -25,7 +25,7 @@ test('all three copies cost their material price, even the initial buyable in a 
         if (id === 'copperPipes') p.civ.equipment.pipes = 3;
         for (let copy = 1; copy <= 3; copy++) {
             p.civ.fire = 10;
-            const firePrice = {foodJars:0.5,jars:0.5,clayPots:2,pipes:2,copperPots:3,copperPipes:3,copperAxes:3,sickles:3}[id] || 0;
+            const firePrice = price >= 2 ? price : 0;
             const project = rules.equipmentProjects(true).find(item => item.id === id);
             assert.equal(project.fireCost, firePrice, id + ' flat Fire price');
             assert.equal(project.craftCost, price, id + ' copy ' + copy);
