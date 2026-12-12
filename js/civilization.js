@@ -219,7 +219,7 @@ function createCivilizationRules({ saveState }) {
     }
     function defaults() {
         return {trade: {merchants: 1, caravan: emptyCaravan(), pending: emptySupplies(), active: emptySupplies(), unlocks: {retention: false, slots: false, speed: false}, runs: 0},
-            festival: {bonus: 1, elapsed: 0, earned: 0, challenge: "", levels: Object.fromEntries(festivalTargets.map(target => [target.id, 0])), runs: 0}, councilScale: 0, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, projectWorkers: 1, projectJobs: 1, hutRepeat: 0,
+            festival: {bonus: 1, elapsed: 0, earned: 0, challenge: "", started: Object.fromEntries(festivalTargets.map(target => [target.id, false])), levels: Object.fromEntries(festivalTargets.map(target => [target.id, 0])), runs: 0}, councilScale: 0, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, projectWorkers: 1, projectJobs: 1, hutRepeat: 0,
             features: {huts: false, hunting: false, buyables: false},
             overseers: {food: 1, huts: 1}, expeditionMultipliers: {gather: 1, hunt: 1, farm: 1},
             preparedHut: false, priority: "balanced", irrigation: 0, autoIrrigate: false, shortage: {elapsed: 0, losses: 0},
@@ -229,10 +229,18 @@ function createCivilizationRules({ saveState }) {
     }
     // One canonical owner for currency, run effects, deadlines and trip contracts.
     const festivalTargets = [
-        ["spring", "Spring", 900], ["summer", "Summer", 600], ["autumn", "Autumn", 450], ["winter", "Winter", 300],
-        ["month", "Month", 180], ["week", "Week", 120], ["day", "Day", 60], ["hour", "Hour", 30],
-        ["minute", "Minute", 10], ["second", "Second", 1],
-    ].map(([id, name, deadline]) => ({id, name, deadline}));
+        ["spring", "Spring", null, "", null, ""],
+        ["summer", "Summer", null, "spring", null, ""],
+        ["autumn", "Autumn", null, "summer", null, ""],
+        ["winter", "Winter", null, "autumn", null, ""],
+        ["year", "Year", 365 * 86400, "winter", 1, "1 year (365 days)"],
+        ["month", "Month", 30 * 86400, "year", 12, "1 month (30 days)"],
+        ["week", "Week", 7 * 86400, "month", 4, "1 week (7 days)"],
+        ["day", "Day", 86400, "week", 7, "1 day (24 hours)"],
+        ["hour", "Hour", 3600, "day", 24, "1 hour"],
+        ["minute", "Minute", 60, "hour", 60, "1 minute"],
+        ["second", "Second", 1, "minute", 60, "1 second"],
+    ].map(([id, name, deadline, predecessor, maxLevels, deadlineLabel]) => ({id, name, deadline, predecessor, maxLevels, deadlineLabel}));
     const supplyDefinitions = {
         food: {name: "Food supplies", description: "+100 starting Food per active level. Each level also costs 100 Food.", resource: "food", price: 1, max: 5},
         water: {name: "Water supplies", description: "+100 starting Water per active level. Each level also costs 100 Water.", resource: "water", price: 1, max: 5},
@@ -260,7 +268,16 @@ function createCivilizationRules({ saveState }) {
         return {id, ...definition, owned, canBuy: !owned && resourceAvailable("money") && player().money.points.gte(definition.cost), costText: definition.cost + " Money"};
     }
     function emptyCaravan() { return {remaining: 0, duration: 0, workers: 0, reward: 0}; }
-    function workerSpeed() { return 1 + 0.25 * player().civ.trade.active.speed; }
+    function seasonalEffects() {
+        const {challenge, levels} = player().civ.festival;
+        return {construction: (1 + 0.1 * levels.spring) * (challenge === "spring" ? 0.5 : 1),
+            waterProduction: challenge === "summer" ? 0.5 : 1,
+            foodProduction: ["autumn", "winter"].includes(challenge) ? 0.5 : 1,
+            workSpeed: challenge === "winter" ? 0.5 : 1,
+            waterConsumption: 1 / (1 + 0.1 * levels.summer),
+            foodStorage: 1 + 0.2 * levels.autumn, foodConsumption: 1 / (1 + 0.1 * levels.winter)};
+    }
+    function workerSpeed() { return (1 + 0.25 * player().civ.trade.active.speed) * seasonalEffects().workSpeed; }
     function equipmentCap() { return 3 + player().civ.trade.active.slots; }
     function caravanView() {
         const p = player(), trade = p.civ.trade, trip = trade.caravan, cost = 100 * trade.merchants;
@@ -307,27 +324,44 @@ function createCivilizationRules({ saveState }) {
         player().civ.message = purchase.name + " purchased for the next Money run; current effects unchanged.";
         return true;
     }
+    // Completed levels and the active attempt are also proof of entry.
+    function challengeStarted(id, festival = player().civ.festival) {
+        return festival.started[id] || festival.levels[id] > 0 || festival.challenge === id;
+    }
     function challengeView(id) {
         const p = player(), target = festivalTargets.find(item => item.id === id);
         if (!target) return null;
-        const index = festivalTargets.indexOf(target), level = p.civ.festival.levels[id];
-        const unlocked = resourceAvailable("freeTime") && p.civ.festival.runs > 0 && (index === 0 || p.civ.festival.levels[festivalTargets[index - 1].id] > 0);
-        const required = Math.max(0.05, target.deadline / 30) * Math.pow(1.5, level);
+        const level = p.civ.festival.levels[id];
+        const completed = target.maxLevels !== null && level >= target.maxLevels;
+        const visible = challengeStarted(id) || !target.predecessor || challengeStarted(target.predecessor);
+        const unlocked = resourceAvailable("freeTime") && p.civ.festival.runs > 0 &&
+            (!target.predecessor || p.civ.festival.levels[target.predecessor] > 0);
+        const nextLevel = completed ? level : level + 1;
+        const required = nextLevel * nextLevel;
+        const seasonal = seasonalEffects();
+        const season = {
+            spring: {constraint: "Rain: construction speed ×0.5", reward: "Build speed +10%/level", effect: 1 + 0.1 * p.civ.festival.levels.spring},
+            summer: {constraint: "Drought: Water output ×0.5", reward: "Water efficiency +10%/level", effect: seasonal.waterConsumption},
+            autumn: {constraint: "Lean harvest: Food output ×0.5", reward: "Food storage +20%/level", effect: seasonal.foodStorage},
+            winter: {constraint: "Cold: Food output and work speed ×0.5", reward: "Food efficiency +10%/level", effect: seasonal.foodConsumption},
+        }[id];
         let requirement = "";
         if (!resourceAvailable("freeTime")) requirement = "Reach Organization milestone 10";
         else if (p.civ.festival.runs === 0) requirement = "Hold a first Festival";
-        else if (!unlocked) requirement = "Complete a level of " + festivalTargets[index - 1].name;
-        return {...target, level, required, unlocked, requirement, canStart: unlocked && Number.isFinite(required), active: p.civ.festival.challenge === id};
+        else if (!unlocked) requirement = "Complete a level of " + festivalTargets.find(item => item.id === target.predecessor).name;
+        return {...target, ...season, level, nextLevel, required, visible, unlocked, completed, requirement,
+            canStart: unlocked && !completed && Number.isFinite(required), active: p.civ.festival.challenge === id};
     }
     function festivalMultiplier(time) {
-        const levels = Object.values(player().civ.festival.levels).reduce((sum, level) => sum + level, 0);
+        const levels = festivalTargets.filter(target => target.maxLevels !== null).reduce((sum, target) => sum + player().civ.festival.levels[target.id], 0);
         return 1 + Math.sqrt(time / 100) * (1 + 0.1 * levels);
     }
     function festivalView() {
         const p = player(), state = p.civ.festival, target = challengeView(state.challenge), time = amount("freeTime");
         const minimum = target ? Math.min(1, target.required) : 1;
-        const qualifies = !!target && state.elapsed <= target.deadline + 1e-9 && state.earned + 1e-9 >= target.required;
-        const bonus = festivalMultiplier(time) + (qualifies ? Math.sqrt(time / 100) * 0.1 : 0);
+        const qualifies = !!target && !target.completed && (target.deadline === null || state.elapsed <= target.deadline + 1e-9) &&
+            state.earned + 1e-9 >= target.required && time + 1e-9 >= target.required;
+        const bonus = festivalMultiplier(time) + (qualifies && target.maxLevels !== null ? Math.sqrt(time / 100) * 0.1 : 0);
         return {time, rate: resourceAvailable("freeTime") ? occupiedWorkers().availableWorkers : 0, minimum, bonus,
             currentBonus: state.bonus, elapsed: state.elapsed, earned: state.earned, target, qualifies,
             canHold: resourceAvailable("freeTime") && Number.isFinite(time) && Number.isFinite(bonus) && time >= minimum,
@@ -394,6 +428,7 @@ function createCivilizationRules({ saveState }) {
         if (!target?.canStart) return false;
         player().freeTime.points = new Decimal(0);
         player().civ.festival.challenge = id;
+        player().civ.festival.started[id] = true;
         resetLowerLayers();
         player().civ.message = target.name + " level " + (target.level + 1) + " started. Fresh Time run; previous Festival bonus retained.";
         return true;
@@ -429,7 +464,7 @@ function createCivilizationRules({ saveState }) {
         const p = player(), maximum = fireCapacity(), fill = Math.min(1, p.civ.fire / maximum);
         const tenders = activeFireTenders(p);
         const gain = tenders * (0.5 + 1.5 * fill * fill);
-        const baseFoodDemand = p.points.toNumber() * personUpkeep();
+        const baseFoodDemand = p.points.toNumber() * personUpkeep() * seasonalEffects().foodConsumption;
         const level = workerMultiplier(fireAvailable() ? p.civ.cooks : 0);
         const consumption = 0.2 * Math.pow(level - 1, 2) * baseFoodDemand / 30 * vesselDiscount();
         const burnout = p.civ.fire > 0 ? 0.1 + 0.9 * fill * fill : 0;
@@ -471,7 +506,7 @@ function createCivilizationRules({ saveState }) {
         const fill = Math.min(1, player().civ.fire / fireCapacity());
         return {foodStorage: groups * 50, foodProduction: groups * 4 * fill};
     }
-    const storageCapacity = () => ({food: 100 + 20 * equipmentLevel("foodBaskets") + 40 * equipmentLevel("foodJars") + hearthBenefits().foodStorage,
+    const storageCapacity = () => ({food: (100 + 20 * equipmentLevel("foodBaskets") + 40 * equipmentLevel("foodJars") + hearthBenefits().foodStorage) * seasonalEffects().foodStorage,
         water: 50 + 10 * equipmentLevel("water-storage") + 20 * equipmentLevel("jars")});
     function shortageStatus() {
         const p = player(), state = p.civ.shortage;
@@ -599,7 +634,8 @@ function createCivilizationRules({ saveState }) {
         const toolBonus = id === "gather" ? Math.pow(1.25, equipmentLevel("digging")) :
             id === "hunt" ? Math.pow(1.5, equipmentLevel("butchery") + equipmentLevel("hunting")) : 1;
         const carryingBonus = id === "water" ? 10 * Math.min(1, equipmentLevel("water-storage")) + 20 * Math.min(1, equipmentLevel("jars")) : 0;
-        const reward = (base.reward + carryingBonus) * expeditionMultiplier * toolBonus * yieldMultiplier * knowledgeEffect() * irrigationBonus;
+        const productionFactor = base.resource === "food" ? seasonalEffects().foodProduction : seasonalEffects().waterProduction;
+        const reward = (base.reward + carryingBonus) * expeditionMultiplier * toolBonus * yieldMultiplier * knowledgeEffect() * irrigationBonus * productionFactor;
         return {id, name: actionNames[id], ...base, workers, duration, reward, level, unlocked,
             automatic: false,
             repeatAvailable: base.resource === "food" && foodOrdersAvailable() && unlocked,
@@ -706,7 +742,7 @@ function createCivilizationRules({ saveState }) {
         const enabled = milestoneBenefitAvailable("abundance");
         function supplyBonus(id) {
             const curve = growthSettings[id];
-            const resourceDemand = id === "food" ? demand / fireStatus().cookingMultiplier : demand;
+            const resourceDemand = id === "food" ? fireStatus().foodDemand : demand * seasonalEffects().waterConsumption;
             const threshold = resourceDemand * curve.reserveSeconds / 60;
             const full = threshold + (storage[id] - threshold) * curve.fullSurplusFraction;
             return {bonus: enabled ? curve.maxBonus * abundanceCurve(amount(id), threshold, full, curve.exponent) : 0,
@@ -733,7 +769,8 @@ function createCivilizationRules({ saveState }) {
         const upkeep = personUpkeep();
         const demand = population * upkeep, storage = storageCapacity();
         const hearth = hearthBenefits();
-        const passiveProduction = {food: hearth.foodProduction, water: owns("gravity") ? waterFlow() : 0};
+        const season = seasonalEffects();
+        const passiveProduction = {food: hearth.foodProduction * season.foodProduction, water: owns("gravity") ? waterFlow() * season.waterProduction : 0};
         const production = {...passiveProduction};
         const fire = fireStatus();
         for (const [id, state] of Object.entries(p.civ.actions)) {
@@ -744,7 +781,7 @@ function createCivilizationRules({ saveState }) {
         if (population >= housing()) bottleneck = "Shelter";
         else if (p.food.points.lt(reserve)) bottleneck = "Food reserves";
         else if (p.water.points.lt(reserve)) bottleneck = "Water reserves";
-        return {population, upkeep, demand, consumption: {food: fire.foodDemand, water: demand}, ...labor, fire, production, passiveProduction, hearth, storage, reserve, bottleneck,
+        return {population, upkeep, demand, consumption: {food: fire.foodDemand, water: demand * season.waterConsumption}, ...labor, fire, production, passiveProduction, hearth, storage, reserve, bottleneck,
             abundance: growthAbundance(population, demand, storage), hutGrowth: hutGrowth(),
             growing: bottleneck === "Growing", support: housing(), capacity: production,
             efficiency: {food: 3 * knowledgeEffect(), water: 3.2 * knowledgeEffect()},
@@ -906,7 +943,7 @@ function createCivilizationRules({ saveState }) {
         p.civ.projectTier = id === "shelter-home" ? project.tier : "";
         p.civ.projectRequiredWork = 0;
         for (let job = 0; job < jobs; job++) p.civ.projectRequiredWork += project.work * Math.pow(owns("lashings") ? 1.25 : 1.35, job);
-        p.civ.projectRequiredWork /= workerSpeed();
+        p.civ.projectRequiredWork /= workerSpeed() * seasonalEffects().construction;
         if (p.civ.preparedHut) p.civ.projectRequiredWork *= 0.75;
         p.civ.projectWork = 0;
         p.civ.projectJobs = jobs;
@@ -1072,7 +1109,7 @@ function createCivilizationRules({ saveState }) {
         for (const id of ["food", "water"]) {
             const passive = before.passiveProduction[id];
             if (passive) addResource(id, Math.min(passive * minutes, Math.max(0, before.storage[id] - amount(id))));
-            const consumption = id === "food" ? fire.foodDemand : before.demand;
+            const consumption = id === "food" ? fire.foodDemand : before.consumption.water;
             p[id].points = p[id].points.sub(consumption * minutes).max(0);
         }
         advanceShortage(seconds);
@@ -1547,8 +1584,39 @@ function createCivilizationRules({ saveState }) {
         if (retiredCooking && Object.hasOwn(civ, "cooks") && civ.cooks !== 0) throw new Error("Invalid historical cook staffing");
         if (retiredCooking || !Object.hasOwn(civ, "cooks")) civ.cooks = 0;
     }
-    /** One-time bonus conversion; current expeditions only pay their saved reward. */
+    /** Old calendar levels had different goals and a Winter prerequisite. Dev
+     * retires that replaced content; prod preserves original bytes by rejecting
+     * an unhandled conversion rather than inventing a Year completion. */
+    function migrateCalendarChallenges(data, migrationMode) {
+        const festival = data.civ?.festival;
+        if (!festival?.levels || Object.hasOwn(festival.levels, "year")) return;
+        const oldIds = festivalTargets.filter(target => target.id !== "year").map(target => target.id);
+        for (const id of oldIds) {
+            const level = festival.levels[id] ?? 0;
+            if (!Number.isSafeInteger(level) || level < 0) throw new Error("Invalid historical Festival level");
+        }
+        if (festival.challenge && !oldIds.includes(festival.challenge)) throw new Error("Invalid historical Festival challenge");
+        for (let index = 1; index < oldIds.length; index++) {
+            if ((festival.levels[oldIds[index]] || festival.challenge === oldIds[index]) && !festival.levels[oldIds[index - 1]]) {
+                throw new Error("Locked historical Festival target");
+            }
+        }
+        const calendar = festivalTargets.filter(target => target.maxLevels !== null);
+        const activeCalendar = calendar.some(target => target.id === festival.challenge);
+        if (activeCalendar || calendar.some(target => festival.levels[target.id] > 0)) {
+            if (migrationMode !== "dev") throw new Error("Calendar challenges changed; retain this save with its previous game artifact until a prod conversion is defined");
+            for (const target of calendar) festival.levels[target.id] = 0;
+            if (activeCalendar) {
+                festival.challenge = "";
+                festival.elapsed = 0;
+                festival.earned = 0;
+            }
+        }
+        festival.levels.year = 0;
+    }
+    /** One-time conversions; current expeditions only pay their saved reward. */
     function migrateData(data, migrationMode = "prod") {
+        migrateCalendarChallenges(data, migrationMode);
         if (Number(data.version || 0) < 1 && data.civ?.trade) {
             const trade = data.civ.trade;
             for (const manifest of [trade.pending, trade.active]) {
@@ -1568,6 +1636,11 @@ function createCivilizationRules({ saveState }) {
         }
         // Add the new counter before historical exact-inventory validation.
         if (data.civ?.equipment && !Object.hasOwn(data.civ.equipment, "copperPipes")) data.civ.equipment.copperPipes = 0;
+        const festival = data.civ?.festival;
+        if (festival && !Object.hasOwn(festival, "started")) {
+            festival.started = Object.fromEntries(festivalTargets.map(target =>
+                [target.id, festival.levels?.[target.id] > 0 || festival.challenge === target.id]));
+        }
         // Retire the old selection model at ingress, without granting bonuses.
         if (data.civ && Number(data.version || 0) < 0.99) {
             const civ = data.civ, known = civ.tierThreeUnlocked;
@@ -1626,17 +1699,26 @@ function createCivilizationRules({ saveState }) {
         const retainedCaravanAccess = resourceAvailable("money", data) || data.organization.best.gte(10) || trade.runs > 0;
         if (Object.keys(trip).sort().join() !== "duration,remaining,reward,workers" || ![trip.duration, trip.remaining, trip.reward].every(finite) ||
             !count(trip.workers) || trip.workers > 5 || trip.remaining > trip.duration ||
-            (trip.remaining > 0 ? !retainedCaravanAccess || trip.workers < 1 || trip.reward !== 5 * trip.workers || trip.duration < 15 || trip.duration > 30 * trip.workers : trip.duration || trip.workers || trip.reward)) throw new Error("Invalid caravan contract");
+            (trip.remaining > 0 ? !retainedCaravanAccess || trip.workers < 1 || trip.reward !== 5 * trip.workers || trip.duration < 15 || trip.duration > 60 * trip.workers : trip.duration || trip.workers || trip.reward)) throw new Error("Invalid caravan contract");
         if (!trade.runs && Object.values(trade.active).some(Boolean)) throw new Error("Unfunded active supplies");
         if (!finite(festival.bonus) || festival.bonus < 1 || !finite(festival.elapsed) || !finite(festival.earned) ||
             !count(festival.runs) || festival.earned > data.freeTime.points.toNumber() + 1e-8) throw new Error("Invalid Festival progress");
         const ids = festivalTargets.map(target => target.id);
+        if (Object.keys(festival.started).sort().join() !== [...ids].sort().join() ||
+            Object.values(festival.started).some(value => typeof value !== "boolean")) throw new Error("Invalid Festival starts");
         if (Object.keys(festival.levels).sort().join() !== [...ids].sort().join() || !Object.values(festival.levels).every(count) ||
             (festival.challenge !== "" && !ids.includes(festival.challenge))) throw new Error("Invalid Festival challenge");
-        for (let index = 1; index < ids.length; index++) {
-            if ((festival.levels[ids[index]] || festival.challenge === ids[index]) && !festival.levels[ids[index - 1]]) throw new Error("Locked Festival target");
+        for (const target of festivalTargets) {
+            const level = festival.levels[target.id];
+            if (target.maxLevels !== null && (level > target.maxLevels || (festival.challenge === target.id && level === target.maxLevels))) {
+                throw new Error("Completed Festival target");
+            }
+            // Calendar progress may predate the Winter entry gate; retain that earned history.
+            if (target.id !== "year" && target.predecessor && challengeStarted(target.id, festival) && !challengeStarted(target.predecessor, festival)) {
+                throw new Error("Locked Festival target");
+            }
         }
-        if (!festival.runs && (festival.bonus !== 1 || festival.challenge || Object.values(festival.levels).some(Boolean))) throw new Error("Festival required before challenges or bonuses");
+        if (!festival.runs && (festival.bonus !== 1 || festival.challenge || Object.values(festival.started).some(Boolean) || Object.values(festival.levels).some(Boolean))) throw new Error("Festival required before challenges or bonuses");
     }
     function validateData(data) {
         const count = value => Number.isSafeInteger(value) && value >= 0;

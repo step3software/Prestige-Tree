@@ -108,7 +108,7 @@ test('fresh active/regular campaigns complete both tier-three prestiges in eithe
  }
 });
 
-test('Spring rebuilding policies keep Time gated and the deadline running, with deterministic reload',t=>{
+test('Spring rebuilding policies keep Time gated and seasonal elapsed time running, with deterministic reload',t=>{
  // Constructed section grants milestone progress and 1 Time for a real first
  // Festival. The challenge start then clears lower layers. This proves the
  // challenge section, not the unplayed prefix.
@@ -131,6 +131,51 @@ test('Spring rebuilding policies keep Time gated and the deadline running, with 
   engine.advance(1);loaded.advance(1);
   assert.equal(p.civ.festival.elapsed,901);
   assert.equal(engine.exportPlayer(),loaded.exportPlayer());
+ }
+});
+
+test('seasonal Festival sections finish through legal commands at active and regular cadence with reload/chunk parity', t => {
+ // Constructed post-entry sections grant restored MS10 and 200 Food/Water.
+ // Prior seasonal levels are granted only to select each section. These
+ // bounded runs prove earning/spending under the constraint, not its prefix.
+ const ids = ['spring', 'summer', 'autumn', 'winter'];
+ for (const [index, id] of ids.entries()) for (const cadence of [5, 20]) {
+  const seed = createBalanceEngine(); t.after(seed.dispose);
+  const p = seed.player, D = p.points.constructor, rules = seed.session.modRules.civilization;
+  p.civ.festival.runs = 1;
+  for (const previous of ids.slice(0, index)) p.civ.festival.levels[previous] = 1;
+  p.organization.points = p.organization.best = new D(10);
+  assert.equal(rules.startFestivalChallenge(id), true);
+  p.organization.points = p.organization.best = new D(10);
+  p.food.points = p.water.points = new D(200);
+  const input = seed.exportPlayer(), outcomes = [];
+  for (const chunk of [0.5, 1, 5]) {
+   let engine = createBalanceEngine(input); t.after(() => engine.dispose());
+   let economy = engine.session.modRules.civilization;
+   assert.equal(economy.startProject('shelter-home'), true);
+   assert.equal(economy.dispatch('gather'), true);
+   assert.equal(economy.dispatch('water'), true);
+   let elapsed = 0, finished = false;
+   while (elapsed <= 120) {
+    if (elapsed % cadence === 0 && economy.summary().festival.qualifies) {
+     assert.equal(economy.prestige('freeTime'), true); finished = true; break;
+    }
+    if (elapsed === 20) {
+     const saved = engine.exportPlayer(); engine.dispose();
+     engine = createBalanceEngine(saved); economy = engine.session.modRules.civilization;
+    }
+    engine.advance(chunk); elapsed += chunk;
+   }
+   assert.equal(finished, true, id + ' at ' + cadence + 's cadence');
+   assert.equal(engine.player.civ.festival.levels[id], 1);
+   const section = require('../../scripts/balance/sections.cjs').sections.find(item => item.id === 'festival-' + id);
+   assert.equal(section.test(seed.player), false, 'started attempts do not count as completions');
+   assert.equal(section.test(engine.player), true);
+   assert.equal(engine.player.freeTime.points.toNumber(), 0);
+   outcomes.push([elapsed, engine.exportPlayer()]); engine.assertIsolated();
+  }
+  assert.deepEqual(outcomes[1], outcomes[0]); assert.deepEqual(outcomes[2], outcomes[0]);
+  console.log(id + ': ' + cadence + 's checks finish at ' + outcomes[0][0] + 's; exact 0.5s/1s/5s and codec parity.');
  }
 });
 

@@ -1,0 +1,431 @@
+{
+  "repository": "step3software/Prestige-Tree",
+  "branch": "codex/time-challenge-rules-20261206",
+  "source_branch": "main",
+  "source_revision": "949de3f004c6bd30e970670704129d95b04fa461",
+  "observed_base_before_publication": "949de3f004c6bd30e970670704129d95b04fa461",
+  "orcha_main": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "standards": [
+    {
+      "module": "coordination",
+      "path": "docs/pr-development-coordination.md",
+      "sha256": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+    },
+    {
+      "module": "intent-routing",
+      "path": "docs/agent-workflows/intent-routing.md",
+      "sha256": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0"
+    },
+    {
+      "module": "intent-routing",
+      "path": "docs/agent-workflows/fix.md",
+      "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+      "workflow": "fix"
+    },
+    {
+      "module": "data-migration",
+      "path": "docs/standards/no-legacy-modes.md",
+      "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+    },
+    {
+      "module": "readable-code",
+      "path": "docs/standards/readable-code.md",
+      "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+    },
+    {
+      "module": "interface-density",
+      "path": "docs/standards/interface-density.md",
+      "sha256": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a"
+    },
+    {
+      "module": "intent-routing",
+      "path": "docs/agent-workflows/feature.md",
+      "sha256": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+      "workflow": "feature"
+    },
+    {
+      "module": "intent-routing",
+      "path": "docs/agent-workflows/review.md",
+      "sha256": "379555aac41b4e83472f3fc188904e77769c3497bc93585b3b5e50b101f8539d",
+      "workflow": "review"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648"
+    },
+    {
+      "path": "config/repositories.json",
+      "sha256": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82"
+    },
+    {
+      "path": "standards/catalog.json",
+      "sha256": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd"
+    },
+    {
+      "path": "docs/development-workflow.md",
+      "sha256": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+    }
+  ],
+  "local_contracts_at_source": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6"
+    },
+    {
+      "path": ".orcha/repository.json",
+      "sha256": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236"
+    },
+    {
+      "path": "README.md",
+      "sha256": "67853433e2d30ad6165ed26ff8146e77655f8d4dfc57d7bc3c39485e00a738b6"
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "sha256": "798a2fc6c91e31bb49f5c9774ecf316b2ccb9d78b5e557bba8702580ed6957a0"
+    },
+    {
+      "path": "docs/!general-info.md",
+      "sha256": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662"
+    },
+    {
+      "path": "docs/civilization.md",
+      "sha256": "ce708484bda5d29f637dbd6e36a52467cf51698613bafe510d27e750ca262e88"
+    },
+    {
+      "path": "docs/balance-testing.md",
+      "sha256": "3b8f3707088a37e3bdc3e6c5795987861b9559fb9866771f926aa29032a31ca1"
+    }
+  ],
+  "authorization": {
+    "source": "Owner instructions in this conversation, December 6 2026",
+    "accepted": [
+      "one completion of larger challenge unlocks smaller",
+      "literal simulated durations",
+      "Month has 12 levels and a one-month deadline",
+      "one Festival with level-squared Time, starting at 1; owner accepted proposal",
+      "Spring Rain; Summer reduced Water production and lower consumption reward",
+      "Autumn reduced Food production and more storage, explicitly accepted",
+      "Winter Cold reduces Food production and work speed",
+      "Owner accepted Second being unreachable for now; no reset or clock change is required for this delivery."
+    ],
+    "engineering_tuning": [
+      "50% constraint factors",
+      "Spring build speed 1 + 0.1 levels; Autumn storage 1 + 0.2 levels",
+      "Summer/ Winter upkeep divided by 1 + 0.1 completed levels; never negative"
+    ]
+  },
+  "checks": {
+    "regression_baseline": "New Year/dependency/quadratic Month checks failed on parent, then passed",
+    "rules": "292 passed",
+    "focused_final": "25 passed; festival, tier01 saves and funded Food upkeep",
+    "browser": "86 passed, including 9 focused trade/Time cases, isolated port 4321",
+    "build_package": "33 assets, locked Vue 3.5.46; identity and 5 compiled templates passed",
+    "static_syntax": "21 shipped scripts, authored lexical/global and JS boundary checks passed",
+    "sensitivity": "static invalid interface/write cases and both real prestige Population-reset mutations detected",
+    "scope_note": "Full suites precede a final presentation-only subsecond formatter fallback and comment cleanup; final focused/static/package checks rerun. No real player data, browser profile or deployment used.",
+    "documentation_continuation": "Owner disposition, canonical requirement and PR handoff reconciled; local links, JSON parse, changed-file hashes and git whitespace checked. No gameplay source changed; application tests not rerun."
+  },
+  "layout": [
+    {
+      "width": 1280,
+      "before": {
+        "header": {
+          "x": 16,
+          "y": 10,
+          "width": 1248,
+          "height": 32
+        },
+        "hold": {
+          "x": 703.625,
+          "y": 305.828125,
+          "width": 216.734375,
+          "height": 37
+        },
+        "spring": {
+          "x": 542,
+          "y": 576.8125,
+          "width": 224,
+          "height": 44
+        }
+      },
+      "after": {
+        "header": {
+          "x": 16,
+          "y": 10,
+          "width": 1248,
+          "height": 32
+        },
+        "hold": {
+          "x": 703.625,
+          "y": 305.828125,
+          "width": 216.734375,
+          "height": 37
+        },
+        "spring": {
+          "x": 542,
+          "y": 565.921875,
+          "width": 224,
+          "height": 44
+        }
+      },
+      "horizontal_overflow": false,
+      "all_cards_fit": true
+    },
+    {
+      "width": 390,
+      "before": {
+        "header": {
+          "x": 12,
+          "y": 8,
+          "width": 366,
+          "height": 48
+        },
+        "hold": {
+          "x": 86.625,
+          "y": 417.21875,
+          "width": 216.734375,
+          "height": 37
+        },
+        "spring": {
+          "x": 83,
+          "y": 732.59375,
+          "width": 224,
+          "height": 44
+        }
+      },
+      "after": {
+        "header": {
+          "x": 12,
+          "y": 8,
+          "width": 366,
+          "height": 48
+        },
+        "hold": {
+          "x": 86.625,
+          "y": 417.21875,
+          "width": 216.734375,
+          "height": 37
+        },
+        "spring": {
+          "x": 83,
+          "y": 702.703125,
+          "width": 224,
+          "height": 44
+        }
+      },
+      "horizontal_overflow": false,
+      "all_cards_fit": true
+    },
+    {
+      "width": 320,
+      "before": {
+        "header": {
+          "x": 12,
+          "y": 8,
+          "width": 296,
+          "height": 48
+        },
+        "hold": {
+          "x": 51.625,
+          "y": 441.21875,
+          "width": 216.734375,
+          "height": 37
+        },
+        "spring": {
+          "x": 48,
+          "y": 775.59375,
+          "width": 224,
+          "height": 44
+        }
+      },
+      "after": {
+        "header": {
+          "x": 12,
+          "y": 8,
+          "width": 296,
+          "height": 48
+        },
+        "hold": {
+          "x": 51.625,
+          "y": 441.21875,
+          "width": 216.734375,
+          "height": 37
+        },
+        "spring": {
+          "x": 48,
+          "y": 745.703125,
+          "width": 224,
+          "height": 44
+        }
+      },
+      "horizontal_overflow": false,
+      "all_cards_fit": true
+    }
+  ],
+  "text_rows": {
+    "decision": "Reused existing goal/reward/status slots; constraint replaces seasonal deadline, permanent reward gain and current factor replace generic reward. Exact efficiency mechanics use hover/focus/tap help. No new permanent explanation block. Year adds one required challenge card.",
+    "matched_result": "Hold festival bounds and header unchanged. First Spring action about 11px higher at desktop and 30px higher at 390/320px. All cards stay 320px tall without overflow; existing tasks remain in viewport."
+  },
+  "standards_to_evidence": [
+    {
+      "paths": [
+        "js/civilization.js",
+        "tests/rules/festival.test.cjs",
+        "tests/rules/tier01-saves.test.cjs",
+        "tests/fixtures/calendar-parent-949de3f.json"
+      ],
+      "requirements": [
+        "literal deadlines and caps",
+        "one-level predecessor unlocks",
+        "single quadratic Festival",
+        "inclusive deadline and replay denial",
+        "seasonal constraints/rewards",
+        "detached migration and atomic rejection"
+      ],
+      "result": "passed focused rules and complete 292-rule run; exact parent-codec fixture; Second reachability is recorded separately as an owner-accepted current limitation"
+    },
+    {
+      "paths": [
+        "index.html",
+        "js/components.js",
+        "tests/browser/trade-time.spec.cjs"
+      ],
+      "requirements": [
+        "ID-01–05",
+        "visible deadline/constraint and reward",
+        "game-time plus Festival progress",
+        "keyboard/cancellation/reload",
+        "stationary controls and narrow viewports"
+      ],
+      "result": "9 focused and 86 complete browser cases passed; matched parent/current layout metrics below; no overflow"
+    },
+    {
+      "paths": [
+        "scripts/balance/sections.cjs",
+        "tests/rules/balance-simulation.test.cjs",
+        "docs/balance-testing.md"
+      ],
+      "requirements": [
+        "local balance-with-content contract",
+        "completed-level checkpoints",
+        "legal command section scenarios and chunk/reload parity"
+      ],
+      "result": "seasonal sections finish at 15–20 simulated seconds with 5s/20s checks and exact 0.5s/1s/5s parity; constructed post-entry state, no prefix reachability claim"
+    },
+    {
+      "paths": [
+        "README.md",
+        "docs/civilization.md",
+        "docs/developer-guide.md",
+        "docs/design/festival-challenges.md"
+      ],
+      "requirements": [
+        "RC-01/06/08",
+        "canonical contracts and discoverable owning route",
+        "preserve historical evidence"
+      ],
+      "result": "inspected; README routes to current design then civilization rules and focused checks; historical TIER01 and mockup labeled accordingly"
+    }
+  ],
+  "changed_path_accounting": [
+    {
+      "path": "README.md",
+      "sha256": "5eca9797bc4ec9680c3c0ff569dbe9c9d975e821ed3659a8948fba6c90821a0f",
+      "status": "inspected; mapped to focused or mechanical checks"
+    },
+    {
+      "path": "docs/balance-testing.md",
+      "sha256": "65e72cc9ff2ccdea924777e1efe6eeec3af549bf968bcca9c18d3167c8eed995",
+      "status": "inspected; mapped to focused or mechanical checks"
+    },
+    {
+      "path": "docs/civilization.md",
+      "sha256": "05fd0ee81f3a1650b374848bfe64dd33b46069a5ac2c55cafdc0c9cd1983de52",
+      "status": "inspected; mapped to focused or mechanical checks"
+    },
+    {
+      "path": "docs/design/festival-challenges.md",
+      "sha256": "930049ba7d24a964452c08c91ffc7237a741c9c94d6b787873ef1ff017828910",
+      "status": "inspected; mapped to focused or mechanical checks"
+    },
+    {
+      "path": "docs/developer-guide.md",
+      "sha256": "8b7b2910508d008da313c45024df264bb6c2451c928b45ccea30874216edad19",
+      "status": "inspected; mapped to focused or mechanical checks"
+    },
+    {
+      "path": "index.html",
+      "sha256": "c5688f8ac7304779cda6e8268d75468f754bcba0b03b792d51e658b71b3a3883",
+      "status": "inspected; mapped to focused or mechanical checks"
+    },
+    {
+      "path": "js/civilization.js",
+      "sha256": "49db0e08b67d9a6b802dfe6dfe4a48d56d545ce3084eaebbd57628c4d1af94c2",
+      "status": "inspected; mapped to focused or mechanical checks"
+    },
+    {
+      "path": "js/components.js",
+      "sha256": "aa54c91a2ee8e8536f0128417439381dd229967b5504506e7739aa2b57969b3f",
+      "status": "inspected; mapped to focused or mechanical checks"
+    },
+    {
+      "path": "scripts/balance/sections.cjs",
+      "sha256": "cb79eee6694ffa326cc7708f7df8b2b6459811731461e106030c56edac5a4264",
+      "status": "inspected; mapped to focused or mechanical checks"
+    },
+    {
+      "path": "tests/browser/trade-time.spec.cjs",
+      "sha256": "f4b0671edca21fa4aad8361bd1737875e17acad01c0cd0c96e35dc88302706ed",
+      "status": "inspected; mapped to focused or mechanical checks"
+    },
+    {
+      "path": "tests/rules/balance-simulation.test.cjs",
+      "sha256": "6ffff65b7354fa26b08c374ab56ebd6af78c6fa1d0036eb429c1536bfdbf7c82",
+      "status": "inspected; mapped to focused or mechanical checks"
+    },
+    {
+      "path": "tests/rules/festival.test.cjs",
+      "sha256": "1f8dfea73b873e7e655e76d79cd46f184fd4c227ecdfdb3813434db79dab77d2",
+      "status": "inspected; mapped to focused or mechanical checks"
+    },
+    {
+      "path": "tests/rules/tier01-saves.test.cjs",
+      "sha256": "62bf87f3ff79e7f168bab3f16795038591ae4775f128268e08f17563a6a87ee8",
+      "status": "inspected; mapped to focused or mechanical checks"
+    },
+    {
+      "path": "tests/fixtures/calendar-parent-949de3f.json",
+      "sha256": "9df3f8857f3a06fb2d062d7c729a2fffac1e3c28f5896336830d67d5224cf573",
+      "status": "inspected; mapped to focused or mechanical checks"
+    }
+  ],
+  "review": {
+    "disposition": "reviewed_with_owner_accepted_reachability_limitation",
+    "finding": {
+      "id": "TIME-START-01",
+      "severity": "high",
+      "trigger": "Start Second from current full lower-layer reset",
+      "consequence": "The one-second literal deadline cannot include rebuilding Organization 10; tests granting restored access prove mechanics only",
+      "source": "startFestivalChallenge -> resetLowerLayers -> resourceAvailable; housing starts at 8, requiring multiple simulation ticks before MS10",
+      "owner_question": "Resolved: current impossibility is acceptable; future reachability does not need to be implemented now.",
+      "status": "Accepted by owner on December 6, 2026; no current delivery blocker and no reset/clock change selected.",
+      "classification": "owner_accepted_current_limitation",
+      "owner_decision": {
+        "date": "2026-12-06",
+        "source": "Owner response in this conversation",
+        "quote": "That's okay it doesn't need to be possible yet",
+        "scope": "Accepts current Second reachability limitation; does not authorize new reset/clock behavior, merge, deployment or milestone acceptance."
+      }
+    },
+    "limitations": [
+      "No human pacing target or actual-user acceptance",
+      "Prod rejects old affected calendar progress pending explicit preservation conversion; current dev retires replaced levels while preserving seasons/balances/active bonus",
+      "Late calendar levels have no full reset-to-completion reachability proof"
+    ]
+  },
+  "publication": "Draft PR only; no merge, deployment, activation or milestone acceptance"
+}

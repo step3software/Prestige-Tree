@@ -226,9 +226,44 @@ Food and Water supplies are unlocked from the first Money run. Buyable-retention
 
 Selection alone spends nothing. Fund expedition quotes the combined Money, Food and Water cost and requires the entire selection to be affordable with at least one incoming level. Confirmation activates the selected manifest once, replaces the prior active manifest and clears remaining Money. Previously paid pending supplies count toward the incoming manifest without being charged again; new levels start at the next price. Pending supplies have no effects. Each active retention level keeps one completed copy of each equipment/hut tier and each route on Craft and Organization prestige. Milestone route protection can keep more, while Timber frames adds its own hut allowance after these retained copies. Pending retention has no effect; unfinished unprotected construction still resets. Money, Time and challenge resets clear all lower inventory despite active retention. Active slots raise every existing equipment/housing tier's three-copy cap by one per level, up to eight. Active speed is `1 + 0.25 * level` for future caravan/expedition durations and construction work snapshots, up to 2.25×; no retroactive repricing. Money funding milestones remain deferred.
 
-Unlocked Time accrues at one Time per genuinely free whole worker per game minute. Hold festival spends the **entire current balance**, with a 1-Time normal minimum. New growth multiplier is `1 + sqrt(Time / 100) * (1 + 0.1 * completed challenge levels)`, replacing the prior bonus. Before challenge rewards, 25/100/400 Time gives 1.5/2/3×. Growth still requires housing and Food/Water eligibility.
+Unlocked Time accrues at one Time per genuinely free whole worker per game minute. Hold festival spends the **entire current balance**, with a 1-Time minimum. New growth multiplier is `1 + sqrt(Time / 100) * (1 + 0.1 * completed calendar levels)`, replacing the prior bonus. Before calendar rewards, 25/100/400 Time gives 1.5/2/3×. Seasonal levels grant their own rewards below. Growth still requires housing and Food/Water eligibility.
 
-After at least one completed Festival, starting/retrying a challenge clears Time and all lower layers, retains the previously activated Festival bonus, and begins a fresh clock/new-Time counter. Offline simulation counts. Targets are Spring 900s, Summer 600s, Autumn 450s, Winter 300s, Month 180s, Week 120s, Day 60s, Hour 30s, Minute 10s and Second 1s. Names are progression labels. A target unlocks after one level in its predecessor. Each next level requires `max(0.05, deadline / 30) * 1.5^completedLevels` newly earned Time within its unchanged deadline. Equality succeeds. Short targets use that threshold below the normal 1-Time minimum. Each level rewards once (+10% of the Festival bonus above 1×); success ends the attempt, and later entry advances to the next level. Failed Festivals can restart the same level after Organization milestone 10 is re-earned.
+After at least one completed Festival, an attempt starts with fresh Time and a fresh game-time/new-Time counter; the previously activated Festival bonus is retained. The Festival completing level `L` must spend at least `L²` Time earned in this attempt: 1, 4, 9, 16 and so on. Several smaller Festivals cannot add up to one completion. Equality at the deadline succeeds. A normal Festival that fails the challenge goal can still replace the active growth bonus and restart the attempt; no level or challenge reward is awarded. Offline **simulated** seconds count, rather than raw time away from the game.
+
+Only Spring is initially visible. Hidden successors appear immediately after a confirmed start, including while Organization 10 must be rebuilt. Revealed challenges remain visible across retries, other challenge starts, prestiges and reloads; starting the revealed successor requires one completed level of its immediate predecessor, Organization 10 and a first Festival. Cancelled or rejected starts reveal nothing. Retained calendar history stays visible and loadable even if it predates the Winter gate; new Year starts require a completed Winter. Saved `festival.started` flags record entry; completed levels and the current attempt also establish entry for older saves, whose missing start history is initialized once from that evidence at save ingress.
+
+### Calendar challenges
+
+Winter leads into Year → Month → Week → Day → Hour → Minute → Second. Starting Winter reveals Year; completing Winter once unlocks Year’s Start button. Starting the immediately larger challenge permanently reveals the smaller one; completing one level of the larger challenge unlocks the smaller challenge’s Start button. Each deadline is fixed across every level of that challenge.
+
+| Challenge | Literal simulated deadline | Available levels | Last Festival requirement |
+| --- | --- | --- | --- |
+| Year | 365 days | 1 | 1 Time |
+| Month | 30 days | 12 | 144 Time |
+| Week | 7 days | 4 | 16 Time |
+| Day | 24 hours | 7 | 49 Time |
+| Hour | 60 minutes | 24 | 576 Time |
+| Minute | 60 seconds | 60 | 3,600 Time |
+| Second | 1 second | 60 | 3,600 Time |
+
+A completed calendar level adds +10% of the Festival's growth bonus **above 1×**. The qualifying Festival includes that new level exactly once. A fully completed challenge cannot be started again. Its completion count, deadline and last goal remain inspectable.
+
+Calendar starts retain the full lower-layer reset and start the clock immediately. That makes Second unreachable while Organization 10 must be rebuilt. The owner explicitly accepted this current limitation on December 6, 2026: “That's okay it doesn't need to be possible yet.” [TIME-START-01](time-challenges.verification.json) records that disposition. Second remains a future progression target; this limitation does not block the current delivery. Constructed boundary tests verify mechanics without claiming that full-reset journey is playable. Changing the reset or clock rule remains separate future work.
+
+### Seasonal challenges
+
+Spring → Summer → Autumn → Winter leads into Year. Starting a season permanently reveals the next season; completing one level unlocks the next season’s Start button. Attempts have no deadline; earn the level's `L²` Time while its constraint is active, then hold one Festival. Starting/retrying a season resets Time and all lower layers as before. Rewards are permanent, derive from completed levels and survive every prestige; an active constraint lasts until a successful Festival or a different challenge is started.
+
+| Season | Active constraint | Permanent reward after `L` completed levels |
+| --- | --- | --- |
+| Spring — Rain | Construction speed ×0.5 | Construction speed ×`(1 + 0.1L)` |
+| Summer — Drought | Manual and passive Water output ×0.5 | Water upkeep ÷`(1 + 0.1L)` |
+| Autumn — Lean harvest | Food expedition and passive Food output ×0.5 | Food storage ×`(1 + 0.2L)` |
+| Winter — Cold | Food output ×0.5 and work speed ×0.5 | Food upkeep ÷`(1 + 0.1L)` before Cooking |
+
+Work speed follows the existing owner for new expedition/caravan durations and construction snapshots. Rain also changes new construction snapshots; saved paid work keeps its quoted contract. Storage includes equipment and Shared hearths before Autumn's multiplier. Production penalties change output, not consumption; efficiency rewards change consumption, not production. Cooking's funded one-second quote still owns its debit. Seasonal levels no longer also add a generic Festival-growth reward. Existing activated bonuses remain until replaced by the next Festival. The 50% constraints and gradual reward factors are initial engineering tuning, not measured human pacing targets.
+
+The detached codec adds Year at zero. For old records without Year, current **dev** policy retires the replaced non-season levels and cancels an old active calendar attempt without refund or fabricated Year completion. Seasonal levels, balances, runs and the activated bonus survive. The normalized export is stable on reload. **Prod** rejects an old record carrying affected calendar progress until a preservation conversion is defined, retaining the original save for its matching older artifact; it does not silently discard that progress. Current over-cap levels, completed active targets and unmet prerequisites reject atomically.
 
 | State | Craft/Organization prestige | Either tier-three prestige |
 | --- | --- | --- |
