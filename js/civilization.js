@@ -63,7 +63,7 @@ function createCivilizationRules({ saveState }) {
         digging: {effect: "Gather yield +25%", resource: "food", name: "Digging sticks", description: "Gathering returns 25% more Food with the same crew and duration.", costs: {craft: 0}},
         butchery: {effect: "Hunt yield +50%", resource: "food", name: "Copper knives", description: "Hunting returns 50% more Food with the same crew and duration.", costs: {craft: 3}},
         foodBaskets: {effect: "+40 Food storage per basket", resource: "food", name: "Woven food baskets", description: "+40 Food storage per basket.", costs: {}},
-        foodJars: {effect: "+80 Food storage per jar", resource: "food", name: "Earthenware food jars", description: "+80 Food storage per jar; earlier baskets keep their capacity.", costs: {craft: 2}},
+        foodJars: {effect: "+80 Food storage per jar", resource: "food", name: "Earthenware food jars", description: "+80 Food storage per jar; earlier baskets keep their capacity.", costs: {craft: 2, fire: 0.5}},
         buckets: {effect: "Carrying capacity ×2 per worker", resource: "water", name: "Carrying yokes", description: "Double each worker’s Water load, including basket and jar bonuses. Trip duration is unchanged.", costs: {craft: 1}},
         hutForeman: {effect: "Hut repeats: 5", resource: "shelter", name: "Hut foreman", description: "Queue up to 5 hut repeats, one at a time. Each successful start uses one repeat. Queued orders reserve one foreman; construction still needs its builder and full scaling work.", costs: {food: 18, craft: 1}},
         gravity: {effect: "Automatic spring flow", resource: "water", name: "Gravity-fed spring", description: "Continuous reservoir refill, without orders or workers. Pipes improve the flow.", costs: {craft: 2}},
@@ -74,7 +74,7 @@ function createCivilizationRules({ saveState }) {
         overseer: {effect: "Food repeats: 5 per route", resource: "food", name: "Expedition overseer", description: "Queue up to 5 repeats per Food route, one job at a time. Each successful start uses one repeat. Queues reserve one shared Overseer, plus every running job's full crew.", costs: {food: 25, craft: 1, organization: 1}},
         farming: {effect: "Unlock Farming", resource: "food", name: "Cultivated fields", description: "Unlock long, high-yield farming cycles. Repeat with the overseer; 3 workers remain occupied per cycle.", costs: {food: 45, water: 25, craft: 3, organization: 2}},
         autonomousFood: {effect: "Food crews: 0 workers", resource: "food", name: "Autonomous food production", description: "All Food crews become worker-free. Repeat orders keep production running.", costs: {money: 120, freeTime: 10, craft: 12, education: 8}},
-        jars: {effect: "+40 water storage per jar · first adds +40 carrying capacity", resource: "water", name: "Earthenware jars", description: "Each jar adds +40 Water storage.", costs: {craft: 2}},
+        jars: {effect: "+40 water storage per jar · first adds +40 carrying capacity", resource: "water", name: "Earthenware jars", description: "Each jar adds +40 Water storage.", costs: {craft: 2, fire: 0.5}},
         hearth: {effect: "+50 Food storage & up to +4 Food per min per 10 people", resource: "fire", name: "Shared hearths", description: "Every 10 current Population adds +50 Food storage and up to +4 Food/min, scaled by Fire fullness. Income is outside Cooking.", costs: {fire: 3}},
         wattleDaub: {effect: "Base hut work −20%", resource: "shelter", name: "Wattle and daub", description: "Reduce base hut work from 16 to 12.8 before per-hut scaling. Existing paid construction keeps its quoted work.", costs: {craft: 1}},
         dryStone: {effect: "Keep 1 hut per 4 Organization", resource: "shelter", name: "Dry stone walls", description: "Keep 1 built hut per 4 current Organization, rounded down, on Craft and Organization resets. Count Organization gained by this reset. Adds to Timber frames and retention supplies.", costs: {craft: 2}},
@@ -222,7 +222,7 @@ function createCivilizationRules({ saveState }) {
         return {remaining: 0, duration: 0, workers: 0, reward: 0, jobs: 0, completed: 0, repeat: 0};
     }
     function defaults() {
-        return {trade: {merchants: 1, caravan: emptyCaravan(), pending: emptySupplies(), active: emptySupplies(), unlocks: {retention: false, slots: false, speed: false}, upgrades: emptyTradeUpgrades(), repeat: false, runs: 0},
+        return {trade: {merchants: 1, caravan: emptyCaravan(), pending: emptySupplies(), active: emptySupplies(), unlocks: {retention: false, slots: false, speed: false}, upgrades: emptyTradeUpgrades(), repeat: 0, runs: 0},
             festival: {bonus: 1, elapsed: 0, earned: 0, challenge: "", started: Object.fromEntries(festivalTargets.map(target => [target.id, false])), levels: Object.fromEntries(festivalTargets.map(target => [target.id, 0])), runs: 0}, councilScale: 0, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, projectWorkers: 1, projectJobs: 1, hutRepeat: 0,
             features: {huts: false, hunting: false, buyables: false},
             waterWorkers: 1, overseers: {food: 1, huts: 1}, routeLevels: {gather: null, hunt: null},
@@ -262,7 +262,7 @@ function createCivilizationRules({ saveState }) {
         "bigger-wagons": {name: "Bigger wagons", effect: "Caravan Food cost and Money ×2", description: "Future departures cost 200 Food per Merchant and return twice the Money. Travel time and staffing stay unchanged. Survives all prestiges.", cost: 50},
         "mapped-trade-routes": {name: "Mapped trade routes", effect: "24 base seconds per Merchant", description: "Future caravan trips take 24 base seconds per Merchant instead of 30, before active worker speed. Paid trips keep their timing. Survives all prestiges.", cost: 250},
         "supply-depots": {name: "Supply depots", effect: "Every supply cap: 5 → 10", description: "All five supply types can reach ten levels. Prices continue increasing tenfold per level. Buying this does not grant levels or unlock supply types. Survives all prestiges.", cost: 500},
-        "caravan-office": {name: "Caravan office", effect: "Unlock repeat caravans", description: "Enable Repeat caravans to dispatch the selected Merchants automatically. Waits for Organization 10, free workers and Food. Turning repeat off lets a paid trip finish; Recall cancels it and stops repeats. Survives all prestiges.", cost: 1000},
+        "caravan-office": {name: "Caravan office", effect: "Caravan repeats: 5", description: "Queue up to 5 caravans using the selected Merchants. Each successful automatic departure uses one repeat. Waits for Organization 10, free workers and Food. Zero lets a paid trip finish; Recall cancels it and clears the queue. Survives all prestiges.", cost: 1000},
     };
     function emptyTradeUpgrades() { return Object.fromEntries(Object.keys(tradeUpgradeDefinitions).map(id => [id, false])); }
     function tradeUpgradeView(id) {
@@ -317,11 +317,15 @@ function createCivilizationRules({ saveState }) {
         player().civ.trade.merchants = value;
         return true;
     }
-    function setCaravanRepeat(enabled) {
-        if (typeof enabled !== "boolean" || !player().civ.trade.upgrades["caravan-office"]) return false;
-        player().civ.trade.repeat = enabled;
-        if (enabled) sendCaravan();
+    function setCaravanRepeat(value) {
+        if (!Number.isSafeInteger(value) || value < 0 || value > 5 || !player().civ.trade.upgrades["caravan-office"]) return false;
+        player().civ.trade.repeat = value;
+        resumeCaravan();
         return true;
+    }
+    function resumeCaravan() {
+        const trade = player().civ.trade;
+        if (trade.repeat > 0 && sendCaravan()) trade.repeat--;
     }
     function sendCaravan() {
         const view = caravanView();
@@ -333,7 +337,7 @@ function createCivilizationRules({ saveState }) {
     }
     function recallCaravan() {
         if (!player().civ.trade.caravan.remaining) return false;
-        player().civ.trade.repeat = false;
+        player().civ.trade.repeat = 0;
         Object.assign(player().civ.trade.caravan, emptyCaravan());
         player().civ.message = "Caravan recalled without payout or refund. Merchants released.";
         return true;
@@ -875,7 +879,7 @@ function createCivilizationRules({ saveState }) {
             copperAxes: "Each copy doubles hut construction speed; builders are still required.",
             sickles: "Each copy makes new Farming trips 25% shorter with the same crew and reward.",
         };
-        const fireCost = ["jars", "foodJars"].includes(id) ? 0.5 * Math.pow(1.5, level) : id === "pipes" ? definition.costs.fire : 0;
+        const fireCost = definition.costs.fire || 0;
         const available = level < equipmentCap() && stack.tiers.slice(0, tier).every(previous => equipmentLevel(previous) >= equipmentCap()) && upgradeRequirementMet(id);
         const resource = ["water-storage", "jars"].includes(id) ? "water" : definition.resource;
         const completed = stack.tiers.reduce((total, item) => total + equipmentLevel(item), 0);
@@ -907,7 +911,7 @@ function createCivilizationRules({ saveState }) {
         const material = {basic: "", roofs: "crafting", bricks: "clay"}[selectedTier];
         const available = featureAvailable("huts") && counts[selectedTier] < equipmentCap() && (!material || owns(material));
         return {id: "shelter-home", resource: "shelter", name, stackName: "Housing", tier: selectedTier, level: counts[selectedTier],
-            available, completed: counts[selectedTier] >= equipmentCap(), craftCost, fireCost: 0, remaining: Math.max(0, equipmentCap() - counts[selectedTier]),
+            available, completed: counts[selectedTier] >= equipmentCap(), craftCost, fireCost: selectedTier === "basic" ? 0 : (improvementDefinitions[selectedTier].costs.fire || 0), remaining: Math.max(0, equipmentCap() - counts[selectedTier]),
             tierCounts: [["basic", "Basic huts"], ["roofs", "Thatched huts"], ["bricks", "Brick huts"]]
                 .filter(([id]) => id === selectedTier || counts[id] > 0).map(([id, label]) => label + ": " + counts[id] + "/" + equipmentCap()).join(" · "),
             effect: "+" + housingPerCopy + " housing for this hut",
@@ -1191,7 +1195,7 @@ function createCivilizationRules({ saveState }) {
         resumeConstruction();
         // Dispatch only after this second's upkeep and existing work have reserved labor.
         // The normal guard makes repetition pause without spending when blocked.
-        if (p.civ.trade.repeat) sendCaravan();
+        resumeCaravan();
     }
     /** Persist the subsecond remainder so offline/online chunk sizes use the
      * same bounded one-second steps and never skip consumption or growth caps. */
@@ -1714,6 +1718,11 @@ function createCivilizationRules({ saveState }) {
             if (!Object.hasOwn(data.civ.trade, "upgrades")) data.civ.trade.upgrades = emptyTradeUpgrades();
             if (!Object.hasOwn(data.civ.trade, "repeat")) data.civ.trade.repeat = false;
         }
+        if (Number(data.version || 0) < 1.06 && data.civ?.trade) {
+            const trade = data.civ.trade;
+            if (typeof trade.repeat !== "boolean" || (trade.repeat && !trade.upgrades?.["caravan-office"])) throw new Error("Invalid historical caravan repeat");
+            trade.repeat = trade.repeat ? 5 : 0;
+        }
         if (Number(data.version || 0) < 1 && data.civ?.trade) {
             const trade = data.civ.trade;
             for (const manifest of [trade.pending, trade.active]) {
@@ -1795,7 +1804,7 @@ function createCivilizationRules({ saveState }) {
             Object.values(trade.unlocks).some(value => typeof value !== "boolean")) throw new Error("Invalid supply unlocks");
         if (!trade.upgrades || Object.keys(trade.upgrades).sort().join() !== Object.keys(tradeUpgradeDefinitions).sort().join() ||
             Object.values(trade.upgrades).some(value => typeof value !== "boolean")) throw new Error("Invalid caravan upgrades");
-        if (typeof trade.repeat !== "boolean" || (trade.repeat && !trade.upgrades["caravan-office"])) throw new Error("Locked caravan repeat");
+        if (!count(trade.repeat) || trade.repeat > 5 || (trade.repeat && !trade.upgrades["caravan-office"])) throw new Error("Locked caravan repeat");
         for (const manifest of [trade.pending, trade.active]) {
             if (Object.keys(manifest).sort().join() !== "food,retention,slots,speed,water" ||
                 !Object.entries(supplyDefinitions).every(([id]) => count(manifest[id]) && manifest[id] <= supplyMaximum(id, data))) throw new Error("Invalid expedition supplies");

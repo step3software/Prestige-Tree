@@ -12,9 +12,11 @@ function fund(g) {
     p.organization.points = new D(10); p.organization.best = new D(10);
     p.craft.points = new D(10000); p.civ.fire = 10;
     p.civ.improvements.gravity = true; p.civ.improvements.farming = true;
-    for (const id of ['crafting','clay','copper']) assert.equal(e.buyUpgrade(id),true);
+    for (const id of ['crafting','clay','copper']) { p.civ.fire = {crafting:0, clay:20, copper:30}[id]; assert.equal(e.buyUpgrade(id),true); }
+    p.civ.fire = 10;
 }
 function finish(g,id) {
+    g.p.civ.fire = 10; // Isolated construction fixture, including the declared Fire price.
     assert.equal(g.e.startProject(id),true,id);
     const work = g.e.summary().project.work;
     g.engine.advance(Math.ceil(work));
@@ -106,7 +108,7 @@ test('equipment effects compound, preserve dispatched snapshots and keep chunk/s
 });
 test('retired base and Fire purchases migrate once, refund known Craft and preserve Water levels, stocks and housing',t=>{
     const fixture=require('../fixtures/civ-pre-repeatables-v091.json');const g=game(t,fixture.player);
-    assert.equal(g.p.version,'1.05');assert.equal(g.p.craft.points.toNumber(),29);
+    assert.equal(g.p.version,'1.06');assert.equal(g.p.craft.points.toNumber(),29);
     assert.equal(g.p.civ.equipment['water-storage'],2);assert.equal(g.p.civ.equipment.jars,1);
     assert.equal(g.e.supply().storage.water,130);assert.equal(g.p.shelter.points.toNumber(),14);
     assert.equal(g.p.civ.equipment.roofs,0);assert.equal(g.p.civ.equipment.bricks,1);
@@ -130,7 +132,7 @@ test('malformed historical purchases reject before refunds or replacement of liv
 });
 test('the published fishing-free 0.92 model migrates into repeatable equipment without restoring fishing',t=>{
     const fixture=require('../fixtures/civ-pre-repeatables-v092.json'),g=game(t,fixture.save);
-    assert.equal(g.p.version,'1.05');assert.equal(g.p.civ.equipment['water-storage'],2);
+    assert.equal(g.p.version,'1.06');assert.equal(g.p.civ.equipment['water-storage'],2);
     assert.equal(g.e.supply().storage.water,90);assert.equal(g.p.craft.points.toNumber(),100);
     assert.equal(g.e.actionDefinition('fish'),null);assert.equal(Object.hasOwn(g.p.civ.actions,'fish'),false);
     const loaded=game(t,g.engine.exportPlayer());assert.equal(loaded.engine.exportPlayer(),g.engine.exportPlayer());

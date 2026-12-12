@@ -7,7 +7,7 @@ function stage(p,D,total=3){p.civ.improvements.crafting=true;p.organization.tota
 test('the actual pre-redesign v0.8 codec export keeps discovered activities and paid work',t=>{
  const fixture=require('../fixtures/civ-pre-ms123-v08.json'),raw=JSON.parse(atob(fixture.player));
  const {engine,p,e}=game(t,fixture.player);
- assert.equal(p.version,'1.05');assert.equal(p.points.toString(),raw.points);
+ assert.equal(p.version,'1.06');assert.equal(p.points.toString(),raw.points);
  assert.equal(p.food.points.toString(),raw.food.points);assert.equal(p.craft.points.toString(),raw.craft.points);
  assert.equal(p.civ.project,raw.civ.project);assert.equal(p.civ.projectWork,raw.civ.projectWork);
  assert.equal(p.civ.preparedHut,false);
@@ -35,7 +35,7 @@ test('fresh play retains eight-person hut bootstrap and unlocks hunting at Organ
 });
 
 test('material equipment and retained Organization upgrades charge their actual currencies once',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);p.craft.points=new D(100);e.buyUpgrade('crafting');e.buyUpgrade('clay');e.buyUpgrade('copper');
+ const {engine,p,e,D}=game(t);stage(p,D);p.craft.points=new D(100);e.buyUpgrade('crafting');p.civ.fire=20;assert.equal(e.buyUpgrade('clay'),true);p.civ.fire=30;assert.equal(e.buyUpgrade('copper'),true);p.civ.fire=3;
  const buy=(id,currency,cost)=>{const before=p[currency].points.toNumber(),total=p.organization.total.toNumber();assert.equal(e.buyUpgrade(id),true);assert.equal(p[currency].points.toNumber(),before-cost);assert.equal(p.organization.total.toNumber(),total);assert.equal(e.buyUpgrade(id),false);if(Object.hasOwn(p.civ.equipment,id))engine.advance(12);};
  buy('copperAxes','craft',3);buy('digging','craft',1);buy('hunting','craft',1);buy('butchery','craft',3);
  assert.equal(e.actionDefinition('gather').reward,7.5);assert.equal(e.actionDefinition('hunt').reward,36);assert.equal(e.actionDefinition('hunt').workers,3);

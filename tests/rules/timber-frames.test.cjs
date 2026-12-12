@@ -114,14 +114,14 @@ test('v0.8 Timber frames housing converts once without changing huts, Population
     const {engine,p,e} = game(t, 3, 4);
     assert.equal(e.startProject('shelter-home'), true); engine.advance(1);
     const raw = JSON.parse(Buffer.from(engine.exportPlayer(), 'base64').toString());
-    raw.version = '0.8'; delete raw.civ.equipment; raw.shelter.points = '32';
+    raw.version = '0.8';raw.civ.trade.repeat=false; delete raw.civ.equipment; raw.shelter.points = '32';
     const original = JSON.stringify(raw);
     const codec = engine.session.saveCommands.saveCodec();
     const result = codec.decodePlayer(raw);
     assert.equal(result.ok, true, result.error);
     assert.equal(JSON.stringify(raw), original, 'Detached conversion preserves the original');
     const loaded = createBalanceEngine(codec.encodePlayer(result.value).text); t.after(loaded.dispose);
-    assert.equal(loaded.player.version, '1.05');
+    assert.equal(loaded.player.version, '1.06');
     assert.equal(loaded.player.shelter.homes, 4);
     assert.equal(loaded.player.shelter.points.toNumber(), 24);
     assert.equal(loaded.player.points.toNumber(), p.points.toNumber());

@@ -25,7 +25,9 @@ test('all three copies cost their material price, even the initial buyable in a 
         if (id === 'copperPipes') p.civ.equipment.pipes = 3;
         for (let copy = 1; copy <= 3; copy++) {
             p.civ.fire = 10;
+            const firePrice = {foodJars:0.5,jars:0.5,clayPots:2,pipes:2,copperPots:3,copperPipes:3,copperAxes:3,sickles:3}[id] || 0;
             const project = rules.equipmentProjects(true).find(item => item.id === id);
+            assert.equal(project.fireCost, firePrice, id + ' flat Fire price');
             assert.equal(project.craftCost, price, id + ' copy ' + copy);
             if (price > 0) {
                 p.craft.points = new D(price - 1);
@@ -34,7 +36,15 @@ test('all three copies cost their material price, even the initial buyable in a 
                 assert.equal(engine.exportPlayer(), before, 'Rejected purchases have no effects');
             }
             p.craft.points = new D(price);
+            if (firePrice) {
+                p.civ.fire = firePrice - 0.01;
+                const before = engine.exportPlayer();
+                assert.equal(rules.startProject(id), false);
+                assert.equal(engine.exportPlayer(), before, 'Insufficient Fire rejects atomically');
+            }
+            p.civ.fire = firePrice;
             assert.equal(rules.startProject(id), true);
+            assert.equal(p.civ.fire, 0, 'Exact flat Fire payment');
             assert.equal(p.craft.points.toNumber(), 0, id + ' charges exactly once at start');
             engine.advance(Math.ceil(p.civ.projectRequiredWork));
             assert.equal(p.civ.project, '');
@@ -49,7 +59,7 @@ test('housing follows material prices while preserving 4/5/6 capacity and existi
     const {engine, p, D, rules} = game(t);
     for (const [price, expectedHousing] of [[0, 20], [1, 35], [2, 53]]) {
         for (let copy = 0; copy < 3; copy++) {
-            p.craft.points = new D(price);
+            p.craft.points = new D(price); p.civ.fire = price === 2 ? 2 : 0;
             assert.equal(rules.projects('shelter')[0].craftCost, price);
             assert.equal(rules.startProject('shelter-home'), true);
             assert.equal(p.craft.points.toNumber(), 0);
@@ -57,7 +67,7 @@ test('housing follows material prices while preserving 4/5/6 capacity and existi
         }
         assert.equal(p.shelter.points.toNumber(), expectedHousing);
     }
-    p.craft.points = new D(3); assert.equal(rules.startProject('copperAxes'), true);
+    p.craft.points = new D(3); p.civ.fire = 3; assert.equal(rules.startProject('copperAxes'), true);
     const paidWork = p.civ.projectRequiredWork, saved = engine.exportPlayer();
     const loaded = createBalanceEngine(saved, {migrationMode: 'prod'}); t.after(loaded.dispose);
     assert.equal(loaded.player.civ.projectRequiredWork, paidWork);

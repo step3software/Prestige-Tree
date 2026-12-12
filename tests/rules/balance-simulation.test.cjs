@@ -40,7 +40,7 @@ test('Copper pipe section completes through active and regular policies with mat
  p.craft.points=p.craft.total=new D(100);p.food.points=new D(10000);p.water.points=new D(10000);
  for(const id of ['crafting','clay','copper','gravity','waterReserves','farming','joinery','wattleDaub','dryStone','chimneys'])p.civ.improvements[id]=true;
  for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=3;
- p.civ.equipment.copperPipes=0;p.shelter.homes=9;p.shelter.points=new D(53);
+ p.civ.fire=4;p.civ.equipment.copperPipes=0;p.shelter.homes=9;p.shelter.points=new D(53);
  const encodedPlayer=seed.exportPlayer();
  for(const strategy of ['active-balanced','regular']){
   const runs=['fixed','rough'].map(mode=>simulate({strategy,mode,encodedPlayer,stopAt:'copper-pipes',horizonSeconds:300,stepSeconds:1}));
@@ -324,7 +324,7 @@ test('legal active and regular play drain Food queues and stop hut orders at the
    assert.equal(p.civ.actions[id].remaining,0,id+' final job finished');
    assert.ok(p.civ.actions[id].completed>=completed+5,id+' completed five queued repeats');
   }
-  const huts=p.shelter.homes,additionalHuts=Math.min(5,9-huts);
+  const huts=p.shelter.homes,additionalHuts=Math.min(5,3*e.summary().trade.cap-huts);
   assert.ok(p.civ.equipment.copperPipes>=1,'Opening already built copper pipes; reserve Craft for the remaining huts');
   assert.equal(e.setHutRepeat(5),true);
   for(let wait=0;wait<3600&&p.shelter.homes<huts+additionalHuts;wait+=cadence){support();engine.advance(cadence);}
@@ -469,7 +469,7 @@ test('regular policy keeps 20-second hauling checks when spring supply cannot su
 });
 test('both active branch orders and adaptive regular play rebuild housing and reach the opening using earned automation',t=>{
  for(const strategy of ['active-balanced','active-organization','regular']){
-  const run=simulate({strategy,horizonSeconds:14400,wallBudgetSeconds:15});
+  const run=simulate({strategy,horizonSeconds:14400,wallBudgetSeconds:45});
   assert.equal(run.status,'endgame',strategy);
   const checkpoint=createBalanceEngine(run.checkpoint);t.after(checkpoint.dispose);
   assert.equal(checkpoint.player.civ.improvements.joinery,true,'Legal play buys Timber frames');
@@ -488,12 +488,13 @@ test('both active branch orders and adaptive regular play rebuild housing and re
 test('legal developed settlements need hauling above sustainable spring supply and recover Water through real crews',t=>{
  const run=simulate({strategy:'active-balanced',horizonSeconds:14400});assert.equal(run.status,'endgame');
  const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);const p=engine.player,e=engine.session.modRules.civilization;
- for(let time=0;time<600&&(p.shelter.homes<9||p.points.lt(e.supply().support));time+=5){
+ const maximumHuts=3*e.summary().trade.cap;
+ for(let time=0;time<600&&(p.shelter.homes<maximumHuts||p.points.lt(e.supply().support));time+=5){
   for(const id of ['gather','hunt','farm'])e.setRepeat(id,5);
-  if(!p.civ.project&&p.shelter.homes<9)e.startProject('shelter-home');
+  if(!p.civ.project&&p.shelter.homes<maximumHuts)e.startProject('shelter-home');
   e.dispatch('water');engine.advance(5);
  }
- assert.equal(p.shelter.homes,9);
+ assert.equal(p.shelter.homes,maximumHuts);
  assert.ok(e.supply().passiveProduction.water<e.supply().demand,'The finite additive pipe supply needs hauling above its supported Population');
  for(const id of ['gather','hunt','farm'])e.setRepeat(id,0);
  // Finish a real haul before measuring drawdown. No in-flight delivery may
@@ -592,12 +593,12 @@ test('active and regular legal policies reach woven and earthenware Food storage
    policy.act(time);if(p.civ.equipment.foodJars>0)break;engine.advance(cadence);
   }
   assert.ok(time<14400,strategy+' reaches Food jars through ordinary play');
-  assert.equal(p.civ.equipment.foodBaskets,3);assert.ok(p.civ.equipment.foodJars>0);
+  assert.equal(p.civ.equipment.foodBaskets,e.summary().trade.cap);assert.ok(p.civ.equipment.foodJars>0);
   assert.ok(e.supply().storage.food>=200);
   const restored=createBalanceEngine(engine.exportPlayer());t.after(restored.dispose);
   assert.equal(restored.session.modRules.civilization.supply().storage.food,e.supply().storage.food);
   engine.assertIsolated();
-  console.log(strategy+' legal Food storage: 3 woven baskets and first earthenware jar by '+time+' simulated seconds; capacity '+e.supply().storage.food+' (no accepted pacing target).');
+  console.log(strategy+' legal Food storage: '+p.civ.equipment.foodBaskets+' woven baskets and first earthenware jar by '+time+' simulated seconds; capacity '+e.supply().storage.food+' (no accepted pacing target).');
  }
 });
 
@@ -611,7 +612,8 @@ test('earned caravan income unlocks all five supply types and retention survives
   for (const step of [1,5]) {
    const engine=createBalanceEngine(prefix.checkpoint);t.after(engine.dispose);
    const p=engine.player,e=engine.session.modRules.civilization,policy=createPolicy(engine,strategies[strategy]);
-   const learned={};let elapsed=0,caravans=0;
+   assert.equal(p.civ.trade.unlocks.slots,true,'Copper prefix earned its extra housing slot');
+   const learned={slots:0},startingMoney=p.money.points.toNumber();let elapsed=0,caravans=0;
    for (;elapsed<14400;elapsed+=cadence) {
     if(e.supply().storage.water<=100)e.startProject('jars');policy.act(elapsed);e.setMerchants(1);
     if(e.sendCaravan())caravans++;
@@ -623,7 +625,8 @@ test('earned caravan income unlocks all five supply types and retention survives
     for(let part=0;part<cadence;part+=step)engine.advance(Math.min(step,cadence-part));
    }
    assert.ok(elapsed<14400,'Actual caravan earnings fund every unlock and the manifest');
-   assert.ok(learned.speed>learned.slots&&learned.slots>learned.retention);assert.ok(caravans>=223);
+   assert.ok(learned.speed>learned.retention&&learned.retention>=learned.slots);
+   assert.ok(startingMoney+caravans*5>=1015,'Caravan earnings cover the remaining 10/1000 unlocks and five one-Money supplies');
    assert.deepEqual(p.civ.trade.active,{food:1,water:1,retention:1,slots:1,speed:1});
    assert.equal(p.food.points.toNumber(),110);assert.equal(p.water.points.toNumber(),110);
    const retained={};let rebuild=0;

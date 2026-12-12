@@ -11,7 +11,7 @@ test('in-flight caravan and Time/challenge counters survive codec and chunked of
 });
 test('old milestone-ten saves reveal both nodes without fabricating prestige counts or rewards',t=>{
     const {engine,p,e,D}=game(t);p.organization.best=p.organization.points=p.organization.total=new D(10);p.points=new D(48);e.prestige('organization');
-    const raw=JSON.parse(Buffer.from(engine.exportPlayer(),'base64').toString());raw.version='0.97';raw.civ.tierThreeChoice='freeTime';delete raw.civ.trade;delete raw.civ.festival;
+    const raw=JSON.parse(Buffer.from(engine.exportPlayer(),'base64').toString());raw.version='0.97';raw.civ.trade.repeat=false;raw.civ.tierThreeChoice='freeTime';delete raw.civ.trade;delete raw.civ.festival;
     const loaded=game(t,Buffer.from(JSON.stringify(raw)).toString('base64'));
     assert.equal(loaded.e.node('freeTime').unlocked,true);assert.equal(loaded.e.node('money').unlocked,true);assert.equal(loaded.p.civ.festival.bonus,1);assert.equal(loaded.p.civ.trade.runs,0);
 });

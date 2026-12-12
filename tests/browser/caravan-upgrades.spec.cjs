@@ -26,14 +26,16 @@ for(const width of [1280,390,320]) test(`Money upgrades, repeat control and save
     await expect(page.locator('.tier-three .section-heading').first()).toContainText('24s · 14 Money');
     await expect(page.locator('#supply-food').getByRole('slider')).toHaveAttribute('max','10');
     await expect(page.locator('#supply-water').getByRole('slider')).toHaveAttribute('max','10');
-    const repeat=page.getByRole('checkbox',{name:'Repeat caravans',exact:true});
+    const repeat=page.locator('#repeat-caravan').getByRole('checkbox').nth(1);
+    const first=page.locator('#repeat-caravan').getByRole('checkbox').first();
+    await expect(page.locator('#repeat-caravan').getByRole('checkbox')).toHaveCount(5);
     await repeat.scrollIntoViewIfNeeded();await repeat.focus();await page.keyboard.press('Space');
-    await expect(repeat).toBeChecked();await expect(send).toBeDisabled();
+    await expect(first).toBeChecked();await expect(repeat).not.toBeChecked();await expect(send).toBeDisabled();
     const bounds=await send.boundingBox();
     await page.evaluate(()=>gameUI.session.modRules.civilization.advance(24));
     expect(await page.evaluate(()=>gameUI.session.saveState.player.money.points.toNumber())).toBe(14);
     expect(await send.boundingBox()).toEqual(bounds);
-    await repeat.tap();await expect(repeat).not.toBeChecked();
+    await expect(first).not.toBeChecked(); // Both queued departures have started.
     await page.evaluate(()=>gameUI.session.modRules.civilization.advance(24));
     expect(await page.evaluate(()=>gameUI.session.saveState.player.money.points.toNumber())).toBe(28);
     await expect(send).toBeEnabled();
@@ -51,7 +53,7 @@ for(const width of [1280,390,320]) test(`Money upgrades, repeat control and save
     await repeat.tap();
     await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;p.freeTime.points=new Decimal(1);s.modRules.civilization.prestige('freeTime');});
     await expect(page.getByTestId('tier-three-locked')).toContainText('Organization 10');
-    await expect(repeat).toBeChecked();await repeat.tap();await expect(repeat).not.toBeChecked();
+    await expect(first).toBeChecked();await first.tap();await expect(first).not.toBeChecked();
     await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=new Decimal(10);});
     await expect(page.locator('#supply-food').getByRole('slider')).toHaveAttribute('max','10');
     await expect(contacts).toContainText('Owned');
