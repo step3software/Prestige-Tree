@@ -198,12 +198,16 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         };
         application.component('help-tip', {
             props: ['text', 'label'],
-            data: () => ({open: false, left: 12, top: 12, helpId: 'control-help-' + helpSequence++}),
+            data: () => ({open: false, dismissed: false, left: 12, top: 12, helpId: 'control-help-' + helpSequence++}),
             mounted() {
                 this.syncControls();
                 effects.window.addEventListener('resize', this.hide);
+                effects.window.addEventListener('keydown', this.dismissOnEscape, true);
             },
-            beforeUnmount() { effects.window.removeEventListener('resize', this.hide); },
+            beforeUnmount() {
+                effects.window.removeEventListener('resize', this.hide);
+                effects.window.removeEventListener('keydown', this.dismissOnEscape, true);
+            },
             updated() { this.syncControls(); },
             methods: {
                 syncControls() {
@@ -213,7 +217,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     this.$el.tabIndex = this.$el.querySelector('button:not(:disabled):not(.touch-help), input:not(:disabled), select:not(:disabled)') ? -1 : 0;
                 },
                 show(event) {
-                    if (!this.text || event?.pointerType === 'touch' || event?.target?.classList?.contains('touch-help')) return;
+                    if (event?.type === 'focusin' && !this.$el.contains(event.relatedTarget)) this.dismissed = false;
+                    if (this.dismissed || !this.text || event?.pointerType === 'touch' || event?.target?.classList?.contains('touch-help')) return;
                     this.open = true;
                     this.$nextTick(() => {
                         const bounds = this.$el.getBoundingClientRect();
@@ -228,10 +233,25 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     if (event?.type === 'focusout' && this.$el.contains(event.relatedTarget)) return;
                     if (event?.type === 'pointerleave' && this.$el.contains(effects.document.activeElement)) return;
                     this.open = false;
+                    this.dismissed = false;
                 },
-                toggle() { if (this.open) this.open = false; else this.show(); },
+                dismiss() {
+                    // A delayed pointer entry after focus/scroll must not undo Escape.
+                    this.open = false;
+                    this.dismissed = true;
+                },
+                dismissOnEscape(event) { if (event.key === 'Escape' && this.open) this.dismiss(); },
+                reopenOnPointerMove(event) {
+                    if (!this.dismissed || event.pointerType === 'touch' || !(event.movementX || event.movementY)) return;
+                    this.dismissed = false;
+                    this.show(event);
+                },
+                toggle() {
+                    if (this.open) this.dismiss();
+                    else { this.dismissed = false; this.show(); }
+                },
             },
-            template: `<span class="help-anchor" :aria-label="label" :aria-describedby="helpId" @pointerenter="show" @pointerleave="hide" @focusin="show" @focusout="hide" @keydown.esc.stop.prevent="open = false"><slot></slot><button v-if="text" type="button" class="touch-help" :aria-label="'Help: '+label" :aria-expanded="open" @pointerdown.prevent @click.stop="toggle">?</button><span v-show="open && text" :id="helpId" ref="tip" class="control-tooltip" role="tooltip" :style="{left:left+'px',top:top+'px'}">{{text}}</span></span>`,
+            template: `<span class="help-anchor" :aria-label="label" :aria-describedby="helpId" @pointerenter="show" @pointermove="reopenOnPointerMove" @pointerleave="hide" @focusin="show" @focusout="hide" @keydown.esc.stop.prevent="dismiss"><slot></slot><button v-if="text" type="button" class="touch-help" :aria-label="'Help: '+label" :aria-expanded="open" @pointerdown.prevent @click.stop="toggle">?</button><span v-show="open && text" :id="helpId" ref="tip" class="control-tooltip" role="tooltip" :style="{left:left+'px',top:top+'px'}">{{text}}</span></span>`,
         });
         application.component('resource-icon', {props: ['path'], template:
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="path"/></svg>'});

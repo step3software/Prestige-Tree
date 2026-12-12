@@ -355,15 +355,18 @@
     },
     {
       "path": "civ.css",
-      "sha256": "9a56da92a8221afba69e78e7c0f5425598265d5523f1ef0017814700157b9634"
+      "sha256": "b3fde89bde278db4e96b9b5882f94b22e2d295a4fe9e1a9c2bbfa2cf9a694d33",
+      "working_tree_sha256": "9a56da92a8221afba69e78e7c0f5425598265d5523f1ef0017814700157b9634"
     },
     {
       "path": "js/civilization.js",
-      "sha256": "ff44c455d4e5ddf6e33dd86d81c88a32fedde20df2274b0cb750addcf728c305"
+      "sha256": "9659357667eeae2d51ee15b12107aaab2c2b490f1c90d029159bbe5958eb7aaf",
+      "working_tree_sha256": "ff44c455d4e5ddf6e33dd86d81c88a32fedde20df2274b0cb750addcf728c305"
     },
     {
       "path": "docs/developer-guide.md",
-      "sha256": "08ce32b337018f06db198382e9e942c0ac71450a4e67ea20d351bf18e75dea85"
+      "sha256": "86af21add2f976460b1a98148b2446a139b2d15ca3e34d617f221fdaaa1d76a0",
+      "working_tree_sha256": "08ce32b337018f06db198382e9e942c0ac71450a4e67ea20d351bf18e75dea85"
     },
     {
       "path": "tests/browser/interface-density.spec.cjs",
@@ -402,5 +405,202 @@
       "path": "standards/catalog.json",
       "sha256": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd"
     }
-  ]
+  ],
+  "candidate_revision": "a297f6b5c1be11cf0a27f454335e029bbca92e4d",
+  "candidate_hash_basis": "sha256 of Git blob bytes at candidate_revision; independent of checkout line endings",
+  "review_followup": {
+    "date": "2026-12-11",
+    "reviewed_head": "a297f6b5c1be11cf0a27f454335e029bbca92e4d",
+    "actual_base": "901f798d3d399efa53990f1159f0983c022153ea",
+    "authority": "Owner requested Review PR 46 and fix any issues you find; existing PR retained, no merge or deployment.",
+    "orcha_main": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+    "standards": [
+      {
+        "path": "docs/pr-development-coordination.md",
+        "sha256": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849"
+      },
+      {
+        "path": "docs/agent-workflows/intent-routing.md",
+        "sha256": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0"
+      },
+      {
+        "path": "docs/agent-workflows/review.md",
+        "sha256": "379555aac41b4e83472f3fc188904e77769c3497bc93585b3b5e50b101f8539d"
+      },
+      {
+        "path": "docs/standards/no-legacy-modes.md",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      },
+      {
+        "path": "docs/standards/readable-code.md",
+        "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+      },
+      {
+        "path": "docs/standards/interface-density.md",
+        "sha256": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a"
+      },
+      {
+        "path": "docs/agent-workflows/fix.md",
+        "sha256": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6"
+      }
+    ],
+    "provider_observation": {
+      "comments": 0,
+      "reviews": 0,
+      "review_threads": 0,
+      "original_ci_run": "https://github.com/step3software/Prestige-Tree/actions/runs/48698911908",
+      "original_ci_result": "one interface-density browser failure at Escape dismissal; all other stages passed"
+    },
+    "expectations": [
+      {
+        "id": "PR46-E1",
+        "requirement": "ID-01/02 and local Interface density",
+        "outcome": "Short effects, unique counts and supply labels; prices and reset losses remain available",
+        "result": "satisfied"
+      },
+      {
+        "id": "PR46-E2",
+        "requirement": "ID-03/05 and local hover/focus/tap contract",
+        "outcome": "Escape dismisses focused and pointer-only help without moving controls or accidental reopening",
+        "result": "fixed and verified"
+      },
+      {
+        "id": "PR46-E3",
+        "requirement": "RC-04/07 and unchanged economy/save contracts",
+        "outcome": "Counts, costs, denials, retention and recovery remain canonical",
+        "result": "satisfied"
+      },
+      {
+        "id": "PR46-E4",
+        "requirement": "Review procedure: revision/document hash evidence",
+        "outcome": "Published candidate hashes can be reproduced from Git independently of line endings",
+        "result": "fixed and verified"
+      }
+    ],
+    "findings": [
+      {
+        "id": "PR46-01",
+        "priority": "P2",
+        "location": "js/components.js help-tip; tests/browser/interface-density.spec.cjs",
+        "trigger": "Escape followed by a pointer-entry event during the current focus interaction; also hover help with focus elsewhere",
+        "impact": "Help can reappear after dismissal, and the new CI regression fails. A focused neighboring help wrapper can stop Escape before hover help receives it.",
+        "correction": "Latch dismissal against stale pointer entry; permit new focus, deliberate movement and explicit touch reopening. Handle global Escape in capture phase and remove listeners on unmount.",
+        "verification": "Observed failed CI trace; deterministic failing local regression before the fix, plus a failing focused/hovered case before capture registration; final 15 density cases pass at desktop and narrow widths.",
+        "status": "resolved"
+      },
+      {
+        "id": "PR46-02",
+        "priority": "P2",
+        "location": "docs/text-reduction.verification.json candidate_files",
+        "trigger": "Recompute the three CRLF working-copy hashes from the published Git blobs",
+        "impact": "civ.css, js/civilization.js and docs/developer-guide.md cannot be verified against the recorded source hashes on another checkout.",
+        "correction": "Pin the original candidate revision and record canonical Git-blob SHA-256 hashes; retain prior working-copy hashes as historical provenance.",
+        "verification": "Every original candidate hash is checked against git show <candidate_revision>:<path>. Patched source hashes below use Git LF normalization and are checked against the staged blobs before commit.",
+        "status": "resolved"
+      }
+    ],
+    "path_coverage": [
+      {
+        "path": "civ.css",
+        "result": "inspected",
+        "evidence": "Diff and owning consumers traced; full rule/browser checks or document/hash verification as applicable"
+      },
+      {
+        "path": "docs/developer-guide.md",
+        "result": "inspected",
+        "evidence": "Diff and owning consumers traced; full rule/browser checks or document/hash verification as applicable"
+      },
+      {
+        "path": "docs/text-reduction.verification.json",
+        "result": "inspected",
+        "evidence": "Diff and owning consumers traced; full rule/browser checks or document/hash verification as applicable"
+      },
+      {
+        "path": "index.html",
+        "result": "inspected",
+        "evidence": "Diff and owning consumers traced; full rule/browser checks or document/hash verification as applicable"
+      },
+      {
+        "path": "js/civilization.js",
+        "result": "inspected",
+        "evidence": "Diff and owning consumers traced; full rule/browser checks or document/hash verification as applicable"
+      },
+      {
+        "path": "js/components.js",
+        "result": "inspected",
+        "evidence": "Diff and owning consumers traced; full rule/browser checks or document/hash verification as applicable"
+      },
+      {
+        "path": "tests/browser/civilization.spec.cjs",
+        "result": "inspected",
+        "evidence": "Diff and owning consumers traced; full rule/browser checks or document/hash verification as applicable"
+      },
+      {
+        "path": "tests/browser/interface-density.spec.cjs",
+        "result": "inspected",
+        "evidence": "Diff and owning consumers traced; full rule/browser checks or document/hash verification as applicable"
+      },
+      {
+        "path": "tests/rules/food-buyables.test.cjs",
+        "result": "inspected",
+        "evidence": "Diff and owning consumers traced; full rule/browser checks or document/hash verification as applicable"
+      }
+    ],
+    "checks": [
+      {
+        "check": "Build, package and Vue template compilation, syntax, lexical/type checks",
+        "result": "passed on final implementation"
+      },
+      {
+        "check": "Static sensitivity and real lower/higher prestige mutation checks",
+        "result": "passed"
+      },
+      {
+        "check": "All rule suites",
+        "result": "310 passed"
+      },
+      {
+        "check": "Complete Chromium suite",
+        "result": "97 passed before the final capture-phase refinement"
+      },
+      {
+        "check": "Final interface-density suite after capture-phase refinement",
+        "result": "15 passed; delayed entry, deliberate hover, pointer-only and dual-help Escape, touch, disabled access and stable bounds"
+      },
+      {
+        "check": "Breakpoint/progressed-equipment probe",
+        "result": "45 states across 1920, 1280, 1151, 1150, 1024, 900, 768, 390 and 320px: no page overflow or purchase-content clipping"
+      },
+      {
+        "check": "Canonical original source hashes and staged patched hashes",
+        "result": "passed"
+      }
+    ],
+    "rejected_candidates": [
+      "No clipping found in mixed-tier equipment at an active eight-copy cap or at supply breakpoint boundaries.",
+      "Current count remains in level/maxLevel and the rendered title; removing duplicate tierCounts did not remove price or count information.",
+      "The compact action label conditional remains a direct three-state display choice, not a demonstrated readability or correctness defect."
+    ],
+    "row_disposition": "No new UI copy or layout rows. Existing help behavior is corrected; the original omission/reuse decisions remain.",
+    "patched_hash_basis": "SHA-256 of canonical Git blob bytes (UTF-8, LF); verified against the staging index before commit",
+    "patched_sources": [
+      {
+        "path": "js/components.js",
+        "sha256": "f9bd8b055f94ee460fa7357cbd4c7da65eda966529d05f9b2776d49a274075ca"
+      },
+      {
+        "path": "tests/browser/interface-density.spec.cjs",
+        "sha256": "df7cb2663f6fda36b06eefc6237fa17709c5c291d63f897bf25f3170d42a86d4"
+      },
+      {
+        "path": "docs/developer-guide.md",
+        "sha256": "404e0af6c4105f633c290a00dd212500ad4ee3cdc30c6d25d954f60075577dee"
+      }
+    ],
+    "limitations": [
+      "Synthetic/rendered Chromium checks; no screen-reader or actual-user acceptance.",
+      "The new commit must still receive fresh GitHub CI; the original failed run is historical."
+    ],
+    "disposition": "All confirmed review findings resolved; no remaining confirmed issue within the inspected PR scope."
+  }
 }

@@ -22,6 +22,39 @@ async function open(page, established=false) {
 }
 const node=(page,name)=>page.getByRole('button',{name:new RegExp('^'+name+',')});
 
+test('Escape keeps focused help dismissed when hover arrives and closes pointer-only help',async({page})=>{
+    const errors=await open(page,true);
+    for(const width of [1280,390,320]){
+        await page.setViewportSize({width,height:800});
+        await node(page,'Food').click();
+        const spears=page.getByTestId('buyable-hunting');
+        const tip=spears.locator('..').getByRole('tooltip');
+        const save=page.getByRole('button',{name:'Save',exact:true});
+        await page.mouse.move(0,0);
+        await spears.focus();await expect(tip).toBeVisible();
+        const before=await spears.boundingBox();
+        await page.keyboard.press('Escape');await expect(tip).toBeHidden();
+        // Focus/scroll can deliver pointer entry after the Escape event.
+        await spears.locator('..').dispatchEvent('pointerenter',{pointerType:'mouse'});
+        await expect(tip).toBeHidden();
+        expect(await spears.boundingBox()).toEqual(before);
+        await spears.hover();await expect(tip).toBeVisible();
+        await page.keyboard.press('Escape');await expect(tip).toBeHidden();
+        await page.mouse.move(0,0);await save.focus();
+        await spears.hover();await expect(tip).toBeVisible();
+        await page.keyboard.press('Escape');await expect(tip).toBeHidden();
+        await page.mouse.move(0,0);await spears.hover();await expect(tip).toBeVisible();
+        await page.mouse.move(0,0);
+        const growth=page.locator('.growth-help');
+        await growth.focus();await expect(growth.getByRole('tooltip')).toBeVisible();
+        await spears.hover();await expect(tip).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(tip).toBeHidden();await expect(growth.getByRole('tooltip')).toBeHidden();
+        await page.mouse.move(0,0);
+    }
+    expect(errors).toEqual([]);
+});
+
 test('purchase mechanics stay in help and supply names appear once beside their selections',async({page})=>{
     const errors=await open(page,true);
     await page.evaluate(()=>{

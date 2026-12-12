@@ -202,6 +202,12 @@ Active, Pending and Selected values; selectors retain their full accessible labe
 The Water dispatch action reads Collect water, while its running action retains
 Recall and the unfinished-yield warning. The density suite covers these placements,
 mixed tiers and selection prices; economy commands and saved state are unchanged.
+`help-tip` keeps Escape dismissal latched for the current focus interaction so a
+delayed pointer entry after scrolling cannot reopen it. New focus from outside,
+deliberate pointer movement, a fresh hover after leaving, or the touch help button
+can open it again. Escape
+also dismisses pointer-only help when focus is elsewhere; window listeners are
+removed when the component unmounts.
 
 ## Final checks and delivery
 
