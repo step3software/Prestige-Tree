@@ -148,14 +148,15 @@ test('both prestiges reset Population to five, seed ten supplies and switch Food
         assert.equal(p.food.points.toNumber(),10);assert.equal(p.water.points.toNumber(),10);
         assert.equal(p.civ.actions.gather.repeat,0);assert.equal(p.civ.hutRepeat,0);
         assert.deepEqual(p.civ.shortage,{elapsed:0,losses:0});
-        assert.equal(e.prestige(id),false);
+        assert.equal(e.prestigeGain('craft'),3);
+        assert.equal(e.prestige('organization'),false);
         assert.equal(engine.session.saveCommands.saveCodec().encodePlayer(p).ok,true);
     }
 });
 
-test('Craft requires only Population, granting one at twelve then one per two more',t=>{
+test('Craft grants one plus one per two Population, including the founding settlement',t=>{
     const {p,e}=game(t);p.food.points=new Decimal(0);p.water.points=new Decimal(0);
-    for(const [population,gain] of [[1,0],[11,0],[12,1],[13,1],[14,2],[15,2],[16,3],[20,5]]){
+    for(const [population,gain] of [[1,1],[5,3],[11,6],[12,7],[13,7],[14,8],[15,8],[16,9],[20,11]]){
         p.points=new Decimal(population);assert.equal(e.prestigeGain('craft'),gain);
     }
 });
@@ -164,12 +165,12 @@ test('Organization requires only Population, scales with currently held Organiza
     const {p,e}=game(t);shortage(p,'both',1);
     for(let earned=0;earned<3;earned++){
         p.organization.points=new Decimal(earned);
-        const required=8+4*earned;
+        const required=4*earned;
         assert.equal(e.organizationPopulationRequirement(),required);
         p.shelter.homes=248;p.shelter.points=new Decimal(1000);
-        p.points=new Decimal(required-1);assert.equal(e.prestigeGain('organization'),0);
+        if(required>0){p.points=new Decimal(required-1);assert.equal(e.prestigeGain('organization'),0);}
         p.shelter.homes=0;p.shelter.points=new Decimal(8);
-        p.points=new Decimal(required);assert.equal(e.prestigeGain('organization'),1);
+        p.points=new Decimal(Math.max(1,required));assert.equal(e.prestigeGain('organization'),1);
         p.points=new Decimal(1000);assert.equal(e.prestigeGain('organization'),1);
         assert.equal(e.prestige('organization'),true);
         assert.equal(p.organization.total.toNumber(),earned+1);

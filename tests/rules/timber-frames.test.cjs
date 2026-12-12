@@ -104,7 +104,7 @@ test('invalid resets preserve built huts and active work', t => {
     assert.equal(e.startProject('shelter-home'), true); engine.advance(1);
     p.points = new D(5);
     const before = engine.exportPlayer();
-    assert.equal(e.prestige('craft'), false);
+    assert.equal(e.prestige('freeTime'), false);
     assert.equal(e.prestige('organization'), false);
     assert.equal(e.prestige('money'), false);
     assert.equal(engine.exportPlayer(), before);

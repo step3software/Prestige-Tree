@@ -19,17 +19,17 @@ test('housing builds three of each future-only tier for 53 capacity and six Craf
     const g=game(t);fund(g);const {p,e,D}=g;
     p.craft.points=new D(0);
     for(let i=0;i<3;i++)finish(g,'shelter-home');
-    assert.equal(p.shelter.points.toNumber(),20);p.points=new D(20);assert.equal(e.prestigeGain('craft'),5);
+    assert.equal(p.shelter.points.toNumber(),20);p.points=new D(20);assert.equal(e.prestigeGain('craft'),11);
     assert.equal(e.startProject('shelter-home'),false);p.craft.points=new D(10);assert.equal(e.buyUpgrade('crafting'),true);
     assert.equal(p.shelter.points.toNumber(),20);assert.equal(e.startProject('shelter-home'),true);e.cancelProject();
     p.craft.points=new D(0);for(let i=0;i<3;i++)finish(g,'shelter-home');
     assert.equal(p.craft.points.toNumber(),0);assert.equal(p.shelter.points.toNumber(),35);
-    p.points=new D(35);assert.equal(e.prestigeGain('craft'),12);
+    p.points=new D(35);assert.equal(e.prestigeGain('craft'),18);
     p.craft.points=new D(20);assert.equal(e.buyUpgrade('clay'),true);assert.equal(p.shelter.points.toNumber(),35);
     p.craft.points=new D(6);for(let i=0;i<3;i++)finish(g,'shelter-home');
     assert.equal(p.craft.points.toNumber(),0);assert.equal(p.shelter.homes,9);assert.equal(p.shelter.points.toNumber(),53);
     assert.equal(p.civ.equipment.roofs,3);assert.equal(p.civ.equipment.bricks,3);
-    p.points=new D(53);assert.equal(e.prestigeGain('craft'),21);assert.equal(e.startProject('shelter-home'),false);
+    p.points=new D(53);assert.equal(e.prestigeGain('craft'),27);assert.equal(e.startProject('shelter-home'),false);
     assert.equal(e.projects('shelter')[0].requirement,'All tiers complete.');g.engine.exportPlayer();
 });
 test('materials reveal nine resource stacks and copies use their material prices with exact three-copy caps',t=>{

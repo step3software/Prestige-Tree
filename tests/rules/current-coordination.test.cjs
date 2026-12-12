@@ -8,11 +8,11 @@ function game(t,save) {
 test('spending lowers the next Population requirement and deactivates current thresholds',t=>{
     const {engine,p,e,D}=game(t);
     p.organization.points=new D(8);p.organization.best=new D(10);p.organization.total=new D(50);p.craft.points=new D(3);
-    assert.equal(e.organizationPopulationRequirement(),40);
+    assert.equal(e.organizationPopulationRequirement(),32);
     assert.equal(e.buyUpgrade('joinery'),true);
     assert.equal(p.organization.points.toNumber(),7);
     assert.equal(p.organization.total.toNumber(),50);
-    assert.equal(e.organizationPopulationRequirement(),36);
+    assert.equal(e.organizationPopulationRequirement(),28);
     assert.deepEqual(e.organizationMilestones().map(m=>m.earned),[true,true,true,true,true,true,true,false,false,false]);
     const loaded=game(t,engine.exportPlayer());
     assert.equal(loaded.e.organizationMilestones()[7].earned,false);
