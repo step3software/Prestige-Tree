@@ -287,14 +287,15 @@ function createCivilizationRules({ saveState }) {
         return {id, ...definition, owned, canBuy: !owned && resourceAvailable("money") && player().money.points.gte(definition.cost), costText: definition.cost + " Money"};
     }
     function emptyCaravan() { return {remaining: 0, duration: 0, workers: 0, reward: 0}; }
-    function seasonalEffects() {
-        const {challenge, levels} = player().civ.festival;
-        return {growth: 1 + levels.spring, construction: challenge === "spring" ? 0.5 : 1,
+    function seasonalEffects(strength = player().civ.festival.bonus, levels = player().civ.festival.levels) {
+        const {challenge} = player().civ.festival;
+        const bonus = strength - 1;
+        return {growth: 1 + bonus * (1 + levels.spring), construction: challenge === "spring" ? 0.5 : 1,
             waterProduction: challenge === "summer" ? 0.5 : 1,
             foodProduction: ["autumn", "winter"].includes(challenge) ? 0.5 : 1,
             workSpeed: challenge === "winter" ? 0.5 : 1,
-            waterConsumption: 1 / (1 + 0.1 * levels.summer),
-            foodStorage: 1 + 0.2 * levels.autumn, foodConsumption: 1 / (1 + 0.1 * levels.winter)};
+            waterConsumption: 1 / (1 + 0.1 * bonus * levels.summer),
+            foodStorage: 1 + 0.2 * bonus * levels.autumn, foodConsumption: 1 / (1 + 0.1 * bonus * levels.winter)};
     }
     function workerSpeed() { return (1 + 0.25 * player().civ.trade.active.speed) * seasonalEffects().workSpeed; }
     function equipmentCap() { return 3 + player().civ.trade.active.slots; }
@@ -377,10 +378,10 @@ function createCivilizationRules({ saveState }) {
         const required = nextLevel * nextLevel;
         const seasonal = seasonalEffects();
         const season = {
-            spring: {constraint: "Rain: construction speed ×0.5", reward: "Growth speed +100%", effect: seasonal.growth},
-            summer: {constraint: "Drought: Water output ×0.5", reward: "Water efficiency +10%", effect: seasonal.waterConsumption},
-            autumn: {constraint: "Lean harvest: Food output ×0.5", reward: "Food storage +20%", effect: seasonal.foodStorage},
-            winter: {constraint: "Cold: Food output and work speed ×0.5", reward: "Food efficiency +10%", effect: seasonal.foodConsumption},
+            spring: {constraint: "Rain: construction speed ×0.5", reward: "Festival growth bonus ×2", effect: seasonal.growth},
+            summer: {constraint: "Drought: Water output ×0.5", reward: "Festival Water efficiency: +10% × strength bonus", effect: seasonal.waterConsumption},
+            autumn: {constraint: "Lean harvest: Food output ×0.5", reward: "Festival Food storage: +20% × strength bonus", effect: seasonal.foodStorage},
+            winter: {constraint: "Cold: Food output and work speed ×0.5", reward: "Festival Food efficiency: +10% × strength bonus", effect: seasonal.foodConsumption},
         }[id];
         let requirement = "";
         if (!resourceAvailable("freeTime")) requirement = "Reach Organization milestone 10";
@@ -399,8 +400,10 @@ function createCivilizationRules({ saveState }) {
         const qualifies = !!target && !target.completed && (target.deadline === null || state.elapsed <= target.deadline + 1e-9) &&
             state.earned + 1e-9 >= target.required && time + 1e-9 >= target.required;
         const bonus = festivalMultiplier(time) + (qualifies && target.deadline !== null ? Math.sqrt(time / 100) * 0.1 : 0);
-        return {time, rate: resourceAvailable("freeTime") ? occupiedWorkers().availableWorkers : 0, minimum, bonus,
-            currentBonus: state.bonus, elapsed: state.elapsed, earned: state.earned, target, qualifies,
+        const nextLevels = {...state.levels};
+        if (qualifies) nextLevels[target.id]++;
+        return {effects: seasonalEffects(), nextEffects: seasonalEffects(bonus, nextLevels), time, rate: resourceAvailable("freeTime") ? occupiedWorkers().availableWorkers : 0, minimum, bonus,
+            currentBonus: seasonalEffects().growth, elapsed: state.elapsed, earned: state.earned, target, qualifies,
             canHold: resourceAvailable("freeTime") && Number.isFinite(time) && Number.isFinite(bonus) && time >= minimum,
             targets: festivalTargets.map(item => challengeView(item.id))};
     }
@@ -725,7 +728,8 @@ function createCivilizationRules({ saveState }) {
     }
     function canDispatch(id) {
         const action = actionDefinition(id);
-        return !!action && action.unlocked && !action.active && !action.automatic && occupiedWorkers().availableWorkers >= action.workers;
+        return !!action && action.unlocked && !action.active && !action.automatic &&
+            amount(action.resource) <= storageCapacity()[action.resource] && occupiedWorkers().availableWorkers >= action.workers;
     }
     function dispatch(id, requestedJobs = 1) {
         if (!Number.isInteger(requestedJobs) || requestedJobs < 1 || requestedJobs > 5 ||
@@ -822,6 +826,7 @@ function createCivilizationRules({ saveState }) {
         const p = player(), population = p.points.toNumber(), labor = occupiedWorkers();
         const upkeep = personUpkeep();
         const demand = population * upkeep, storage = storageCapacity();
+        const spoilage = {food: Math.max(0, amount("food") - storage.food), water: Math.max(0, amount("water") - storage.water)};
         const hearth = hearthBenefits();
         const season = seasonalEffects();
         const passiveProduction = {food: hearth.foodProduction * season.foodProduction, water: owns("gravity") ? waterFlow() * season.waterProduction : 0};
@@ -835,8 +840,8 @@ function createCivilizationRules({ saveState }) {
         if (population >= housing()) bottleneck = "Shelter";
         else if (p.food.points.lt(reserve)) bottleneck = "Food reserves";
         else if (p.water.points.lt(reserve)) bottleneck = "Water reserves";
-        return {population, upkeep, demand, consumption: {food: fire.foodDemand, water: demand * season.waterConsumption}, ...labor, fire, production, passiveProduction, hearth, storage, reserve, bottleneck,
-            abundance: growthAbundance(population, demand, storage), hutGrowth: hutGrowth(), firelightGrowth: firelightGrowth(), springGrowth: season.growth,
+        return {population, upkeep, demand, consumption: {food: fire.foodDemand, water: demand * season.waterConsumption}, ...labor, fire, production, passiveProduction, hearth, storage, spoilage, reserve, bottleneck,
+            abundance: growthAbundance(population, demand, storage), hutGrowth: hutGrowth(), firelightGrowth: firelightGrowth(), festivalGrowth: season.growth,
             growing: bottleneck === "Growing", support: housing(), capacity: production,
             efficiency: {food: 3 * knowledgeEffect(), water: 3.2 * knowledgeEffect()},
             idle: labor.spare, laborUsed: labor.laborUsed};
@@ -1124,16 +1129,16 @@ function createCivilizationRules({ saveState }) {
         data.best = data.best.max(data.points);
     }
     function advanceActions(seconds) {
-        const p = player(), storage = storageCapacity();
+        const p = player();
         for (const [id, state] of Object.entries(p.civ.actions)) {
             if (state.remaining <= 0) continue;
             state.remaining = Math.max(0, state.remaining - seconds);
             if (state.remaining > 0) continue;
             const resource = actionBase[id].resource;
-            addResource(resource, Math.min(state.reward, Math.max(0, storage[resource] - amount(resource))));
+            addResource(resource, state.reward);
             state.completed += state.jobs;
             Object.assign(state, {duration: 0, workers: 0, reward: 0, jobs: 0});
-            p.civ.message = actionNames[id] + " completed. Crew returned; yield stored up to capacity.";
+            p.civ.message = actionNames[id] + " completed. Crew returned; full yield stored.";
         }
     }
     function automaticOrders() {
@@ -1147,7 +1152,7 @@ function createCivilizationRules({ saveState }) {
         // Busy routes, full stores and unavailable crews leave the count intact.
         for (const id of order) {
             const action = p.civ.actions[id];
-            if (action.repeat > 0 && amount("food") < storageCapacity().food - 1 && dispatch(id)) action.repeat--;
+            if (action.repeat > 0 && actionDefinition(id).reward <= storageCapacity().food - amount("food") && dispatch(id)) action.repeat--;
         }
     }
     /** Spend only eligible growth time. Birth boundaries recheck the curves and
@@ -1158,7 +1163,7 @@ function createCivilizationRules({ saveState }) {
         while (remaining > 1e-9) {
             const growth = supply();
             if (!growth.growing) return;
-            const rate = growth.abundance.multiplier * growth.hutGrowth.multiplier * growth.firelightGrowth.multiplier * growth.springGrowth * p.civ.festival.bonus / growthSettings.secondsPerPerson;
+            const rate = growth.abundance.multiplier * growth.hutGrowth.multiplier * growth.firelightGrowth.multiplier * growth.festivalGrowth / growthSettings.secondsPerPerson;
             const untilBirth = (1 - p.civ.growth) / rate;
             if (remaining + 1e-9 < untilBirth) {
                 p.civ.growth += remaining * rate;
@@ -1182,7 +1187,7 @@ function createCivilizationRules({ saveState }) {
             const passive = before.passiveProduction[id];
             if (passive) addResource(id, Math.min(passive * minutes, Math.max(0, before.storage[id] - amount(id))));
             const consumption = id === "food" ? fire.foodDemand : before.consumption.water;
-            p[id].points = p[id].points.sub(consumption * minutes).max(0);
+            p[id].points = p[id].points.sub((consumption + before.spoilage[id]) * minutes).max(0);
         }
         advanceShortage(seconds);
         if (p.civ.project && p.civ.projectWorkers) {
@@ -1336,19 +1341,23 @@ function createCivilizationRules({ saveState }) {
         if (["money", "freeTime"].includes(id)) return resourceMilestoneAvailable("organization", 10, data);
         return tier(id) <= 1;
     }
+    function retainedRunEffects(id, data = player()) {
+        if (id === "money") return data.civ.trade.runs > 0 || Object.values(data.civ.trade.upgrades).some(Boolean) || Object.values(data.civ.trade.active).some(level => level > 0) || Object.values(data.civ.trade.pending).some(level => level > 0);
+        return id === "freeTime" && data.civ.festival.runs > 0;
+    }
     function resourceVisible(id, data = player()) {
         // Retained contracts stay inspectable without granting another run.
-        if (resourceAvailable(id, data)) return true;
+        if (resourceAvailable(id, data) || retainedRunEffects(id, data)) return true;
         if (id === "money") return data.civ.trade.runs > 0 || data.money.points.gt(0) || Object.values(data.civ.trade.pending).some(level => level > 0);
         if (id === "freeTime") return data.civ.festival.runs > 0 || data.freeTime.points.gt(0);
         return false;
     }
     function node(id) {
         const p = player(), isEnergy = id === "energy", isPrestige = tier(id) === 1, isTierThree = ["money", "freeTime"].includes(id);
-        const unlocked = isEnergy || resourceAvailable(id) && (tier(id) === 0 || isPrestige || isTierThree || p[id].unlocked);
+        const unlocked = isEnergy || (isTierThree && retainedRunEffects(id)) || resourceAvailable(id) && (tier(id) === 0 || isPrestige || isTierThree || p[id].unlocked);
         const colors = {energy:"#f2cf54",food:"#4BDC13",water:"#31aeb0",shelter:"#c79b58",craft:"#f5b942",organization:"#b16fd6",money:"#f2cf54",freeTime:"#64d4f0",education:"#698df0",culture:"#e776b4"};
         const symbols = {energy:"E",food:"F",water:"W",shelter:"S",craft:"C",organization:"O",money:"$",freeTime:"T",education:"E",culture:"Cu"};
-        return {id, name: isEnergy ? "Energy" : names[id], color:colors[id], symbol:symbols[id], tier: tier(id), icon: icons[id], description: isEnergy ? "Manage Fire, Cooks and fuel." : descriptions[id], unlocked,
+        return {id, name: isEnergy ? "Energy" : names[id], color:colors[id], symbol:symbols[id], tier: tier(id), runAvailable: isTierThree && resourceAvailable(id), icon: icons[id], description: isEnergy ? "Manage Fire, Cooks and fuel." : descriptions[id], unlocked,
             value: isEnergy ? new Decimal(p.civ.fire) : p[id].points, unit: isEnergy ? "Fire" : id === "shelter" ? "housing" : id === "freeTime" ? "Time" :
                 id === "money" ? "Money" : id === "organization" ? "Organization" : id === "education" ? "knowledge" : id === "culture" ? "influence" : "",
             requirement: isEnergy ? "Reach Organization 3 to unlock Fire." : isPrestige ? prestigeRequirements(id) : isTierThree ? "Reach Organization 10 to unlock " + names[id] + "." : "Earn 5 Money and 3 free hours in total",

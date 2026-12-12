@@ -98,7 +98,7 @@ test('fresh active/regular campaigns complete both tier-three prestiges in eithe
    const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);
    assert.equal(engine.player.civ.trade.runs,1);assert.equal(engine.player.civ.festival.runs,1);
    for(const id of ['money','freeTime']){
-    assert.equal(engine.session.modRules.civilization.node(id).unlocked,false);
+    assert.equal(engine.session.modRules.civilization.node(id).runAvailable,false);
     assert.ok(engine.session.modRules.civilization.summary().nodes.some(node=>node.id===id));
    }
    assert.equal(engine.player.organization.best.toNumber(),0,'last higher prestige clears lower milestones again');
@@ -121,7 +121,7 @@ test('Spring rebuilding policies keep Time gated and seasonal elapsed time runni
   assert.equal(e.startFestivalChallenge('spring'),true);
   const policy=createPolicy(engine,{...strategies['active-balanced'],decisionSeconds:cadence});
   for(let time=0;time<900;time+=cadence){policy.act(time);engine.advance(cadence);}
-  assert.equal(e.node('freeTime').unlocked,false);
+  assert.equal(e.node('freeTime').runAvailable,false);
   assert.equal(p.freeTime.points.toNumber(),0);
   assert.equal(p.civ.festival.earned,0);
   assert.equal(p.civ.festival.elapsed,900);
@@ -136,7 +136,7 @@ test('Spring rebuilding policies keep Time gated and seasonal elapsed time runni
 });
 
 test('seasonal Festival sections finish through legal commands at active and regular cadence with reload/chunk parity', t => {
- // Constructed post-entry sections grant restored MS10 and 200 Food/Water.
+ // Constructed post-entry sections grant restored MS10 and 100 Food/50 Water.
  // Prior seasonal levels are granted only to select each section. These
  // bounded runs prove earning/spending under the constraint, not its prefix.
  const ids = ['spring', 'summer', 'autumn', 'winter'];
@@ -148,7 +148,7 @@ test('seasonal Festival sections finish through legal commands at active and reg
   p.organization.points = p.organization.best = new D(10);
   assert.equal(rules.startFestivalChallenge(id), true);
   p.organization.points = p.organization.best = new D(10);
-  p.food.points = p.water.points = new D(200);
+  p.food.points = new D(100);p.water.points = new D(50);
   const input = seed.exportPlayer(), outcomes = [];
   for (const chunk of [0.5, 1, 5]) {
    let engine = createBalanceEngine(input); t.after(() => engine.dispose());
@@ -308,7 +308,7 @@ test('legal active and regular play drain Food queues and stop hut orders at the
   const p=engine.player,e=engine.session.modRules.civilization;
   const cadence=strategy==='regular'?20:5;
   const routes=['gather','hunt','farm'];
-  const support=except=>{e.dispatch('water');for(const id of routes)if(id!==except)e.setRepeat(id,5);};
+  const support=except=>{e.dispatch('water');for(const id of routes)if(id!==except)e.setRepeat(id,except?0:5);};
   for(let time=0;time<3600&&p.points.lt(20);time+=cadence){support();engine.advance(cadence);}
   assert.ok(p.points.gte(20));
   for(const id of routes){
@@ -500,11 +500,13 @@ test('legal developed settlements need hauling above sustainable spring supply a
  // Finish a real haul before measuring drawdown. No in-flight delivery may
  // mask passive insufficiency, and the shorter window avoids a population
  // collapse changing upkeep into a surplus during the measurement itself.
- e.setFireTenders(0);if(p.civ.actions.water.remaining>0)e.recall('water');assert.equal(e.dispatch('water'),true);
+ e.setFireTenders(0);if(p.civ.actions.water.remaining>0)e.recall('water');
+ const waitForRoom=()=>{for(let wait=0;p.water.points.gt(e.supply().storage.water)&&wait<600;wait++)engine.advance(1);};
+ waitForRoom();assert.equal(e.dispatch('water'),true);
  engine.advance(Math.ceil(e.actionDefinition('water').duration)+1);
  assert.equal(p.civ.actions.water.remaining,0);
  const before=p.water.points.toNumber();assert.ok(before>0);engine.advance(10);assert.ok(p.water.points.toNumber()<before);
- assert.equal(e.dispatch('water'),true);
+ waitForRoom();assert.equal(e.dispatch('water'),true);
  const returning=p.civ.actions.water.reward;engine.advance(Math.ceil(e.actionDefinition('water').duration)+1);assert.ok(returning>0);assert.ok(p.water.points.gt(0));
  engine.exportPlayer();
 });
@@ -527,8 +529,9 @@ test('continuous legal play keeps Food staffed and unlocks Money and Time after 
 
 test('rough and fixed runs have matching progression coverage and bounded observation drift',()=>{
  for(const strategy of ['active-balanced','regular']){
-  const options={strategy,horizonSeconds:14400,wallBudgetSeconds:30};
+  const options={strategy,horizonSeconds:14400,wallBudgetSeconds:45};
   const rough=simulate({...options,mode:'rough'}),fixed=simulate({...options,mode:'fixed'});
+  assert.equal(rough.status,'endgame');assert.equal(fixed.status,'endgame');
   const calibration=compareReference(rough,fixed);
   assert.ok(calibration.rows.every(row=>!row.coverageMismatch));
   for(const row of calibration.rows)if(row.fixedSeconds!==null)assert.ok(Math.abs(row.roughSeconds-row.fixedSeconds)<=15,row.id);
@@ -649,14 +652,17 @@ test('earned caravan income unlocks all five supply types and retention survives
 
 
 test('earned caravan upgrades progress at active and regular cadence with fixed/rough and reload parity', t => {
- // Constructed entry: Organization 10, eight people and 80,000 Food/Water.
+ // Constructed entry: Organization 10, eight people, full 460/230 stores,
+ // completed containers/tools, farming and a spring. Staffed jobs replenish trade provisions.
  // No Money or upgrades granted. This isolates trade purchases, not the supply-building prefix.
  const {createCaravanUpgradePolicy}=require('../../scripts/balance/policy.cjs');
  const {sections}=require('../../scripts/balance/sections.cjs');
  for(const cadence of [5,20]) {
   const seed=createBalanceEngine();t.after(seed.dispose);
   const p=seed.player,D=p.points.constructor;p.organization.points=p.organization.best=new D(10);
-  p.points=new D(8);p.food.points=p.water.points=new D(80000);
+  p.points=new D(8);p.food.points=new D(460);p.water.points=new D(230);
+  for(const id of ['crafting','clay','farming','gravity'])p.civ.improvements[id]=true;
+  for(const id of ['foodBaskets','foodJars','water-storage','jars','digging','hunting'])p.civ.equipment[id]=3;
   const input=seed.exportPlayer(),outcomes=[];
   for(const chunk of [1,5]) {
    let engine=createBalanceEngine(input);t.after(()=>engine.dispose());
@@ -670,10 +676,14 @@ test('earned caravan upgrades progress at active and regular cadence with fixed/
    }
    assert.ok(elapsed<12000);assert.equal(Object.keys(learned).length,5);
    for(const id of Object.keys(learned))assert.equal(sections.find(row=>row.id===id).test(engine.player),true);
-   const money=engine.player.money.points.toNumber();engine.advance(48);
+   const money=engine.player.money.points.toNumber();let returns=0;
+   for(;returns<600&&engine.player.money.points.lt(money+28);returns+=cadence){
+    policy.act();for(let part=0;part<cadence;part+=chunk)engine.advance(Math.min(chunk,cadence-part));
+   }
+   assert.ok(returns<600,'Real replenishment funds two queued returns');
    assert.equal(engine.player.money.points.toNumber(),money+28,'two automatic mapped trips pay upgraded rewards');
-   assert.equal(engine.player.civ.trade.caravan.workers,1);
-   outcomes.push({elapsed,learned,save:engine.exportPlayer()});engine.assertIsolated();
+   assert.ok(engine.player.civ.trade.repeat>0,'Remaining queued trips wait for provisions without disappearing');
+   outcomes.push({elapsed,learned,returns,save:engine.exportPlayer()});engine.assertIsolated();
   }
   assert.deepEqual(outcomes[0],outcomes[1]);
   console.log('Caravan upgrades at '+cadence+'s checks: '+JSON.stringify(outcomes[0].learned)+'; exact 1s/5s parity (constructed supply stock, no accepted pacing target).');
@@ -704,7 +714,7 @@ test('Firelight and Chimneys grow together at active/regular cadence with reload
  console.log('Firelight + Chimneys: 40 supported seconds, 5s/20s purchase checks, exact 0.5s/1s/5s chunks and reload parity; no accepted pacing target.');
 });
 
-test('Water crews and yokes refill storage on active and regular checks with exact step and reload parity',t=>{
+test('Water crews and yokes retain overflow and block another haul above capacity with exact step and reload parity',t=>{
  // Constructed section: eight people, three baskets, Crafting and one spendable Craft.
  // Skips acquisition; tests the 10-second trip, purchase, next-trip selection and refill.
  const seed=createBalanceEngine();t.after(seed.dispose);
@@ -719,13 +729,14 @@ test('Water crews and yokes refill storage on active and regular checks with exa
    for(let time=0;time<40;time+=cadence) {
     const e=engine.session.modRules.civilization;
     if(time===0) {assert.equal(e.buyUpgrade('buckets'),true);e.setWaterWorkers(3);assert.equal(e.dispatch('water'),true);}
-    if(time===20) {e.setWaterWorkers(1);assert.equal(e.dispatch('water'),true);}
+    if(time===20) {e.setWaterWorkers(1);assert.equal(e.dispatch('water'),false,'Overflow blocks another manual collection');}
     for(let part=0;part<cadence;part+=step)engine.advance(step);
     if(time+cadence===20) {const next=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(next);}
    }
-   assert.equal(engine.player.civ.actions.water.completed,2);
+   assert.equal(engine.player.civ.actions.water.completed,1);
    assert.equal(engine.player.craft.points.toNumber(),0);
-   assert.ok(engine.player.water.points.gt(108));assert.ok(engine.player.water.points.lte(110));
+   assert.ok(engine.player.water.points.gt(110),'Full delivery remains above capacity while excess spoils');
+   assert.ok(engine.session.modRules.civilization.supply().spoilage.water>0);
    results.push(engine.exportPlayer());
   }
   for(const result of results)assert.equal(result,results[0]);

@@ -61,7 +61,7 @@ test('new copper vessels retain their own fuel discount while old clay vessels k
     for(let i=0;i<3;i++)finish(g,'clayPots');e.setCooks(3);e.dispatch('gather');
     const before=e.fireStatus().consumption;(p.civ.fire=30,e.buyUpgrade('copper'));assert.equal(e.fireStatus().consumption,before);
     finish(g,'copperPots');assert.equal(p.civ.equipment.clayPots,3);assert.equal(p.civ.equipment.copperPots,1);
-    if(p.civ.actions.gather.remaining)e.recall('gather');p.civ.fire=10;assert.equal(e.dispatch('gather'),true);
+    if(p.civ.actions.gather.remaining)e.recall('gather');p.civ.fire=10;p.food.points=new g.D(50);assert.equal(e.dispatch('gather'),true);
     assert.ok(Math.abs(e.fireStatus().consumption-before*.75)<1e-10);
     assert.equal(e.fireStatus().cookingMultiplier,3.5);
     assert.equal(e.projects('fire')[0].id,'copperPots');g.engine.exportPlayer();

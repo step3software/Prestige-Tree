@@ -111,7 +111,7 @@ test('invalid, unaffordable, overstaffed dispatch and purchases mutate nothing; 
     }
     e.setMerchants(5); p.food.points = new D(1);
     let before = JSON.stringify(p); assert.equal(e.sendCaravan(), false); assert.equal(JSON.stringify(p), before);
-    p.food.points = new D(600); e.dispatch('gather');
+    p.food.points = new D(100); assert.equal(e.dispatch('gather'),true); p.food.points = new D(600);
     before = JSON.stringify(p); assert.equal(e.sendCaravan(), false); assert.equal(JSON.stringify(p), before);
     e.recall('gather'); e.setMerchants(1); assert.equal(e.sendCaravan(), true);
     const paid = p.food.points.toNumber(); e.recallCaravan();
@@ -136,10 +136,10 @@ test('paid pending supplies do nothing until Fund expedition; full reset overrid
     assert.equal(p.craft.points.toNumber(), 0); assert.equal(p.organization.best.toNumber(), 0); assert.equal(p.organization.total.toNumber(), 0);
     assert.equal(p.shelter.homes, 0); assert.equal(p.shelter.points.toNumber(), 8);
     assert.equal(p.civ.improvements.crafting, false); assert.equal(p.civ.project, ''); assert.equal(p.civ.equipment.digging, 0);
-    assert.equal(e.councilAvailable(), false); assert.equal(e.node('freeTime').unlocked, false);
+    assert.equal(e.councilAvailable(), false); assert.equal(e.node('freeTime').runAvailable, false);
     assert.equal(e.summary().trade.cap, 4); assert.equal(e.summary().trade.speed, 1.5);
     assert.ok(Math.abs(e.actionDefinition('gather').duration - 10 / 1.5) < 1e-10);
-    assert.equal(e.node('money').unlocked, false); assert.equal(e.node('freeTime').unlocked, false);
+    assert.equal(e.node('money').runAvailable, false); assert.equal(e.node('freeTime').runAvailable, false);
     assert.ok(e.summary().nodes.some(node => node.id === 'money'));
 });
 test('selected supplies quote a combined price without spending and fund atomically', t => {
@@ -196,7 +196,7 @@ test('active supply cap gates each tier, and later pending speed cannot reprice 
     assert.equal(p.civ.actions.gather.duration, duration);
 });
 test('Population loss recalls an overcommitted Merchant crew without refund or payout', t => {
-    const {p,D,e}=game(t);p.points=new D(6);p.food.points=new D(600);p.water.points=new D(100);
+    const {p,D,e}=game(t);p.points=new D(6);p.food.points=new D(600);p.water.points=new D(50);
     e.setMerchants(5);assert.equal(e.sendCaravan(),true);assert.equal(e.dispatch('gather'),true);
     p.food.points=p.water.points=new D(0);e.advance(26);
     assert.equal(e.supply().merchants,0);assert.equal(p.money.points.toNumber(),0);
@@ -205,7 +205,7 @@ test('Population loss recalls an overcommitted Merchant crew without refund or p
 });
 test('lower prestige preview and command agree on caravan recall versus founder staffing retention', t=>{
     for(const merchants of [1,5]){
-        const {p,D,e}=game(t);p.points=new D(12);p.shelter.homes=1;p.shelter.points=new D(12);p.food.points=new D(600);p.water.points=new D(100);
+        const {p,D,e}=game(t);p.points=new D(12);p.shelter.homes=1;p.shelter.points=new D(12);p.food.points=new D(600);p.water.points=new D(50);
         e.setMerchants(merchants);assert.equal(e.sendCaravan(),true);assert.equal(e.dispatch('water'),true);
         const plan=e.prestigePreview('craft');
         assert.equal(plan.recallTradeCaravan,merchants===5);

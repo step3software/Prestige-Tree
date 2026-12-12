@@ -1,0 +1,38 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/fix.md": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+  },
+  "source": "abdfb393bc6b74321df3d55d1eaf58b835630c58",
+  "local_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "4382c24705a62e74462e4763d6cdbc2cc63440ba948f8035807f2dd76f797645",
+    "docs/developer-guide.md": "f4e3e8b73871e73b44d0860f6483810e2371978b4124891c1c698a88da4cf557",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "a91302f3766423a26edbb7e55082027ae8c3da02be47cff0564e30dc9c6ff940"
+  },
+  "implementation_source": "0e5f8694d06d6a9c23c6e11452972adef2588bf1",
+  "requirements": {
+    "soft_storage": "Full paid job rewards are delivered; manual dispatch stops only above capacity; planned repeats require room for their full next quote. supply().spoilage equals current excess per minute and step() adds its debit to upkeep. Passive production remains capped.",
+    "season_rewards": "Approved F formulas: growth 1+2(F\u22121) after Spring, Water/Food upkeep divisors 1+0.1(F\u22121) after Summer/Winter, Food storage multiplier 1+0.2(F\u22121) after Autumn. Saved Festival strength is the base, so it is never multiplied twice. Current/next effects use the same function.",
+    "retained_effects": "Money/Time node visibility and earned-effect display are separate from runAvailable. Hidden Send/Fund/Hold/locked challenge actions retain their canonical Organization guard. Pending Money supplies and owned upgrades remain inspectable.",
+    "shared_jobs": "createJobRow owns layout, Current > Next stats, repeats, dispatch/recall, and progress for Food, Water and Money. Domain adapters/slots provide quotes and crew/route selection; they cannot mutate paid snapshots."
+  },
+  "verification": {
+    "rules": "329 non-balance rule tests passed, including five storage boundary/determinism tests and approved Festival curve/preview/reload assertions.",
+    "browser": "Shared Food/Water/Money row tests passed at 1280/320px; affected trade/time flows passed at all three widths. Final mobile control-width regression check and exact-head CI pending. Earlier desktop caravan run hit startup timeout; narrow cases passed.",
+    "balance": "Five targeted continuations pass: seasons, finite Food queues, Water drawdown/recovery, earned caravan upgrades, and overflow/yokes step/reload parity. Four campaign orders passed fixed/rough. Broad fixed/rough calibration hit wall-clock budget under concurrent testing; isolated recheck pending.",
+    "package": "All six actual app/shared templates compile with no warnings/errors; static/sensitivity checks and exact-head CI recorded in final PR evidence."
+  }
+}

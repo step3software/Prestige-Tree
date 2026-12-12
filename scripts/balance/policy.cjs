@@ -137,6 +137,7 @@ function createCaravanUpgradePolicy(engine) {
     economy.setMerchants(1);
     if(p.civ.trade.upgrades['caravan-office'])economy.setCaravanRepeat(5);
     else economy.sendCaravan();
+    for(const id of ['water','gather','hunt','farm'])economy.dispatch(id);
   }};
 }
 module.exports={strategies,createPolicy,createCaravanUpgradePolicy};

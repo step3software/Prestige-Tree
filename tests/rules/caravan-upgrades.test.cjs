@@ -82,7 +82,7 @@ test('Caravan office waits, uses selected crew, stops without losing a paid trip
     const trip = {...p.civ.trade.caravan}; assert.equal(rules.setCaravanRepeat(0),true);
     assert.deepEqual(p.civ.trade.caravan,trip); rules.advance(60);
     assert.equal(p.money.points.toNumber(),15); assert.equal(p.civ.trade.caravan.remaining,0);
-    rules.setCaravanRepeat(5); assert.equal(p.civ.trade.caravan.workers,2);
+    p.food.points=new D(200);rules.setCaravanRepeat(5); assert.equal(p.civ.trade.caravan.workers,2);
     assert.equal(rules.recallCaravan(),true); assert.equal(p.civ.trade.repeat,0);
     rules.advance(1); assert.equal(p.civ.trade.caravan.remaining,0);
     assert.doesNotThrow(()=>engine.exportPlayer());

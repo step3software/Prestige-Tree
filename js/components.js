@@ -37,6 +37,44 @@ function createRangeControl() {
     };
 }
 
+/** One layout for Food expeditions, Water collection and Money caravans. */
+function createJobRow() {
+    return {
+        props: {
+            job: {type: Object, required: true}, unit: {type: String, required: true},
+            color: {type: String, required: true}, formatNumber: {type: Function, required: true},
+            frozen: {type: Boolean, default: false}, showSend: {type: Boolean, default: true},
+            sendLabel: {type: String, required: true}, recallLabel: {type: String, required: true},
+            sendHelp: {type: String, default: ''}, repeatHelp: {type: String, required: true},
+        },
+        emits: ['send', 'recall', 'repeat'],
+        methods: {
+            stat(current, next) {
+                const changed = this.job.active && this.formatNumber(current) !== this.formatNumber(next);
+                return changed ? this.formatNumber(current) + ' > ' + this.formatNumber(next) : this.formatNumber(this.job.active ? current : next);
+            },
+        },
+        template: `<div class="action-row" :data-job="job.id">
+            <h4>{{job.name}}</h4>
+            <span v-if="job.unlocked || job.active" class="action-stats" title="Current > Next when the next trip changes. Active trips keep their crew, total duration and yield.">{{stat(job.crew,job.workers)}} {{job.workers === 1 && (!job.active || job.crew === 1) ? 'worker' : 'workers'}} · {{stat(job.runningDuration,job.duration)}}s · {{stat(job.runningReward,job.reward)}} {{unit}}</span>
+            <div v-if="$slots.controls || job.repeatAvailable" class="route-controls">
+                <slot name="controls"></slot>
+                <help-tip v-if="job.repeatAvailable" :label="job.name + ' repeats'" :text="repeatHelp">
+                    <span v-if="job.repeatCap > 5" class="repeat-count" aria-hidden="true">{{job.repeat}}/{{job.repeatCap}}</span>
+                    <range-control :id="'repeat-' + job.id" :label="job.name + ' repeats remaining: ' + job.repeat + ' / ' + job.repeatCap" :value="job.repeat" :max="Math.max(job.repeatCap,job.repeat)" :color="color" :disabled="frozen || !job.repeatCanSet" @change="$emit('repeat',$event)"></range-control>
+                </help-tip>
+            </div>
+            <div v-if="job.active || showSend" class="action-controls">
+                <help-tip :label="job.active ? recallLabel : sendLabel" :text="job.active ? 'Recall returns workers immediately and forfeits the unfinished yield. Paid provisions are not refunded; repeats stop.' : sendHelp">
+                    <button v-if="!job.active" class="upg" :class="{can:job.canDispatch,locked:!job.canDispatch}" :style="{backgroundColor:job.canDispatch ? color : undefined}" :disabled="frozen || !job.canDispatch" @click="$emit('send')">{{sendLabel}}</button>
+                    <button v-else class="tabButton" :disabled="frozen" @click="$emit('recall')">{{recallLabel}}</button>
+                </help-tip>
+            </div>
+            <progress v-if="job.active" :value="job.progress" max="1" :aria-label="job.name + ' progress'"></progress>
+        </div>`,
+    };
+}
+
 /** The Civ view observes the session's canonical player; it owns only UI state. */
 function createGameView({derivedState, effects, gameHelpers, gameRules, helpContent, layerRegistry, modRules, saveCommands, saveState, runtimeServices}) {
     let app;
@@ -67,7 +105,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const huts = this.civ.hutGrowth;
             const firelight = this.civ.firelightGrowth;
             const lines = [status];
-            if (this.civ.springGrowth > 1) lines.push('Spring: ' + this.number(this.civ.springGrowth, 2) + '× growth');
+            if (this.civ.festivalGrowth > 1) lines.push('Festival: ' + this.number(this.civ.festivalGrowth, 2) + '× growth');
             if (firelight.enabled) lines.push('Dancing firelight: ' + this.number(firelight.multiplier, 2) + '× growth · +20% × √current Fire');
             if (huts.enabled) lines.push('Chimneys: ' + this.number(huts.multiplier, 2) + '× growth · +20% × √completed huts');
             if (!abundance.enabled) return lines.join('\n');
@@ -94,6 +132,13 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 {title: 'Caravan upgrades', upgrades: upgrades.filter(upgrade => !Object.hasOwn(upgrade, 'supply'))},
                 {title: 'New supply types', upgrades: upgrades.filter(upgrade => Object.hasOwn(upgrade, 'supply'))},
             ];
+        },
+        caravanAction() {
+            const trip = this.civ.trade.caravan;
+            return {id: 'caravan', name: 'Caravan', unlocked: this.selected.runAvailable, active: trip.remaining > 0,
+                workers: trip.merchants, crew: trip.workers, duration: trip.nextDuration, runningDuration: trip.duration,
+                reward: trip.nextReward, runningReward: trip.reward, progress: trip.duration ? 1 - trip.remaining / trip.duration : 0,
+                canDispatch: trip.canSend, repeatAvailable: trip.repeatAvailable, repeat: trip.repeat, repeatCap: 5, repeatCanSet: true};
         },
         overseerStaffing() {
             const food = this.selected.id === 'food';
@@ -157,11 +202,6 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         setOverseers(kind, value) { return actionable(() => modRules.civilization.setOverseers(kind, value)); },
         setRouteLevel(id, value) { return actionable(() => modRules.civilization.setRouteLevel(id, value)); },
         effectLines(effect) { return effect.split(/\s*·\s*|\n/).filter(Boolean); },
-        actionStat(action, current, next) {
-            const format = value => this.number(value);
-            const changed = action.active && format(current) !== format(next);
-            return changed ? format(current) + " > " + format(next) : format(action.active ? current : next);
-        },
         buyUpgrade(id) { return actionable(() => modRules.civilization.buyUpgrade(id)); },
         irrigate() { return actionable(() => modRules.civilization.irrigate()); },
         toggleIrrigation() { return actionable(() => { if (modRules.civilization.summary().autoIrrigateAvailable) binding.player.civ.autoIrrigate = !binding.player.civ.autoIrrigate; }); },
@@ -215,6 +255,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         if (app) return app;
         const application = effects.Vue.createApp({data: () => ({ui}), computed, methods});
         application.component('range-control', createRangeControl());
+        application.component('job-row', createJobRow());
         application.config.errorHandler = error => {
             if (gameRules.tickFaulted) return;
             try { runtimeServices.disposeAll(); }

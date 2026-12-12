@@ -78,7 +78,7 @@ test('milestone route protection can retain more than supplies and still uses th
 });
 test('retained snapshots survive only while their modifiers and founder labor remain valid; unprotected work resets',t=>{
  for(const level of [1,3]) {
-  const g=funded(t,level),{p,e}=g;built(g,{organization:2});
+  const g=funded(t,level),{p,e}=g;built(g,{organization:2});p.food.points=new g.D(100);
   assert.equal(e.dispatch('gather'),true);const trip={...p.civ.actions.gather};
   assert.equal(e.startProject('gather-tools'),false,'At its tier cap');
   assert.equal(e.startProject('shelter-home'),false,'All hut tiers are full');

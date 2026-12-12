@@ -72,7 +72,7 @@ test('one to five collectors each deliver a full load in ten seconds with exact 
         engine.advance(1);assert.equal(p.civ.actions.water.completed,1);
         assert.equal(e.supply().workers.water,0);
         assert.ok(p.water.points.toNumber()>Math.min(110,34*workers)-1);
-        assert.ok(p.water.points.lte(110),'storage still caps delivered loads');
+        assert.ok(p.water.points.toNumber()>34*workers-2,'The entire load arrives, with only current spoilage/upkeep deducted');
     }
 });
 
