@@ -7,7 +7,7 @@ function stage(p,D,total=3){p.civ.improvements.crafting=true;p.organization.tota
 test('the actual pre-redesign v0.8 codec export keeps discovered activities and paid work',t=>{
  const fixture=require('../fixtures/civ-pre-ms123-v08.json'),raw=JSON.parse(atob(fixture.player));
  const {engine,p,e}=game(t,fixture.player);
- assert.equal(p.version,'1.04');assert.equal(p.points.toString(),raw.points);
+ assert.equal(p.version,'1.05');assert.equal(p.points.toString(),raw.points);
  assert.equal(p.food.points.toString(),raw.food.points);assert.equal(p.craft.points.toString(),raw.craft.points);
  assert.equal(p.civ.project,raw.civ.project);assert.equal(p.civ.projectWork,raw.civ.projectWork);
  assert.equal(p.civ.preparedHut,false);
@@ -39,20 +39,7 @@ test('material equipment and retained Organization upgrades charge their actual 
  const buy=(id,currency,cost)=>{const before=p[currency].points.toNumber(),total=p.organization.total.toNumber();assert.equal(e.buyUpgrade(id),true);assert.equal(p[currency].points.toNumber(),before-cost);assert.equal(p.organization.total.toNumber(),total);assert.equal(e.buyUpgrade(id),false);if(Object.hasOwn(p.civ.equipment,id))engine.advance(12);};
  buy('copperAxes','craft',3);buy('digging','craft',0);buy('hunting','craft',0);buy('butchery','craft',3);
  assert.equal(e.actionDefinition('gather').reward,7.5);assert.equal(e.actionDefinition('hunt').reward,36);assert.equal(e.actionDefinition('hunt').workers,3);
- assert.equal(e.summary().rostersAvailable,true);assert.equal(e.actionDefinition('gather').extendedAvailable,true);
-});
-
-test('extended expeditions snapshot 1-5x time and yield, unchanged crews and one repeat',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);
- for(const bad of [0,6,1.5,NaN])assert.equal(e.setExpeditionMultiplier('gather',bad),false);
- assert.equal(e.setExpeditionMultiplier('water',2),false);
- const base=e.actionDefinition('gather');assert.equal(e.setExpeditionMultiplier('gather',5),true);
- const scaled=e.actionDefinition('gather');assert.equal(scaled.duration,base.duration*5);assert.equal(scaled.reward,base.reward*5);assert.equal(scaled.workers,base.workers);
- assert.equal(e.setRepeat('gather',5),true);p.food.points=new D(10);engine.advance(1);
- assert.equal(p.civ.actions.gather.repeat,4);assert.equal(p.civ.actions.gather.jobs,1);assert.equal(p.civ.actions.gather.duration,50);
- e.setExpeditionMultiplier('gather',1);assert.equal(p.civ.actions.gather.duration,50);assert.equal(p.civ.actions.gather.reward,30);
- const loaded=game(t,engine.exportPlayer());assert.equal(loaded.p.civ.actions.gather.duration,50);
- assert.equal(loaded.p.civ.expeditionMultipliers.gather,1);
+ assert.equal(e.summary().rostersAvailable,true);assert.equal(e.setRouteLevel('gather',0),true);
 });
 
 test('separate 1-5 overseer assignments support finite 5-25 repeat caps and cannot erase orders',t=>{
@@ -85,18 +72,18 @@ test('Work rosters does not carry queues across resets and invalid staffing load
  const {engine,p,e,D}=game(t);stage(p,D);
  e.setOverseers('food',3);e.setRepeat('gather',15);e.setHutRepeat(5);
  const save=engine.exportPlayer(),raw=JSON.parse(atob(save));
- for(const modify of [r=>r.civ.overseers.food=6,r=>r.civ.overseers.huts=-1,r=>r.civ.actions.gather.repeat=16,r=>r.civ.expeditionMultipliers.gather=6]){
+ for(const modify of [r=>r.civ.overseers.food=6,r=>r.civ.overseers.huts=-1,r=>r.civ.actions.gather.repeat=16,r=>r.civ.routeLevels.gather=-1]){
   const candidate=structuredClone(raw);modify(candidate);const before=engine.exportPlayer();
   assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(candidate))).ok,false);assert.equal(engine.exportPlayer(),before);
  }
  assert.equal(e.prestige('craft'),true);assert.equal(p.civ.actions.gather.repeat,0);assert.equal(p.civ.hutRepeat,0);assert.equal(e.supply().overseerWorkers,0);
 });
 
-test('irrigation affects Farming only, including with extended expeditions',t=>{
+test('irrigation affects Farming only',t=>{
  const {p,e,D}=game(t);stage(p,D,9);p.civ.improvements.farming=true;
  const before=Object.fromEntries(['gather','hunt','farm'].map(id=>[id,e.actionDefinition(id).reward]));
  assert.equal(e.irrigate(),true);
  for(const id of ['gather','hunt'])assert.equal(e.actionDefinition(id).reward,before[id]);
  assert.equal(e.actionDefinition('farm').reward,before.farm*1.35);
- e.setExpeditionMultiplier('farm',5);assert.ok(Math.abs(e.actionDefinition('farm').reward-before.farm*1.35*5)<1e-8);
+ assert.equal(e.setRouteLevel('farm',1),false);
 });

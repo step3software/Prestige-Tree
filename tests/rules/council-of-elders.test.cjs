@@ -27,7 +27,7 @@ test('every scale raises real-worker limits without assigning staff or changing 
   assert.equal(e.supply().availableWorkers,100-scale*16);
   assert.equal(e.setRepeat('gather',scale*25+1),false);
   assert.equal(e.setHutRepeat(scale*25+1),false);
-  assert.equal(e.setExpeditionMultiplier('gather',6),false);assert.equal(e.setCooks(e.workerLimit()+1),false);
+  assert.equal(e.setRouteLevel('gather',6),false);assert.equal(e.setCooks(e.workerLimit()+1),false);
   e.setRepeat('gather',0);e.setHutRepeat(0);e.setOverseers('food',1);e.setOverseers('huts',1);e.setFireTenders(0);
  }
  assert.equal(e.summary().rostersAvailable,true);assert.equal(e.setOverseers('food',2),true);

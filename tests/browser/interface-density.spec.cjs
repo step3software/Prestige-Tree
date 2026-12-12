@@ -68,13 +68,13 @@ test('purchase mechanics stay in help and supply names appear once beside their 
         await node(page,'Food').click();
         const spears=page.getByTestId('buyable-hunting');
         await expect(spears).toContainText('Wooden spears: 0/3');
-        await expect(spears).toContainText('Hunt speed ×1.2 per level');
+        await expect(spears).toContainText('Hunt speed ×1.1 · crew ÷1.2 per level');
         await expect(spears).not.toContainText('yield');
         expect((await spears.innerText()).match(/Wooden spears/g)).toHaveLength(1);
         await expect(spears).not.toContainText('Crew size');
         await expect(spears).not.toContainText('Hunt unlocks');
         await spears.focus();
-        await expect(spears.locator('..').getByRole('tooltip')).toContainText('Yield and crew size are unchanged');
+        await expect(spears.locator('..').getByRole('tooltip')).toContainText('Round up to whole workers, minimum one');
         await page.keyboard.press('Escape');
         await expect(spears.locator('..').getByRole('tooltip')).toBeHidden();
         await expect(page.locator('.expeditions .section-description')).toHaveCount(0);
@@ -286,7 +286,7 @@ test('desktop expeditions align repeat controls with stats and dispatch without 
                 const p=gameUI.session.saveState.player;
                 p.points=new Decimal(50);p.civ.overseers.food=overseers;
                 p.food.routes.gather=3;p.food.routes.hunt=3;
-                p.civ.expeditionMultipliers.gather=5;p.civ.expeditionMultipliers.hunt=5;
+
             },overseers);
             const rows=page.locator('.expeditions .action-row').filter({has:page.locator('.action-stats')});
             for(const row of await rows.all()){
@@ -611,7 +611,7 @@ test('worker task names and details keep a minimum gap at every responsive break
     await page.evaluate(()=>{
         const p=gameUI.session.saveState.player;
         p.food.routes.gather=3;p.food.routes.hunt=3;
-        p.civ.expeditionMultipliers.gather=5;p.civ.expeditionMultipliers.hunt=5;
+
     });
     for(const width of [1920,1280,1150,1024,901,900,640,390,320]){
         await page.setViewportSize({width,height:900});

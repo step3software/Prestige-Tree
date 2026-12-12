@@ -21,9 +21,9 @@ const get=(p,id)=>{
 test('Organization retains automation while materials own the moved equipment upgrades',t=>{
  const {p,e}=game(t);rich(p);
  assert.deepEqual(e.organizationMilestones().slice(0,2).map(row=>row.upgrades),[['wattleDaub','dryStone','joinery'],[]]);
- assert.deepEqual(e.organizationMilestones()[3].benefits,['preparedMaterials','extendedExpeditions','workRosters']);
+ assert.deepEqual(e.organizationMilestones()[3].benefits,['preparedMaterials','workRosters']);
  p.organization.total=new Decimal(3);
- assert.equal(e.summary().rostersAvailable,true);assert.equal(e.actionDefinition('gather').extendedAvailable,true);
+ assert.equal(e.summary().rostersAvailable,true);assert.equal(e.setRouteLevel('gather',0),true);
  assert.equal(e.buyUpgrade('hunting'),false);assert.equal(e.buyUpgrade('crafting'),true);assert.equal(e.buyUpgrade('hunting'),true);
 });
 

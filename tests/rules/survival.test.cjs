@@ -126,7 +126,7 @@ test('Overseer reserves one worker for all enabled Food sliders and cannot overb
 test('a shortage releases the Overseer before recalling a critical Food crew',t=>{
     const {engine,p,e}=game(t);shortage(p,'food',5);
     p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);
-    e.setExpeditionMultiplier('gather',2);
+    p.food.routes.gather=1;e.setRouteLevel('gather',1);
     e.setRepeat('hunt',1);e.dispatch('hunt');e.dispatch('gather');
     engine.advance(10);
     assert.equal(p.points.toNumber(),4);

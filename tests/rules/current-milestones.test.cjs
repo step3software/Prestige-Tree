@@ -60,14 +60,14 @@ test('automatic benefits, Fire, orders and prospective hut retention follow curr
     p.civ.equipment.jars=1;p.civ.improvements.clay=true;
     p.shelter.homes=4;p.shelter.points=new D(24);
     p.points=new D(16);
-    p.civ.expeditionMultipliers.gather=5;p.civ.overseers.food=5;p.civ.actions.gather.repeat=25;
+    p.civ.routeLevels.gather=0;p.civ.overseers.food=5;p.civ.actions.gather.repeat=25;
     p.civ.fireTenders=2;p.civ.cooks=2;p.civ.fire=5;
     assert.equal(e.summary().foodOrdersAvailable,false);
     assert.equal(e.summary().rostersAvailable,false);
     assert.equal(e.supply().abundance.enabled,false);
     assert.equal(e.fireStatus().available,false);
     assert.equal(e.fireStatus().cookingMultiplier,1);
-    assert.equal(e.actionDefinition('gather').expeditionMultiplier,1);
+    assert.equal(e.actionDefinition('gather').level,0);
     assert.equal(e.prestigePreview('craft').retainedHuts,1);
     assert.equal(e.prestigePreview('organization').retainedHuts,1);
     const loaded=game(t,engine.exportPlayer());

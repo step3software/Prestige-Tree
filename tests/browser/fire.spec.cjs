@@ -22,14 +22,14 @@ test('Fire has separate keyboard tending and Cooking controls that persist with 
  await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'3 Fire tenders'})).toBeVisible();await page.keyboard.press('Escape');
  const cooking=page.locator('#cooks');await cooking.locator('input[value="5"]').press('Space');await expect(cooking.getByRole('checkbox',{checked:true})).toHaveCount(5);
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=new Decimal(7);});
- await page.getByRole('button',{name:/^Food,/}).click();await page.getByLabel('Gather expedition length').selectOption('5');
+ await page.getByRole('button',{name:/^Food,/}).click();await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.food.routes.gather=3;gameUI.session.modRules.civilization.setRouteLevel('gather',2);});
  await page.getByRole('button',{name:'Send Gather',exact:true}).click();await page.evaluate(()=>gameUI.session.advance(2));
  await page.getByRole('button',{name:/^Energy,/}).click();
  await expect(page.getByTestId('fire-rates')).toContainText('Burnout');
  await page.getByRole('button',{name:'Save',exact:true}).click();
  const saved=await page.evaluate(()=>({fire:gameUI.session.saveState.player.civ.fire,reward:gameUI.session.saveState.player.civ.actions.gather.reward}));
  await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
- await expect(tenders.getByRole('checkbox',{checked:true})).toHaveCount(3);await expect(cooking.getByRole('checkbox',{checked:true})).toHaveCount(5);await page.getByRole('button',{name:/^Food,/}).click();await expect(page.getByLabel('Gather expedition length')).toHaveValue('5');await page.getByRole('button',{name:/^Energy,/}).click();
+ await expect(tenders.getByRole('checkbox',{checked:true})).toHaveCount(3);await expect(cooking.getByRole('checkbox',{checked:true})).toHaveCount(5);await page.getByRole('button',{name:/^Food,/}).click();await expect(page.locator('#route-level-gather').getByRole('checkbox',{checked:true})).toHaveCount(2);await page.getByRole('button',{name:/^Energy,/}).click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBeCloseTo(saved.fire,8);
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.reward)).toBeCloseTo(saved.reward,8);
  for(const width of [1280,320]){

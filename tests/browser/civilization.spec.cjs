@@ -78,7 +78,7 @@ test('buyables require Organization while upgrades spend it and current mileston
  expect(errors).toEqual([]);
 });
 
-test('Automatic milestone benefits enable expedition length and separate 25/10 overseer caps through reload',async({page})=>{
+test('Automatic milestone benefits enable separate 25/10 overseer caps through reload',async({page})=>{
  const errors=await open(page,false);
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(4);p.organization.points=new Decimal(4);p.points=new Decimal(30);p.shelter.homes=6;p.shelter.points=new Decimal(32);p.civ.improvements.crafting=true;p.craft.points=new Decimal(10);p.food.points=new Decimal(50);p.water.points=new Decimal(50);});
  await expect(page.getByRole('button',{name:/^Extended expeditions/})).toHaveCount(0);
@@ -94,18 +94,18 @@ test('Automatic milestone benefits enable expedition length and separate 25/10 o
  await node(page,'Food').click();
  const planner=page.locator('#overseer-workers-food');
  await planner.locator('input[value="5"]').click();await expect(planner.getByRole('checkbox',{checked:true})).toHaveCount(5);
- await page.getByLabel('Gather expedition length').selectOption('5');
+ await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.food.routes.gather=3;gameUI.session.modRules.civilization.setRouteLevel('gather',2);});
  const slider=page.locator('#repeat-gather').getByRole('slider');await slider.focus();await page.keyboard.press('End');
  await expect(slider).toHaveValue('25');await expect(slider).toHaveAttribute('max','25');
  await page.evaluate(()=>{gameUI.session.saveState.player.food.points=new Decimal(10);gameUI.session.advance(1);gameUI.commands.save();});
  await expect(slider).toHaveValue('24');
- expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.duration)).toBe(50);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.duration)).toBeCloseTo(14.4,8);
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().overseerWorkers)).toBe(5);
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().foremanWorkers)).toBe(2);
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.summary().project.work)).toBeCloseTo(16*1.35**6*.75,8);
  await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
  await expect(planner.getByRole('checkbox',{checked:true})).toHaveCount(5);
- await expect(page.getByLabel('Gather expedition length')).toHaveValue('5');
+ await expect(page.locator('#route-level-gather').getByRole('checkbox',{checked:true})).toHaveCount(2);
  await expect(slider).toHaveAttribute('max','25');
  await expect(planner.locator('input[value="4"]')).toBeDisabled();
  await planner.locator('input[value="5"]').click();await expect(planner.getByRole('checkbox',{checked:true})).toHaveCount(5);
@@ -314,7 +314,7 @@ test('Hunt unlocks at Organization two without Craft and route work leaves Organ
  await page.getByRole('button',{name:'Recall Hunt',exact:true}).click();
  await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toBeVisible();
  await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(7);gameUI.session.saveState.player.organization.points=new Decimal(7);});
- await expect(page.locator('#repeat-gather')).toBeVisible();await expect(page.getByRole('button',{name:/^Extended expeditions/})).toHaveCount(0);await expect(page.getByLabel('Gather expedition length')).toBeVisible();
+ await expect(page.locator('#repeat-gather')).toBeVisible();await expect(page.getByRole('button',{name:/^Extended expeditions/})).toHaveCount(0);await expect(page.getByLabel('Gather expedition length')).toHaveCount(0);
  await node(page,'Shelter').click();await expect(page.locator('#repeat-huts')).toBeVisible();await expect(page.getByRole('button',{name:/^Prepared materials/})).toHaveCount(0);
  await node(page,'Organization').click();await expect(page.getByRole('button',{name:/^Work rosters/})).toHaveCount(0);expect(errors).toEqual([]);
 });
@@ -550,7 +550,7 @@ for(const version of ['v06','v07']){
     const errors=await open(page);
     await page.getByRole('button',{name:'About & credits'}).click();await expect(page.locator('.chapter')).toContainText('v1.0');
     await expect(page.locator('#save-recovery')).toBeHidden();
-    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('1.04');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.version)).toBe('1.05');
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'fishing'))).toBe(false);
     expect(await page.evaluate(()=>Object.hasOwn(gameUI.session.saveState.player.civ.improvements,'wellLining'))).toBe(false);
     expect(errors).toEqual([]);
