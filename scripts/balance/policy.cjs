@@ -20,7 +20,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
   function act(time){
     const p=engine.player;
     // House retention is purchased; milestone ten no longer preserves huts.
-    for(const id of ['wattleDaub','dryStone','joinery','chimneys','dancingFirelight','crafting','clay','copper','gravity','waterReserves','rationing','farming','hearth','sluice','autonomousFood']){
+    for(const id of ['wattleDaub','buckets','dryStone','joinery','chimneys','dancingFirelight','crafting','clay','copper','gravity','waterReserves','rationing','farming','hearth','sluice','autonomousFood']){
       if(economy.buyUpgrade(id))record('upgrade',id,time);
     }
     const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0);
@@ -89,6 +89,13 @@ function createPolicy(engine,settings,onAction=()=>{}){
       if(next && economy.startProject(next))record('construction',next.split('-')[0],time,next);
     }
     for(const id of ['water','gather','hunt','farm']){
+      if(id==='water') {
+        // Fill the missing storage with full loads while keeping one Food worker free.
+        economy.setWaterWorkers(1);
+        const load=economy.actionDefinition('water').reward;
+        const needed=Math.ceil((economy.supply().storage.water-p.water.points.toNumber())/load);
+        economy.setWaterWorkers(Math.max(1,Math.min(5,needed,economy.supply().availableWorkers-1)));
+      }
       const action=economy.actionDefinition(id);
       if(p[action.resource].points.lt(economy.supply().storage[action.resource]-1) && economy.dispatch(id))record('dispatch',action.resource,time,id);
     }

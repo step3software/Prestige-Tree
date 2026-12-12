@@ -12,7 +12,7 @@ test('only the first basket adds ten manual Water; all three add storage',t=>{
     for(let level=0;level<=3;level++){
         p.civ.equipment['water-storage']=level;
         const water=e.actionDefinition('water');
-        assert.equal(water.reward,14+10*Math.min(1,level));assert.equal(water.workers,2);assert.equal(water.duration,8);
+        assert.equal(water.reward,14+10*Math.min(1,level));assert.equal(water.workers,1);assert.equal(water.duration,10);
         assert.equal(e.supply().storage.water,50+10*level);
     }
 });
@@ -36,7 +36,7 @@ test('manual Water rewards deliver through the real trip and round-trip with the
     p.civ.equipment['water-storage']=1;p.civ.equipment.jars=1;p.water.points=new D(0);
     const total=p.water.total.toNumber();assert.equal(e.dispatch('water'),true);assert.equal(p.civ.actions.water.reward,44);
     const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);
-    engine.advance(8);loaded.advance(8);
+    engine.advance(10);loaded.advance(10);
     assert.equal(p.water.total.toNumber()-total,44);assert.equal(engine.exportPlayer(),loaded.exportPlayer());
 });
 test('both prestiges reset carrying bonuses and prices while preserving an already dispatched load',t=>{
@@ -56,4 +56,77 @@ test('stored Water above the revised capacity survives load and is consumed norm
     assert.equal(loaded.player.water.points.toNumber(),100);
     assert.equal(loaded.session.modRules.civilization.supply().storage.water,80);
     loaded.advance(1);assert.ok(loaded.player.water.points.gt(99));assert.ok(loaded.player.water.points.lt(100));
+});
+
+test('one to five collectors each deliver a full load in ten seconds with exact shared labor',t=>{
+    for (const workers of [1,2,3,4,5]) {
+        const {engine,p,e,D}=game(t);
+        p.points=new D(8);p.food.points=new D(50);p.water.points=new D(0);
+        p.civ.equipment['water-storage']=3;
+        assert.equal(e.setWaterWorkers(workers),true);
+        assert.equal(e.actionDefinition('water').duration,10);
+        assert.equal(e.actionDefinition('water').reward,24*workers);
+        assert.equal(e.dispatch('water'),true);
+        assert.equal(e.supply().workers.water,workers);
+        engine.advance(9);assert.equal(p.civ.actions.water.completed,0);
+        engine.advance(1);assert.equal(p.civ.actions.water.completed,1);
+        assert.equal(e.supply().workers.water,0);
+        assert.ok(p.water.points.toNumber()>Math.min(80,24*workers)-1);
+        assert.ok(p.water.points.lte(80),'storage still caps delivered loads');
+    }
+});
+
+test('yokes are visible at one Craft and double every collector including container bonuses',t=>{
+    const {p,e,D}=game(t);p.craft.points=new D(0);
+    const card=e.upgrades('water').find(u=>u.id==='buckets');
+    assert.ok(card);assert.equal(card.costText,'1 Craft');assert.equal(card.canBuy,false);
+    assert.equal(e.buyUpgrade('buckets'),false);p.craft.points=new D(1);
+    p.civ.equipment['water-storage']=1;p.civ.equipment.jars=1;p.civ.improvements.clay=true;
+    assert.equal(e.setWaterWorkers(3),true);
+    assert.equal(e.dispatch('water'),true);const trip={...p.civ.actions.water};
+    assert.equal(e.buyUpgrade('buckets'),true);assert.equal(p.craft.points.toNumber(),0);
+    assert.deepEqual(p.civ.actions.water,trip);
+    assert.equal(e.actionDefinition('water').reward,264);
+    assert.equal(e.actionDefinition('water').duration,10);
+    assert.equal(e.buyUpgrade('buckets'),false);
+});
+
+test('crew selection rejects invalid values and overstaffed trips without changing active contracts',t=>{
+    const {engine,p,e,D}=game(t);
+    for(const value of [0,6,1.5,NaN,'2',null])assert.equal(e.setWaterWorkers(value),false);
+    assert.equal(p.civ.waterWorkers,1);
+    assert.equal(e.setWaterWorkers(5),true);assert.equal(e.dispatch('gather'),true);
+    const before=engine.exportPlayer();assert.equal(e.dispatch('water'),false);assert.equal(engine.exportPlayer(),before);
+    e.recall('gather');assert.equal(e.dispatch('water'),true);const trip={...p.civ.actions.water};
+    e.setWaterWorkers(1);assert.deepEqual(p.civ.actions.water,trip);
+    assert.equal(e.recall('water'),true);assert.equal(e.supply().availableWorkers,5);
+    p.points=new D(1);assert.equal(e.dispatch('water'),true);assert.equal(p.civ.actions.water.duration,10);
+});
+
+test('parent Water trip migrates intact and new crews preserve reload and fractional chunk parity',t=>{
+    const fixture=require('../fixtures/water-crew-parent-v103.json');
+    for(const mode of ['dev','prod']) {
+        const engine=createBalanceEngine(fixture.save,{migrationMode:mode});t.after(engine.dispose);
+        const p=engine.player,e=engine.session.modRules.civilization;
+        assert.equal(p.civ.waterWorkers,1);assert.equal(p.civ.actions.water.workers,2);
+        assert.equal(p.civ.actions.water.duration,8);assert.equal(p.civ.actions.water.remaining,7);
+        assert.equal(p.civ.actions.water.reward,14);assert.equal(p.version,'1.04');
+        engine.advance(7);assert.equal(p.civ.actions.water.completed,1);
+        e.setWaterWorkers(5);e.dispatch('water');
+        const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);
+        engine.advance(10);for(const seconds of [.5,.5,4,5])loaded.advance(seconds);
+        assert.equal(engine.exportPlayer(),loaded.exportPlayer());
+        const raw=JSON.parse(atob(engine.exportPlayer()));raw.civ.waterWorkers=6;
+        assert.equal(engine.session.saveCommands.saveCodec().decodePlayer(raw).ok,false);
+    }
+});
+
+test('container cards show carrying only before their first completed copy',t=>{
+    const {p,e}=game(t);p.civ.improvements.clay=true;
+    for(const [id,amount] of [['water-storage',10],['jars',20]])for(const level of [0,1,2,3]) {
+        p.civ.equipment['water-storage']=id==='jars'?3:level;p.civ.equipment.jars=id==='jars'?level:0;
+        const card=e.equipmentProjects(true).find(x=>x.id===id);
+        if(!card)continue; // A completed basket stack advances to jars when unlocked.
+        assert.equal(card.effect,'+'+amount+' storage'+(level===0?' · +'+amount+' carrying':''));
+    }
 });

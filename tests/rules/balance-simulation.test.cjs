@@ -700,3 +700,31 @@ test('Firelight and Chimneys grow together at active/regular cadence with reload
  for(const save of outcomes)assert.equal(save,outcomes[0]);
  console.log('Firelight + Chimneys: 40 supported seconds, 5s/20s purchase checks, exact 0.5s/1s/5s chunks and reload parity; no accepted pacing target.');
 });
+
+test('Water crews and yokes refill storage on active and regular checks with exact step and reload parity',t=>{
+ // Constructed section: eight people, three baskets, Crafting and one spendable Craft.
+ // Skips acquisition; tests the 10-second trip, purchase, next-trip selection and refill.
+ const seed=createBalanceEngine();t.after(seed.dispose);
+ const p=seed.player,D=p.points.constructor;
+ p.points=new D(8);p.food.points=new D(50);p.water.points=new D(1);
+ p.civ.improvements.crafting=true;p.civ.equipment['water-storage']=3;p.craft.points=new D(1);
+ const saved=seed.exportPlayer();
+ for(const cadence of [5,20]) {
+  const results=[];
+  for(const step of [.5,1,5]) {
+   let engine=createBalanceEngine(saved);t.after(()=>engine.dispose());
+   for(let time=0;time<40;time+=cadence) {
+    const e=engine.session.modRules.civilization;
+    if(time===0) {assert.equal(e.buyUpgrade('buckets'),true);e.setWaterWorkers(3);assert.equal(e.dispatch('water'),true);}
+    if(time===20) {e.setWaterWorkers(1);assert.equal(e.dispatch('water'),true);}
+    for(let part=0;part<cadence;part+=step)engine.advance(step);
+    if(time+cadence===20) {const next=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(next);}
+   }
+   assert.equal(engine.player.civ.actions.water.completed,2);
+   assert.equal(engine.player.craft.points.toNumber(),0);
+   assert.ok(engine.player.water.points.gt(78));assert.ok(engine.player.water.points.lte(80));
+   results.push(engine.exportPlayer());
+  }
+  for(const result of results)assert.equal(result,results[0]);
+ }
+});

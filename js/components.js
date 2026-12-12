@@ -152,6 +152,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             if (!changed) saveState.player.civ.message = ui.cooksFeedback;
             return changed;
         },
+        setWaterWorkers(value) { return actionable(() => modRules.civilization.setWaterWorkers(value)); },
         setHutRepeat(value) { return actionable(() => modRules.civilization.setHutRepeat(value)); },
         setOverseers(kind, value) { return actionable(() => modRules.civilization.setOverseers(kind, value)); },
         setExpeditionMultiplier(id, event) { return actionable(() => modRules.civilization.setExpeditionMultiplier(id, Number(event.target.value))); },

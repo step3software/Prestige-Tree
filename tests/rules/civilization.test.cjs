@@ -26,7 +26,7 @@ test('fresh Population grows into housing, without automatic Food or Water produ
 });
 
 test('parallel expeditions reserve distinct crews, reject overbooking and release on completion',t=>{
-    const r=game(t);prepared(r);r.run('p.points=new Decimal(6);e.startProject("water-storage")');
+    const r=game(t);prepared(r);r.run('p.points=new Decimal(6);e.setWaterWorkers(2);e.startProject("water-storage")');
     assert.equal(r.run('e.dispatch("gather")'),true);
     assert.equal(r.run('e.dispatch("hunt")'),true);
     assert.equal(r.run('e.supply().workers.food'),4);
@@ -69,17 +69,17 @@ test('route equipment improves only its route and active crews keep their dispat
 test('Water flow supplements hauling and needs manual trips above its baseline',t=>{
     const r=game(t);prepared(r);
     assert.equal(r.run('e.setRepeat("water",1)'),false);
-    assert.equal(r.run('e.actionDefinition("water").workers'),2);
+    assert.equal(r.run('e.actionDefinition("water").workers'),1);
     r.run('p.civ.improvements.buckets=true');
     assert.equal(r.run('e.actionDefinition("water").workers'),1);
-    r.run('p.water.points=new Decimal(0);e.dispatch("water");s.advance(8)');
+    r.run('p.water.points=new Decimal(0);e.dispatch("water");s.advance(10)');
     assert.equal(r.run('p.civ.actions.water.completed'),1);
     assert.equal(r.run('p.civ.actions.water.workers'),0);
     r.run('p.food.points=new Decimal(50);e.buyUpgrade("gravity");s.advance(10)');
     assert.equal(r.run('e.supply().workers.water'),0);
     assert.equal(r.run('e.dispatch("water")'),true);r.run('e.recall("water")');
     r.run('p.water.points=new Decimal(0);var before=p.water.points.toNumber();s.advance(10)');
-    assert.equal(r.run('p.water.points.toNumber()'),0);r.run('e.dispatch("water");s.advance(8)');assert.ok(r.run('p.water.points.gt(0)'));
+    assert.equal(r.run('p.water.points.toNumber()'),0);r.run('e.dispatch("water");s.advance(10)');assert.ok(r.run('p.water.points.gt(0)'));
 });
 
 test('overseer repeats staffed Food and farming while purchases needing later resources stay locked',t=>{
@@ -179,7 +179,7 @@ test('milestone ten keeps named expedition buyables but resets huts and hut work
 
 test('prestige returns enough protected crews to fit the five-person workforce',t=>{
     const r=game(t);prepared(r);
-    r.run('p.points=new Decimal(12);p.organization.total=new Decimal(9);p.organization.points=new Decimal(9);p.shelter.comfort=2;e.dispatch("gather");e.dispatch("hunt");e.dispatch("water")');
+    r.run('p.points=new Decimal(12);p.organization.total=new Decimal(9);p.organization.points=new Decimal(9);p.shelter.comfort=2;e.setWaterWorkers(2);e.dispatch("gather");e.dispatch("hunt");e.dispatch("water")');
     assert.equal(r.run('e.supply().workers.food+e.supply().workers.water'),6);
     assert.deepEqual(read(r,'e.prestigePreview("craft").recalledActions'),['hunt']);
     r.run('e.prestige("craft")');
