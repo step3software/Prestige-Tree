@@ -195,6 +195,9 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 @media (hover: none) {
     .touch-help { display: inline-block; flex-shrink: 0; min-width: 28px; min-height: 32px; margin: 0 2px; padding: 3px; font-size: 13px; background: transparent; color: var(--color); border: 0; text-decoration: underline; }
     .header-work > .help-anchor:last-child .touch-help { display: none; }
+    /* Keep touch help inside each purchase grid column. */
+    :is(.project-grid, .fire-upgrades, .cooking-vessels) > .help-anchor { flex-direction: column; align-items: stretch; }
+    :is(.project-grid, .fire-upgrades, .cooking-vessels) > .help-anchor > .touch-help { align-self: flex-end; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *:before, *:after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }

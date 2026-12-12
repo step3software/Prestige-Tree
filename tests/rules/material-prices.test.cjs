@@ -57,7 +57,7 @@ test('all three copies cost their material price, even the initial buyable in a 
 
 test('housing follows material prices while preserving 4/5/6 capacity and existing paid work', t => {
     const {engine, p, D, rules} = game(t);
-    for (const [price, expectedHousing] of [[0, 20], [1, 35], [2, 53]]) {
+    for (const [price, expectedHousing] of [[0, 12], [1, 27], [2, 45]]) {
         for (let copy = 0; copy < 3; copy++) {
             p.craft.points = new D(price); p.civ.fire = price === 2 ? 2 : 0;
             assert.equal(rules.projects('shelter')[0].craftCost, price);

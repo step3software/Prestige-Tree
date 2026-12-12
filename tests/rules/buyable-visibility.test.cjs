@@ -58,13 +58,13 @@ test('locked next equipment tiers retain built levels until an available purchas
 
 test('housing retains the current built tier and hides the next material requirement', t => {
     const {p, rules, views, D} = game(t);
-    p.shelter.homes = 3; p.shelter.points = new D(20);
+    p.shelter.homes = 3; p.shelter.points = new D(12);
     let housing = views('shelter').find(project => project.id === 'shelter-home');
     assert.equal(housing.tier, 'basic'); assert.equal(housing.level, 3); assert.equal(housing.canStart, false);
     p.civ.improvements.crafting = true;
     housing = views('shelter').find(project => project.id === 'shelter-home');
     assert.equal(housing.tier, 'roofs'); assert.equal(housing.canStart, true);
-    p.shelter.homes = 6; p.shelter.points = new D(35); p.civ.equipment.roofs = 3;
+    p.shelter.homes = 6; p.shelter.points = new D(27); p.civ.equipment.roofs = 3;
     housing = views('shelter').find(project => project.id === 'shelter-home');
     assert.equal(housing.tier, 'roofs'); assert.equal(housing.level, 3); assert.equal(housing.canStart, false);
     assert.equal(rules.startProject('shelter-home'), false);

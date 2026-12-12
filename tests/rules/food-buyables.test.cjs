@@ -132,7 +132,7 @@ test('both route buyables require held Organization without spending and keep wo
 test('larger hunting crews round-trip, retain active contracts and wait safely on repeat', t => {
     const {engine, p, e} = game(t);
     p.points = new Decimal(12);
-    p.shelter.homes = 1; p.shelter.points = new Decimal(12);
+    p.shelter.homes = 1; p.shelter.points = new Decimal(4);
     p.food.points = new Decimal(50); p.water.points = new Decimal(50);
     p.organization.total=new Decimal(7);p.organization.points=new Decimal(7);
     p.food.routes.hunt = 1;

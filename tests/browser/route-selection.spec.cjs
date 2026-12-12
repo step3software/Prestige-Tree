@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
-for(const width of [1280,320])test(`yellow route selectors and Current > Next trip stats at ${width}px`,async({page})=>{
+for(const width of [1280,320])test(`green route selectors and Current > Next trip stats at ${width}px`,async({page})=>{
     await installPausedClock(page);await page.setViewportSize({width,height:900});const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto('/');await expect(page.locator('#app')).toBeVisible();
     await page.evaluate(()=>{
@@ -13,7 +13,7 @@ for(const width of [1280,320])test(`yellow route selectors and Current > Next tr
     const hunt=page.locator('.action-row').filter({has:page.locator('#route-level-hunt')});
     const levels=page.locator('#route-level-hunt');
     await expect(levels.getByRole('checkbox',{checked:true})).toHaveCount(3);
-    expect(await levels.evaluate(el=>getComputedStyle(el).getPropertyValue('--range-color').trim())).toBe('#f2cf54');
+    expect(await levels.evaluate(el=>getComputedStyle(el).getPropertyValue('--range-color').trim())).toBe('#4BDC13');
     await levels.locator('input[value="1"]').focus();await page.keyboard.press('Space');
     await expect(hunt.locator('.action-stats')).toHaveText('5 workers · 40s · 48 Food');
     await hunt.getByRole('button',{name:'Send Hunt',exact:true}).click();

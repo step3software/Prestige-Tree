@@ -59,7 +59,7 @@ test('earlier owned upgrades remain usable on load while new purchases obey curr
     const {engine,p,e}=game(t);
     p.civ.improvements.gravity=true;
     const raw=JSON.parse(atob(engine.exportPlayer()));
-    raw.version='0.3';raw.civ.trade.repeat=false; delete raw.civ.equipment;
+    raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.3';raw.civ.trade.repeat=false; delete raw.civ.equipment;
     const loaded=engine.session.loadPlayer(btoa(JSON.stringify(raw)));
     assert.equal(loaded.ok,true);
     const current=engine.player;

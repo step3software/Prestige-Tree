@@ -11,7 +11,7 @@ for (const width of [1280, 320]) test(`current Organization gates Council throug
         const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();
         p.organization.points=new Decimal(8);p.organization.best=new Decimal(10);p.organization.total=new Decimal(100);
         p.civ.trade.runs=1;p.civ.trade.active={depot: 0, food: 0, water: 0, retention: 0, slots: 3, speed: 4};p.civ.trade.unlocks={depot: false, retention: false, slots: true, speed: true};
-        p.points=new Decimal(40);p.shelter.homes=8;p.shelter.points=new Decimal(40);p.craft.points=new Decimal(3);
+        p.points=new Decimal(40);p.shelter.homes=8;p.shelter.points=new Decimal(32);p.craft.points=new Decimal(3);
     });
     await page.getByRole('button',{name:/^Organization,/}).click();
     await expect(page.getByText('9 Organization · Council of Elders · Locked',{exact:true})).toBeVisible();

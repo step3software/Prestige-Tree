@@ -4,7 +4,7 @@ const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
 function game(t,save){const engine=createBalanceEngine(save);t.after(engine.dispose);const p=engine.player;return {engine,p,e:engine.session.modRules.civilization,D:p.points.constructor};}
 function stage(p,D){
  p.organization.total=new D(9);p.organization.points=p.organization.best=new D(8);p.organization.points=new D(25);
- p.points=new D(100);p.shelter.homes=23;p.shelter.points=new D(100);
+ p.points=new D(100);p.shelter.homes=23;p.shelter.points=new D(92);
  p.civ.improvements.crafting=true;
 }
 test('Council uses current nine Organization and ignores lifetime and peak history',t=>{

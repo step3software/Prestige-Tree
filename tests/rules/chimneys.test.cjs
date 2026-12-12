@@ -15,7 +15,7 @@ function huts(p, D, homes, roofs = 0, bricks = 0) {
     p.shelter.homes = homes;
     p.civ.equipment.roofs = roofs;
     p.civ.equipment.bricks = bricks;
-    p.shelter.points = new D(8 + 4 * homes + roofs + 2 * bricks);
+    p.shelter.points = new D(4 * homes + roofs + 2 * bricks);
 }
 
 test('completed huts add a square-root bonus independently of population and housing capacity', t => {
@@ -30,7 +30,7 @@ test('completed huts add a square-root bonus independently of population and hou
         p.points = new D(7);
         assert.ok(Math.abs(e.supply().hutGrowth.multiplier - (1 + 0.2 * Math.sqrt(homes))) < 1e-9, 'not spare housing or population');
     }
-    huts(p,D,1); const firstHutBonus = e.supply().hutGrowth.multiplier - 1;
+    huts(p,D,3); const firstHutBonus = e.supply().hutGrowth.multiplier - 1;
     huts(p,D,2); const secondHutBonus = e.supply().hutGrowth.multiplier - 1 - firstHutBonus;
     assert.ok(secondHutBonus < firstHutBonus, 'additional huts have diminishing growth returns');
 });
@@ -39,12 +39,12 @@ test('growth stacks multiplicatively with Abundance and Festival but pauses at s
     const {engine,p,e,D} = game(t);
     p.organization.points = new D(3);
     assert.equal(e.buyUpgrade('chimneys'), true);
-    huts(p,D,1);
+    huts(p,D,3);
     p.food.points = new D(3.5); p.water.points = new D(3.5);
     p.organization.points=p.organization.best = new D(5); p.civ.festival.bonus = 2;
     const abundance = e.supply().abundance.multiplier;
     engine.advance(1);
-    assert.ok(Math.abs(p.civ.growth - abundance * 1.2 * 2 / 12) < 1e-9);
+    assert.ok(Math.abs(p.civ.growth - abundance * (1 + 0.2 * Math.sqrt(3)) * 2 / 12) < 1e-9);
     for (const resource of ['food','water']) {
         p[resource].points = new D(0); p.civ.growth = 0.25;
         engine.advance(1);
@@ -89,11 +89,11 @@ test('codec supplies the unowned default to prior saves and preserves purchased 
     assert.equal(old.player.civ.improvements.chimneys, false);
     p.civ.improvements.chimneys = false; p.organization.points = new D(3);
     assert.equal(e.buyUpgrade('chimneys'), true);
-    huts(p,D,1); p.food.points = new D(100); p.water.points = new D(50);
+    huts(p,D,3); p.food.points = new D(100); p.water.points = new D(50);
     const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
     engine.advance(24);
     for (let second = 0; second < 24; second++) loaded.advance(1);
     assert.equal(p.points.toNumber(), 7);
-    assert.ok(Math.abs(p.civ.growth - 0.4) < 1e-9);
+    assert.ok(Math.abs(p.civ.growth - (0.4 * Math.sqrt(3))) < 1e-9);
     assert.equal(engine.exportPlayer(), loaded.exportPlayer());
 });

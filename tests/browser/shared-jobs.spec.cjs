@@ -27,6 +27,7 @@ for(const width of [1280,320])test(`shared queues precede job controls with sema
   await expect(row.locator('#'+ids[0])).toHaveCSS('--range-color','white');
   const boxes=await row.locator('.route-controls .range-control').evaluateAll(nodes=>nodes.map(node=>{const b=node.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right};}));
   expect(boxes[0].y<=boxes[1].y).toBe(true);if(boxes[0].y===boxes[1].y)expect(boxes[0].right<=boxes[1].x).toBe(true);
+  await row.scrollIntoViewIfNeeded();await page.screenshot({path:`test-results/queue-${job}-${width}.png`,fullPage:true});
  }
  await page.getByRole('button',{name:/^Money,/}).click();await check('caravan',['repeat-caravan','merchants']);
  await expect(page.locator('#merchants')).toHaveCSS('--range-color','#f2cf54');
@@ -38,6 +39,6 @@ for(const width of [1280,320])test(`shared queues precede job controls with sema
  }
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.civ.trade.active.slots=5;p.food.routes.gather=8;});
  await expect(page.locator('#route-level-gather input[type=range]')).toBeVisible();
- await page.getByRole('button',{name:/^Water,/}).click();await check('water',['repeat-water','water-workers']);
+ await page.getByRole('button',{name:/^Water,/}).click();await expect(page.locator('[data-job=water] .route-controls .range-control')).toHaveAttribute('id','water-workers');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

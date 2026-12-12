@@ -2,12 +2,12 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
 function game(t,save){const engine=createBalanceEngine(save);t.after(engine.dispose);const p=engine.player;return {engine,p,e:engine.session.modRules.civilization,D:p.points.constructor};}
-function stage(p,D,total=3){p.civ.improvements.crafting=true;p.organization.total=new D(total);p.organization.points=new D(total);p.organization.points=new D(10);p.craft.points=new D(20);p.points=new D(30);p.shelter.homes=10;p.shelter.points=new D(48);p.food.points=new D(50);p.water.points=new D(50);}
+function stage(p,D,total=3){p.civ.improvements.crafting=true;p.organization.total=new D(total);p.organization.points=new D(total);p.organization.points=new D(10);p.craft.points=new D(20);p.points=new D(30);p.shelter.homes=10;p.shelter.points=new D(40);p.food.points=new D(50);p.water.points=new D(50);}
 
 test('the actual pre-redesign v0.8 codec export keeps discovered activities and paid work',t=>{
  const fixture=require('../fixtures/civ-pre-ms123-v08.json'),raw=JSON.parse(atob(fixture.player));
  const {engine,p,e}=game(t,fixture.player);
- assert.equal(p.version,'1.07');assert.equal(p.points.toString(),raw.points);
+ assert.equal(p.version,'1.08');assert.equal(p.points.toString(),raw.points);
  assert.equal(p.food.points.toString(),raw.food.points);assert.equal(p.craft.points.toString(),raw.craft.points);
  assert.equal(p.civ.project,raw.civ.project);assert.equal(p.civ.projectWork,raw.civ.projectWork);
  assert.equal(p.civ.preparedHut,false);
@@ -19,7 +19,7 @@ test('the actual pre-redesign v0.8 codec export keeps discovered activities and 
 });
 
 test('twenty-five repeats exhaust once each with five overseers, including a mid-queue reload',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);p.points=new D(8);p.shelter.homes=0;p.shelter.points=new D(8);p.civ.improvements.gravity=true;
+ const {engine,p,e,D}=game(t);stage(p,D);p.points=new D(8);p.shelter.homes=0;p.shelter.points=new D(0);p.civ.improvements.gravity=true;
  e.setOverseers('food',5);assert.equal(e.setRepeat('gather',25),true);
  engine.advance(126);const loaded=game(t,engine.exportPlayer());
  engine.advance(1200);loaded.engine.advance(1200);

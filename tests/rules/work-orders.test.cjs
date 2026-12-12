@@ -145,7 +145,7 @@ test('shortages preserve hut batch work and never overcommit managers or crews',
 
 test('0.6 purchases, trips and repeat orders migrate once without starting huts or duplicating jobs',t=>{
     const {engine}=game(t);
-    const raw=JSON.parse(atob(engine.exportPlayer()));raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='5';
+    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='5';
     raw.civ.improvements.waterOrders=true;raw.civ.improvements.overseer=true;
     for(const action of Object.values(raw.civ.actions)){delete action.jobs;action.repeat=false;}
     raw.civ.actions.water.repeat=true;
@@ -169,7 +169,7 @@ test('0.6 purchases, trips and repeat orders migrate once without starting huts 
 
 test('migration pauses orders if the new Overseer cannot fit, preserving active crews',t=>{
     const {engine}=game(t);
-    const raw=JSON.parse(atob(engine.exportPlayer()));raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='1';raw.organization.points='3';
+    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='1';raw.organization.points='3';
     raw.civ.improvements.overseer=true;
     for(const action of Object.values(raw.civ.actions)){delete action.jobs;action.repeat=false;}
     Object.assign(raw.civ.actions.gather,{remaining:5,duration:10,workers:1,reward:6,repeat:true});

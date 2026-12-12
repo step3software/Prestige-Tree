@@ -23,13 +23,14 @@ function createPolicy(engine,settings,onAction=()=>{}){
     for(const id of ['wattleDaub','buckets','dryStone','joinery','chimneys','dancingFirelight','crafting','clay','copper','gravity','waterReserves','rationing','farming','hearth','sluice','autonomousFood']){
       if(economy.buyUpgrade(id))record('upgrade',id,time);
     }
-    const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0);
-    const developingEquipment=p.organization.points.gte(10)&&p.civ.improvements.copper&&['foodBaskets','water-storage','clayPots','hunting','digging','pipes','copperAxes','butchery','sickles'].some(id=>p.civ.equipment[id]>0);
+    const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars','bellows'].every(id=>p.civ.equipment[id]>0);
+    const developingEquipment=p.organization.points.gte(10)&&p.civ.improvements.copper&&['clayPots','bellows','hunting','digging','pipes','copperAxes','butchery','sickles'].some(id=>p.civ.equipment[id]>0);
     // Bank for one of every final tier and all predecessor copies at the current slot cap.
     // Spending Organization on upgrades changes which Craft batches reach this point.
-    // Final tiers cost 21 Craft; each predecessor slot adds 6 Craft.
+    // Final tiers and bellows cost 22 Craft; each predecessor slot adds 6 Craft.
+    // Food/Water storage bought before Copper must not end this banking phase.
     const slotCap=3+p.civ.trade.active.slots;
-    const equipmentCraftReserve=21+6*slotCap;
+    const equipmentCraftReserve=22+6*slotCap;
     const nextMaterial=!p.civ.improvements.crafting?12:!p.civ.improvements.clay?25:!p.civ.improvements.copper?35:finishedEquipment?0:equipmentCraftReserve;
     // Before staffed orders, retain the original legal Organization/Craft bootstrap.
     // Later bank material purchases in bounded population cycles rather than

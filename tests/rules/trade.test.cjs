@@ -124,7 +124,7 @@ test('paid pending supplies do nothing until Fund expedition; full reset overrid
     const {p, D, e} = game(t);
     p.money.points = new D(100); p.craft.points = new D(50);
     p.civ.improvements.crafting = p.civ.improvements.joinery = true;
-    p.shelter.homes = 3; p.shelter.points = new D(20);
+    p.shelter.homes = 3; p.shelter.points = new D(12);
     p.civ.equipment.digging = 3;
     assert.equal(e.startProject('shelter-home'), true);
     assert.equal(e.buySupply('slots',1), true); assert.equal(e.buySupply('speed',2), true);
@@ -134,7 +134,7 @@ test('paid pending supplies do nothing until Fund expedition; full reset overrid
     assert.equal(e.prestige('money'), true);
     assert.equal(p.money.points.toNumber(), 0); assert.equal(p.points.toNumber(), 5);
     assert.equal(p.craft.points.toNumber(), 0); assert.equal(p.organization.best.toNumber(), 0); assert.equal(p.organization.total.toNumber(), 0);
-    assert.equal(p.shelter.homes, 0); assert.equal(p.shelter.points.toNumber(), 8);
+    assert.equal(p.shelter.homes, 0); assert.equal(p.shelter.points.toNumber(), 0);
     assert.equal(p.civ.improvements.crafting, false); assert.equal(p.civ.project, ''); assert.equal(p.civ.equipment.digging, 0);
     assert.equal(e.councilAvailable(), false); assert.equal(e.node('freeTime').runAvailable, false);
     assert.equal(e.summary().trade.cap, 4); assert.equal(e.summary().trade.speed, 1.5);
@@ -205,7 +205,7 @@ test('Population loss recalls an overcommitted Merchant crew without refund or p
 });
 test('lower prestige preview and command agree on caravan recall versus founder staffing retention', t=>{
     for(const merchants of [1,5]){
-        const {p,D,e}=game(t);p.points=new D(12);p.shelter.homes=1;p.shelter.points=new D(12);p.food.points=new D(600);p.water.points=new D(50);
+        const {p,D,e}=game(t);p.points=new D(12);p.shelter.homes=1;p.shelter.points=new D(4);p.food.points=new D(600);p.water.points=new D(50);
         e.setMerchants(merchants);assert.equal(e.sendCaravan(),true);assert.equal(e.dispatch('water'),true);
         const plan=e.prestigePreview('craft');
         assert.equal(plan.recallTradeCaravan,merchants===5);

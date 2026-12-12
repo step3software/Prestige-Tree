@@ -1,0 +1,59 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "docs/milestone-file-conventions.md": "e630986b67fa044151c11c36ee31ca49a87aa73920e77ac1c8591ddd8ce6db32",
+    "docs/repository-milestones.md": "e2d82bc7e158cb297ae521a8c863e5ebc194c42a3de8e860831a800cfd11b1f9",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/implement.md": "9bd4392a297021de951c2df0d4bcb7ec51ceb6fced7a44b08e68992a852466ca",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd"
+  },
+  "source": "6214cf7ede67fbd39189865533ecdca999cd37aa",
+  "local_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "4382c24705a62e74462e4763d6cdbc2cc63440ba948f8035807f2dd76f797645",
+    "docs/developer-guide.md": "a13e66b232be160ad8c90100cf36004299b315af834570f405ce01ed59c16c9b",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "b7da11e023ef05675415cb66d156320293c9c54c747f56cb999d72b751325d1d"
+  },
+  "status": "implementation and local verification complete; CI result recorded on pull request",
+  "authority": "Owner requested full implementation and resume through tests, UI verification and push. Older-save compatibility expansion explicitly waived.",
+  "rebase": {
+    "base": "3130a799d14f8992bc4d5ddedf6516f2ef17349d",
+    "result": "git rebase --rebase-merges origin/main completed; preserved existing merge topology and checkpoint HEAD; no unresolved conflicts"
+  },
+  "checks": {
+    "rules": "335 non-balance tests passed; 29 balance simulations passed (364 total).",
+    "browser": "Full 128-test run followed by targeted reruns for corrected current-state fixtures and expectations; all previously failing journeys passed. Final bellows and shared-job run: 6 passed at 1280/320.",
+    "build_package_syntax_static_sensitivity": "Passed build, package, syntax, static boundaries, static sensitivity and gameplay sensitivity.",
+    "rendered": "Inspected full-frame bellows touch layout at 320px, caravan layout at 1280px and expedition layout at 320px. Fixed purchase help buttons overflowing narrow touch grids. No horizontal page overflow in bellows/shared-job assertions.",
+    "interaction": "Bellows hidden/disabled/purchase/maxed, bottom cost/top title, keyboard controls, touch Growth help, live Festival effects and reload. Queue order/colors and 7/8 checkbox-slider boundary. Civic wording and retained hut capacities.",
+    "layout_regressions": "16 interface-density browser tests passed after the touch purchase-grid fix."
+  },
+  "limitations": [
+    "Simulations and constructed browser state demonstrate rule and interaction behavior, not actual-user acceptance or measured gameplay pacing.",
+    "No additional historical-save compatibility feature work; existing historical fixtures remain unchanged.",
+    "No merge, deployment or service activation."
+  ],
+  "implementation": {
+    "fire": "Leather bellows: 1 Craft, scaling work, normal equipment cap, additive 25% Fire per tender per level.",
+    "housing": "Capacity only from completed huts, initial population five with zero housing.",
+    "growth": "Festival multiplier in Growth help; Abundance capped at 4x.",
+    "queues": "Shared job row queues white and before Merchants/route levels; expedition route levels Food green.",
+    "civic": "500 Money; Gain the maximum available Organization on each prestige.",
+    "simulation": "Regular policy banks enough Craft before equipment development; early storage no longer prematurely ends banking."
+  },
+  "verified_document_hashes": {
+    "docs/civilization.md": "ce9f5f7246804bfaee0a238c363915f870485c2156a5664e4ad82661bdf82826",
+    "docs/developer-guide.md": "c57d2bced3611bf4098665e635f5e5a8b8f29507b5c71d8aa9acaba1ad0c40e4",
+    "docs/shelter-progression.md": "3f9f5127bd4329b255a6ad8a89daa62ff5497874d9bdab85b938443e102b7da6"
+  }
+}

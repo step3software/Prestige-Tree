@@ -45,7 +45,7 @@ test('Wattle and daub reduces base hut work before scaling and never reprices pa
     p.civ.trade.active.slots = 3; p.civ.improvements.crafting = p.civ.improvements.clay = true;
     for (let homes=0;homes<18;homes++) {
         p.shelter.homes=homes; p.civ.equipment.roofs=Math.min(6,Math.max(0,homes-6)); p.civ.equipment.bricks=Math.max(0,homes-12);
-        p.shelter.points = new D(8+4*homes+p.civ.equipment.roofs+2*p.civ.equipment.bricks);
+        p.shelter.points = new D(4*homes+p.civ.equipment.roofs+2*p.civ.equipment.bricks);
         assert.ok(Math.abs(e.projects('shelter').find(x=>x.id==='shelter-home').work - 12.8*1.35**homes) < 1e-8);
     }
 });
@@ -55,7 +55,7 @@ test('Dry stone and Timber allowances add after supply retention and use prospec
         const {engine,p,D,e} = game(t);
         p.organization.points = new D(org); p.organization.total = new D(100);
         p.civ.improvements.dryStone = stone; p.civ.improvements.joinery = timber;
-        p.shelter.homes = 18; p.civ.equipment.roofs = p.civ.equipment.bricks = 6; p.shelter.points = new D(98);
+        p.shelter.homes = 18; p.civ.equipment.roofs = p.civ.equipment.bricks = 6; p.shelter.points = new D(90);
         p.civ.trade.runs = 1; p.civ.trade.unlocks.slots = p.civ.trade.unlocks.retention = true;
         p.civ.trade.active.slots = 3; p.civ.trade.active.retention = 1;
         p.civ.improvements.crafting = p.civ.improvements.clay = true;

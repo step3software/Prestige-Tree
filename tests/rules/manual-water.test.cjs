@@ -110,7 +110,7 @@ test('parent Water trip migrates intact and new crews preserve reload and fracti
         const p=engine.player,e=engine.session.modRules.civilization;
         assert.equal(p.civ.waterWorkers,1);assert.equal(p.civ.actions.water.workers,2);
         assert.equal(p.civ.actions.water.duration,8);assert.equal(p.civ.actions.water.remaining,7);
-        assert.equal(p.civ.actions.water.reward,14);assert.equal(p.version,'1.07');
+        assert.equal(p.civ.actions.water.reward,14);assert.equal(p.version,'1.08');
         engine.advance(7);assert.equal(p.civ.actions.water.completed,1);
         e.setWaterWorkers(5);e.dispatch('water');
         const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);

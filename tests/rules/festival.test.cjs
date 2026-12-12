@@ -307,10 +307,10 @@ test('retained calendar history stays visible without granting Winter completion
 
 test('Spring doubles the Festival growth bonus without accelerating construction and survives lower resets', t => {
     const {p,D,e,engine}=game(t);
-    p.organization.points=new D(1); p.food.points=p.water.points=new D(50);
+    p.organization.points=new D(1); p.shelter.homes=2;p.shelter.points=new D(8);p.food.points=p.water.points=new D(50);
     p.civ.festival.runs=1;p.civ.festival.bonus=1.5; p.civ.festival.levels.spring=1;
     assert.equal(e.startProject('shelter-home'),true);
-    assert.equal(p.civ.projectRequiredWork,16);
+    assert.equal(p.civ.projectRequiredWork,16*Math.pow(1.35,2));
     engine.advance(1); assert.ok(Math.abs(p.civ.growth-2/12)<1e-9);
     p.points=new D(12); assert.equal(e.prestige('craft'),true);
     assert.equal(e.supply().festivalGrowth,2);

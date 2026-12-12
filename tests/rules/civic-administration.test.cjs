@@ -21,7 +21,7 @@ test('Civic administration keeps current thresholds and applies one prospective 
     p.money.points=new D(500);assert.equal(r.buyUpgrade('civic-administration'),true);assert.equal(p.money.points.toNumber(),0);
     assert.equal(r.buyUpgrade('civic-administration'),false);
     for(const [population,gain] of [[39,0],[40,1],[43,1],[44,2],[48,3]]){p.points=new D(population);assert.equal(r.prestigeGain('organization'),gain);assert.equal(r.prestigePreview('organization').gain,gain);}
-    p.organization.points=new D(3);p.points=new D(36);p.shelter.homes=6;p.shelter.points=new D(35);p.civ.equipment.roofs=3;
+    p.organization.points=new D(3);p.points=new D(36);p.shelter.homes=6;p.shelter.points=new D(27);p.civ.equipment.roofs=3;
     p.civ.improvements.joinery=p.civ.improvements.dryStone=p.civ.improvements.crafting=true;
     const plan=r.prestigePreview('organization');assert.equal(plan.gain,7);assert.equal(plan.retainedHuts,6);
     assert.equal(r.prestige('organization'),true);assert.equal(p.organization.points.toNumber(),10);assert.equal(p.points.toNumber(),5);
@@ -74,7 +74,7 @@ test('extreme supply quotes are finite and invalid or unaffordable funding is at
 
 test('real 1.06 depot saves retire only the old dev unlock and preserve paid manifests and trips',t=>{
     const fixture=require('../fixtures/civic-parent-v106.json');const original=JSON.parse(atob(fixture.save));
-    const {engine,p,r}=game(t,fixture.save,'dev');assert.equal(p.version,'1.07');
+    const {engine,p,r}=game(t,fixture.save,'dev');assert.equal(p.version,'1.08');
     assert.equal(p.civ.trade.upgrades['civic-administration'],false);assert.equal(Object.hasOwn(p.civ.trade.upgrades,'supply-depots'),false);
     assert.equal(p.civ.trade.unlocks.depot,false);assert.equal(p.civ.trade.active.depot,0);
     assert.equal(p.civ.trade.active.speed,10);assert.equal(r.supplyPurchase('speed',0).max,5);

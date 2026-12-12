@@ -20,24 +20,24 @@ test('housing builds three of each future-only tier for 53 capacity and nine Cra
     const g=game(t);fund(g);const {p,e,D}=g;
     p.craft.points=new D(0);
     for(let i=0;i<3;i++)finish(g,'shelter-home');
-    assert.equal(p.shelter.points.toNumber(),20);p.points=new D(20);assert.equal(e.prestigeGain('craft'),11);
+    assert.equal(p.shelter.points.toNumber(),12);p.points=new D(20);assert.equal(e.prestigeGain('craft'),11);
     assert.equal(e.startProject('shelter-home'),false);p.craft.points=new D(11);assert.equal(e.buyUpgrade('crafting'),true);
-    assert.equal(p.shelter.points.toNumber(),20);assert.equal(e.startProject('shelter-home'),true);e.cancelProject();
+    assert.equal(p.shelter.points.toNumber(),12);assert.equal(e.startProject('shelter-home'),true);e.cancelProject();
     p.craft.points=new D(3);for(let i=0;i<3;i++)finish(g,'shelter-home');
-    assert.equal(p.craft.points.toNumber(),0);assert.equal(p.shelter.points.toNumber(),35);
+    assert.equal(p.craft.points.toNumber(),0);assert.equal(p.shelter.points.toNumber(),27);
     p.points=new D(35);assert.equal(e.prestigeGain('craft'),18);
-    p.craft.points=new D(20);assert.equal((p.civ.fire=20,e.buyUpgrade('clay')),true);assert.equal(p.shelter.points.toNumber(),35);
+    p.craft.points=new D(20);assert.equal((p.civ.fire=20,e.buyUpgrade('clay')),true);assert.equal(p.shelter.points.toNumber(),27);
     p.craft.points=new D(6);for(let i=0;i<3;i++)finish(g,'shelter-home');
-    assert.equal(p.craft.points.toNumber(),0);assert.equal(p.shelter.homes,9);assert.equal(p.shelter.points.toNumber(),53);
+    assert.equal(p.craft.points.toNumber(),0);assert.equal(p.shelter.homes,9);assert.equal(p.shelter.points.toNumber(),45);
     assert.equal(p.civ.equipment.roofs,3);assert.equal(p.civ.equipment.bricks,3);
     p.points=new D(53);assert.equal(e.prestigeGain('craft'),27);assert.equal(e.startProject('shelter-home'),false);
     assert.equal(e.projects('shelter')[0].requirement,'All tiers complete.');g.engine.exportPlayer();
 });
-test('materials reveal nine resource stacks and copies use their material prices with exact three-copy caps',t=>{
+test('materials reveal ten resource stacks and copies use their material prices with exact three-copy caps',t=>{
     const g=game(t);fund(g);const {e,p}=g;
     for(const material of ['crafting','clay','copper']){p.civ.fire={crafting:0,clay:20,copper:30}[material];assert.equal(e.buyUpgrade(material),true);}p.civ.fire=10;
-    assert.equal(e.equipmentProjects().length,9);assert.equal(e.projects('craft').length,0);
-    assert.equal(e.projects('water').length,2);assert.equal(e.projects('shelter').length,2);assert.equal(e.projects('fire').length,1);
+    assert.equal(e.equipmentProjects().length,10);assert.equal(e.projects('craft').length,0);
+    assert.equal(e.projects('water').length,2);assert.equal(e.projects('shelter').length,2);assert.equal(e.projects('fire').length,2);
     for(const id of ['hunting','digging','pipes','copperAxes','butchery']){
         const craft=p.craft.points.toNumber(),fire=10;
         for(let i=0;i<3;i++)finish(g,id);
@@ -72,7 +72,7 @@ test('material learning during a build preserves its paid tier and required work
     const work=p.civ.projectRequiredWork;e.buyUpgrade('crafting');(p.civ.fire=20,e.buyUpgrade('clay'));
     assert.equal(p.civ.projectTier,'basic');assert.equal(p.civ.projectRequiredWork,work);
     const loaded=game(t,g.engine.exportPlayer());g.engine.advance(12);for(let i=0;i<24;i++)loaded.engine.advance(.5);
-    assert.equal(p.shelter.points.toNumber(),12);assert.equal(p.civ.equipment.roofs,0);
+    assert.equal(p.shelter.points.toNumber(),4);assert.equal(p.civ.equipment.roofs,0);
     assert.equal(g.engine.exportPlayer(),loaded.engine.exportPlayer());
 });
 test('prestige resets ordinary stack slots and retains material prices while retained huts keep exact tiers',t=>{
@@ -80,9 +80,9 @@ test('prestige resets ordinary stack slots and retains material prices while ret
         const g=game(t);fund(g);const {p,e,D}=g;
         for(const material of ['crafting','clay','copper']){p.civ.fire={crafting:0,clay:20,copper:30}[material];assert.equal(e.buyUpgrade(material),true);}
         p.civ.improvements.joinery=true;
-        p.shelter.homes=9;p.civ.equipment.roofs=3;p.civ.equipment.bricks=3;p.shelter.points=new D(53);
+        p.shelter.homes=9;p.civ.equipment.roofs=3;p.civ.equipment.bricks=3;p.shelter.points=new D(45);
         p.civ.equipment['water-storage']=3;p.civ.equipment.jars=3;p.points=new D(53);
-        assert.equal(e.prestige(prestige),true);assert.equal(p.shelter.points.toNumber(),30);
+        assert.equal(e.prestige(prestige),true);assert.equal(p.shelter.points.toNumber(),22);
         assert.equal(p.civ.equipment.roofs,2);assert.equal(p.civ.equipment.bricks,0);
         assert.equal(e.projects('water')[0].id,'water-storage');assert.equal(e.projects('water')[0].craftCost,1);
         assert.equal(p.civ.equipment.jars,0);const loaded=game(t,g.engine.exportPlayer());assert.equal(loaded.e.projects('water')[0].craftCost,1);
@@ -91,16 +91,16 @@ test('prestige resets ordinary stack slots and retains material prices while ret
 test('Timber frames retains oldest housing tiers and preview matches the resulting capacity',t=>{
     const g=game(t);fund(g);const {p,e,D}=g;p.organization.best=new D(5);p.organization.points=new D(5);
     p.civ.improvements.joinery=true;p.civ.improvements.crafting=true;p.civ.improvements.clay=true;
-    p.shelter.homes=9;p.civ.equipment.roofs=3;p.civ.equipment.bricks=3;p.shelter.points=new D(53);
-    assert.match(e.prestigePreview('craft').keepText,/2 built huts \(16 housing\)/);
+    p.shelter.homes=9;p.civ.equipment.roofs=3;p.civ.equipment.bricks=3;p.shelter.points=new D(45);
+    assert.match(e.prestigePreview('craft').keepText,/2 built huts \(8 housing\)/);
     e.prestige('craft');assert.equal(p.shelter.homes,2);assert.equal(p.civ.equipment.roofs,0);assert.equal(p.civ.equipment.bricks,0);
-    assert.equal(p.shelter.points.toNumber(),16);assert.equal(e.projects('shelter')[0].craftCost,0);g.engine.exportPlayer();
+    assert.equal(p.shelter.points.toNumber(),8);assert.equal(e.projects('shelter')[0].craftCost,0);g.engine.exportPlayer();
 });
 test('0.93 conversion preserves exact housing and over-cap historical equipment without another purchase path',t=>{
     const source=game(t);fund(source);const raw=JSON.parse(atob(source.engine.exportPlayer()));
-    raw.version='0.93';raw.civ.trade.repeat=false;raw.civ.improvements.crafting=true;raw.shelter.homes=3;raw.shelter.points='26';raw.civ.equipment.roofs=2;
+    raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.93';raw.civ.trade.repeat=false;raw.civ.improvements.crafting=true;raw.shelter.homes=3;raw.shelter.points='26';raw.civ.equipment.roofs=2;
     raw.civ.equipment['water-storage']=7;raw.civ.project='water-storage';raw.civ.projectWork=2;raw.civ.projectRequiredWork=0;
-    const loaded=game(t,btoa(JSON.stringify(raw)));assert.equal(loaded.p.version,'1.07');assert.equal(loaded.p.shelter.points.toNumber(),26);
+    const loaded=game(t,btoa(JSON.stringify(raw)));assert.equal(loaded.p.version,'1.08');assert.equal(loaded.p.shelter.points.toNumber(),18);
     assert.equal(loaded.p.civ.equipment['water-storage'],7);assert.equal(loaded.e.canStartProject('water-storage'),false);
     assert.equal(loaded.p.civ.projectRequiredWork,12*1.35**7);loaded.engine.advance(100);assert.equal(loaded.p.civ.equipment['water-storage'],8);
     loaded.engine.exportPlayer();
@@ -114,7 +114,7 @@ test('current saves reject malformed hut cohorts and construction snapshots with
 });
 test('old housing conversion rejects excess original Fire before additional converted huts could hide it',t=>{
     const g=game(t);fund(g);const before=g.engine.exportPlayer(),raw=JSON.parse(atob(before));
-    raw.version='0.93';raw.civ.trade.repeat=false;raw.civ.improvements.crafting=true;raw.shelter.homes=3;raw.shelter.points='26';raw.civ.equipment.roofs=2;
+    raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.93';raw.civ.trade.repeat=false;raw.civ.improvements.crafting=true;raw.shelter.homes=3;raw.shelter.points='26';raw.civ.equipment.roofs=2;
     raw.civ.fire=17; // Three original huts allowed 16, even though conversion creates four huts.
     const original=JSON.stringify(raw);assert.equal(g.engine.session.loadPlayer(raw).ok,false);
     assert.equal(JSON.stringify(raw),original);assert.equal(g.engine.exportPlayer(),before);

@@ -30,15 +30,15 @@ test('both growth upgrades multiply and Fire spending lowers only the firelight 
     p.organization.points = new D(3); p.craft.points = new D(3); p.civ.fire = 6;
     assert.equal(e.buyUpgrade('chimneys'), true);
     assert.equal(e.buyUpgrade('dancingFirelight'), true);
-    p.shelter.homes = 1; p.shelter.points = new D(12);
+    p.shelter.homes = 2; p.shelter.points = new D(8);
     p.food.points = p.water.points = new D(50);
     engine.advance(1);
-    assert.ok(Math.abs(p.civ.growth - 1.2 * (1 + 0.2 * Math.sqrt(4 - 16 / 3600)) / 12) < 1e-9);
+    assert.ok(Math.abs(p.civ.growth - (1 + 0.2 * Math.sqrt(2)) * (1 + 0.2 * Math.sqrt(4 - 16 / 3600)) / 12) < 1e-9);
     assert.ok(e.supply().firelightGrowth.multiplier < 1.4, 'natural burnout updates the next tick');
     p.civ.fire = 3;
     assert.equal(e.buyUpgrade('hearth'), true);
     assert.equal(e.supply().firelightGrowth.multiplier, 1);
-    assert.equal(e.supply().hutGrowth.multiplier, 1.2);
+    assert.equal(e.supply().hutGrowth.multiplier, 1 + 0.2 * Math.sqrt(2));
     p.food.points = new D(0); const progress = p.civ.growth;
     engine.advance(1); assert.equal(p.civ.growth, progress);
     p.points = new D(e.organizationPopulationRequirement());

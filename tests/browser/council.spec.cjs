@@ -8,7 +8,7 @@ async function open(page){
 }
 async function stage(page){await page.evaluate(()=>{
  const p=gameUI.session.saveState.player;p.organization.total=new Decimal(9);p.organization.points=p.organization.best=new Decimal(8);p.organization.points=new Decimal(25);
- p.points=new Decimal(100);p.shelter.homes=23;p.shelter.points=new Decimal(100);
+ p.points=new Decimal(100);p.shelter.homes=23;p.shelter.points=new Decimal(92);
  p.civ.improvements.crafting=true;
  });}
 const resource=(page,name)=>page.getByRole('button',{name:new RegExp('^'+name+',')});

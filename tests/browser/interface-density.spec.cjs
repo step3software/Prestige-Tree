@@ -9,7 +9,7 @@ async function open(page, established=false) {
         const s=gameUI.session,p=s.saveState.player;
         s.runtimeServices.gameRuntime.stop();
         if(established){
-            p.points=new Decimal(20);p.shelter.homes=4;p.shelter.points=new Decimal(25);
+            p.points=new Decimal(20);p.shelter.homes=4;p.shelter.points=new Decimal(17);
             p.civ.equipment.roofs=1;p.civ.improvements.crafting=true;
             p.food.points=new Decimal(50);p.water.points=new Decimal(50);
             p.organization.points=new Decimal(10);p.organization.total=new Decimal(10);
@@ -195,6 +195,7 @@ test('population row keeps pause reasons in Growth help and retains stable work 
         for(const reason of ['Shelter','Food reserves','Water reserves']) {
             await page.evaluate(reason=>{
                 const s=gameUI.session,p=s.saveState.player;
+                p.shelter.homes=7;p.shelter.points=new Decimal(28);
                 p.points=new Decimal(reason==='Shelter'?s.modRules.civilization.summary().housing:20);
                 p.food.points=new Decimal(reason==='Food reserves'?1:50);
                 p.water.points=new Decimal(reason==='Water reserves'?1:50);
