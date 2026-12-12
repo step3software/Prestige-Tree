@@ -156,6 +156,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         setHutRepeat(value) { return actionable(() => modRules.civilization.setHutRepeat(value)); },
         setOverseers(kind, value) { return actionable(() => modRules.civilization.setOverseers(kind, value)); },
         setRouteLevel(id, value) { return actionable(() => modRules.civilization.setRouteLevel(id, value)); },
+        effectLines(effect) { return effect.split(/\s*·\s*|\n/).filter(Boolean); },
         actionStat(action, current, next) {
             const format = value => this.number(value);
             const changed = action.active && format(current) !== format(next);

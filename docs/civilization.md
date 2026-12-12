@@ -89,11 +89,11 @@ Each Wooden spear level multiplies hunting speed by 1.1 and divides the bigger-g
 
 ## Materials and equipment
 
-Buyables are purchased through one stack button per family on its resource tab. Each tier allows three completed copies. The next purchase is always the earliest unfinished tier; learning a material never skips unused cheaper slots or improves completed copies. Every copy uses its material price: Crafting 0 Craft, Clay 2 Craft and Copper 3 Craft, paid once at start, regardless of its position within a family. Basic huts remain work-only. The three-copy caps, work, prerequisites and separate jar firing recipes remain. Material knowledge is bought only on Craft: Crafting costs 10 Craft, Clay 20 and Copper working 30, once each, and remains learned on prestige.
+Buyables are purchased through one stack button per family on its resource tab. Each tier allows three completed copies. The next purchase is always the earliest unfinished tier; learning a material never skips unused cheaper slots or improves completed copies. Every copy uses its material price: Crafting 1 Craft, Clay 2 Craft and Copper 3 Craft, paid once at start, regardless of its position within a family. Basic huts remain work-only. The three-copy caps, work, prerequisites and separate jar firing recipes remain. Material knowledge is bought only on Craft: Crafting costs 10 Craft, Clay 20 and Copper working 30, once each, and remains learned on prestige.
 
 | Location / stack | Initial tier: three copies | Next tiers: three copies each |
 | --- | --- | --- |
-| Shelter / Housing | Basic huts, after Organization 1: +4 housing each | Crafting: thatched huts, work-only and +5 housing each; Clay: brick huts, 2 Craft and +6 each |
+| Shelter / Housing | Basic huts, after Organization 1: +4 housing each | Crafting: thatched huts, 1 Craft and +5 housing each; Clay: brick huts, 2 Craft and +6 each |
 | Food / Food storage | Crafting: Woven food baskets, 1 Craft and +40 Food storage each | Clay: Earthenware food jars, 2 Craft and +80 Food storage each |
 | Water / Water containers | Crafting: Tightly woven baskets, +20 storage each; first also +20 manual collection | Clay: Earthenware jars, 2 Craft and +40 storage each; first also +40 manual collection |
 | Fire panel / Cooking vessels | Clay and Fire: Clay cooking pots, 2 Craft and fuel use ×0.75 each | Copper: Copper pots, 3 Craft, fuel use ×0.75 and +25% Food-upkeep divisor bonus each |
