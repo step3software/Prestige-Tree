@@ -82,7 +82,7 @@ test('retained snapshots survive only while their modifiers and founder labor re
   assert.equal(e.dispatch('gather'),true);const trip={...p.civ.actions.gather};
   assert.equal(e.startProject('gather-tools'),false,'At its tier cap');
   assert.equal(e.startProject('shelter-home'),false,'All hut tiers are full');
-  p.civ.equipment.hunting=2;assert.equal(e.startProject('hunting'),true);
+  p.craft.points=p.craft.points.add(1);p.civ.equipment.hunting=2;assert.equal(e.startProject('hunting'),true);
   assert.equal(e.prestige('craft'),true);assert.equal(p.civ.project,'','Unfinished equipment is not a completed copy');
   if(level===1)assert.equal(p.civ.actions.gather.remaining,0,'Losing modifiers recalls the trip without yield');
   else {assert.equal(p.civ.actions.gather.remaining,trip.remaining);assert.equal(p.civ.actions.gather.reward,trip.reward);}
@@ -97,7 +97,7 @@ test('retention cannot protect lower inventory from Money, Time or challenge res
   else {p.civ.festival.runs=1;assert.equal(e.startFestivalChallenge('spring'),true);}
   assert.equal(p.shelter.homes,0);assert.ok(Object.values(p.civ.equipment).every(count=>count===0));assert.equal(p.food.routes.gather,0);
   assert.equal(p.civ.trade.unlocks.retention,true);assert.equal(p.civ.trade.active.retention,higher==='money'?1:2);
-  p.points=new D(1);const before=engine.exportPlayer();assert.equal(e.prestige('craft'),false);assert.equal(e.prestige('organization'),false);assert.equal(engine.exportPlayer(),before);
+  p.points=new D(1);p.organization.points=new D(1);const before=engine.exportPlayer();assert.equal(e.prestige('money'),false);assert.equal(e.prestige('organization'),false);assert.equal(engine.exportPlayer(),before);
  }
 });
 test('actual 1.0 codec migrates with retention unowned and zero, preserves paid state and rejects malformed new values',t=>{

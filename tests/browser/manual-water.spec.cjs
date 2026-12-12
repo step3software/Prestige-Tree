@@ -29,12 +29,12 @@ for(const width of [1280,320])test(`Water collectors, yokes and first-copy text 
         p.craft.points=new Decimal(100);p.civ.fire=10;p.food.points=p.water.points=new Decimal(50);
     });
     const basket=page.getByRole('button',{name:/^Tightly woven baskets/});
-    await expect(basket).toContainText('+20 storage · +20 carrying');
+    await expect(basket.locator('.effect-line')).toHaveText(['+20 storage','+20 carrying capacity']);
     await basket.click();await page.evaluate(()=>gameUI.session.advance(12));
     await expect(basket).toContainText('+20 storage');await expect(basket).not.toContainText('carrying');
     await page.evaluate(()=>{gameUI.session.saveState.player.civ.equipment['water-storage']=3;});
     const jars=page.getByRole('button',{name:/^Earthenware jars/});
-    await expect(jars).toContainText('+40 storage · +40 carrying');
+    await expect(jars.locator('.effect-line')).toHaveText(['+40 storage','+40 carrying capacity']);
     await jars.click();await page.evaluate(()=>gameUI.session.advance(40));
     await expect(jars).toContainText('+40 storage');await expect(jars).not.toContainText('carrying');
     await crew.getByRole('checkbox').nth(2).check();

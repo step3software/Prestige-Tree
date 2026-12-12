@@ -47,7 +47,7 @@ test('Food containers add completed capacity through three woven and three earth
         for(let tick=0;p.civ.project&&tick<1000;tick++)engine.advance(1);
         assert.equal(e.supply().storage.food,100+40*copy);
     }
-    assert.equal(p.craft.points.toNumber(),craft,'woven tier costs work only');
+    assert.equal(p.craft.points.toNumber(),craft-3,'three woven copies each cost one Craft');
     assert.equal(e.startProject('foodBaskets'),false);
     const locked=e.projects('food').find(project=>project.id==='foodBaskets');
     assert.equal(locked.available,false);assert.equal(locked.completed,true);assert.equal(locked.level,3);

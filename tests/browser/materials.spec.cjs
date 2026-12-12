@@ -99,16 +99,16 @@ test('Craft sells materials while Water equipment repeats and resets its display
  await expect(page.getByTestId('material-rows').getByRole('button')).toHaveCount(3);
  await expect(page.getByTestId('craft-buyables')).toHaveCount(0);
  await node(page,'Water').click();const baskets=page.getByTestId('water-buyables').getByRole('button',{name:/^Tightly woven baskets/});
- await expect(baskets).toContainText('Work only');await baskets.press('Enter');await expect(baskets).toBeDisabled();
- await page.evaluate(()=>gameUI.session.advance(12));await expect(baskets).toContainText('Tightly woven baskets: 1/3');await expect(baskets).toContainText('Work only');
+ await expect(baskets).toContainText('1 Craft');await baskets.press('Enter');await expect(baskets).toBeDisabled();
+ await page.evaluate(()=>gameUI.session.advance(12));await expect(baskets).toContainText('Tightly woven baskets: 1/3');await expect(baskets).toContainText('1 Craft');
  await expect(page.locator('.action-stats').filter({hasText:/34 Water/})).toBeVisible();await expect(page.locator('.storage-line')).toContainText('/ 70');
  await expect(baskets).toBeEnabled();await baskets.click();await page.evaluate(()=>gameUI.session.advance(17));
- await expect(baskets).toContainText('Tightly woven baskets: 2/3');await expect(baskets).toContainText('Work only');
+ await expect(baskets).toContainText('Tightly woven baskets: 2/3');await expect(baskets).toContainText('1 Craft');
  await expect(page.locator('.action-stats').filter({hasText:/34 Water/})).toBeVisible();await expect(page.locator('.storage-line')).toContainText('/ 90');
  await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(48);});await node(page,'Organization').click();
  await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Tightly woven baskets');page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Develop Organization',exact:true}).click();await node(page,'Water').click();
- await expect(baskets).toContainText('Tightly woven baskets: 0/3');await expect(baskets).toContainText('Work only');await expect(page.locator('.action-stats').filter({hasText:/14 Water/})).toBeVisible();
+ await expect(baskets).toContainText('Tightly woven baskets: 0/3');await expect(baskets).toContainText('1 Craft');await expect(page.locator('.action-stats').filter({hasText:/14 Water/})).toBeVisible();
  await page.evaluate(()=>gameUI.commands.save());await page.reload();await expect(baskets).toContainText('Tightly woven baskets: 0/3');expect(errors).toEqual([]);
 });
 test('equipment families stay as resource stacks and material knowledge never upgrades existing copies',async({page})=>{
@@ -144,7 +144,7 @@ test('housing advances through three work-only, three thatched and three brick h
  const thatch=page.getByTestId('buyable-shelter-home');await expect(thatch).toBeDisabled();await expect(thatch).toContainText('Basic huts: 3/3');await expect(thatch).toContainText('Maxed');await expect(thatch).not.toContainText('Learn');
  await node(page,'Craft').click();await page.getByTestId('material-crafting').locator('.material-unlock').click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(20);
- await node(page,'Shelter').click();await expect(thatch).toContainText('Work only');await buildThree('Build a thatched hut');
+ await node(page,'Shelter').click();await expect(thatch).toContainText('1 Craft');await buildThree('Build a thatched hut');
  expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(35);
  await node(page,'Craft').click();await page.getByTestId('material-clay').locator('.material-unlock').click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(35);
@@ -163,7 +163,7 @@ test('Food containers keep the maxed current tier until the next material unlock
  await page.getByTestId('material-crafting').locator('.material-unlock').click();
  await node(page,'Food').click();
  const baskets=page.getByTestId('buyable-foodBaskets');
- await expect(baskets).toContainText('Work only');await expect(baskets).not.toContainText('Earthenware');
+ await expect(baskets).toContainText('1 Craft');await expect(baskets).not.toContainText('Earthenware');
  const waterBefore=await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.water);
  for(let copy=1;copy<=3;copy++){
   await baskets.click();await page.evaluate(()=>gameUI.session.advance(30));

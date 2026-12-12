@@ -19,7 +19,9 @@ for (const width of [1280, 320]) test(`route buyables share count, card and acti
         const card = page.getByTestId('buyable-' + id);
         await expect(card).not.toContainText('Level');
         await expect(card).toContainText(name + ': 2/3');
-        if(id==='hunt-tools') await expect(card).toContainText('yield 2× / level');
+        await expect(card.locator('.effect-line')).toHaveText(id==='hunt-tools' ? ['Crew 1.5×','yield 2× / level'] : ['Time 1.2×','yield 1.5× / level']);
+        const lines=await card.locator('.effect-line').evaluateAll(elements=>elements.map(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom};}));
+        expect(lines[1].top).toBeGreaterThanOrEqual(lines[0].bottom);
         await expect(card).toContainText('Work only');
         const style = element => {
             const s = getComputedStyle(element);
@@ -33,6 +35,7 @@ for (const width of [1280, 320]) test(`route buyables share count, card and acti
         await expect(card).toBeDisabled();
         await expect(card).not.toContainText('Requires');
     }
+    await page.screenshot({path:test.info().outputPath('purchase-effects-'+width+'.png'),fullPage:true});
     await page.evaluate(() => gameUI.commands.save()); await page.reload();
     await page.evaluate(() => gameUI.session.runtimeServices.gameRuntime.stop());
     await expect(page.getByTestId('buyable-gather-tools')).toContainText('3/3');

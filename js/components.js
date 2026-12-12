@@ -24,7 +24,7 @@ function createRangeControl() {
         },
         template: `<div :id="id" class="range-control" role="group" :aria-labelledby="id + '-label'" :style="{'--range-color': color}">
             <span :id="id + '-label'" class="range-label">{{label}}</span>
-            <div v-if="max <= 5" class="range-steps">
+            <div v-if="max <= 7" class="range-steps">
                 <label v-for="level in max" :key="level" class="range-step">
                     <input type="checkbox" :value="level" :checked="level <= value" :disabled="disabled || level < min"
                         :aria-label="label + ': set ' + level" @change="toggle(level, $event)">
@@ -156,6 +156,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         setHutRepeat(value) { return actionable(() => modRules.civilization.setHutRepeat(value)); },
         setOverseers(kind, value) { return actionable(() => modRules.civilization.setOverseers(kind, value)); },
         setRouteLevel(id, value) { return actionable(() => modRules.civilization.setRouteLevel(id, value)); },
+        effectLines(effect) { return effect.split(/\s*·\s*|\n/).filter(Boolean); },
         actionStat(action, current, next) {
             const format = value => this.number(value);
             const changed = action.active && format(current) !== format(next);

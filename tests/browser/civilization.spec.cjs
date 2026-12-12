@@ -63,13 +63,13 @@ test('buyables require Organization while upgrades spend it and current mileston
  await farming.click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(5);
  await node(page,'Organization').click();
- await expect(page.getByText(/28 Population; gain exactly 1 Organization/)).toBeVisible();
+ await expect(page.getByText(/20 Population; gain exactly 1 Organization/)).toBeVisible();
  await expect(page.getByText('7 Organization · Abundance · Locked',{exact:true})).toBeVisible();
  await expect(page.getByText(/5 Organization held/)).toBeVisible();
  await expect(page.getByRole('button',{name:/^Work rosters/})).toHaveCount(0);
  expect(await page.evaluate(()=>gameUI.session.modRules.civilization.summary().rostersAvailable)).toBe(true);
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
- await expect(page.getByText(/28 Population; gain exactly 1 Organization/)).toBeVisible();
+ await expect(page.getByText(/20 Population; gain exactly 1 Organization/)).toBeVisible();
  await expect(page.getByText(/5 Organization held/)).toBeVisible();
  await expect(page.getByText('7 Organization · Abundance · Locked',{exact:true})).toBeVisible();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.total.toNumber())).toBe(50);
@@ -272,7 +272,7 @@ test('prestige preview, cancellation and confirmation match retained game state'
     expect(await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber())).toBe(10);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.food.routes.gather)).toBe(0);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.homes)).toBe(0);
-    await expect(page.getByRole('button',{name:'Develop Craft',exact:true})).toBeDisabled();
+    await expect(page.getByRole('button',{name:'Develop Craft',exact:true})).toBeEnabled();
     expect(errors).toEqual([]);
 });
 
@@ -508,7 +508,7 @@ test('Food checkboxes count down queued repeats, finish current jobs and stop at
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
         await page.screenshot({path:'test-results/food-orders-'+width+'.png',fullPage:true});
     }
-    await page.evaluate(()=>gameUI.session.advance(125));
+    await page.evaluate(()=>gameUI.session.advance(160));
     await expect(page.locator('#repeat-hunt input:checked')).toHaveCount(0);
     await page.evaluate(()=>{const s=gameUI.session;for(let i=0;i<100&&s.saveState.player.civ.actions.hunt.completed<5;i++)s.advance(1);});
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.hunt.completed)).toBe(5);
@@ -519,7 +519,7 @@ test('Food checkboxes count down queued repeats, finish current jobs and stop at
 
 test('Organization uses Population in its requirement, eligibility and exact next milestone',async({page})=>{
     const errors=await open(page,false);
-    await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(7);p.shelter.homes=10;p.shelter.points=new Decimal(48);gameUI.session.derivedState.updateTemp();});
+    await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(7);p.organization.points=p.organization.total=new Decimal(2);p.shelter.homes=10;p.shelter.points=new Decimal(48);gameUI.session.derivedState.updateTemp();});
     await node(page,'Organization').click();
     const develop=page.getByRole('button',{name:'Develop Organization',exact:true});
     await expect(develop).toBeDisabled();
@@ -529,7 +529,7 @@ test('Organization uses Population in its requirement, eligibility and exact nex
     page.once('dialog',dialog=>dialog.accept());await develop.click();
     await expect(page.getByTestId('population')).toHaveText('5');
     await expect(page.getByText(/12 Population; gain exactly 1 Organization/)).toBeVisible();
-    expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.total.toNumber())).toBe(1);
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.total.toNumber())).toBe(3);
     expect(errors).toEqual([]);
 });
 

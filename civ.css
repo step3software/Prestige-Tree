@@ -110,6 +110,7 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .project-button strong { font-size: 13px; margin: 0; }
 .project-button.upg:hover { transform: none; }
 .project-button span { margin: 0; }
+.project-button .effect-line { display: block; }
 .project-cost { font-size: 12px; }
 .project-button > .project-cost { margin-top: auto; }
 .prestige-box { margin: 24px 0; padding: 18px 0; border-top: 1px solid #555; border-bottom: 1px solid #555; text-align: center; }

@@ -68,7 +68,9 @@ test('purchase mechanics stay in help and supply names appear once beside their 
         await node(page,'Food').click();
         const spears=page.getByTestId('buyable-hunting');
         await expect(spears).toContainText('Wooden spears: 0/3');
-        await expect(spears).toContainText('Hunt speed ×1.1 · crew ÷1.2 per level');
+        await expect(spears.locator('.effect-line')).toHaveText(['Hunt speed ×1.1','crew ÷1.2 per level']);
+        const effectRects=await spears.locator('.effect-line').evaluateAll(lines=>lines.map(line=>{const r=line.getBoundingClientRect();return {top:r.top,bottom:r.bottom};}));
+        expect(effectRects[1].top).toBeGreaterThanOrEqual(effectRects[0].bottom);
         await expect(spears).not.toContainText('yield');
         expect((await spears.innerText()).match(/Wooden spears/g)).toHaveLength(1);
         await expect(spears).not.toContainText('Crew size');
@@ -150,9 +152,9 @@ test('prestige inventories stay off the page until the Develop action needs help
     }
     // An unavailable prestige retains reachable details without enabling the action.
     await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(5);});
-    await node(page,'Craft').click();
+    await node(page,'Organization').click();
     const help=page.getByTestId('prestige-preview');
-    await expect(help.getByRole('button',{name:'Develop Craft',exact:true})).toBeDisabled();
+    await expect(help.getByRole('button',{name:'Develop Organization',exact:true})).toBeDisabled();
     await help.focus();await expect(help.getByRole('tooltip')).toBeVisible();
     await page.keyboard.press('Escape');await expect(help.getByRole('tooltip')).toBeHidden();
     expect(errors).toEqual([]);

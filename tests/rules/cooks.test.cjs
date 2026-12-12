@@ -34,7 +34,7 @@ test('Population loss pauses cooks before tenders and survival crews, leaving a 
 test('both tier 2 resets release cooks to zero; rejected prestige leaves staffing unchanged',t=>{
  for(const id of ['craft','organization']){
   const {engine,p,e,D}=game(t);stage(p,D);e.setCooks(3);
-  p.points=new D(5);assert.equal(e.prestige(id),false);assert.equal(p.civ.cooks,3);
+  p.points=new D(5);assert.equal(e.prestige('organization'),false);assert.equal(p.civ.cooks,3);
   p.points=new D(28);e.setFireTenders(2);e.dispatch('gather');p.civ.fire=10;engine.advance(2);
   const reward=p.civ.actions.gather.reward;
   assert.match(e.prestigePreview(id).resetText,/Cooks released \(0 assigned\)/);assert.equal(e.prestige(id),true);

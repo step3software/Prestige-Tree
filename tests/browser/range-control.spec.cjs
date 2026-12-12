@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 
-test('shared range fills checkboxes, preserves bounds and switches at six with caller color',async({page})=>{
+test('shared range fills checkboxes, preserves bounds and switches at eight with caller color',async({page})=>{
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
     await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
@@ -40,13 +40,20 @@ test('shared range fills checkboxes, preserves bounds and switches at six with c
     await box(5).click();await expect(checked).toHaveCount(3);await expect(box(5)).not.toBeChecked();
     await page.evaluate(()=>window.rangeExample.disabled=true);
     for(const input of await control.locator('input').all()) await expect(input).toBeDisabled();
-    await page.evaluate(()=>{window.rangeExample.max=6;window.rangeExample.disabled=false;window.rangeExample.accept=true;});
+    for(const maximum of [6,7]) {
+        await page.evaluate(maximum=>{window.rangeExample.max=maximum;window.rangeExample.disabled=false;window.rangeExample.accept=true;},maximum);
+        await expect(control.getByRole('checkbox')).toHaveCount(maximum);
+        await expect(control.getByRole('slider')).toHaveCount(0);
+        await box(maximum).focus();await page.keyboard.press('Space');await expect(checked).toHaveCount(maximum);
+    }
+    await page.evaluate(()=>window.rangeExample.value=3);
+    await page.evaluate(()=>{window.rangeExample.max=8;window.rangeExample.disabled=false;window.rangeExample.accept=true;});
     const slider=control.getByRole('slider',{name:'Example selection with a long visible label'});
     await expect(control.getByRole('checkbox')).toHaveCount(0);
-    await expect(slider).toHaveAttribute('max','6');await expect(slider).toHaveAttribute('min','0');
-    await expect(slider).toHaveValue('3');await slider.focus();await page.keyboard.press('End');await expect(slider).toHaveValue('6');
+    await expect(slider).toHaveAttribute('max','8');await expect(slider).toHaveAttribute('min','0');
+    await expect(slider).toHaveValue('3');await slider.focus();await page.keyboard.press('End');await expect(slider).toHaveValue('8');
     await page.evaluate(()=>window.rangeExample.accept=false);
-    await page.keyboard.press('Home');await expect(slider).toHaveValue('6');
+    await page.keyboard.press('Home');await expect(slider).toHaveValue('8');
     await page.evaluate(()=>window.rangeExample.accept=true);
     await page.keyboard.press('Home');await expect(slider).toHaveValue('3');
     await page.keyboard.press('ArrowLeft');await expect(slider).toHaveValue('3');
