@@ -1,9 +1,10 @@
 # Festival challenge cards
 
-The owner requested a branch from `docs/trade-time-plan`, a mockup following the
-forked game's challenge design, and then approved that direction in chat. This
-change implements that bounded presentation update. Economy rules, save state,
-deadline qualification, rewards and reset commands retain their existing owners.
+The original cards follow the forked game's Hindrance challenge design. The
+current [calendar and seasonal rules](../civilization.md#calendar-challenges)
+replace their original illustrative deadlines and generic seasonal rewards.
+`js/civilization.js` remains the owner for qualification, modifiers, rewards and
+reset consequences; the view displays its canonical values.
 
 ## Reference and implementation
 
@@ -16,7 +17,8 @@ with the retained silhouette and palette in this fork's `style.css`.
 `index.html` replaces Festival's text rows with those cards. `civ.css` scopes the
 presentation to `.festival-card`: pink available cards, green earned levels,
 gray locks, a cyan running border and gold ready cards. Text identifies every
-state as well. Completed challenges remain repeatable. A ready card's Finish
+state as well. Seasons remain repeatable; calendar challenges stop at their
+defined level caps and display Completed without a nonexistent next level. A ready card's Finish
 button uses the existing Hold festival confirmation and command; cancelling
 either start or completion preserves progress. Missed deadlines retain Retry.
 
@@ -33,12 +35,15 @@ derives everything from `festivalView()` and the existing session.
 
 ## Outcome and text placement
 
-Task: choose an unlocked level, inspect the goal and reset consequence, start a
-fresh run, monitor newly earned Time and hold a qualifying Festival. Recovery:
-cancel the confirmation or retry a missed deadline without losing completed levels.
+Task: choose an unlocked level, inspect the Festival requirement and either its
+calendar deadline or seasonal constraint, start a fresh run, monitor simulated
+game time and Time earned, then hold one qualifying Festival. Recovery: cancel
+the confirmation or retry a missed calendar deadline without losing levels.
 
-The goal, completion count, deadline and active progress move from existing rows
-into each card. The title names the challenge rather than repeating it on the
+Goal, completion count, deadline/constraint and active progress reuse the existing
+card slots. Seasonal rewards show the gain per level and current factor, with
+the exact efficiency divisor attached through hover/focus/tap help. This replaces
+the generic reward row; no separate explanation block is added. The title names the challenge rather than repeating it on the
 visible button; its accessible name still includes the challenge and level.
 Reward repeats within each card because each card is a self-contained decision,
 matching the requested upstream pattern. Available/locked/running/ready/expired
@@ -56,7 +61,13 @@ match the requested challenge pattern.
 
 ## Verification evidence
 
-See [the run evidence](festival-challenges.evidence.json) for exact revisions,
+See [current verification](../time-challenges.verification.json) for exact revisions,
+instruction hashes, requirements and actual checks. The screenshots and
+[original card evidence](festival-challenges.evidence.json) below are historical
+presentation evidence for their recorded source. The mockup is also historical;
+current rules and live cards are authoritative.
+
+See the original run evidence for exact revisions,
 instruction hashes and check results. The browser journey lives in
 `tests/browser/trade-time.spec.cjs`. It exercises first-Festival locks, start and
 completion cancellation, retries, exact-deadline completion, earned/locked/ready

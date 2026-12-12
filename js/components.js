@@ -103,6 +103,11 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             return Number.isFinite(amount) ? amount.toLocaleString('en-US', {maximumFractionDigits: digits}) : gameHelpers.format(value);
         },
         signed(value) { return (value >= 0 ? '+' : '') + this.number(value); },
+        gameDuration(seconds) {
+            const days = Math.floor(seconds / 86400), hours = Math.floor(seconds % 86400 / 3600);
+            const minutes = Math.floor(seconds % 3600 / 60), remainder = Math.floor(seconds % 60);
+            return [days ? days + 'd' : '', hours ? hours + 'h' : '', minutes ? minutes + 'm' : '', remainder || !seconds ? remainder + 's' : ''].filter(Boolean).join(' ') || '0s';
+        },
         select(id) {
             if (!layerRegistry.layers[id] || !modRules.civilization.summary().nodes.some(node => node.id === id)) return;
             binding.player.tab = id;
