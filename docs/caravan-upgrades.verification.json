@@ -176,5 +176,29 @@
     "requestedOutcome": "Money purchases appear in two separate groups: all five caravan upgrades first, three new supply-type unlocks second. Cards wrap within each group on narrow screens.",
     "implementation": "upgradeGroups computed view in js/components.js uses the supply property on canonical supply-unlock views; shared index.html grid rendering, no gameplay/save changes.",
     "verification": "Build, template/package and static checks; six existing Money purchase/funding browser journeys at 1280/390/320. Screenshot inspection and final caravan journey rerun after grouping correction. GitHub checks record final commit results."
+  },
+  "upgradeCopyRemoval": {
+    "source": "b56a36d90214db67133bb5f0e92204dfe1b0f4c8",
+    "standardsRevision": "cc45f3cb57df44d1e6d46c1d7c562b9ae49f4b78",
+    "standardsDocuments": [
+      {
+        "path": "docs/agent-workflows/intent-routing.md",
+        "sha256": "3b79f640a17fcdaa15ace38ee77a8bd7eda611a62ccfc9ac9c336bfd5f9387ed"
+      },
+      {
+        "path": "docs/agent-workflows/feature.md",
+        "sha256": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3"
+      },
+      {
+        "path": "docs/standards/no-legacy-modes.md",
+        "sha256": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156"
+      },
+      {
+        "path": "docs/standards/readable-code.md",
+        "sha256": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e"
+      }
+    ],
+    "change": "Remove repeated Buy once/Keep through prestige helper copy from all shared upgrade sections. Headings and cards remain.",
+    "verification": "Source occurrence check and build/package template validation; final CI recorded on PR."
   }
 }
