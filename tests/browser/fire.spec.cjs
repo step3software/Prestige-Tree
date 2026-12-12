@@ -131,3 +131,23 @@ test('Dancing firelight costs one Fire and keeps its title at the top after purc
  await expect(card).toContainText('Owned');await expect(card).toBeDisabled();
  expect(errors).toEqual([]);
 });
+
+test('Energy displays quadratic burnout at 30 Fire and consumes the quoted amount',async({page})=>{
+ const errors=await open(page);await stage(page,3);
+ await page.evaluate(()=>{
+  const p=gameUI.session.saveState.player;
+  p.shelter.homes=18;p.civ.equipment.roofs=p.civ.equipment.bricks=6;p.shelter.points=new Decimal(98);
+  p.civ.improvements.crafting=p.civ.improvements.clay=true;
+  p.civ.trade.runs=1;p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=3;
+  p.civ.fire=30;
+ });
+ for(const width of [1280,320]) {
+  await page.setViewportSize({width,height:900});
+  await expect(page.getByTestId('fire-rates')).toContainText('Burnout−15 / min');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+ await page.evaluate(()=>gameUI.session.advance(1));
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(29.75);
+ await expect(page.getByTestId('fire-rates')).toContainText('Burnout−14.751 / min');
+ expect(errors).toEqual([]);
+});

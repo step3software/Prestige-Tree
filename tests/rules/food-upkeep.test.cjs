@@ -69,13 +69,15 @@ test('Clay pots reduce Cooking fuel and Copper pots improve the upkeep divisor w
     near(rules.supply().production.food, 0);
 });
 
-test('natural burnout slows as Fire empties, reaches zero, and tending can restart from zero', t => {
+test('quadratic burnout follows actual Fire and tending can restart from zero', t => {
     const {engine, p, rules} = game(t);
-    for (const [stock, rate] of [[10, 1], [5, 0.325], [1, 0.109]]) {
+    for (const [stock, rate] of [[10, 5 / 3], [5, 5 / 12], [1, 1 / 60], [0, 0]]) {
         p.civ.fire = stock; near(rules.fireStatus().burnout, rate);
         engine.advance(1); near(p.civ.fire, stock - rate / 60);
     }
-    p.civ.fire = 0.0001; engine.advance(1); near(p.civ.fire, 0);
+    p.civ.fire = 0.0001; engine.advance(1);
+    assert.ok(p.civ.fire > 0 && p.civ.fire < 0.0001, 'natural decay has no artificial extinction floor');
+    p.civ.fire = 0;
     engine.advance(60); near(p.civ.fire, 0);
     assert.equal(rules.setFireTenders(1), true); engine.advance(1);
     assert.ok(p.civ.fire > 0);

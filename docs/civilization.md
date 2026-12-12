@@ -144,7 +144,7 @@ The Energy tab’s compact Fire panel shows reserves, tenders, Cooks, vessels, b
 maximum = 10 + 2*huts
 fill = min(1, Fire/maximum)
 gain/min = tenders * (0.5 + 1.5*fill^2)
-burnout/min = Fire > 0 ? 0.1 + 0.9*fill^2 : 0
+burnout/min = Fire^2 / 60
 base upkeep/min = Population / (1 + 0.06*heldOrganization + 0.04*Culture)
 setting = assignedCooks == 1 ? 1.5 : max(1, assignedCooks)
 Cooking fuel/min = 0.2*(setting-1)^2*(base upkeep/30)*0.75^(clayPotLevels + copperPotLevels)
@@ -155,7 +155,7 @@ Water upkeep/min = base upkeep
 
 Cooking applies while people consume Food, including between expeditions. It never multiplies new expedition rewards or Shared hearth income. With sufficient fuel and no Copper pots, 3 Cooks divide Food upkeep by 3; 5 divide it by 5. Zero Cooks releases workers and restores normal upkeep. One Cook retains the base divisor of 1 with no Cooking fuel cost. Clay/Copper vessel levels remain independent physical equipment.
 
-Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves the upkeep divisor; no fuel means normal Food consumption. The displayed saving and the tick's actual Food charge use the same funded quote. Fire never becomes negative, reaches zero when untended and restarts through tenders. Burnout is 1 Fire/min when full, 0.325 at half and 0.109 at 10%; its nonzero floor prevents endless embers. Capacity still comes only from huts.
+Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves the upkeep divisor; no fuel means normal Food consumption. The displayed saving and the tick's actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Burnout depends on current Fire, independently of capacity: 10 Fire loses 1.667/min, 20 loses 6.667/min and 30 loses 15/min. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
 
 Cooks yield before survival crews after Population loss. Craft and Organization resets release Cooks and tenders and clear Fire. Shared hearths keeps its Population/fullness-based Food storage and passive income outside Cooking. Vessel construction uses the existing builder, upfront Craft, work and cancellation rules.
 

@@ -73,7 +73,7 @@ test('invalid Fire and cooked snapshots reject without changing live state; chun
  assert.equal(one.engine.exportPlayer(),chunks.engine.exportPlayer());
 });
 
-test('two huts and three tenders reproduce the proposed fill and upgrade timing without Cooking spend',t=>{
+test('two huts and three tenders fill Fire and buy hearths under quadratic burnout without Cooking spend',t=>{
  for(const spend of [false,true]){
   const {engine,p,e,D}=game(t);stage(p,D);p.points=new D(16);p.shelter.homes=2;p.shelter.points=new D(16);p.food.points=new D(1000);p.water.points=new D(1000);e.setFireTenders(3);
   let elapsed=0;
@@ -84,5 +84,22 @@ test('two huts and three tenders reproduce the proposed fill and upgrade timing 
   }
   assert.ok(spend?elapsed>0&&elapsed<338:elapsed>341&&elapsed<600);
   console.log(`Synthetic two-hut/three-tender ${spend?'Shared hearths purchase':'full Fire'}: ${elapsed}s; 1× Cooking, one-second simulation.`);
+ }
+});
+
+test('30 Fire burns 15 per minute regardless of capacity, with exact debits and reload/chunk parity',t=>{
+ const {engine,p,e,D}=game(t);stage(p,D);
+ p.civ.trade.runs=1;p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=3;
+ p.shelter.homes=18;p.civ.equipment.roofs=p.civ.equipment.bricks=6;p.shelter.points=new D(98);
+ p.civ.fire=30;
+ assert.equal(e.fireStatus().burnout,15);
+ engine.advance(1);near(p.civ.fire,29.75);
+ const save=engine.exportPlayer(),one=game(t,save),chunks=game(t,save);
+ one.engine.advance(60);
+ for(const seconds of [0.5,0.5,4,5,20,30])chunks.engine.advance(seconds);
+ assert.equal(one.engine.exportPlayer(),chunks.engine.exportPlayer());
+ for(const homes of [10,18]) {
+  p.shelter.homes=homes;p.civ.fire=30;
+  assert.equal(e.fireStatus().burnout,15,'more capacity does not weaken burnout');
  }
 });
