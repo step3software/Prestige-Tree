@@ -48,9 +48,9 @@ function createCivilizationRules({ saveState }) {
         water: {resource: "water", workers: 1, duration: 10, reward: 14},
     };
     const improvementDefinitions = {
-        crafting: {effect: "Thatched huts · basic equipment", resource: "craft", name: "Crafting", description: "Unlock three thatched huts and Crafting equipment; these copies cost work only.", costs: {craft: 10}},
-        clay: {effect: "Ceramic equipment", resource: "craft", name: "Clay", description: "Unlock jar and brick-hut tiers, plus new cooking-vessel and pipe stacks.", costs: {craft: 20}},
-        copper: {effect: "Copper equipment", resource: "craft", name: "Copper working", description: "Unlock copper vessels and pipes, plus axe, knife and sickle stacks.", costs: {craft: 30}},
+        crafting: {effect: "Basic crafted buyables", resource: "craft", name: "Crafting", description: "Unlock basic Crafting buyables, including Thatched huts and Woven baskests.", costs: {craft: 10}},
+        clay: {effect: "Clay buyables", resource: "craft", name: "Clay", description: "Unlock more advanced buyables made of Clay.  This enables Earthenware jars, Brick huts, as well as new cooking-vessel and pipes.", costs: {craft: 20}},
+        copper: {effect: "Copper buyables", resource: "craft", name: "Copper working", description: "Unlock copper vessels and pipes, plus axe, knife and sickle stacks.", costs: {craft: 30}},
         roofs: {effect: "+5 housing per new hut", resource: "shelter", name: "Thatched huts", description: "+5 housing for each newly built thatched hut.", costs: {craft: 0}},
         bricks: {effect: "+6 housing per new hut", resource: "shelter", name: "Brick huts", description: "+6 housing for each newly built brick hut.", costs: {craft: 2}},
         clayPots: {effect: "Cooking fuel −25%", resource: "fire", name: "Clay cooking pots", description: "Cooking consumes 25% less Fire. These vessels are separate from Water-storage jars.", costs: {craft: 2}},
@@ -97,7 +97,7 @@ function createCivilizationRules({ saveState }) {
     const owns = id => equipmentIds.includes(id) ? equipmentLevel(id) > 0 : player().civ.improvements[id];
     // Every copy uses its material price, including the first tier in a family.
     const materialDefinitions = [
-        {id: "crafting", craftPerCopy: 0, items: ["roofs", "hunting", "water-storage", "digging", "foodBaskets"]},
+        {id: "crafting", craftPerCopy: 1, items: ["roofs", "hunting", "water-storage", "digging", "foodBaskets"]},
         {id: "clay", craftPerCopy: 2, items: ["jars", "bricks", "clayPots", "pipes", "foodJars"]},
         {id: "copper", craftPerCopy: 3, items: ["copperAxes", "butchery", "copperPots", "sickles", "copperPipes"]},
     ];
