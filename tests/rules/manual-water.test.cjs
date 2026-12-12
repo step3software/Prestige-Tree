@@ -122,11 +122,12 @@ test('parent Water trip migrates intact and new crews preserve reload and fracti
 });
 
 test('container cards show carrying only before their first completed copy',t=>{
-    const {p,e}=game(t);p.civ.improvements.clay=true;
+    const {p,e,D}=game(t);p.civ.improvements.clay=true;p.organization.points=new D(3);
     for(const [id,amount] of [['water-storage',10],['jars',20]])for(const level of [0,1,2,3]) {
         p.civ.equipment['water-storage']=id==='jars'?3:level;p.civ.equipment.jars=id==='jars'?level:0;
         const card=e.equipmentProjects(true).find(x=>x.id===id);
-        if(!card)continue; // A completed basket stack advances to jars when unlocked.
+        if(id==='water-storage' && level===3)continue; // The completed basket tier advances to jars.
+        assert.ok(card,id+' level '+level);
         assert.equal(card.effect,'+'+amount+' storage'+(level===0?' · +'+amount+' carrying':''));
     }
 });
