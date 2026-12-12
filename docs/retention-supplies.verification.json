@@ -1,0 +1,128 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/fix.md": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3"
+  },
+  "source": "ab3e8304f1a85c3da1c631765c2237541d559c2a",
+  "local_start": "ab3e8304f1a85c3da1c631765c2237541d559c2a",
+  "base": "949de3f004c6bd30e970670704129d95b04fa461",
+  "repository": "step3software/Prestige-Tree",
+  "branch": "codex/additive-pipes",
+  "pr": 43,
+  "scope": [
+    "One-time retention/cap/speed supply unlocks cost 10/100/1000 Money; existing paid unlocks remain owned.",
+    "Retention is a fifth five-level supply at 1/10/100/1000/10000 Money, inactive until funded.",
+    "Each active retention level protects one completed copy per equipment/hut tier and route on Craft/Organization prestige.",
+    "Timber frames adds its prospective held-Organization allowance after supply-retained hut copies, oldest remaining first and capped by real inventory.",
+    "No other proposed trade upgrades, milestones, merges or deployment."
+  ],
+  "local_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "9412d44ac170a79dbdd30f548aefd59fb51e1aa41d8585fbc94591904e01a68d",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/developer-guide.md": "8bd11d0cfb22cc7c53f52e24e0e5f36b3b4b57974fe56471fe988b37466595b7",
+    "docs/civilization.md": "5d7133d7a92df9b1ce06de101549a3234212804d10072d310dcb388a8f0f9f49",
+    "docs/balance-testing.md": "d9b0c1ae0122c49d28f31906c7fd00df9856a3874543b3e3a7a56eb589753523"
+  },
+  "requirements_to_evidence": {
+    "prices": [
+      "supplyUnlockDefinitions -> supplyUpgradeView -> buyUpgrade owns 10/100/1000 gates.",
+      "supply-unlocks rules/browser: exact, one-short, repeated/locked calls; retention rules cover every level and unaffordable atomicity."
+    ],
+    "completed_retention": [
+      "prestigePreview.retainedBuyables / retainedEquipment -> setBuyableLevel and shared hut counts.",
+      "retention-supplies rules: both lower resets, 1/2/5 active levels, five-of-six expanded-cap copies, all equipment, routes, hut cohorts, exact housing and no unbuilt copies."
+    ],
+    "additive_timber": [
+      "Per-tier supplies allocate first; floor(prospective held Organization/2) additional oldest remaining huts.",
+      "Both resets at Organization 7 and prospective 8, saturation, no-inventory case; browser 2 supplies + 3 Organization keeps 7 huts/42 housing on Craft, 8 huts/47 housing on Organization."
+    ],
+    "snapshots_and_boundaries": [
+      "Unfinished unprotected construction still resets; modifiers lost on partial retention recall trips without payout; protected snapshots and founder labor remain guarded.",
+      "New rules verify recall versus unchanged snapshot, milestone routes keeping more, invalid reset atomicity and Money/Time/challenge full physical resets."
+    ],
+    "saves": [
+      "Save version 1.01 adds missing retention counters as zero and unlock false only at ingress; old cap/speed unlock flags and paid states preserved without extra charges.",
+      "Actual ab3e830 parent 1.0-codec fixture: constructed stocks/paid supplies and Water-basket construction, both dev/prod and exact repeated reload. No prefix reachability claim for this fixture.",
+      "Malformed new unlock/count/locked-paid values reject without replacing state."
+    ],
+    "density": [
+      "Existing supply rows and upgrade grid reused: one new row only after retention is learned, one extra unlock card required for the independent 10 Money purchase. No new permanent explanatory paragraphs; effects and additive rule in existing attached help and confirmation.",
+      "1280/390/320px keyboard unlock/selection, disabled costs, cancel/fund, both lower resets, exact housing and reload journeys; no horizontal overflow.",
+      "Inspected 320px Money screenshot: learned retention row, quoted 11 Money for two levels and three 10/100/1000 unlock cards remain legible without overflow. The existing 200px upgrade shape is retained. Duplicate retained-inventory prose was omitted so the native Develop action remains clickable."
+    ],
+    "navigation": [
+      "README -> developer guide -> civilization retention contract -> canonical preview/reset/supply owners -> focused rules/browser + earned-caravan rebuilding continuation."
+    ]
+  },
+  "balance": {
+    "prefix": "Fresh active/regular legal opening checkpoints; no resource/progress/worker grants in continuation.",
+    "decision_seconds": {
+      "active": 5,
+      "regular": 20
+    },
+    "active": {
+      "unlock_retention": 60,
+      "unlock_cap": 660,
+      "unlock_speed": 6660,
+      "fund": 6690,
+      "retained_craft_and_organization_rebuild": 185
+    },
+    "regular": {
+      "unlock_retention": 80,
+      "unlock_cap": 880,
+      "unlock_speed": 8880,
+      "fund": 8920,
+      "retained_craft_and_organization_rebuild": 220
+    },
+    "caravans_started": 224,
+    "manifest": {
+      "food": 1,
+      "water": 1,
+      "retention": 1,
+      "slots": 1,
+      "speed": 1
+    },
+    "parity": "Exact full saved state for 1s/5s advancement at each manual cadence, through funding and both retained lower resets.",
+    "limits": "Synthetic observations, no accepted human timing target or optimal strategy claim. Constructed all-tier boundary tests skip their prefix."
+  },
+  "validation": {
+    "build": "passed",
+    "package_and_templates": "passed",
+    "syntax": "passed",
+    "static": "passed",
+    "static_sensitivity": "passed",
+    "rules": {
+      "full_passed": 310,
+      "failed": 0,
+      "focused_retention_rerun_passed": 7
+    },
+    "prestige_sensitivity": "Both actual missing-Population reset mutations detected.",
+    "browser": {
+      "unique_cases_passed": 95,
+      "full_run_passed": 94,
+      "focused_rerun_passed": 5,
+      "unresolved_failures": 0,
+      "notes": "The initial desktop retention journey found duplicated keep-inventory text making the prestige tooltip overlap Develop. Removed that redundant list from the new active-retention preview; all three retention journeys and existing hover/keyboard/touch prestige-help cases pass. Full rule suite then focused seven retention rules, final build/package/static checks passed; source economy formulas unchanged by preview correction."
+    },
+    "diff_check": "passed"
+  },
+  "runtime_worktree_sha256": {
+    "js/civilization.js": "3af557065d64c28a85e450281cf7990d79c558f125d05f9bcd92fe935823fa78",
+    "js/components.js": "29f7f4038ddbe0cc3f2820dc4cb78d179085d05fe4a2910f0112daac7c26230f",
+    "js/mod.js": "daf9469c67a3f3de0b34e85872755f469148347d1c60b6966fb3c6c833937aac",
+    "scripts/balance/sections.cjs": "dac40044c8881043f2d3f62b8406fd9dd28b76ae4369cb3236d53a0e36e02968"
+  }
+}

@@ -42,7 +42,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let app;
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", supplyQuantities: {slots: 0, speed: 0}});
+    const ui = effects.observe({settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", supplyQuantities: {food: 0, water: 0, retention: 0, slots: 0, speed: 0}});
     function bind() {
         binding.player = saveState.player;
         binding.allSaves = saveState.allSaves;
@@ -168,11 +168,15 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const plan = id === 'money' ? this.expeditionFunding : modRules.civilization.prestigePreview(id);
             if (gameRules.tickFaulted || !plan.gain) return false;
             let title = 'Gain ' + plan.gain + ' ' + modRules.civilization.node(id).name + '?';
-            if (id === 'money') title = plan.title + ' for ' + plan.price + ' Money? Spend all remaining Money.';
+            if (id === 'money') {
+                const resourcePayments = Object.entries(plan.resourceCosts).filter(([, cost]) => cost > 0)
+                    .map(([resource, cost]) => ' · ' + cost + ' ' + modRules.civilization.node(resource).name).join('');
+                title = plan.title + ' for ' + plan.price + ' Money' + resourcePayments + '? Spend all remaining Money.';
+            }
             else if (id === 'freeTime') title = plan.title + '? Spend all remaining Time.';
             if (!effects.confirm(title + ' Restart ' + plan.resetText + '. Keep ' + plan.keepText + '.')) return false;
             const changed = actionable(() => modRules.civilization.prestige(id, ui.supplyQuantities));
-            if (changed && id === 'money') ui.supplyQuantities = {slots: 0, speed: 0};
+            if (changed && id === 'money') ui.supplyQuantities = {food: 0, water: 0, retention: 0, slots: 0, speed: 0};
             return changed;
         },
         setPriority(event) { return actionable(() => { binding.player.civ.priority = event.target.value; }); },
