@@ -297,7 +297,7 @@ test('desktop expeditions align repeat controls with stats and dispatch without 
                 expect(Math.max(...placement.map(r=>r.center))-Math.min(...placement.map(r=>r.center))).toBeLessThanOrEqual(2);
                 for(let i=1;i<placement.length;i++)expect(placement[i].x).toBeGreaterThanOrEqual(placement[i-1].right);
                 await expect(row.locator('.action-stats')).not.toContainText('cooked');
-                expect(await row.locator('.range-label').evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
+                for(const label of await row.locator('.range-label').all())expect(await label.evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
             }
             const repeat=page.locator('#repeat-gather');
             if(overseers===1){await repeat.locator('input[value="2"]').press('Space');await expect(repeat.getByRole('checkbox',{checked:true})).toHaveCount(2);await repeat.locator('input[value="1"]').press('Space');await repeat.locator('input[value="1"]').press('Space');}

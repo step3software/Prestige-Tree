@@ -61,8 +61,11 @@ test('route equipment improves only its route and active crews keep their dispat
     assert.equal(r.run('e.actionDefinition("gather").reward'),r.run('gathering'));
     assert.equal(r.run('e.buyUpgrade("hunting")'),true);
     assert.equal(r.run('p.civ.actions.hunt.workers'),3);
-    r.run('s.advance(11);e.dispatch("hunt")');
-    assert.equal(r.run('p.civ.actions.hunt.workers'),5,'Spears leave the three-person base crew unchanged before bigger-game scaling');
+    r.run('s.advance(11)');
+    assert.equal(r.run('p.civ.actions.hunt.remaining'),15,'The original 40-second trip is still active');
+    r.run('s.advance(15)');
+    assert.equal(r.run('e.dispatch("hunt")'),true);
+    assert.equal(r.run('p.civ.actions.hunt.workers'),5,'One spear level rounds the five-person bigger-game crew back up to five');
     assert.ok(r.run('p.civ.actions.hunt.reward>oldYield'));
 });
 
