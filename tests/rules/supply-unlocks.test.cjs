@@ -32,7 +32,7 @@ test('Food and Water start unlocked and Money upgrades gate cap and speed suppli
     }
     assert.deepEqual(rules.summary().trade.supplies.map(supply => supply.id), ['food', 'water', 'retention', 'slots', 'speed']);
     const loaded = game(t, engine.exportPlayer());
-    assert.deepEqual(loaded.p.civ.trade.unlocks, {retention: true, slots: true, speed: true});
+    assert.deepEqual(loaded.p.civ.trade.unlocks, {depot: false, retention: true, slots: true, speed: true});
 });
 
 test('each Food and Water level pays its geometric Money price and 100 resource, without premature effects', t => {
@@ -75,7 +75,7 @@ test('combined funding quotes resource costs and rejects every shortage without 
     const before = engine.exportPlayer(); rules.tierThreePreview('money', selected);
     assert.equal(engine.exportPlayer(), before, 'Selection/preview spends nothing');
     assert.equal(rules.prestige('money', selected), true);
-    assert.deepEqual(p.civ.trade.active, {food: 2, water: 1, retention: 0, slots: 1, speed: 0});
+    assert.deepEqual(p.civ.trade.active, {depot: 0, food: 2, water: 1, retention: 0, slots: 1, speed: 0});
     assert.equal(p.food.points.toNumber(), 210); assert.equal(p.water.points.toNumber(), 110);
     assert.equal(p.money.points.toNumber(), 0); assert.equal(p.civ.trade.unlocks.slots, true);
     assert.equal(rules.prestige('money', selected), false);
@@ -91,11 +91,11 @@ test('active stock bonuses and learned supply types persist through lower and Ti
         const preview = rules.prestigePreview(id);
         assert.equal(preview.startingSettlement.food, 110);
         assert.equal(rules.prestige(id), true); assert.equal(p.food.points.toNumber(), 110);
-        assert.deepEqual(p.civ.trade.unlocks, {retention: false, slots: true, speed: true});
+        assert.deepEqual(p.civ.trade.unlocks, {depot: false, retention: false, slots: true, speed: true});
     }
     p.organization.points = new D(10); p.freeTime.points = new D(1);
     assert.equal(rules.prestige('freeTime'), true); assert.equal(p.food.points.toNumber(), 110);
-    assert.deepEqual(p.civ.trade.unlocks, {retention: false, slots: true, speed: true});
+    assert.deepEqual(p.civ.trade.unlocks, {depot: false, retention: false, slots: true, speed: true});
     const loaded = game(t, engine.exportPlayer());
     assert.equal(loaded.p.food.points.toNumber(), 110);
 });
@@ -103,7 +103,7 @@ test('active stock bonuses and learned supply types persist through lower and Ti
 test('new saves reject malformed unlocks, unknown supplies and unpaid locked levels atomically', t => {
     const {engine, p} = game(t), codec = engine.session.saveCommands.saveCodec();
     const before = engine.exportPlayer();
-    for (const change of [raw => raw.civ.trade.unlocks.speed = 1, raw => raw.civ.trade.pending.food = 6,
+    for (const change of [raw => raw.civ.trade.unlocks.speed = 1, raw => raw.civ.trade.pending.food = 310,
         raw => raw.civ.trade.pending.food = -1, raw => raw.civ.trade.pending.extra = 1,
         raw => raw.civ.trade.pending.slots = 1]) {
         const raw = JSON.parse(atob(before)); change(raw);
@@ -116,10 +116,10 @@ test('the actual old codec preserves paid supplies and work while adding zero-st
     assert.equal(raw.version, '0.99'); assert.equal(Object.hasOwn(raw.civ.trade, 'unlocks'), false);
     for (const mode of ['dev', 'prod']) {
         const {engine, p} = game(t, previous.encoded, mode);
-        assert.equal(p.version, '1.06');
-        assert.deepEqual(p.civ.trade.unlocks, {retention: false, slots: true, speed: true});
-        assert.deepEqual(p.civ.trade.pending, {food: 0, water: 0, retention: 0, slots: 1, speed: 0});
-        assert.deepEqual(p.civ.trade.active, {food: 0, water: 0, retention: 0, slots: 2, speed: 1});
+        assert.equal(p.version, '1.07');
+        assert.deepEqual(p.civ.trade.unlocks, {depot: false, retention: false, slots: true, speed: true});
+        assert.deepEqual(p.civ.trade.pending, {depot: 0, food: 0, water: 0, retention: 0, slots: 1, speed: 0});
+        assert.deepEqual(p.civ.trade.active, {depot: 0, food: 0, water: 0, retention: 0, slots: 2, speed: 1});
         for (const id of ['money', 'food', 'water', 'craft']) assert.equal(p[id].points.toString(), String(raw[id].points));
         assert.equal(p.civ.project, raw.civ.project); assert.equal(p.civ.projectRequiredWork, raw.civ.projectRequiredWork);
         const saved = engine.exportPlayer(), loaded = game(t, saved, mode);

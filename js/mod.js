@@ -5,7 +5,7 @@ function createModRules({ derivedState, effects, gameHelpers, saveState }) {
         pointsName: "Population", initialStartPoints: new Decimal(civilization.startingSettlement.population), offlineLimit: 1,
         changelogLink: "https://github.com/step3software/Prestige-Tree"};
     /** @type {{num:string,name:string,withoutName:string,withName:string,beta?:number,pre?:number,patch?:number}} */
-    const VERSION = {num: "1.06", name: "Finite caravan repeats", withoutName: "v1.0.6", withName: "v1.0.6 - Finite caravan repeats"};
+    const VERSION = {num: "1.07", name: "Civic administration", withoutName: "v1.0.7", withName: "v1.0.7 - Civic administration"};
     // Release policy, independent of the dev server and never read from a save.
     /** @type {'dev'|'prod'} */
     const saveMigrationMode = "dev";

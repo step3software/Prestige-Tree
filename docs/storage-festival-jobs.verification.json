@@ -33,6 +33,7 @@
     "rules": "329 non-balance rule tests passed, including five storage boundary/determinism tests and approved Festival curve/preview/reload assertions.",
     "browser": "Shared Food/Water/Money row tests passed at 1280/320px; affected trade/time flows passed at all three widths. Final mobile control-width regression check and exact-head CI pending. Earlier desktop caravan run hit startup timeout; narrow cases passed.",
     "balance": "Five targeted continuations pass: seasons, finite Food queues, Water drawdown/recovery, earned caravan upgrades, and overflow/yokes step/reload parity. Four campaign orders passed fixed/rough. Broad fixed/rough calibration hit wall-clock budget under concurrent testing; isolated recheck pending.",
-    "package": "All six actual app/shared templates compile with no warnings/errors; static/sensitivity checks and exact-head CI recorded in final PR evidence."
+    "package": "All six actual app/shared templates compile with no warnings/errors; static/sensitivity checks and exact-head CI recorded in final PR evidence.",
+    "ci": "ecfd282 CI run 49014480595 passed rules and build/static/sensitivity but failed one of 122 browser journeys: a stale repeat tooltip intercepted a tap after prestige. The repeat help now remounts when availability changes; all three Caravan widths pass locally. Final combined CI follows."
   }
 }

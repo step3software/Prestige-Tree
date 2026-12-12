@@ -7,7 +7,7 @@ function game(t, save, migrationMode = 'prod') {
     if (!save) { p.organization.points = p.organization.best = new D(10); p.points = new D(8); }
     return {engine, p, D, rules};
 }
-const upgrades = [['market-contacts',25],['bigger-wagons',50],['mapped-trade-routes',250],['supply-depots',500],['caravan-office',1000]];
+const upgrades = [['market-contacts',25],['bigger-wagons',50],['mapped-trade-routes',250],['civic-administration',500],['caravan-office',1000]];
 test('Money upgrades charge once at exact affordability and survive resets and reload', t => {
     const {engine,p,D,rules} = game(t);
     for (const [id,cost] of upgrades) {
@@ -43,25 +43,6 @@ test('caravan quotes combine upgrades, preserve paid contracts and pay once', t 
     p.food.points = new D(200); assert.equal(rules.sendCaravan(),true);
     assert.equal(p.food.points.toNumber(),0); assert.equal(p.civ.trade.caravan.reward,14);
     loaded = game(t,engine.exportPlayer()); assert.equal(loaded.p.civ.trade.caravan.duration,24);
-});
-
-test('Supply depots expands every cap to ten with unchanged geometric prices and funding guards', t => {
-    const {engine,p,D,rules} = game(t);
-    p.money.points = new D(10000);
-    for (const id of ['supply-retention','supply-slots','supply-speed','supply-depots']) assert.equal(rules.buyUpgrade(id),true);
-    for (const id of ['food','water','retention','slots','speed']) {
-        assert.equal(rules.supplyPurchase(id,10).max,10);
-        assert.equal(rules.supplyPurchase(id,10).price,1111111111);
-        assert.equal(rules.supplyPurchase(id,11).valid,false);
-    }
-    p.money.points = new D(5555555555); p.food.points = p.water.points = new D(1000);
-    assert.equal(rules.prestige('money',{food:10,water:10,retention:10,slots:10,speed:10}),true);
-    assert.equal(p.food.points.toNumber(),1010); assert.equal(p.water.points.toNumber(),1010);
-    const loaded = game(t,engine.exportPlayer());
-    assert.deepEqual(loaded.p.civ.trade.active,p.civ.trade.active);
-    p.organization.points = p.organization.best = new D(10);
-    assert.equal(rules.sendCaravan(),true); assert.equal(p.civ.trade.caravan.duration,30/3.5);
-    assert.doesNotThrow(()=>engine.exportPlayer(),'ten speed levels produce valid short snapshots');
 });
 
 test('Caravan office waits, uses selected crew, stops without losing a paid trip, and recalls safely', t => {
@@ -116,7 +97,7 @@ test('actual parent saves add unowned upgrades without repricing a paid caravan;
         assert.equal(p.civ.trade.caravan.reward,5);assert.equal(p.civ.trade.caravan.duration,30);
         const loaded=game(t,engine.exportPlayer(),mode);assert.deepEqual(loaded.p.civ.trade,p.civ.trade);
         const before=engine.exportPlayer(),codec=engine.session.saveCommands.saveCodec();
-        for(const change of [raw=>raw.civ.trade.upgrades['bigger-wagons']=1,raw=>raw.civ.trade.repeat=true,raw=>raw.civ.trade.pending.food=6,raw=>raw.civ.trade.caravan.reward=12]) {
+        for(const change of [raw=>raw.civ.trade.upgrades['bigger-wagons']=1,raw=>raw.civ.trade.repeat=true,raw=>raw.civ.trade.pending.food=310,raw=>raw.civ.trade.caravan.reward=12]) {
             const raw=JSON.parse(atob(before));change(raw);assert.equal(codec.decodePlayer(raw).ok,false);
             assert.equal(engine.exportPlayer(),before);
         }

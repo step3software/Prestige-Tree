@@ -103,8 +103,8 @@ test('retention cannot protect lower inventory from Money, Time or challenge res
 test('actual 1.0 codec migrates with retention unowned and zero, preserves paid state and rejects malformed new values',t=>{
  const raw=JSON.parse(atob(previous.encoded));assert.equal(raw.version,'1.0');assert.equal(Object.hasOwn(raw.civ.trade.active,'retention'),false);
  for(const mode of ['dev','prod']) {
-  const {engine,p}=game(t,previous.encoded,mode);assert.equal(p.version,'1.06');
-  assert.deepEqual(p.civ.trade.unlocks,{retention:false,slots:true,speed:true});
+  const {engine,p}=game(t,previous.encoded,mode);assert.equal(p.version,'1.07');
+  assert.deepEqual(p.civ.trade.unlocks,{depot: false, retention: false,slots:true,speed:true});
   assert.equal(p.civ.trade.active.retention,0);assert.equal(p.civ.trade.pending.retention,0);
   for(const id of ['money','food','water','craft'])assert.equal(p[id].points.toString(),String(raw[id].points));
   assert.equal(p.civ.project,raw.civ.project);assert.equal(p.civ.projectRequiredWork,raw.civ.projectRequiredWork);

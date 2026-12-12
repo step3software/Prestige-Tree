@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
-function game(t,save){const engine=createBalanceEngine(save);t.after(engine.dispose);if(!save)engine.player.civ.trade.unlocks={retention: false, slots: true, speed: true};return {engine,p:engine.player,e:engine.session.modRules.civilization,D:engine.player.points.constructor};}
+function game(t,save){const engine=createBalanceEngine(save);t.after(engine.dispose);if(!save)engine.player.civ.trade.unlocks={depot: false, retention: false, slots: true, speed: true};return {engine,p:engine.player,e:engine.session.modRules.civilization,D:engine.player.points.constructor};}
 test('in-flight caravan and Time/challenge counters survive codec and chunked offline advancement once',t=>{
     const {engine,p,e,D}=game(t);p.organization.points=p.organization.best=p.organization.total=new D(10);p.points=new D(48);e.prestige('organization');
     p.points=new D(8);p.food.points=new D(300);p.water.points=new D(100);e.setMerchants(2);e.sendCaravan();e.advance(4.5);
@@ -17,7 +17,7 @@ test('old milestone-ten saves reveal both nodes without fabricating prestige cou
 });
 test('malformed manifests, crews, clocks, locked levels and discoveries reject without replacing live state',t=>{
     const {engine,p}=game(t);const codec=engine.session.saveCommands.saveCodec();const original=engine.exportPlayer();
-    const mutations=[r=>r.civ.trade.pending.slots=6,r=>r.civ.trade.active.speed=-1,r=>r.civ.trade.caravan={remaining:20,duration:30,workers:6,reward:30},r=>r.civ.festival.elapsed=-1,r=>r.civ.festival.levels.second=1,r=>r.civ.trade.runs=-1,r=>r.civ.festival.earned=1];
+    const mutations=[r=>r.civ.trade.pending.slots=310,r=>r.civ.trade.active.speed=-1,r=>r.civ.trade.caravan={remaining:20,duration:30,workers:6,reward:30},r=>r.civ.festival.elapsed=-1,r=>r.civ.festival.levels.second=1,r=>r.civ.trade.runs=-1,r=>r.civ.festival.earned=1];
     for(const mutate of mutations){const raw=JSON.parse(Buffer.from(original,'base64').toString());mutate(raw);assert.equal(codec.decodePlayer(raw).ok,false);assert.equal(engine.player,p);assert.equal(engine.exportPlayer(),original);}
 });
 test('storage denial preserves durable Money state and original ptr; saving recovers with the same active manifest',t=>{

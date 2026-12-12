@@ -222,7 +222,7 @@ function createCivilizationRules({ saveState }) {
         return {remaining: 0, duration: 0, workers: 0, reward: 0, jobs: 0, completed: 0, repeat: 0};
     }
     function defaults() {
-        return {trade: {merchants: 1, caravan: emptyCaravan(), pending: emptySupplies(), active: emptySupplies(), unlocks: {retention: false, slots: false, speed: false}, upgrades: emptyTradeUpgrades(), repeat: 0, runs: 0},
+        return {trade: {merchants: 1, caravan: emptyCaravan(), pending: emptySupplies(), active: emptySupplies(), unlocks: {retention: false, slots: false, speed: false, depot: false}, upgrades: emptyTradeUpgrades(), repeat: 0, runs: 0},
             festival: {bonus: 1, elapsed: 0, earned: 0, challenge: "", started: Object.fromEntries(festivalTargets.map(target => [target.id, false])), levels: Object.fromEntries(festivalTargets.map(target => [target.id, 0])), runs: 0}, councilScale: 0, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, projectWorkers: 1, projectJobs: 1, hutRepeat: 0,
             features: {huts: false, hunting: false, buyables: false},
             waterWorkers: 1, overseers: {food: 1, huts: 1}, routeLevels: {gather: null, hunt: null},
@@ -251,17 +251,21 @@ function createCivilizationRules({ saveState }) {
         retention: {name: "Buyable retention", description: "Keep up to one completed copy of each equipment and hut tier and each route per active level on Craft/Organization prestige. Adds to Timber frames; milestones can keep more.", resource: "", price: 1, max: 5},
         slots: {name: "Equipment slots", description: "Each active level adds one copy to every equipment and hut tier.", resource: "", price: 1, max: 5},
         speed: {name: "Worker speed", description: "Each active level gives +25% worker speed for future trips and construction.", resource: "", price: 1, max: 5},
+        depot: {name: "Supply depot", description: "Each active level adds one to every supply cap, including its own. Funding replaces active depots for the next run; selection alone changes no cap.", resource: "", price: 1, max: 5},
     };
+    // 309 levels are the largest geometric manifest whose Money price is finite.
+    const maximumPaidSupplyLevels = 309;
     const supplyUnlockDefinitions = {
+        "supply-depots": {supply: "depot", name: "Supply depots", effect: "Unlock supply depots", description: "Unlock next-run Supply depot supplies. Each active depot adds one to every supply cap, including its own. Selected or pending depots do not change current caps. Survives all prestiges.", cost: 10000},
         "supply-retention": {supply: "retention", name: "Buyable-retention supplies", effect: "Unlock buyable retention supplies", description: "Unlock supplies that keep completed buyables on Craft/Organization prestige. Each active level keeps one copy of each tier and route, added to Timber frames. Milestones can keep more. This unlock survives all prestiges.", cost: 10},
         "supply-slots": {supply: "slots", name: "Equipment-slot supplies", effect: "Unlock buyable-cap supplies", description: "Unlock equipment-slot supplies. Each activated level adds one copy to every buyable tier. This unlock survives all prestiges.", cost: 100},
         "supply-speed": {supply: "speed", name: "Worker-speed supplies", effect: "Unlock work-speed supplies", description: "Unlock worker-speed supplies. Each activated level adds 25% worker speed. This unlock survives all prestiges.", cost: 1000},
     };
     const tradeUpgradeDefinitions = {
+        "civic-administration": {name: "Civic administration", effect: "+1 Organization per extra 4 Population", description: "Organization prestige grants one plus one per four Population above its current requirement. The requirement remains four times held Organization. All gain counts toward retention and milestones in this single reset. Survives all prestiges.", cost: 500},
         "market-contacts": {name: "Market contacts", effect: "+1 Money / 5 Organization / Merchant", description: "Each five currently held Organization adds 1 to the base 5 Money per Merchant on future departures. Bigger wagons doubles the total. Paid trips keep their quoted reward. Survives all prestiges.", cost: 25},
         "bigger-wagons": {name: "Bigger wagons", effect: "Caravan Food cost and Money ×2", description: "Future departures cost 200 Food per Merchant and return twice the Money. Travel time and staffing stay unchanged. Survives all prestiges.", cost: 50},
         "mapped-trade-routes": {name: "Mapped trade routes", effect: "24 base seconds per Merchant", description: "Future caravan trips take 24 base seconds per Merchant instead of 30, before active worker speed. Paid trips keep their timing. Survives all prestiges.", cost: 250},
-        "supply-depots": {name: "Supply depots", effect: "Every supply cap: 5 → 10", description: "All five supply types can reach ten levels. Prices continue increasing tenfold per level. Buying this does not grant levels or unlock supply types. Survives all prestiges.", cost: 500},
         "caravan-office": {name: "Caravan office", effect: "Caravan repeats: 5", description: "Queue up to 5 caravans using the selected Merchants. Each successful automatic departure uses one repeat. Waits for Organization 10, free workers and Food. Zero lets a paid trip finish; Recall cancels it and clears the queue. Survives all prestiges.", cost: 1000},
     };
     function emptyTradeUpgrades() { return Object.fromEntries(Object.keys(tradeUpgradeDefinitions).map(id => [id, false])); }
@@ -270,14 +274,14 @@ function createCivilizationRules({ saveState }) {
         return {id, ...definition, owned, canBuy: !owned && resourceAvailable("money") && player().money.points.gte(definition.cost), costText: definition.cost + " Money"};
     }
     function supplyMaximum(id, data = player()) {
-        return supplyDefinitions[id].max * (data.civ.trade.upgrades["supply-depots"] ? 2 : 1);
+        return supplyDefinitions[id].max + data.civ.trade.active.depot;
     }
-    function emptySupplies() { return {food: 0, water: 0, retention: 0, slots: 0, speed: 0}; }
+    function emptySupplies() { return {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0}; }
     function settlementStart(manifest = player().civ.trade.active) {
         return {...startingSettlement, food: startingSettlement.food + 100 * manifest.food, water: startingSettlement.water + 100 * manifest.water};
     }
     function supplyManifestText(manifest) {
-        const labels = {food: level => "Food +" + 100 * level, water: level => "Water +" + 100 * level,
+        const labels = {depot: level => "Supply caps +" + level, food: level => "Food +" + 100 * level, water: level => "Water +" + 100 * level,
             retention: level => "Keep " + level + " of each buyable", slots: level => "Buyable cap +" + level, speed: level => "Worker speed " + (1 + 0.25 * level) + "×"};
         return Object.keys(supplyDefinitions).filter(id => manifest[id] > 0).map(id => labels[id](manifest[id])).join(" · ") || "None";
     }
@@ -346,8 +350,19 @@ function createCivilizationRules({ saveState }) {
     function supplyPurchase(id, quantity = 1) {
         const def = supplyDefinitions[id], p = player();
         const unlocked = !!def && supplyUnlocked(id);
-        const valid = !!def && Number.isSafeInteger(quantity) && quantity >= 0 && (unlocked || quantity === 0) && p.civ.trade.pending[id] + quantity <= supplyMaximum(id);
-        const price = valid ? def.price * Math.pow(10, p.civ.trade.pending[id]) * (Math.pow(10, quantity) - 1) / 9 : 0;
+        const pending = def ? p.civ.trade.pending[id] : 0;
+        const total = pending + quantity;
+        // Paid pending levels may exceed a reduced cap. Zero keeps that contract;
+        // new purchases must fit the currently active cap and finite price range.
+        const eligible = !!def && Number.isSafeInteger(quantity) && quantity >= 0 &&
+            (unlocked || quantity === 0) && total <= maximumPaidSupplyLevels &&
+            (quantity === 0 || total <= supplyMaximum(id));
+        // At most 309 terms: keeps small integer prices exact and avoids a
+        // geometric formula's overflowing 10^309 intermediate.
+        let quote = 0;
+        if (eligible) for (let level = pending; level < total; level++) quote += def.price * Math.pow(10, level);
+        const valid = eligible && Number.isFinite(quote);
+        const price = valid ? quote : 0;
         const resourceCost = valid && def.resource ? 100 * quantity : 0;
         return {id, name: def?.name || "Unknown supply", description: def?.description || "", resource: def?.resource || "", resourceCost, unlocked,
             quantity, price, valid, max: def ? supplyMaximum(id) : 0, pending: def ? p.civ.trade.pending[id] : 0,
@@ -413,11 +428,13 @@ function createCivilizationRules({ saveState }) {
             supplyQuantities && Object.hasOwn(supplyQuantities, kind) ? supplyQuantities[kind] : 0));
         const valid = !!supplyQuantities && typeof supplyQuantities === "object" && !Array.isArray(supplyQuantities) &&
             Object.keys(supplyQuantities).every(kind => Object.hasOwn(supplyDefinitions, kind)) && purchases.every(purchase => purchase.valid);
-        const price = purchases.reduce((total, purchase) => total + purchase.price, 0);
+        const totalPrice = purchases.reduce((total, purchase) => total + purchase.price, 0);
+        const finitePrice = Number.isFinite(totalPrice);
+        const price = finitePrice ? totalPrice : 0;
         const resourceCosts = {food: 0, water: 0};
         for (const purchase of purchases) if (purchase.resourceCost) resourceCosts[purchase.resource] += purchase.resourceCost;
         const incoming = Object.fromEntries(purchases.map(purchase => [purchase.id, purchase.pending + (purchase.valid ? purchase.quantity : 0)]));
-        const canFund = resourceAvailable("money") && valid && Object.values(incoming).some(level => level > 0) && p.money.points.gte(price) &&
+        const canFund = resourceAvailable("money") && valid && finitePrice && Object.values(incoming).some(level => level > 0) && p.money.points.gte(price) &&
             Object.entries(resourceCosts).every(([resource, cost]) => p[resource].points.gte(cost));
         const canPrestige = isMoney ? canFund : festival.canHold;
         const start = settlementStart(isMoney ? incoming : p.civ.trade.active);
@@ -1214,12 +1231,16 @@ function createCivilizationRules({ saveState }) {
     function prestigeGain(id) {
         if (["money", "freeTime"].includes(id)) return tierThreePreview(id).gain;
         if (id === "craft") return Math.max(0, 1 + Math.floor((player().points.toNumber()) / 2));
-        if (id === "organization") return player().points.gte(organizationPopulationRequirement()) ? 1 : 0;
+        if (id === "organization") {
+            const population = player().points.toNumber(), required = organizationPopulationRequirement();
+            if (population < required) return 0;
+            return player().civ.trade.upgrades["civic-administration"] ? 1 + Math.floor((population - required) / 4) : 1;
+        }
         return 0;
     }
     function organizationPopulationRequirement() { return 4 * amount("organization"); }
     function prestigeRequirements(id) {
-        return id === "craft" ? "Gain 1 Craft per 2 Population" : organizationPopulationRequirement() + " Population; gain exactly 1 Organization";
+        return id === "craft" ? "Gain 1 Craft per 2 Population" : organizationPopulationRequirement() + " Population; " + (player().civ.trade.upgrades["civic-administration"] ? "+1 Organization per extra 4 Population" : "gain exactly 1 Organization");
     }
     /** The same prospective plan drives the UI, confirmation and reset. An
      * Organization reward earned by this prestige protects its buyables now. */
@@ -1749,6 +1770,23 @@ function createCivilizationRules({ saveState }) {
             }
             if (data.civ.trade.unlocks && !Object.hasOwn(data.civ.trade.unlocks, "retention")) data.civ.trade.unlocks.retention = false;
         }
+        if (Number(data.version || 0) < 1.07 && data.civ?.trade) {
+            const trade = data.civ.trade;
+            if (Object.hasOwn(trade.upgrades, "supply-depots")) {
+                const owned = trade.upgrades["supply-depots"];
+                if (typeof owned !== "boolean") throw new Error("Invalid historical Supply depots");
+                if (owned && migrationMode !== "dev") throw new Error("Supply depots changed; retain this save until a prod conversion is defined");
+                delete trade.upgrades["supply-depots"];
+            }
+            // Dev ingress already drops retired keys, so validate the old maximum
+            // independently of the removed flag. Preserve paid levels, not its effect.
+            for (const manifest of [trade.pending, trade.active]) {
+                if (Object.values(manifest).some(level => !Number.isSafeInteger(level) || level < 0 || level > 10)) throw new Error("Invalid historical supply manifest");
+            }
+            if (!Object.hasOwn(trade.upgrades, "civic-administration")) trade.upgrades["civic-administration"] = false;
+            if (!Object.hasOwn(trade.unlocks, "depot")) trade.unlocks.depot = false;
+            for (const manifest of [trade.pending, trade.active]) if (!Object.hasOwn(manifest, "depot")) manifest.depot = 0;
+        }
         // Add the new counter before historical exact-inventory validation.
         if (data.civ?.equipment && !Object.hasOwn(data.civ.equipment, "copperPipes")) data.civ.equipment.copperPipes = 0;
         const festival = data.civ?.festival;
@@ -1809,15 +1847,15 @@ function createCivilizationRules({ saveState }) {
         const finite = value => Number.isFinite(value) && value >= 0;
         for (const id of ["money", "freeTime"]) if (!Number.isFinite(data[id].points.toNumber())) throw new Error("Invalid tier-three currency");
         if (!count(trade.merchants) || trade.merchants > Math.floor(5 * workerMultiplier(data.civ.councilScale)) || !count(trade.runs)) throw new Error("Invalid Merchant staffing");
-        if (!trade.unlocks || Object.keys(trade.unlocks).sort().join() !== "retention,slots,speed" ||
+        if (!trade.unlocks || Object.keys(trade.unlocks).sort().join() !== "depot,retention,slots,speed" ||
             Object.values(trade.unlocks).some(value => typeof value !== "boolean")) throw new Error("Invalid supply unlocks");
         if (!trade.upgrades || Object.keys(trade.upgrades).sort().join() !== Object.keys(tradeUpgradeDefinitions).sort().join() ||
             Object.values(trade.upgrades).some(value => typeof value !== "boolean")) throw new Error("Invalid caravan upgrades");
         if (!count(trade.repeat) || trade.repeat > 5 || (trade.repeat && !trade.upgrades["caravan-office"])) throw new Error("Locked caravan repeat");
         for (const manifest of [trade.pending, trade.active]) {
-            if (Object.keys(manifest).sort().join() !== "food,retention,slots,speed,water" ||
-                !Object.entries(supplyDefinitions).every(([id]) => count(manifest[id]) && manifest[id] <= supplyMaximum(id, data))) throw new Error("Invalid expedition supplies");
-            if (["retention", "slots", "speed"].some(id => manifest[id] > 0 && !trade.unlocks[id])) throw new Error("Locked expedition supplies");
+            if (Object.keys(manifest).sort().join() !== "depot,food,retention,slots,speed,water" ||
+                !Object.entries(supplyDefinitions).every(([id]) => count(manifest[id]) && manifest[id] <= maximumPaidSupplyLevels)) throw new Error("Invalid expedition supplies");
+            if (["retention", "slots", "speed", "depot"].some(id => manifest[id] > 0 && !trade.unlocks[id])) throw new Error("Locked expedition supplies");
         }
         // Previously paid fixed-duration trips remain valid; new starts scale by crew.
         const trip = trade.caravan;
@@ -1831,7 +1869,7 @@ function createCivilizationRules({ saveState }) {
                 rewardPerMerchant === 5 || (trade.upgrades["bigger-wagons"] && rewardPerMerchant === 10));
         const baseSeconds = trade.upgrades["mapped-trade-routes"] ? 24 : 30;
         // Old paid contracts and pre-upgrade snapshots keep their original terms.
-        const minimumDuration = Math.min(15, baseSeconds * trip.workers / (1 + 0.25 * supplyMaximum("speed", data)));
+        const minimumDuration = Math.min(15, baseSeconds * trip.workers / (1 + 0.25 * Math.max(10, trade.active.speed)));
         const retainedCaravanAccess = resourceAvailable("money", data) || data.organization.best.gte(10) || trade.runs > 0;
         if (Object.keys(trip).sort().join() !== "duration,remaining,reward,workers" || ![trip.duration, trip.remaining, trip.reward].every(finite) ||
             !count(trip.workers) || trip.remaining > trip.duration ||

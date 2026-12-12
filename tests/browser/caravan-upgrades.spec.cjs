@@ -16,7 +16,7 @@ for(const width of [1280,390,320]) test(`Money upgrades, repeat control and save
     const contacts=page.getByRole('button',{name:/^Market contacts/});
     await page.evaluate(()=>{gameUI.session.saveState.player.money.points=new Decimal(24);});
     await expect(contacts).toBeDisabled();
-    for(const [name,cost] of [['Market contacts',25],['Bigger wagons',50],['Mapped trade routes',250],['Supply depots',500],['Caravan office',1000]]) {
+    for(const [name,cost] of [['Market contacts',25],['Bigger wagons',50],['Mapped trade routes',250],['Civic administration',500],['Caravan office',1000]]) {
         await page.evaluate(cost=>{gameUI.session.saveState.player.money.points=new Decimal(cost);},cost);
         const upgrade=page.getByRole('button',{name:new RegExp('^'+name)});
         await upgrade.focus();await page.keyboard.press('Enter');await expect(upgrade).toContainText('Owned');
@@ -24,8 +24,8 @@ for(const width of [1280,390,320]) test(`Money upgrades, repeat control and save
     }
     await expect(send).toHaveText('Send caravan · 200 Food');
     await expect(page.locator('[data-job=caravan] .action-stats')).toContainText('24s · 14 Money');
-    await expect(page.locator('#supply-food').getByRole('slider')).toHaveAttribute('max','10');
-    await expect(page.locator('#supply-water').getByRole('slider')).toHaveAttribute('max','10');
+    await expect(page.locator('#supply-food').getByRole('checkbox')).toHaveCount(5);
+    await expect(page.locator('#supply-water').getByRole('checkbox')).toHaveCount(5);
     const repeat=page.locator('#repeat-caravan').getByRole('checkbox').nth(1);
     const first=page.locator('#repeat-caravan').getByRole('checkbox').first();
     await expect(page.locator('#repeat-caravan').getByRole('checkbox')).toHaveCount(5);
@@ -55,7 +55,7 @@ for(const width of [1280,390,320]) test(`Money upgrades, repeat control and save
     await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);
     await expect(first).toBeChecked();await first.tap();await expect(first).not.toBeChecked();
     await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=new Decimal(10);});
-    await expect(page.locator('#supply-food').getByRole('slider')).toHaveAttribute('max','10');
+    await expect(page.locator('#supply-food').getByRole('checkbox')).toHaveCount(5);
     await expect(contacts).toContainText('Owned');
     await send.scrollIntoViewIfNeeded();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.screenshot({path:`test-results/caravan-upgrades-${width}.png`,fullPage:true});expect(errors).toEqual([]);

@@ -130,7 +130,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
 /** Bounded caravan section: earn upgrades in price order using the real guards. */
 function createCaravanUpgradePolicy(engine) {
   const economy=engine.session.modRules.civilization,p=engine.player;
-  const order=['market-contacts','bigger-wagons','mapped-trade-routes','supply-depots','caravan-office'];
+  const order=['market-contacts','bigger-wagons','mapped-trade-routes','civic-administration','caravan-office'];
   return {act() {
     const next=order.find(id=>!p.civ.trade.upgrades[id]);
     if(next)economy.buyUpgrade(next);
@@ -140,4 +140,13 @@ function createCaravanUpgradePolicy(engine) {
     for(const id of ['water','gather','hunt','farm'])economy.dispatch(id);
   }};
 }
-module.exports={strategies,createPolicy,createCaravanUpgradePolicy};
+/** Continue staffed trade through the depot unlock and a three-depot funded run. */
+function createDepotPolicy(engine) {
+  const caravan=createCaravanUpgradePolicy(engine),economy=engine.session.modRules.civilization,p=engine.player;
+  return {act() {
+    caravan.act();
+    if(!p.civ.trade.unlocks.depot)economy.buyUpgrade('supply-depots');
+    if(p.civ.trade.unlocks.depot && p.civ.trade.active.depot===0)economy.prestige('money',{depot:3});
+  }};
+}
+module.exports={strategies,createPolicy,createCaravanUpgradePolicy,createDepotPolicy};

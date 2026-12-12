@@ -29,7 +29,9 @@ const sections = [
   {id:'retention-supplies',name:'Buyable retention supplies active',test:p=>p.civ.trade.active.retention>0},
   {id:'cap-supplies-unlocked',name:'Buyable-cap supplies learned',test:p=>p.civ.trade.unlocks.slots},
   {id:'speed-supplies-unlocked',name:'Worker-speed supplies learned',test:p=>p.civ.trade.unlocks.speed},
-  ...['market-contacts','bigger-wagons','mapped-trade-routes','supply-depots','caravan-office'].map(id=>({id,name:id+' purchased',test:p=>p.civ.trade.upgrades[id]})),
+  ...['market-contacts','bigger-wagons','mapped-trade-routes','civic-administration','caravan-office'].map(id=>({id,name:id+' purchased',test:p=>p.civ.trade.upgrades[id]})),
+  {id:'depot-unlocked',name:'Supply depot learned',test:p=>p.civ.trade.unlocks.depot},
+  {id:'depot-active',name:'Supply depots active',test:p=>p.civ.trade.active.depot>0},
   {id:'time-prestige',name:'First Festival',test:p=>p.civ.festival.runs>0},
   {id:'tier-three-cycle',name:'Both tier-three runs complete',test:p=>p.civ.trade.runs>0&&p.civ.festival.runs>0},
   ...['spring','summer','autumn','winter','year','month','week','day','hour','minute','second'].map(id=>({

@@ -624,13 +624,13 @@ test('earned caravan income unlocks all five supply types and retention survives
      if(!p.civ.trade.unlocks[kind]&&p.money.points.lt(cost))assert.equal(e.buyUpgrade(id),false);
      if(e.buyUpgrade(id))learned[kind]=elapsed;
     }
-    if(Object.values(p.civ.trade.unlocks).every(Boolean)&&e.prestige('money',{food:1,water:1,retention:1,slots:1,speed:1}))break;
+    if(Object.values(p.civ.trade.unlocks).every(Boolean)&&e.prestige('money',{depot: 0, food: 1, water: 1, retention:1,slots:1,speed:1}))break;
     for(let part=0;part<cadence;part+=step)engine.advance(Math.min(step,cadence-part));
    }
    assert.ok(elapsed<14400,'Actual caravan earnings fund every unlock and the manifest');
    assert.ok(learned.speed>learned.retention&&learned.retention>=learned.slots);
    assert.ok(startingMoney+caravans*5>=1015,'Caravan earnings cover the remaining 10/1000 unlocks and five one-Money supplies');
-   assert.deepEqual(p.civ.trade.active,{food:1,water:1,retention:1,slots:1,speed:1});
+   assert.deepEqual(p.civ.trade.active,{depot: 0, food: 1, water: 1, retention:1,slots:1,speed:1});
    assert.equal(p.food.points.toNumber(),110);assert.equal(p.water.points.toNumber(),110);
    const retained={};let rebuild=0;
    for(;rebuild<1800;rebuild+=cadence) {
@@ -741,4 +741,40 @@ test('Water crews and yokes retain overflow and block another haul above capacit
   }
   for(const result of results)assert.equal(result,results[0]);
  }
+});
+
+test('Civic administration rebuilds early milestones through the existing active and regular policies',t=>{
+ for(const strategy of ['active-balanced','regular']){
+  const times=[];
+  for(const owned of [false,true]){
+   const seed=createBalanceEngine();t.after(seed.dispose);seed.player.civ.trade.upgrades['civic-administration']=owned;
+   const result=simulate({strategy,encodedPlayer:seed.exportPlayer(),stopAt:'organization-4',horizonSeconds:3600,wallBudgetSeconds:60});
+   assert.equal(result.status,'checkpoint');times.push(result.simulatedSeconds);
+  }
+  assert.ok(times[1]<=times[0]);console.log(strategy+' rebuild to Organization 4: baseline '+times[0]+'s; Civic '+times[1]+'s (constructed ownership, unchanged policy).');
+ }
+});
+
+test('staffed trade earns the depot unlock and funds a next-run cap with step and reload parity',t=>{
+ const {createDepotPolicy}=require('../../scripts/balance/policy.cjs');
+ const seed=createBalanceEngine();t.after(seed.dispose);const p=seed.player,D=p.points.constructor;
+ // Constructed developed trading section; all Money for the new unlock and levels is earned.
+ p.organization.points=p.organization.best=new D(10);p.points=new D(8);p.food.points=new D(460);p.water.points=new D(230);
+ for(const id of ['crafting','clay','farming','gravity'])p.civ.improvements[id]=true;
+ for(const id of ['foodBaskets','foodJars','water-storage','jars','digging','hunting'])p.civ.equipment[id]=3;
+ for(const id of Object.keys(p.civ.trade.upgrades))p.civ.trade.upgrades[id]=true;
+ const input=seed.exportPlayer(),outcomes=[];
+ for(const chunk of [1,5]){
+  let engine=createBalanceEngine(input);t.after(()=>engine.dispose());let policy=createDepotPolicy(engine),elapsed=0,unlock=null;
+  for(;elapsed<100000;elapsed+=20){
+   policy.act();if(engine.player.civ.trade.unlocks.depot&&unlock===null)unlock=elapsed;
+   if(engine.player.civ.trade.active.depot===3)break;
+   for(let part=0;part<20;part+=chunk)engine.advance(chunk);
+   if(elapsed+20===1000){const save=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(save);policy=createDepotPolicy(engine);}
+  }
+  assert.ok(elapsed<100000);assert.ok(unlock>0);assert.equal(engine.player.money.points.toNumber(),0);
+  for(const id of ['food','water','retention','slots','speed','depot'])assert.equal(engine.session.modRules.civilization.supplyPurchase(id,0).max,8);
+  outcomes.push({elapsed,unlock,save:engine.exportPlayer()});
+ }
+ assert.deepEqual(outcomes[0],outcomes[1]);console.log('Constructed depot trade: unlock '+outcomes[0].unlock+'s, three depots funded '+outcomes[0].elapsed+'s; exact 1s/5s + reload parity.');
 });
