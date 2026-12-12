@@ -276,7 +276,7 @@ test('abundance rebuilds legally reached high shelter after actual starvation wi
   assert.ok(target>=44);
   assert.equal(e.setRepeat('gather',1),false,'One survivor cannot staff both Overseer and a crew');
   assert.equal(e.setOverseers('food',1),true);
-  for(const id of ['gather','hunt','farm'])e.setExpeditionMultiplier(id,1);
+  for(const id of ['gather','hunt'])e.setRouteLevel(id,0);
   assert.equal(e.dispatch('gather'),true);
   let manualRecoverySeconds=0;
   while(p.points.lt(2)&&manualRecoverySeconds<60){engine.advance(1);manualRecoverySeconds++;}
@@ -438,7 +438,7 @@ test('legal active and regular settlements can develop gathering, hunting and fa
   assert.equal(started.size,3);
   assert.ok(builds.every(id=>level(id)>initial[id]));
   assert.ok(p.points.gte(8),'Supplies sustain the settlement through the investment');
-  assert.ok(economy.actionDefinition('gather').duration/economy.actionDefinition('gather').expeditionMultiplier>=12);
+  assert.ok(economy.actionDefinition('gather').duration>=12);
   assert.equal(economy.actionDefinition('hunt').workers,5);
   assert.equal(economy.actionDefinition('fish'),null);
   console.log(strategy+' legal Food route scenario: entered '+enteredAt+'s; all three completed by '+(time+cadence)+'s (synthetic, no pacing target).');

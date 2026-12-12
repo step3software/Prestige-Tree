@@ -15,7 +15,7 @@ for(const width of [1280,320])test(`Water collectors, yokes and first-copy text 
     await expect(page.locator('.action-stats')).toContainText('5 workers · 10s · 70 Water');
     await send.click();await expect(page.getByTestId('available-workers')).toContainText('0 workers');
     await crew.getByRole('checkbox').first().click();
-    await expect(page.locator('.action-stats')).toContainText('5 workers');
+    await expect(page.locator('.action-stats')).toContainText('5 > 1 workers');
     await page.evaluate(()=>gameUI.session.advance(9));
     await expect(page.getByRole('button',{name:'Recall Collect water',exact:true})).toBeVisible();
     await page.evaluate(()=>gameUI.session.advance(1));await expect(send).toBeEnabled();

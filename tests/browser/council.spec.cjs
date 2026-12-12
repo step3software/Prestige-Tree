@@ -36,7 +36,7 @@ test('Council of Elders lives in Organization, keeps independent staffing and re
  await expect(page.getByTestId('worker-ledger')).toContainText('20 workers available');
  await expect(slider(page,'cooks')).toHaveAttribute('max','25');await home(page,slider(page,'cooks'));await slider(page,'cooks').press('ArrowRight');await slider(page,'cooks').press('ArrowRight');
  await expect(page.getByTestId('worker-ledger')).toContainText('18 workers available');await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'2 Cooks'})).toBeVisible();await page.keyboard.press('Escape');
- await resource(page,'Food').click();await expect(page.getByLabel('Gather expedition length').locator('option')).toHaveCount(5);
+ await resource(page,'Food').click();await expect(page.getByLabel('Gather expedition length')).toHaveCount(0);
  await keyboardStep(page,'worker-scale',1);await expect(checked).toHaveCount(5);
  await expect(page.locator('.event-log')).toContainText('Worker scale unchanged');
  await page.getByLabel('Council feedback',{exact:true}).focus();

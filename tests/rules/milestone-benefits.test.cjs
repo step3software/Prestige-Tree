@@ -13,11 +13,11 @@ test('free milestone benefits activate immediately, follow current balances and 
     const {engine, p, rules, D} = game(t);
     p.organization.points=p.organization.best = new D(2);
     assert.equal(rules.summary().rostersAvailable, false);
-    assert.equal(rules.setExpeditionMultiplier('gather', 2), false);
+    assert.equal(rules.setRouteLevel('gather', 2), false);
     p.organization.points=p.organization.best = new D(7);
     assert.equal(rules.summary().rostersAvailable, true);
     assert.equal(rules.setOverseers('food', 3), true);
-    assert.equal(rules.setExpeditionMultiplier('gather', 2), true);
+    assert.equal(rules.setRouteLevel('gather', 0), true);
     assert.equal(rules.supply().abundance.enabled, true);
     assert.equal(p.organization.points.toNumber(), 7, 'Milestone benefits charge no currency');
     const before = engine.exportPlayer();
@@ -81,7 +81,7 @@ test('Overseers unlock at four and Abundance plus exploration retention at seven
         p.organization.points=new D(held);
         assert.equal(rules.summary().foodOrdersAvailable,held>=4);
         assert.equal(rules.summary().hutRepeatAvailable,held>=4);
-        assert.equal(rules.actionDefinition('gather').extendedAvailable,held>=4);
+        assert.equal(rules.setRouteLevel('gather',0),true);
         assert.equal(rules.summary().rostersAvailable,held>=4);
         assert.equal(rules.supply().abundance.enabled,held>=7);
         assert.equal(rules.organizationMilestones().find(m=>m.retains==='gather-tools').earned,held>=7);

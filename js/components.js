@@ -155,7 +155,12 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         setWaterWorkers(value) { return actionable(() => modRules.civilization.setWaterWorkers(value)); },
         setHutRepeat(value) { return actionable(() => modRules.civilization.setHutRepeat(value)); },
         setOverseers(kind, value) { return actionable(() => modRules.civilization.setOverseers(kind, value)); },
-        setExpeditionMultiplier(id, event) { return actionable(() => modRules.civilization.setExpeditionMultiplier(id, Number(event.target.value))); },
+        setRouteLevel(id, value) { return actionable(() => modRules.civilization.setRouteLevel(id, value)); },
+        actionStat(action, current, next) {
+            const format = value => this.number(value);
+            const changed = action.active && format(current) !== format(next);
+            return changed ? format(current) + " > " + format(next) : format(action.active ? current : next);
+        },
         buyUpgrade(id) { return actionable(() => modRules.civilization.buyUpgrade(id)); },
         irrigate() { return actionable(() => modRules.civilization.irrigate()); },
         toggleIrrigation() { return actionable(() => { if (modRules.civilization.summary().autoIrrigateAvailable) binding.player.civ.autoIrrigate = !binding.player.civ.autoIrrigate; }); },

@@ -21,7 +21,7 @@ test('fishing commands and river traps are absent even at every earned milestone
     const before = engine.exportPlayer();
     assert.equal(e.actionDefinition('fish'), null);
     for (const command of [() => e.dispatch('fish'), () => e.recall('fish'),
-        () => e.setRepeat('fish', 3), () => e.setExpeditionMultiplier('fish', 2),
+        () => e.setRepeat('fish', 3), () => e.setRouteLevel('fish', 2),
         () => e.startProject('fish-tools'), () => e.buyUpgrade('fishing')]) assert.equal(command(), false);
     assert.equal(engine.exportPlayer(), before, 'Rejected commands do not mutate state');
     assert.deepEqual(Object.keys(p.food.routes), ['gather', 'hunt', 'farm']);
@@ -41,9 +41,9 @@ test('v0.91 cancels fishing and paid trap work without compensation and preserve
     assert.equal(original.civ.actions.fish.repeat, 3);
     assert.equal(original.civ.project, 'fish-tools');
     const {engine, p, e} = game(t, fixture.save);
-    assert.equal(p.version, '1.04');
+    assert.equal(p.version, '1.05');
     for (const [record, key] of [[p.civ.actions, 'fish'], [p.food.routes, 'fish'],
-        [p.civ.features, 'fishing'], [p.civ.expeditionMultipliers, 'fish']]) assert.equal(Object.hasOwn(record, key), false);
+        [p.civ.features, 'fishing'], [p.civ, 'expeditionMultipliers']]) assert.equal(Object.hasOwn(record, key), false);
     assert.equal(p.civ.project, '');
     assert.equal(p.civ.projectWork, 0);
     assert.match(p.civ.message, /cancelled without compensation/);
@@ -131,7 +131,7 @@ test('current saves reject reintroduced fishing instead of retaining an old runt
         raw => { raw.civ.actions.fish = historical.civ.actions.fish; },
         raw => { raw.food.routes.fish = 0; },
         raw => { raw.civ.features.fishing = false; },
-        raw => { raw.civ.expeditionMultipliers.fish = 1; },
+        raw => { raw.civ.expeditionMultipliers = {gather:1,hunt:1,farm:1,fish:1}; },
         raw => { raw.civ.project = 'fish-tools'; },
     ]) {
         const raw = JSON.parse(atob(engine.exportPlayer()));

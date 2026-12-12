@@ -67,12 +67,6 @@ function createPolicy(engine,settings,onAction=()=>{}){
     }
     for(const id of ['gather','hunt','farm']){
       const action=economy.actionDefinition(id);
-      if(action.unlocked && action.extendedAvailable){
-        const ledger=economy.supply(),baseDuration=action.duration/action.expeditionMultiplier,baseYield=action.reward/action.expeditionMultiplier;
-        const affordableDuration=Math.max(0,p.food.points.toNumber()-ledger.reserve)*60/ledger.demand;
-        const multiplier=Math.max(1,Math.min(5,Math.floor(affordableDuration/baseDuration),Math.floor(ledger.storage.food/baseYield)));
-        if(multiplier!==action.expeditionMultiplier && economy.setExpeditionMultiplier(id,multiplier))record('expedition-length',id,time);
-      }
       const cap=economy.summary().foodRepeatCap;
       if(action.unlocked && action.repeatAvailable && action.repeat<cap && economy.setRepeat(id,cap))record('automation',id,time);
     }

@@ -226,11 +226,11 @@ test('dev drops actual retired fishing records while prod validates them', t => 
         const result = codec.decodePlayer(historical);
         assert.equal(result.ok, mode === 'dev', result.error);
         if (!result.ok) continue;
-        assert.equal(result.value.version, '1.04');
+        assert.equal(result.value.version, '1.05');
         assert.equal('fish' in result.value.civ.actions, false);
         assert.equal('fish' in result.value.food.routes, false);
         assert.equal('fishing' in result.value.civ.features, false);
-        assert.equal('fish' in result.value.civ.expeditionMultipliers, false);
+        assert.equal('expeditionMultipliers' in result.value.civ, false);
         assert.equal(result.value.civ.project, '');
         assert.equal(result.value.craft.points.toString(), historical.craft.points);
         assert.equal(result.value.food.points.toString(), historical.food.points);
