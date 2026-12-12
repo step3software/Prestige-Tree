@@ -128,7 +128,11 @@ label or add a cooked-yield suffix to the stats. Retain full accessible control
 names and a compact exact count when the repeat control becomes a larger slider.
 An unavailable Send button stays disabled; its worker requirement is attached
 hover/focus/tap help. Recall's unfinished-yield warning uses the same help rather
-than a text row. Neither message displaces the controls. Narrow views may wrap.
+than a text row. Neither message displaces the controls. Narrow views may wrap. Task names use
+content-sized desktop columns; names and stats may wrap instead of overflowing.
+Keep at least 12px between columns and 8px between stacked rows. The
+interface-density browser test measures rendered text bounds at 320–1920px,
+including both sides of the 900px and 1150px breakpoints.
 
 Preserve the base tree/resource panes and clear sections within the selected
 resource. Brief headers and small purpose descriptions are permitted when they

@@ -603,3 +603,38 @@ test('Energy and Council reuse compact rows and rejected staffing never moves co
     }
     expect(errors).toEqual([]);
 });
+
+test('worker task names and details keep a minimum gap at every responsive breakpoint',async({page})=>{
+    const errors=await open(page,true);
+    await page.evaluate(()=>{
+        const p=gameUI.session.saveState.player;
+        p.food.routes.gather=3;p.food.routes.hunt=3;
+        p.civ.expeditionMultipliers.gather=5;p.civ.expeditionMultipliers.hunt=5;
+    });
+    for(const width of [1920,1280,1150,1024,901,900,640,390,320]){
+        await page.setViewportSize({width,height:900});
+        for(const resource of ['Water','Food']){
+            await node(page,resource).click();
+            const rows=page.locator('.expeditions .action-row').filter({has:page.locator('.action-stats')});
+            for(const row of await rows.all()){
+                const boxes=await row.evaluate(el=>{
+                    const textBox=selector=>{
+                        const range=document.createRange();range.selectNodeContents(el.querySelector(selector));
+                        const r=range.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};
+                    };
+                    const action=el.querySelector('.action-controls').getBoundingClientRect();
+                    return [textBox('h4'),textBox('.action-stats'),{left:action.left,right:action.right,top:action.top,bottom:action.bottom}];
+                });
+                for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
+                    const a=boxes[i],b=boxes[j];
+                    const horizontalGap=Math.max(b.left-a.right,a.left-b.right);
+                    const verticalGap=Math.max(b.top-a.bottom,a.top-b.bottom);
+                    expect(horizontalGap>=12-0.5||verticalGap>=8-0.5,`${resource} at ${width}px: ${JSON.stringify({a,b})}`).toBe(true);
+                }
+            }
+            expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+            if(resource==='Water'&&[1280,1024,320].includes(width))await page.screenshot({path:`test-results/task-spacing-${width}.png`,fullPage:true});
+        }
+    }
+    expect(errors).toEqual([]);
+});
