@@ -128,6 +128,6 @@ test('container cards show carrying only before their first completed copy',t=>{
         const card=e.equipmentProjects(true).find(x=>x.id===id);
         if(id==='water-storage' && level===3)continue; // The completed basket tier advances to jars.
         assert.ok(card,id+' level '+level);
-        assert.equal(card.effect,'+'+amount+' storage'+(level===0?' · +'+amount+' carrying':''));
+        assert.equal(card.effect,'+'+amount+' storage'+(level===0?' · +'+amount+' carrying capacity':''));
     }
 });
