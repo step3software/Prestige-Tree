@@ -152,9 +152,9 @@ test('prestige inventories stay off the page until the Develop action needs help
     }
     // An unavailable prestige retains reachable details without enabling the action.
     await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(5);});
-    await node(page,'Craft').click();
+    await node(page,'Organization').click();
     const help=page.getByTestId('prestige-preview');
-    await expect(help.getByRole('button',{name:'Develop Craft',exact:true})).toBeDisabled();
+    await expect(help.getByRole('button',{name:'Develop Organization',exact:true})).toBeDisabled();
     await help.focus();await expect(help.getByRole('tooltip')).toBeVisible();
     await page.keyboard.press('Escape');await expect(help.getByRole('tooltip')).toBeHidden();
     expect(errors).toEqual([]);

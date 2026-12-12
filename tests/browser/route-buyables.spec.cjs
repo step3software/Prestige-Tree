@@ -35,6 +35,7 @@ for (const width of [1280, 320]) test(`route buyables share count, card and acti
         await expect(card).toBeDisabled();
         await expect(card).not.toContainText('Requires');
     }
+    await page.screenshot({path:test.info().outputPath('purchase-effects-'+width+'.png'),fullPage:true});
     await page.evaluate(() => gameUI.commands.save()); await page.reload();
     await page.evaluate(() => gameUI.session.runtimeServices.gameRuntime.stop());
     await expect(page.getByTestId('buyable-gather-tools')).toContainText('3/3');
