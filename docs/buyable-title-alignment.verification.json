@@ -1,0 +1,51 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/fix.md": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+  },
+  "source": "51fe7dc77587e01942b2501fdef6440615921a76",
+  "local_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "4012dcc1453a8c5638314576ae7d1ae23b4ac4143e2bdf1d273993cf674e6b25",
+    "docs/developer-guide.md": "404e0af6c4105f633c290a00dd212500ad4ee3cdc30c6d25d954f60075577dee",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "7710f0a0e923834cb8e1370d7b4b6082aaf01b6e90d2550ae11f78a85d78ff36"
+  },
+  "request": "Keep buyable names top aligned even when maxed; investigate other causes.",
+  "diagnosis": [
+    "Completion removes the cost block; shared justify-content:center recenters the shorter content.",
+    "The same centering affects purchasable and blocked cards without tier counts.",
+    "Inherited universal margin:auto on direct small tier-count elements accidentally distributes free space, making jars look top aligned.",
+    "Energy cooking vessels use the same centered buyable styling with nested name/effect markup."
+  ],
+  "correction": "Top-align all buyables, reset direct-child margins, and explicitly keep existing cost blocks at the bottom. No rules, saved data, dimensions or text added.",
+  "requirements": {
+    "user_top_alignment": "Browser geometry across purchasable, unaffordable, active construction, maxed pipes, jars with tier counts, and cooking vessels.",
+    "RC-01_RC-06_RC-07": "Developer guide identifies CSS/template ownership and focused browser command; one intent comment; observable geometry regression.",
+    "ID-01_ID-02_ID-05": "No added UI rows; unchanged 180x200 card dimensions; title inset remains 14 CSS px at 1280px and 320px; screenshots inspected for both Water and Energy.",
+    "no_legacy_modes": "Not applicable: no persistence/runtime changes."
+  },
+  "validation": {
+    "baseline": "New browser regression failed at both widths before the fix: purchasable pipe title inset 56.359375px versus expected 14px.",
+    "focused": "16 browser journeys passed: buyable-title-alignment, materials and fire suites on isolated port 4197.",
+    "full_suite": "See PR validation results for npm test.",
+    "rendered_artifacts": [
+      "test-results/buyable-titles-water-1280.png",
+      "test-results/buyable-titles-water-320.png",
+      "test-results/buyable-titles-energy-1280.png",
+      "test-results/buyable-titles-energy-320.png"
+    ],
+    "limitations": "Chromium automated fixtures and visual inspection; no actual-user acceptance claimed."
+  }
+}
