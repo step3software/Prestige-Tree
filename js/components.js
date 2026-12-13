@@ -206,7 +206,7 @@ function hutRows(view) {
 /** Build display rows from the same current or previewed settlement as the controls. */
 function trackerRows(view, id) {
     const s = view.civ, p = view.player, state = view.staffing, facts = s.tracker;
-    const eq = state.equipment, owns = state.improvements, trade = s.trade, trip = trade.caravan;
+    const eq = state.equipment, owns = state.improvements, trade = s.trade;
     const season = s.festival.effects;
     const node = key => s.nodes.find(item => item.id === key);
     const {rows,n,signed,rate,line,heading,note,factor,gain,loss,copies} = breakdown(view);
@@ -263,15 +263,8 @@ function trackerRows(view, id) {
         line(flow.room + s.reserve <= cap ? 'Surplus' : 'Shortfall', n(Math.abs(view.selected.value.toNumber() - s.reserve)));
         line('Upkeep covered', n(s.abundance[id].coverageSeconds) + 's');
         if (s.abundance.enabled) line('Abundance · growth', '+' + n(s.abundance[id].bonus * 100) + '%');
-        if (!food && s.irrigationAvailable) line(state.autoIrrigate ? 'Automatic irrigation' : 'Irrigation', '−20 per use');
-        if (food && node('money')?.runAvailable) {
-            line('Next caravan · ' + trip.merchants + (trip.merchants === 1 ? ' Merchant' : ' Merchants'), '−' + n(trip.cost));
-            line(state.trade.upgrades['bigger-wagons'] ? 'Bigger wagons · per Merchant' : 'Per Merchant', n(trip.foodPerMerchant) + ' Food');
-        }
-        if (node('money')?.runAvailable) {
-            line(view.selected.name + ' supplies', '−100 per level');
-            const cost = view.supplyPurchase(id).resourceCost;
-            if (cost) line('Selected for funding', '−' + n(cost));
+        if (!food && s.irrigationAvailable && s.autoIrrigateAvailable && state.autoIrrigate) {
+            line('Automatic irrigation', '−20 per use');
         }
         heading('Starting ' + view.selected.name, n(facts.start[id]));
         if (trade.active[id]) line('Included from supplies', signed(trade.active[id] * 100));
@@ -357,12 +350,7 @@ function trackerRows(view, id) {
     }
     function money() {
         if (!view.selected.runAvailable) return note('New caravans need 10 Organization.');
-        heading('Fund expedition', n(view.expeditionFunding.price) + ' Money');
-        for (const supply of trade.supplies) {
-            const count = view.supplySelection[supply.id];
-            if (count) line(count + ' × ' + supply.name, '−' + n(view.supplyPurchase(supply.id).price));
-        }
-        note('Funding spends all remaining Money. Festivals keep Money.');
+        note('Festivals keep Money.');
     }
     function time() {
         const festival = s.festival;
@@ -384,7 +372,7 @@ function trackerRows(view, id) {
             if (key === 'growth' || season[key] !== 1 || festival.nextEffects[key] !== 1)
                 line(label, n(season[key],3) + '× → ' + n(festival.nextEffects[key],3) + '×');
         }
-        note('A Festival or challenge start spends all Time. Funding keeps Time.');
+        note('Funding keeps Time.');
     }
     if (id === 'population') population();
     else if (id === 'food' || id === 'water') stock(id === 'food');
@@ -606,7 +594,19 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
         recallCaravan() { return actionable(() => modRules.civilization.recallCaravan()); },
         setSupplyQuantity(id, value) { ui.supplyQuantities[id] = value; },
-        supplyPurchase(id) { return modRules.civilization.supplyPurchase(id, this.supplySelection[id]); },
+        fundingHelp() {
+            const {rows, heading, line, note, n} = breakdown(this);
+            heading('Selected supplies', n(this.expeditionFunding.price) + ' Money');
+            for (const supply of this.civ.trade.supplies) {
+                const count = this.supplySelection[supply.id];
+                if (!count) continue;
+                const purchase = modRules.civilization.supplyPurchase(supply.id, count);
+                const resource = purchase.resourceCost ? ' + ' + n(purchase.resourceCost) + ' ' + this.civ.nodes.find(node => node.id === supply.resource).name : '';
+                line(count + ' × ' + supply.name, n(purchase.price) + ' Money' + resource);
+            }
+            note('Funding spends all remaining Money. Festivals keep Money.');
+            return rows;
+        },
         startFestivalChallenge(id) {
             if (gameRules.tickFaulted) return false;
             if (!effects.confirm('Start or retry ' + id + '? All current Time and every lower-layer upgrade, milestone, equipment, hut and unfinished job are lost. Population returns to 5, Food/Water to 10 and housing to 0. Keep the previous Festival bonus and the other branch; recall caravans without payout.')) return false;

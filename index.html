@@ -93,7 +93,7 @@
                         </div>
                         <p class="tier-feedback" role="status">{{ui.tierFeedback}}</p>
                         <div class="tier-prestige"><h3>Fund expedition</h3><p>Incoming: {{expeditionFunding.incomingText}}. Replaces active supplies.</p>
-                            <button class="reset primary" :disabled="frozen || !expeditionFunding.canPrestige" @click="prestige('money')">Fund expedition · {{number(expeditionFunding.price)}} Money<span v-if="expeditionFunding.resourceCosts.food"> · {{number(expeditionFunding.resourceCosts.food)}} Food</span><span v-if="expeditionFunding.resourceCosts.water"> · {{number(expeditionFunding.resourceCosts.water)}} Water</span></button>
+                            <help-tip label="Fund expedition" :text="fundingHelp"><button class="reset primary" :disabled="frozen || !expeditionFunding.canPrestige" @click="prestige('money')">Fund expedition · {{number(expeditionFunding.price)}} Money<span v-if="expeditionFunding.resourceCosts.food"> · {{number(expeditionFunding.resourceCosts.food)}} Food</span><span v-if="expeditionFunding.resourceCosts.water"> · {{number(expeditionFunding.resourceCosts.water)}} Water</span></button></help-tip>
                         </div>
                         </template>
                     </section>
