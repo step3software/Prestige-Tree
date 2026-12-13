@@ -17,7 +17,7 @@ test('all five people can join crews with no domestic reservation or home improv
     assert.equal(e.startProject('shelter-comfort'), false);
     assert.deepEqual(e.projects('shelter').map(item => item.id), ['shelter-home']);
     assert.equal(e.dispatch('hunt'), true);
-    assert.equal(e.dispatch('water'), true);
+    e.setWaterWorkers(2);assert.equal(e.dispatch('water'), true);
     assert.equal(e.supply().availableWorkers, 0);
     assert.equal(e.startProject('shelter-home'), false);
     assert.equal(e.supply().laborUsed, 5);
@@ -45,7 +45,7 @@ test('below milestone ten, saved unlock flags cannot reveal or produce later res
 test('0.5 saves retain locked Money and Time balances while retiring domestic construction and higher tiers', t => {
     const {engine} = game(t);
     const raw = JSON.parse(atob(engine.exportPlayer()));
-    raw.version = '0.5'; delete raw.civ.equipment; raw.tab = 'money'; raw.shelter.comfort = 3;
+    raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version = '0.5';raw.civ.trade.repeat=false; delete raw.civ.equipment; raw.tab = 'money'; raw.shelter.comfort = 3;
     raw.civ.project = 'shelter-comfort'; raw.civ.projectWork = 7;
     for (const [id,value] of [['money',7],['freeTime',4],['education',1],['culture',1]]) {
         raw[id].unlocked = true; raw[id].points = String(value); raw[id].total = String(value);

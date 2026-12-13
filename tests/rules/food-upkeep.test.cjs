@@ -69,13 +69,15 @@ test('Clay pots reduce Cooking fuel and Copper pots improve the upkeep divisor w
     near(rules.supply().production.food, 0);
 });
 
-test('natural burnout slows as Fire empties, reaches zero, and tending can restart from zero', t => {
+test('quadratic burnout follows actual Fire and tending can restart from zero', t => {
     const {engine, p, rules} = game(t);
-    for (const [stock, rate] of [[10, 1], [5, 0.325], [1, 0.109]]) {
+    for (const [stock, rate] of [[10, 5 / 3], [5, 5 / 12], [1, 1 / 60], [0, 0]]) {
         p.civ.fire = stock; near(rules.fireStatus().burnout, rate);
         engine.advance(1); near(p.civ.fire, stock - rate / 60);
     }
-    p.civ.fire = 0.0001; engine.advance(1); near(p.civ.fire, 0);
+    p.civ.fire = 0.0001; engine.advance(1);
+    assert.ok(p.civ.fire > 0 && p.civ.fire < 0.0001, 'natural decay has no artificial extinction floor');
+    p.civ.fire = 0;
     engine.advance(60); near(p.civ.fire, 0);
     assert.equal(rules.setFireTenders(1), true); engine.advance(1);
     assert.ok(p.civ.fire > 0);
@@ -99,20 +101,20 @@ test('Water buyables cap at three completed purchases, with a single carrying bo
             assert.equal(rules.startProject(id), true);
             engine.advance(Math.ceil(rules.summary().project.work));
             assert.equal(p.civ.equipment[id], level);
-            assert.equal(rules.actionDefinition('water').reward, id === 'jars' ? 44 : 24);
-            near(rules.supply().storage.water, 50 + 10 * p.civ.equipment['water-storage'] + 20 * p.civ.equipment.jars);
+            assert.equal(rules.actionDefinition('water').reward, id === 'jars' ? 74 : 34);
+            near(rules.supply().storage.water, 50 + 20 * p.civ.equipment['water-storage'] + 40 * p.civ.equipment.jars);
         }
         const before = engine.exportPlayer();
         assert.equal(rules.startProject(id), false);
         assert.equal(engine.exportPlayer(), before, 'A fourth purchase changes no work or balance');
     }
-    near(rules.supply().storage.water, 140);
+    near(rules.supply().storage.water, 230);
 });
 
 test('pre-0.96 bonuses fold into paid snapshots once; historical paid Water copies remain valid', t => {
     const {engine, p, rules} = game(t);
     p.civ.improvements.crafting = true; rules.dispatch('gather');
-    const raw = JSON.parse(atob(engine.exportPlayer())); raw.version = '0.95';
+    const raw = JSON.parse(atob(engine.exportPlayer())); raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version = '0.95';raw.civ.trade.repeat=false;
     raw.civ.actions.gather.cookingBonus = 3; raw.civ.equipment['water-storage'] = 5;
     const migrated = game(t, btoa(JSON.stringify(raw)));
     assert.equal(migrated.p.civ.actions.gather.reward, 9);

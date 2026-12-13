@@ -11,14 +11,14 @@ function game(t) {
 const read=(r,expression)=>JSON.parse(r.run('JSON.stringify('+expression+')'));
 function prepared(r) {
     r.run('Object.assign(p.civ.features,{huts:true,hunting:true,buyables:false});p.civ.improvements.crafting=true;p.organization.points=new Decimal(7)');
-    r.run('p.points=new Decimal(8);p.shelter.homes=1;p.shelter.points=new Decimal(12);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(20);p.organization.points=new Decimal(6);p.organization.total=new Decimal(10);p.organization.points=new Decimal(10)');
+    r.run('p.points=new Decimal(8);p.shelter.homes=1;p.shelter.points=new Decimal(4);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(20);p.organization.points=new Decimal(6);p.organization.total=new Decimal(10);p.organization.points=new Decimal(10)');
 }
 
-test('fresh Population grows into housing, without automatic Food or Water production',t=>{
+test('fresh Population waits for purchased housing, without automatic Food or Water production',t=>{
     const r=game(t);
     assert.deepEqual(read(r,'s.layerRegistry.LAYERS'),['food','water','shelter','craft','organization','money','freeTime','education','culture','energy']);
     r.run('s.advance(40)');
-    assert.equal(r.run('p.points.toNumber()'),8);
+    assert.equal(r.run('p.points.toNumber()'),5);
     assert.equal(r.run('e.supply().bottleneck'),'Shelter');
     assert.equal(r.run('p.civ.actions.gather.completed'),0);
     assert.equal(r.run('e.supply().production.food'),0);
@@ -26,7 +26,7 @@ test('fresh Population grows into housing, without automatic Food or Water produ
 });
 
 test('parallel expeditions reserve distinct crews, reject overbooking and release on completion',t=>{
-    const r=game(t);prepared(r);r.run('p.points=new Decimal(6);e.startProject("water-storage")');
+    const r=game(t);prepared(r);r.run('p.points=new Decimal(6);e.setWaterWorkers(2);e.startProject("water-storage")');
     assert.equal(r.run('e.dispatch("gather")'),true);
     assert.equal(r.run('e.dispatch("hunt")'),true);
     assert.equal(r.run('e.supply().workers.food'),4);
@@ -61,25 +61,28 @@ test('route equipment improves only its route and active crews keep their dispat
     assert.equal(r.run('e.actionDefinition("gather").reward'),r.run('gathering'));
     assert.equal(r.run('e.buyUpgrade("hunting")'),true);
     assert.equal(r.run('p.civ.actions.hunt.workers'),3);
-    r.run('s.advance(11);e.dispatch("hunt")');
-    assert.equal(r.run('p.civ.actions.hunt.workers'),5,'Spears leave the three-person base crew unchanged before bigger-game scaling');
+    r.run('s.advance(11)');
+    assert.equal(r.run('p.civ.actions.hunt.remaining'),15,'The original 40-second trip is still active');
+    r.run('s.advance(15)');
+    assert.equal(r.run('e.dispatch("hunt")'),true);
+    assert.equal(r.run('p.civ.actions.hunt.workers'),5,'One spear level rounds the five-person bigger-game crew back up to five');
     assert.ok(r.run('p.civ.actions.hunt.reward>oldYield'));
 });
 
 test('Water flow supplements hauling and needs manual trips above its baseline',t=>{
     const r=game(t);prepared(r);
     assert.equal(r.run('e.setRepeat("water",1)'),false);
-    assert.equal(r.run('e.actionDefinition("water").workers'),2);
+    assert.equal(r.run('e.actionDefinition("water").workers'),1);
     r.run('p.civ.improvements.buckets=true');
     assert.equal(r.run('e.actionDefinition("water").workers'),1);
-    r.run('p.water.points=new Decimal(0);e.dispatch("water");s.advance(8)');
+    r.run('p.water.points=new Decimal(0);e.dispatch("water");s.advance(10)');
     assert.equal(r.run('p.civ.actions.water.completed'),1);
     assert.equal(r.run('p.civ.actions.water.workers'),0);
     r.run('p.food.points=new Decimal(50);e.buyUpgrade("gravity");s.advance(10)');
     assert.equal(r.run('e.supply().workers.water'),0);
     assert.equal(r.run('e.dispatch("water")'),true);r.run('e.recall("water")');
     r.run('p.water.points=new Decimal(0);var before=p.water.points.toNumber();s.advance(10)');
-    assert.equal(r.run('p.water.points.toNumber()'),0);r.run('e.dispatch("water");s.advance(8)');assert.ok(r.run('p.water.points.gt(0)'));
+    assert.equal(r.run('p.water.points.toNumber()'),0);r.run('e.dispatch("water");s.advance(10)');assert.ok(r.run('p.water.points.gt(0)'));
 });
 
 test('overseer repeats staffed Food and farming while purchases needing later resources stay locked',t=>{
@@ -112,12 +115,12 @@ test('Shelter buyables add housing and retired domestic improvements cannot rese
     assert.equal(r.run('e.supply().builders'),1);
     assert.equal(r.run('e.startProject("shelter-comfort")'),false);
     r.run('s.advance(16)');
-    assert.equal(r.run('p.shelter.points.toNumber()'),12);
+    assert.equal(r.run('p.shelter.points.toNumber()'),4);
     assert.equal(r.run('e.supply().availableWorkers'),r.run('p.points.toNumber()'));
     assert.equal(r.run('e.startProject("shelter-comfort")'),false);
     assert.deepEqual(read(r,'e.projects("shelter").map(project=>project.id)'),['shelter-home']);
-    r.run('p.organization.total=new Decimal(3);p.organization.points=new Decimal(3);p.craft.points=new Decimal(2);p.food.points=new Decimal(25);p.civ.improvements.joinery=true;p.shelter.points=new Decimal(8+p.shelter.homes*4)');
-    assert.equal(r.run('p.shelter.points.toNumber()'),12);
+    r.run('p.organization.total=new Decimal(3);p.organization.points=new Decimal(3);p.craft.points=new Decimal(2);p.food.points=new Decimal(25);p.civ.improvements.joinery=true;p.shelter.points=new Decimal(p.shelter.homes*4)');
+    assert.equal(r.run('p.shelter.points.toNumber()'),4);
 });
 
 test('timely recovery crews restore empty stores before grace expires',t=>{
@@ -138,8 +141,8 @@ test('prestige resets buyables, Population and construction while providing star
     assert.equal(r.run('e.prestige("craft")'),true);
     for(const field of ['p.food.routes.gather','p.shelter.homes','p.civ.projectWork','p.civ.actions.gather.remaining','p.civ.equipment.digging'])assert.equal(r.run(field),0,field);
     assert.equal(r.run('p.points.toNumber()'),5);
-    assert.equal(r.run('p.shelter.points.toNumber()'),8);
-    assert.equal(r.run('e.supply().bottleneck'),'Growing');
+    assert.equal(r.run('p.shelter.points.toNumber()'),0);
+    assert.equal(r.run('e.supply().bottleneck'),'Shelter');
     assert.equal(r.run('p.civ.improvements.buckets'),true);
     assert.equal(r.run('p.civ.project'),'');
     assert.ok(r.run('e.supply().laborUsed<=p.points.toNumber()+1e-9'));
@@ -164,7 +167,7 @@ test('milestones retain Food equipment, protected construction and trips while h
 test('milestone ten keeps named expedition buyables but resets huts and hut work on both prestiges',t=>{
     for(const id of ['craft','organization']){
         const r=game(t);prepared(r);r.run('p.points=new Decimal(52)');
-        r.run('p.organization.total=new Decimal(10);p.organization.points=new Decimal(10);p.food.routes.gather=2;p.food.routes.hunt=2;p.shelter.homes=11;p.shelter.points=new Decimal(52);p.shelter.comfort=2;e.startProject("shelter-home");s.advance(2);p.food.points=new Decimal(50);p.water.points=new Decimal(50)');
+        r.run('p.organization.total=new Decimal(10);p.organization.points=new Decimal(10);p.food.routes.gather=2;p.food.routes.hunt=2;p.shelter.homes=11;p.shelter.points=new Decimal(44);p.shelter.comfort=2;e.startProject("shelter-home");s.advance(2);p.food.points=new Decimal(50);p.water.points=new Decimal(50)');
         assert.equal(r.run('e.prestige("'+id+'")'),true);
         for(const field of ['p.food.routes.gather','p.food.routes.hunt'])assert.equal(r.run(field),2,field);
         for(const field of ['p.food.routes.farm','p.food.sites'])assert.equal(r.run(field),0,field);
@@ -179,7 +182,7 @@ test('milestone ten keeps named expedition buyables but resets huts and hut work
 
 test('prestige returns enough protected crews to fit the five-person workforce',t=>{
     const r=game(t);prepared(r);
-    r.run('p.points=new Decimal(12);p.organization.total=new Decimal(9);p.organization.points=new Decimal(9);p.shelter.comfort=2;e.dispatch("gather");e.dispatch("hunt");e.dispatch("water")');
+    r.run('p.points=new Decimal(12);p.organization.total=new Decimal(9);p.organization.points=new Decimal(9);p.shelter.comfort=2;e.setWaterWorkers(2);e.dispatch("gather");e.dispatch("hunt");e.dispatch("water")');
     assert.equal(r.run('e.supply().workers.food+e.supply().workers.water'),6);
     assert.deepEqual(read(r,'e.prestigePreview("craft").recalledActions'),['hunt']);
     r.run('e.prestige("craft")');

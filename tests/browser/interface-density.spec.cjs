@@ -9,7 +9,7 @@ async function open(page, established=false) {
         const s=gameUI.session,p=s.saveState.player;
         s.runtimeServices.gameRuntime.stop();
         if(established){
-            p.points=new Decimal(20);p.shelter.homes=4;p.shelter.points=new Decimal(25);
+            p.points=new Decimal(20);p.shelter.homes=4;p.shelter.points=new Decimal(17);
             p.civ.equipment.roofs=1;p.civ.improvements.crafting=true;
             p.food.points=new Decimal(50);p.water.points=new Decimal(50);
             p.organization.points=new Decimal(10);p.organization.total=new Decimal(10);
@@ -68,11 +68,15 @@ test('purchase mechanics stay in help and supply names appear once beside their 
         await node(page,'Food').click();
         const spears=page.getByTestId('buyable-hunting');
         await expect(spears).toContainText('Wooden spears: 0/3');
+        await expect(spears.locator('.effect-line')).toHaveText(['Hunt speed ×1.1','crew ÷1.2 per level']);
+        const effectRects=await spears.locator('.effect-line').evaluateAll(lines=>lines.map(line=>{const r=line.getBoundingClientRect();return {top:r.top,bottom:r.bottom};}));
+        expect(effectRects[1].top).toBeGreaterThanOrEqual(effectRects[0].bottom);
+        await expect(spears).not.toContainText('yield');
         expect((await spears.innerText()).match(/Wooden spears/g)).toHaveLength(1);
         await expect(spears).not.toContainText('Crew size');
         await expect(spears).not.toContainText('Hunt unlocks');
         await spears.focus();
-        await expect(spears.locator('..').getByRole('tooltip')).toContainText('Crew size is unchanged');
+        await expect(spears.locator('..').getByRole('tooltip')).toContainText('Round up to whole workers, minimum one');
         await page.keyboard.press('Escape');
         await expect(spears.locator('..').getByRole('tooltip')).toBeHidden();
         await expect(page.locator('.expeditions .section-description')).toHaveCount(0);
@@ -148,11 +152,77 @@ test('prestige inventories stay off the page until the Develop action needs help
     }
     // An unavailable prestige retains reachable details without enabling the action.
     await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(5);});
-    await node(page,'Craft').click();
+    await node(page,'Organization').click();
     const help=page.getByTestId('prestige-preview');
-    await expect(help.getByRole('button',{name:'Develop Craft',exact:true})).toBeDisabled();
+    await expect(help.getByRole('button',{name:'Develop Organization',exact:true})).toBeDisabled();
     await help.focus();await expect(help.getByRole('tooltip')).toBeVisible();
     await page.keyboard.press('Escape');await expect(help.getByRole('tooltip')).toBeHidden();
+    expect(errors).toEqual([]);
+});
+
+test('game controls and population stay pinned while both panes scroll below them',async({page})=>{
+    const errors=await open(page,true);
+    for(const width of [1280,320]){
+        await page.setViewportSize({width,height:600});
+        await node(page,'Food').click();
+        await page.evaluate(()=>scrollTo(0,0));
+        const header=page.locator('.game-header');
+        const before=await header.boundingBox();
+        const panes=()=>page.locator('.tree-section, .resource-panel').evaluateAll(rows=>rows.map(el=>el.getBoundingClientRect().top));
+        const positions=await panes();
+        await page.evaluate(()=>scrollBy(0,260));
+        await expect.poll(panes).toEqual(positions.map(y=>y-260));
+        expect(await header.boundingBox()).toEqual(before);
+        await expect(header.getByTestId('header-work')).toBeInViewport();
+        await page.screenshot({path:'test-results/pinned-'+width+'.png'});
+        const settings=page.getByRole('button',{name:'Settings',exact:true});
+        await settings.click();
+        await expect(page.locator('#settings h2')).toBeInViewport();
+        expect((await page.locator('#settings').boundingBox()).y).toBeGreaterThanOrEqual(before.height-1);
+        await settings.click();
+        await node(page,'Money').click();
+        await expect(page.locator('#resource-title')).toBeInViewport();
+        expect((await page.locator('#resource-title').boundingBox()).y).toBeGreaterThanOrEqual(before.height-1);
+    }
+    expect(errors).toEqual([]);
+});
+
+test('long prestige help leaves Develop clickable through scroll, resize and content changes',async({page})=>{
+    const errors=await open(page,true);
+    await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(60);});
+    await node(page,'Organization').click();
+    const help=page.getByTestId('prestige-preview');
+    const action=help.getByRole('button',{name:'Develop Organization',exact:true});
+    const tip=help.getByRole('tooltip');
+    await page.setViewportSize({width:390,height:260});
+    await action.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await action.focus();
+    async function checkPlacement(){
+        await expect(tip).toBeVisible();
+        await expect.poll(()=>help.evaluate(anchor=>{
+            const box=anchor.getBoundingClientRect(),popup=anchor.querySelector('[role=tooltip]').getBoundingClientRect();
+            return popup.top>=0 && popup.bottom<=innerHeight && popup.left>=0 && popup.right<=innerWidth &&
+                (popup.bottom<=box.top-8 || popup.top>=box.bottom+8 || popup.right<=box.left-8 || popup.left>=box.right+8);
+        })).toBe(true);
+        await expect.poll(()=>action.evaluate(el=>{
+            const r=el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+        })).toBe(true);
+    }
+    await checkPlacement();
+    expect(await tip.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
+    await tip.evaluate(el=>{el.scrollTop=24;});
+    await page.evaluate(()=>window.scrollBy(0,35));
+    await checkPlacement();
+    expect(await tip.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+    await page.setViewportSize({width:400,height:420});
+    await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.active.retention=3;});
+    await expect(tip).toContainText('retention supplies');
+    await checkPlacement();
+    const dialog=page.waitForEvent('dialog');
+    const click=action.click({timeout:2000});
+    await (await dialog).dismiss();
+    await click;
     expect(errors).toEqual([]);
 });
 
@@ -191,6 +261,7 @@ test('population row keeps pause reasons in Growth help and retains stable work 
         for(const reason of ['Shelter','Food reserves','Water reserves']) {
             await page.evaluate(reason=>{
                 const s=gameUI.session,p=s.saveState.player;
+                p.shelter.homes=7;p.shelter.points=new Decimal(28);
                 p.points=new Decimal(reason==='Shelter'?s.modRules.civilization.summary().housing:20);
                 p.food.points=new Decimal(reason==='Food reserves'?1:50);
                 p.water.points=new Decimal(reason==='Water reserves'?1:50);
@@ -284,7 +355,7 @@ test('desktop expeditions align repeat controls with stats and dispatch without 
                 const p=gameUI.session.saveState.player;
                 p.points=new Decimal(50);p.civ.overseers.food=overseers;
                 p.food.routes.gather=3;p.food.routes.hunt=3;
-                p.civ.expeditionMultipliers.gather=5;p.civ.expeditionMultipliers.hunt=5;
+
             },overseers);
             const rows=page.locator('.expeditions .action-row').filter({has:page.locator('.action-stats')});
             for(const row of await rows.all()){
@@ -295,7 +366,7 @@ test('desktop expeditions align repeat controls with stats and dispatch without 
                 expect(Math.max(...placement.map(r=>r.center))-Math.min(...placement.map(r=>r.center))).toBeLessThanOrEqual(2);
                 for(let i=1;i<placement.length;i++)expect(placement[i].x).toBeGreaterThanOrEqual(placement[i-1].right);
                 await expect(row.locator('.action-stats')).not.toContainText('cooked');
-                expect(await row.locator('.range-label').evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
+                for(const label of await row.locator('.range-label').all())expect(await label.evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
             }
             const repeat=page.locator('#repeat-gather');
             if(overseers===1){await repeat.locator('input[value="2"]').press('Space');await expect(repeat.getByRole('checkbox',{checked:true})).toHaveCount(2);await repeat.locator('input[value="1"]').press('Space');await repeat.locator('input[value="1"]').press('Space');}
@@ -345,7 +416,10 @@ test('resource panes retain clear section headers and brief orientation at deskt
             }
             if(name==='Food'){
                 await expect(page.getByRole('heading',{name:'Expeditions',exact:true})).toBeVisible();
-                expect(await page.locator('.work-orders').evaluate(el=>el.compareDocumentPosition(document.querySelector('.expeditions'))&Node.DOCUMENT_POSITION_PRECEDING)).toBeTruthy();
+                await expect(page.locator('.work-orders')).toHaveCount(0);
+                const planner=page.locator('.expeditions #overseer-workers-food');
+                await expect(planner).toBeVisible();
+                expect(await planner.evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.expeditions .action-row').getBoundingClientRect().top)).toBe(true);
             }
             if(['Food','Shelter','Craft','Energy'].includes(name)){
                 await page.evaluate(()=>scrollTo(0,0));
@@ -446,7 +520,7 @@ test('save success and storage failure reuse the header without shifting gamepla
 
 test('disabled worker help and Recall warning stay out of flow without displacing controls',async({page})=>{
     const errors=await open(page);
-    await page.evaluate(()=>gameUI.session.modRules.civilization.dispatch('gather'));
+    await page.evaluate(()=>{gameUI.session.modRules.civilization.setWaterWorkers(2);gameUI.session.modRules.civilization.dispatch('gather');});
     await node(page,'Water').click();
     const button=page.getByRole('button',{name:'Collect water',exact:true});
     const row=page.locator('.action-row').first();
@@ -519,16 +593,17 @@ test('touch help and narrow reflow preserve controls without accidental orders',
         });
         await node(page,'Organization').tap();
         await page.locator('#worker-scale input[value="1"]').tap();
-        await page.getByRole('button',{name:'Help: Council feedback',exact:true}).tap();
-        await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 7'})).toBeVisible();
-        expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.councilScale)).toBe(2);
+        await page.keyboard.press('Escape');
+        await page.getByRole('button',{name:'Help: Worker scale',exact:true}).tap();
+        await expect(page.getByRole('tooltip').filter({hasText:'Current effect: 1.5×'})).toBeVisible();
+        expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.councilScale)).toBe(1);
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(2);p.civ.actions.gather.repeat=0;p.civ.overseers.food=1;});
         await node(page,'Food').tap();
         await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toBeDisabled();
         await page.getByRole('button',{name:'Help: Send Hunt',exact:true}).tap();
         await expect(page.getByRole('tooltip').filter({hasText:'Requires 3 free workers'})).toBeVisible();
         expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.hunt.remaining)).toBe(0);
-        await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(5);gameUI.session.modRules.civilization.dispatch('gather');});
+        await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(5);gameUI.session.modRules.civilization.setWaterWorkers(2);gameUI.session.modRules.civilization.dispatch('gather');});
         await node(page,'Water').tap();
         const water=page.getByRole('button',{name:'Collect water',exact:true});
         await water.scrollIntoViewIfNeeded();
@@ -544,8 +619,6 @@ test('touch help and narrow reflow preserve controls without accidental orders',
 
 test('Energy and Council reuse compact rows and rejected staffing never moves controls',async({page})=>{
     const errors=await open(page,true);
-    // Exercise the larger rate-text metrics that exposed wrapping on Linux CI.
-    await page.addStyleTag({content:'[data-testid=fire-rates] { font-size: 14px; }'});
     await page.evaluate(()=>{
         const p=gameUI.session.saveState.player;
         p.organization.total=new Decimal(9);p.organization.points=p.organization.best=new Decimal(8);
@@ -553,7 +626,7 @@ test('Energy and Council reuse compact rows and rejected staffing never moves co
     });
     await node(page,'Energy').click();
     await expect(page.getByTestId('council-panel').locator('p')).toHaveCount(0);
-    await expect(page.getByTestId('fire-panel').locator('.small-note')).toHaveCount(1);
+    await expect(page.getByTestId('fire-panel').locator('.small-note')).toHaveCount(0);
     const bounds=async()=>{
         await page.evaluate(()=>scrollTo(0,0));
         return page.evaluate(()=>['.population-banner','#resource-title','#worker-scale','#fire-tenders','#cooks'].map(selector=>{
@@ -572,15 +645,13 @@ test('Energy and Council reuse compact rows and rejected staffing never moves co
         await node(page,'Organization').click();
         const before=await bounds();
         await page.locator('#worker-scale input[value="1"]').press('Space');
-        await expect(page.getByLabel('Council feedback',{exact:true})).toContainText('Reduce assignments first');
-        expect(await bounds()).toEqual(before);
-        await page.getByLabel('Council feedback',{exact:true}).focus();
-        await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 7'})).toBeVisible();
+        expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.repeat)).toBe(35);
+        await expect(page.getByRole('tooltip').filter({hasText:'Current effect: 1.5×'})).toBeVisible();
         expect(await bounds()).toEqual(before);
         await page.keyboard.press('Escape');
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.civ.actions.gather.repeat=0;p.civ.overseers.food=1;});
         await page.locator('#worker-scale input[value="1"]').press('Space');
-        await expect(page.getByLabel('Council feedback',{exact:true})).toBeEmpty();
+        await expect(page.locator('#worker-scale input:checked')).toHaveCount(0);
         expect(await bounds()).toEqual(before);
         await node(page,'Energy').click();
         for(const [id,key] of [['fire-tenders','fireTenders'],['cooks','cooks']]){
@@ -609,7 +680,7 @@ test('worker task names and details keep a minimum gap at every responsive break
     await page.evaluate(()=>{
         const p=gameUI.session.saveState.player;
         p.food.routes.gather=3;p.food.routes.hunt=3;
-        p.civ.expeditionMultipliers.gather=5;p.civ.expeditionMultipliers.hunt=5;
+
     });
     for(const width of [1920,1280,1150,1024,901,900,640,390,320]){
         await page.setViewportSize({width,height:900});

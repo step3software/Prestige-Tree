@@ -5,7 +5,7 @@ const Decimal = require('../../js/technical/break_eternity.js');
 
 function game(t) {
     const engine = createBalanceEngine();
-    engine.player.civ.trade.unlocks = {retention: false, slots: true, speed: true};
+    engine.player.civ.trade.unlocks = {depot: false, retention: false, slots: true, speed: true};
     // Established-settlement fixture: retain activities already discovered before this test.
     Object.assign(engine.player.civ.features,{huts:true,hunting:true,buyables:false}); engine.player.civ.improvements.crafting=true; engine.player.organization.points=new Decimal(7);
     t.after(engine.dispose);
@@ -90,7 +90,7 @@ test('bigger game requires current Organization and rounds each successive crew'
  for(const [level,workers] of [[0,3],[1,5],[2,8],[3,12]]){p.food.routes.hunt=level;assert.equal(e.actionDefinition('hunt').workers,workers);assert.equal(e.actionDefinition('hunt').reward,24*2**level);}
  p.food.routes.hunt=1;assert.equal(e.startProject('hunt-tools'),true);e.cancelProject();e.dispatch('gather');assert.equal(e.dispatch('hunt'),false);
  e.recall('gather');p.civ.equipment.hunting=1;
- for(const [level,workers] of [[0,3],[1,5],[2,8],[3,12]]){p.food.routes.hunt=level;assert.equal(e.actionDefinition('hunt').workers,workers);}
+ for(const [level,workers] of [[0,3],[1,5],[2,7],[3,10]]){p.food.routes.hunt=level;assert.equal(e.actionDefinition('hunt').workers,workers);}
  p.civ.improvements.autonomousFood=true;assert.equal(e.actionDefinition('hunt').workers,0);
 });
 
@@ -132,7 +132,7 @@ test('both route buyables require held Organization without spending and keep wo
 test('larger hunting crews round-trip, retain active contracts and wait safely on repeat', t => {
     const {engine, p, e} = game(t);
     p.points = new Decimal(12);
-    p.shelter.homes = 1; p.shelter.points = new Decimal(12);
+    p.shelter.homes = 1; p.shelter.points = new Decimal(4);
     p.food.points = new Decimal(50); p.water.points = new Decimal(50);
     p.organization.total=new Decimal(7);p.organization.points=new Decimal(7);
     p.food.routes.hunt = 1;
@@ -155,7 +155,7 @@ test('larger hunting crews round-trip, retain active contracts and wait safely o
     engine.advance(1);
     assert.equal(p.civ.actions.hunt.repeat, 1);
     assert.equal(p.civ.actions.hunt.remaining, 0);
-    p.points = new Decimal(12);
+    p.points = new Decimal(12);p.food.points=new Decimal(0);
     engine.advance(1);
     assert.equal(p.civ.actions.hunt.workers, 8);
     const plan = e.prestigePreview('craft');
@@ -185,7 +185,7 @@ test('Hunt is a permanent Organization-two unlock, independent of Craft and disc
 });
 
 
-test('Wooden spears compound hunt speed and yield without changing crews or active snapshots', t => {
+test('Wooden spears compound speed and reduce rounded crews without changing yield or active snapshots', t => {
     const {engine,p,e}=game(t);
     p.food.points=new Decimal(50);p.water.points=new Decimal(50);
     assert.equal(e.dispatch('hunt'),true);
@@ -193,20 +193,35 @@ test('Wooden spears compound hunt speed and yield without changing crews or acti
     for(let copies=1;copies<=3;copies++) {
         p.civ.equipment.hunting=copies;
         const action=e.actionDefinition('hunt');
-        assert.equal(action.workers,3);
-        close(action.duration,25/(1.2**copies));
-        close(action.reward,24*(1.5**copies));
+        assert.equal(action.workers,[3,3,2][copies-1]);
+        close(action.duration,40/(1.1**copies));
+        close(action.reward,24);
         assert.equal(JSON.stringify(p.civ.actions.hunt),snapshot);
     }
     p.civ.improvements.copper=true;p.civ.equipment.butchery=1;p.food.routes.hunt=1;
-    close(e.actionDefinition('hunt').reward,24*2*(1.5**4));
-    assert.equal(e.actionDefinition('hunt').workers,5);
+    close(e.actionDefinition('hunt').reward,24*2*1.5);
+    assert.equal(e.actionDefinition('hunt').workers,3);
     const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);
     assert.equal(JSON.stringify(loaded.player.civ.actions.hunt),snapshot);
-    close(loaded.session.modRules.civilization.actionDefinition('hunt').duration,25/(1.2**3));
+    close(loaded.session.modRules.civilization.actionDefinition('hunt').duration,40/(1.1**3));
     e.recall('hunt');p.food.routes.hunt=0;
     assert.equal(e.dispatch('hunt'),true);
-    assert.equal(p.civ.actions.hunt.workers,3);
-    close(p.civ.actions.hunt.duration,25/(1.2**3));
-    close(p.civ.actions.hunt.reward,24*(1.5**4));
+    assert.equal(p.civ.actions.hunt.workers,2);
+    close(p.civ.actions.hunt.duration,40/(1.1**3));
+    close(p.civ.actions.hunt.reward,24*1.5);
+});
+
+test('spear crew reduction follows bigger-game rounding, stays at one minimum and gates dispatch',t=>{
+ const {engine,p,e}=game(t);p.points=new Decimal(4);
+ for(const [route,spears,expected] of [[0,0,3],[0,1,3],[0,2,3],[0,3,2],[1,1,5],[1,2,4],[1,3,3],[2,3,5],[3,3,7],[0,8,1]]){
+  p.food.routes.hunt=route;p.civ.equipment.hunting=spears;
+  assert.equal(e.actionDefinition('hunt').workers,expected);
+  close(e.actionDefinition('hunt').reward,24*2**route);
+ }
+ p.food.routes.hunt=1;p.civ.equipment.hunting=1;
+ assert.equal(e.dispatch('hunt'),false);
+ p.civ.equipment.hunting=2;assert.equal(e.dispatch('hunt'),true);
+ assert.equal(p.civ.actions.hunt.workers,4);assert.equal(e.supply().availableWorkers,0);
+ const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);
+ assert.equal(loaded.player.civ.actions.hunt.workers,4);
 });

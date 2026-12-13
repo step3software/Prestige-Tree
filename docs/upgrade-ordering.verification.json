@@ -1,0 +1,63 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+  },
+  "source": "a7037046038b3b96c624ac8f41ff82b0db4b4ae2",
+  "local_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "8191e153a221d614815a84d8a9c33ded7676adf82698374a7b85622c432be35c",
+    "docs/developer-guide.md": "bb54b15da6d64253c30af8c50e56f1a443222073faa453268be0964060ac8674",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "8ede3639b69a059c62d6aea8cab8273bb338b357211075e2d55eb897f3cab98a"
+  },
+  "implementation": "674da80",
+  "main": "3130a799d14f8992bc4d5ddedf6516f2ef17349d",
+  "request": "Order upgrades least to most expensive using the owner currency ranking; spring costs 2 Craft only; cistern costs 100 Water + 2 Craft + 1 Organization.",
+  "currency_order_ascending": [
+    "Food",
+    "Water",
+    "Fire",
+    "Craft",
+    "Organization",
+    "Money",
+    "Time",
+    "Education"
+  ],
+  "comparison": "Highest-ranked currency amount first, then lower-ranked amounts. Missing cost is zero. Equal costs retain authored order. Ownership and affordability do not affect price order.",
+  "scope": "Canonical compareUpgradeCosts is shared by resource upgrades, Fire upgrades, Craft knowledge and Money views. Existing Money groups stay separate. Effects, save schema and unlock gates stay unchanged. The requested Water prices change through the existing atomic purchase owner; the simulation policy prioritizes spring before cistern.",
+  "checks": {
+    "command": "npm test; focused corrected Copper-pipe scenario; npm run test:syntax; npm run test:sensitivity; npm run test:browser",
+    "result": "passed across the full run and focused correction",
+    "rules": 339,
+    "browser": 111,
+    "other": "Build, package/template compilation, syntax, static boundaries/sensitivity and gameplay sensitivity passed. Initial rule run: 338/339 passed; the Copper-pipe fixture omitted the now-Organization-priced cistern. It now explicitly starts after that purchase, retaining its 12s fixed / 15s rough outcomes. Focused rerun passed; no runtime workaround or timing-bound relaxation. Focused preflight: 19 Fire/Shelter/caravan and 29 payment/upkeep/survival rule tests passed. git diff --check passed.",
+    "browser_evidence": "Existing upgrade alignment journeys assert Water, Fire, Shelter and Craft title order before and after purchase at 1280px and 320px, while retaining top/effect and bottom/cost geometry checks."
+  },
+  "file_sha256": {
+    "js/civilization.js": "d522ddd26350a2d55684bf73cff60cc37ea4c38dc96347afadfaad3e33b24d5a",
+    "tests/browser/upgrade-title-alignment.spec.cjs": "e3a6f4aacecc0ecb7f5a12a97fc2bb46a73fd2e157757a617e548a9092f1d5bf",
+    "tests/rules/fire.test.cjs": "a59d9a48a907828221c8fd10967349ae25a302c294c72854353952c459623438",
+    "tests/rules/wattle-daub.test.cjs": "3577eef882f573cdcc9ec3a83ca04b341422361d6d360f78152fe012c2117eef",
+    "tests/rules/current-coordination.test.cjs": "73e85fa08df6e3b1d2ce496852022aa974c6309d8edbcc77c510e35c04dff34f",
+    "scripts/balance/policy.cjs": "fa3bcc471024e382972c041a08bf2d3f518e642dda0ec3ed29b3fab087a93661",
+    "tests/rules/balance-simulation.test.cjs": "c8fb0647a7187a9e8e0247e0a3c9c577f290a99937d74094a51fb890a9220683"
+  },
+  "balance_observations": {
+    "fresh_active_balanced_seconds": 4535,
+    "fresh_active_organization_seconds": 4535,
+    "fresh_regular_seconds": 5025,
+    "interpretation": "Observed legal opening completion, not an accepted pacing target. Constructed Copper section explicitly grants already-paid cistern and does not claim prefix reachability."
+  },
+  "visual_inspection": "Final Water screenshot confirms Gravity-fed spring first and Emergency cistern second, with the 100 Water / 2 Craft / 1 Organization price at the bottom and names/effects at the top."
+}

@@ -20,14 +20,17 @@ function createPolicy(engine,settings,onAction=()=>{}){
   function act(time){
     const p=engine.player;
     // House retention is purchased; milestone ten no longer preserves huts.
-    for(const id of ['wattleDaub','joinery','crafting','clay','copper','waterReserves','rationing','gravity','farming','hearth','relief','sluice','autonomousFood']){
+    for(const id of ['wattleDaub','buckets','dryStone','joinery','chimneys','dancingFirelight','crafting','clay','copper','gravity','waterReserves','rationing','farming','hearth','sluice','autonomousFood']){
       if(economy.buyUpgrade(id))record('upgrade',id,time);
     }
-    const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars'].every(id=>p.civ.equipment[id]>0);
-    const developingEquipment=p.organization.points.gte(10)&&p.civ.improvements.copper&&['foodBaskets','water-storage','clayPots','hunting','digging','pipes','copperAxes','butchery','sickles'].some(id=>p.civ.equipment[id]>0);
-    // Bank for the equipment section, including three clay pipes and one copper pipe.
+    const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars','bellows'].every(id=>p.civ.equipment[id]>0);
+    const developingEquipment=p.organization.points.gte(10)&&p.civ.improvements.copper&&['clayPots','bellows','hunting','digging','pipes','copperAxes','butchery','sickles'].some(id=>p.civ.equipment[id]>0);
+    // Bank for one of every final tier and all predecessor copies at the current slot cap.
     // Spending Organization on upgrades changes which Craft batches reach this point.
-    const equipmentCraftReserve=35;
+    // Final tiers and bellows cost 22 Craft; each predecessor slot adds 6 Craft.
+    // Food/Water storage bought before Copper must not end this banking phase.
+    const slotCap=3+p.civ.trade.active.slots;
+    const equipmentCraftReserve=22+6*slotCap;
     const nextMaterial=!p.civ.improvements.crafting?12:!p.civ.improvements.clay?25:!p.civ.improvements.copper?35:finishedEquipment?0:equipmentCraftReserve;
     // Before staffed orders, retain the original legal Organization/Craft bootstrap.
     // Later bank material purchases in bounded population cycles rather than
@@ -54,7 +57,10 @@ function createPolicy(engine,settings,onAction=()=>{}){
       if(held.lt(target) && economy.canInvest(id) && economy.invest(id))record('investment',id,time);
     }
     if(economy.fireStatus().available){
-      const target=Math.max(0,Math.min(3,p.points.toNumber()-7,economy.supply().availableWorkers+p.civ.fireTenders));
+      const fire=economy.fireStatus(), material=economy.materialRows().find(row=>!row.owned);
+      const goal=Math.min(fire.maximum,material?.costs.fire || 0);
+      const tendingNeeded=Math.max(3,Math.ceil((goal*goal/60)/(0.5+1.5*(goal/fire.maximum)**2))+1);
+      const target=Math.max(0,Math.min(tendingNeeded,economy.workerLimit(),p.points.toNumber()-7,economy.supply().availableWorkers+p.civ.fireTenders));
       if(target!==p.civ.fireTenders && economy.setFireTenders(target))record('fire-tending','fire',time);
     }
     if(economy.councilAvailable()){
@@ -67,36 +73,50 @@ function createPolicy(engine,settings,onAction=()=>{}){
     }
     for(const id of ['gather','hunt','farm']){
       const action=economy.actionDefinition(id);
-      if(action.unlocked && action.extendedAvailable){
-        const ledger=economy.supply(),baseDuration=action.duration/action.expeditionMultiplier,baseYield=action.reward/action.expeditionMultiplier;
-        const affordableDuration=Math.max(0,p.food.points.toNumber()-ledger.reserve)*60/ledger.demand;
-        const multiplier=Math.max(1,Math.min(5,Math.floor(affordableDuration/baseDuration),Math.floor(ledger.storage.food/baseYield)));
-        if(multiplier!==action.expeditionMultiplier && economy.setExpeditionMultiplier(id,multiplier))record('expedition-length',id,time);
-      }
       const cap=economy.summary().foodRepeatCap;
       if(action.unlocked && action.repeatAvailable && action.repeat<cap && economy.setRepeat(id,cap))record('automation',id,time);
     }
     if(!p.civ.project){
+      const material=economy.materialRows().find(row=>!row.owned);
+      const fireNeeded=material ? material.costs?.fire || 0 : 0;
+      const needsFireCapacity=p.shelter.homes<Math.ceil((fireNeeded-10)/2);
       const targetHousing=p.organization.points.lt(10)?Math.max(12,economy.organizationPopulationRequirement(),p.craft.points.lt(nextMaterial)?24:0):24;
       // Save for permanent knowledge before optional physical equipment, which
       // resets on prestige. After milestone ten build one of each family.
-      const equipment=economy.equipmentProjects().find(item=>(item.level<1||['foodBaskets','water-storage','clayPots','pipes'].includes(item.id)&&item.level<3)&&economy.canStartProject(item.id));
+      const equipment=economy.equipmentProjects().find(item=>(item.level<1||['foodBaskets','water-storage','clayPots','pipes'].includes(item.id)&&item.level<slotCap)&&economy.canStartProject(item.id));
       // The equipment checkpoint needs a brick hut; rebuild its predecessors
       // after prestige instead of relying on the removed milestone-ten retention.
       const needsBrickHut=p.organization.points.gte(10)&&p.civ.improvements.clay&&p.civ.equipment.bricks<1;
-      const next=p.shelter.points.lt(targetHousing)||needsBrickHut?'shelter-home':
+      const needsTradeStorage=!p.civ.improvements.copper && p.organization.points.gte(10) && p.civ.equipment.foodBaskets<1;
+      const next=needsTradeStorage?'foodBaskets':p.shelter.points.lt(targetHousing)||needsBrickHut||needsFireCapacity?'shelter-home':
         p.organization.points.gte(10)&&p.civ.improvements.copper&&(p.craft.points.gte(equipmentCraftReserve)||developingEquipment)&&equipment?equipment.id:null;
       if(next && economy.startProject(next))record('construction',next.split('-')[0],time,next);
     }
     for(const id of ['water','gather','hunt','farm']){
+      if(id==='water') {
+        // Fill the missing storage with full loads while keeping one Food worker free.
+        economy.setWaterWorkers(1);
+        const load=economy.actionDefinition('water').reward;
+        const needed=Math.ceil((economy.supply().storage.water-p.water.points.toNumber())/load);
+        economy.setWaterWorkers(Math.max(1,Math.min(5,needed,economy.supply().availableWorkers-1)));
+      }
       const action=economy.actionDefinition(id);
       if(p[action.resource].points.lt(economy.supply().storage[action.resource]-1) && economy.dispatch(id))record('dispatch',action.resource,time,id);
+    }
+    const needsCopperSlots=!p.civ.improvements.copper && p.civ.trade.active.slots<1;
+    const mayTrade=!settings.tierThree || settings.firstBranch==='money' || p.civ.festival.runs>0;
+    if(needsCopperSlots && mayTrade && economy.resourceAvailable('money')) {
+      economy.setMerchants(1);
+      if(economy.sendCaravan())record('caravan','money',time);
+      if(economy.buyUpgrade('supply-slots'))record('upgrade','supply-slots',time);
+      if(economy.buySupply('slots',1))record('supplies','money',time);
+      if(p.civ.trade.pending.slots>=1&&economy.prestige('money'))record('tier-prestige','money',time);
     }
     if(settings.tierThree){
       const tradeFirst = settings.firstBranch === 'money';
       const canTrade = tradeFirst || p.civ.festival.runs > 0;
       const canFestival = !tradeFirst || p.civ.trade.runs > 0;
-      if(canTrade&&economy.resourceAvailable('money')&&p.civ.trade.runs===0){
+      if(!needsCopperSlots&&canTrade&&economy.resourceAvailable('money')&&p.civ.trade.runs===0){
         economy.setMerchants(1);
         if(economy.sendCaravan())record('caravan','money',time);
         if(economy.buySupply('food',1))record('supplies','money',time);
@@ -111,13 +131,23 @@ function createPolicy(engine,settings,onAction=()=>{}){
 /** Bounded caravan section: earn upgrades in price order using the real guards. */
 function createCaravanUpgradePolicy(engine) {
   const economy=engine.session.modRules.civilization,p=engine.player;
-  const order=['market-contacts','bigger-wagons','mapped-trade-routes','supply-depots','caravan-office'];
+  const order=['market-contacts','bigger-wagons','mapped-trade-routes','civic-administration','caravan-office'];
   return {act() {
     const next=order.find(id=>!p.civ.trade.upgrades[id]);
     if(next)economy.buyUpgrade(next);
     economy.setMerchants(1);
-    if(p.civ.trade.upgrades['caravan-office'])economy.setCaravanRepeat(true);
+    if(p.civ.trade.upgrades['caravan-office'])economy.setCaravanRepeat(5);
     else economy.sendCaravan();
+    for(const id of ['water','gather','hunt','farm'])economy.dispatch(id);
   }};
 }
-module.exports={strategies,createPolicy,createCaravanUpgradePolicy};
+/** Continue staffed trade through the depot unlock and a three-depot funded run. */
+function createDepotPolicy(engine) {
+  const caravan=createCaravanUpgradePolicy(engine),economy=engine.session.modRules.civilization,p=engine.player;
+  return {act() {
+    caravan.act();
+    if(!p.civ.trade.unlocks.depot)economy.buyUpgrade('supply-depots');
+    if(p.civ.trade.unlocks.depot && p.civ.trade.active.depot===0)economy.prestige('money',{depot:3});
+  }};
+}
+module.exports={strategies,createPolicy,createCaravanUpgradePolicy,createDepotPolicy};

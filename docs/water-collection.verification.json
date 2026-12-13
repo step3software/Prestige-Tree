@@ -1,0 +1,75 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+  },
+  "source": "fed777e6220a9a7598e697dcc1686312bc97a3fe",
+  "local_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "8191e153a221d614815a84d8a9c33ded7676adf82698374a7b85622c432be35c",
+    "docs/developer-guide.md": "385e00dd83c17fac8966815586cfef32c98da4ae595188dc5c527d0d3dbc40d8",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "7fa6705c5412db3877c136eabee0e9857c652910ab825d41a7d35725a0013bc4"
+  },
+  "implementation": "d1cdc98edc6d472125f7f3e6c5600717f92cf12c",
+  "main": "3130a799d14f8992bc4d5ddedf6516f2ef17349d",
+  "request": "Select 1\u20135 Water collectors, each returning the current full carrying amount in 10 base seconds; show container carrying only before its first copy. Restore visible Carrying yokes at 1 Craft, doubling each worker\u2019s full capacity.",
+  "implementation_route": "README -> developer-guide Water collection -> civilization.setWaterWorkers/actionDefinition/dispatch and equipmentProject -> components command -> Water range control. Existing atomic purchase and upgrade ordering own Carrying yokes.",
+  "state": "Save 1.04 adds waterWorkers through codec defaults at 1, with integer range validation. Selection changes do not mutate active trip snapshots. Actual parent 1.03 fixture preserves two workers, eight-second duration, seven remaining seconds and fourteen Water reward in both dev/prod. Purchased yokes retain ownership; no refunds or charges. Old/current active Water crews validate up to five, without allowing multi-job Water queues.",
+  "requirements": {
+    "crew": "Rules exercise all five crew sizes, one survivor, invalid inputs, shared-labor rejection, recall, active snapshot preservation, storage cap, codec reload and fractional/larger chunk parity.",
+    "yokes": "Visible before affordability, exact 1 Craft debit, one-time ownership and double basket/jar-inclusive per-worker load without duration changes. Browser proves fresh disabled, purchased owned and reload states.",
+    "container_copy": "Basket effect is +10 storage \u00b7 +10 carrying before the first completion, then +10 storage. Jars retain their +20 values with the same conditional text. Browser uses real construction for both first copies.",
+    "balance": "Policy chooses enough full loads for missing storage, caps at five and keeps one Food worker available. It buys yokes through the guarded purchase command. Bounded constructed eight-person/three-basket/one-Craft fixture buys yokes, sends three then one collectors, finishes two trips and refills capped storage under 5s/20s decisions, 0.5s/1s/5s steps and reload at 20s with exact state parity.",
+    "interface": "Shared five-step range control uses existing game styling, keyboard input and min 1. Essential crew/time/total yield stay in the existing action row; next-trip semantics stay in attached help. One new control row is necessary for requested crew choice. Collect remains within the initial 900px viewport at 1280px/320px. Narrow screenshot inspected; container names/effects remain top aligned and costs bottom aligned; yokes ordering and geometry use the shared card regression."
+  },
+  "checks": {
+    "commands": [
+      "npm test",
+      "node --test tests/rules/manual-water.test.cjs tests/rules/civilization.test.cjs",
+      "node --test --test-name-pattern=\"Water crews and yokes\" tests/rules/balance-simulation.test.cjs",
+      "node --test tests/rules/civ-saves.test.cjs tests/rules/cooks.test.cjs tests/rules/current-coordination.test.cjs tests/rules/materials.test.cjs tests/rules/opening-economy.test.cjs tests/rules/work-orders.test.cjs",
+      "npm run test:syntax",
+      "npm run test:sensitivity",
+      "npm run test:browser"
+    ],
+    "rules": 346,
+    "browser": 114,
+    "result": "Full rule run passed 340/346; six old assumptions corrected: four staffing fixtures now explicitly select two collectors, one remaining-time assertion uses the new ten-second trip, and one upgrade list includes restored yokes. All 37 tests in those six files passed on rerun. Focused Water/civilization 26 passed; strengthened container check and bounded balance scenario passed. Build, package/templates, syntax, static boundaries/sensitivity and gameplay sensitivity passed. Final full browser run passed all 114 journeys."
+  },
+  "observations": {
+    "fresh_active_balanced_seconds": 4500,
+    "fresh_active_organization_seconds": 4500,
+    "fresh_regular_seconds": 5045,
+    "trade_first_fixed_and_rough_seconds": {
+      "active": 8480,
+      "regular": 9320
+    },
+    "scope": "Observed legal policy timings, not accepted pacing targets. The isolated refill fixture grants progress and does not establish prefix reachability."
+  },
+  "file_sha256": {
+    "js/civilization.js": "722398334022469cb1c2a12bad39f47cf6b35f6c6abd1f2afce6d7c8854a2107",
+    "js/components.js": "c6ed22f0803c3854cc8c52d2002633aa90fac3fe4530f298d29968995e187571",
+    "js/mod.js": "e241dd2b1a6d7fc4aac8f8807492e5f2fffbb81f5ec9ca240b51ce1aac55f5f5",
+    "index.html": "1748ebf35d6edf8beaaa29d2514b9881df13c115ba341839732fb5cc3d0742a0",
+    "scripts/balance/policy.cjs": "2bba6fec9d5d5a538b2f3a861a7ad3d43a2caf18695343d4584f5d9984854f1f",
+    "tests/rules/manual-water.test.cjs": "657496e7055321f4676e08dc01a937d06d9e23186066bfd0f903dd408adfb946",
+    "tests/rules/balance-simulation.test.cjs": "9bc13a2df51635bd89cda83340ae77f6c58cd645a7c456b346346c1721e77b02",
+    "tests/browser/manual-water.spec.cjs": "945df7b558301917899057904c39a841710a7d129b8fdb9d3c21d4a7b9055e6e",
+    "tests/browser/upgrade-title-alignment.spec.cjs": "f0c75ec22149440b9a47249d6261756df79d3075dad9ce94d56cebe94a6581eb",
+    "tests/fixtures/water-crew-parent-v103.json": "3a4ac52c6ed022d691496fbfa6a54a3febe115f3e114fcc82be822b6084e9273",
+    "docs/developer-guide.md": "5a6748d6d388d9c1106383d6f45aad8206ea8ed401636792c8cd78b7bcae5cc9",
+    "docs/civilization.md": "7a21ba9cf0d8d86a72a5f5dc0e36e76e4e88f70b1530546e95fbded63487c80a",
+    "docs/balance-testing.md": "31833d7c030cef0ac20e2d8ae86e15654f85f0a841a5fb3af600b7330c5989e9"
+  }
+}

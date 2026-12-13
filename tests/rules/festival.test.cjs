@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
 function game(t) {
     const engine = createBalanceEngine();
-    engine.player.civ.trade.unlocks = {retention: false, slots: true, speed: true}; t.after(engine.dispose);
+    engine.player.civ.trade.unlocks = {depot: false, retention: false, slots: true, speed: true}; t.after(engine.dispose);
     const p=engine.player, D=p.points.constructor, e=engine.session.modRules.civilization;
     p.organization.points=p.organization.best=p.organization.total=new D(10);p.points=new D(48);e.prestige('organization');
     return {p,D,e,engine};
@@ -22,7 +22,7 @@ test('Time uses truly free workers once and excludes all actual caravan labor', 
 });
 test('Festival consumes every held Time, replaces bonus, preserves Money and clears all lower progress', t=>{
     const {p,D,e}=game(t);p.freeTime.points=new D(400);
-    p.civ.trade.runs=1;p.money.unlocked=true;p.money.points=new D(77);p.civ.trade.active={food:0,water:0,retention: 0, slots: 2, speed: 1};p.civ.trade.pending={food:0,water:0,retention: 0, slots: 1, speed: 0};
+    p.civ.trade.runs=1;p.money.unlocked=true;p.money.points=new D(77);p.civ.trade.active={depot: 0, food: 0, water: 0, retention: 0, slots: 2, speed: 1};p.civ.trade.pending={depot: 0, food: 0, water: 0, retention: 0, slots: 1, speed: 0};
     assert.equal(e.festivalMultiplier(100),2);assert.equal(e.festivalMultiplier(400),3);
     assert.equal(e.prestigePreview('freeTime').spent,400);assert.equal(e.prestige('freeTime'),true);
     assert.equal(p.freeTime.points.toNumber(),0);assert.equal(p.civ.festival.bonus,3);
@@ -32,18 +32,18 @@ test('Festival consumes every held Time, replaces bonus, preserves Money and cle
     assert.equal(e.prestige('freeTime'),false);
     p.food.points=new D(0);const population=p.points.toNumber();e.advance(1);assert.equal(p.points.toNumber(),population,'bonus cannot bypass supplies');
 });
-test('challenge start clears Time/lower layers, each level rewards once and next level costs more', t=>{
+test('challenge start clears Time/lower layers, seasonal completion rewards once and rejects replay', t=>{
     const {p,D,e}=game(t);p.freeTime.points=new D(400);e.prestige('freeTime');p.freeTime.points=new D(400);
     regainMilestoneTen(p,D);
     assert.equal(e.startFestivalChallenge('summer'),false);assert.equal(e.startFestivalChallenge('spring'),true);
     assert.equal(p.freeTime.points.toNumber(),0);assert.equal(p.organization.best.toNumber(),0);assert.equal(p.civ.festival.bonus,3);
     const requirement=e.summary().festival.target.required;
-    assert.equal(e.node('freeTime').unlocked,false);regainMilestoneTen(p,D);
+    assert.equal(e.node('freeTime').runAvailable,false);regainMilestoneTen(p,D);
     p.freeTime.points=new D(requirement);p.civ.festival.earned=requirement;p.civ.festival.elapsed=900;
     assert.equal(e.summary().festival.qualifies,true);assert.equal(e.prestige('freeTime'),true);
     assert.equal(p.civ.festival.levels.spring,1);assert.equal(p.civ.festival.challenge,'');
     const bonus=p.civ.festival.bonus;assert.equal(e.prestige('freeTime'),false);assert.equal(p.civ.festival.bonus,bonus);
-    regainMilestoneTen(p,D);e.startFestivalChallenge('spring');assert.equal(e.summary().festival.target.required,4);
+    regainMilestoneTen(p,D);assert.equal(e.startFestivalChallenge('spring'),false);assert.equal(e.summary().festival.targets.find(row=>row.id==='spring').completed,true);
     regainMilestoneTen(p,D);
     assert.equal(e.summary().festival.targets.find(row=>row.id==='summer').canStart,true);
 });
@@ -95,13 +95,13 @@ test('seasons apply relevant constraints, award permanent effects and have no de
         assert.equal(e.actionDefinition('water').reward, baselineWater, 'Summer output returns to normal');
         assert.equal(e.actionDefinition('gather').duration, baselineDuration, 'Winter speed returns to normal');
     }
-    assert.equal(e.supply().storage.food, 120);
-    assert.ok(Math.abs(e.supply().consumption.water - 5 / 1.1) < 1e-10);
-    assert.ok(Math.abs(e.supply().consumption.food - 5 / 1.1) < 1e-10);
+    assert.equal(e.supply().storage.food, 102);
+    assert.ok(Math.abs(e.supply().consumption.water - 5 / 1.01) < 1e-10);
+    assert.ok(Math.abs(e.supply().consumption.food - 5 / 1.01) < 1e-10);
     assert.equal(e.festivalMultiplier(100), 2, 'seasonal rewards do not also award calendar growth');
     const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
     assert.deepEqual(loaded.player.civ.festival.levels, p.civ.festival.levels);
-    assert.equal(loaded.session.modRules.civilization.supply().storage.food, 120);
+    assert.equal(loaded.session.modRules.civilization.supply().storage.food, 102);
 });
 test('Second target resolves on saved one-second boundary, and lower resets do not restart a clock', t=>{
     const {p,D,e}=game(t);
@@ -239,8 +239,8 @@ test('starting reveals the successor but one completion is required to start it,
         }
     }
     regainMilestoneTen(p, D);
-    assert.equal(e.startFestivalChallenge('spring'), true);
-    assert.equal(visible(e).length, 11, 'returning to Spring never hides later entries');
+    assert.equal(e.startFestivalChallenge('spring'), false);
+    assert.equal(visible(e).length, 11, 'capped Spring never hides later entries');
     regainMilestoneTen(p, D);
     p.money.points = new D(5); e.buySupply('speed');
     assert.equal(e.prestige('money'), true);
@@ -261,7 +261,7 @@ test('older saves retain active and completed entry evidence; malformed start hi
         assert.equal(rows.find(row => row.id === 'winter').visible, false);
         assert.equal(loaded.player.civ.festival.started.summer, true);
         loaded.player.organization.points = new loaded.player.points.constructor(10);
-        assert.equal(loaded.session.modRules.civilization.startFestivalChallenge('spring'), true);
+        assert.equal(loaded.session.modRules.civilization.startFestivalChallenge('spring'), false);
         assert.equal(loaded.session.modRules.civilization.summary().festival.targets.find(row => row.id === 'autumn').visible, true);
         const roundTrip = createBalanceEngine(loaded.exportPlayer(), {migrationMode}); t.after(roundTrip.dispose);
         assert.deepEqual(roundTrip.player.civ.festival, loaded.player.civ.festival);
@@ -303,4 +303,60 @@ test('retained calendar history stays visible without granting Winter completion
         assert.equal(completed.player.civ.festival.levels.winter, 0);
         assert.equal(completed.session.modRules.civilization.summary().festival.targets.find(row => row.id === 'year').visible, true);
     }
+});
+
+test('Spring doubles the Festival growth bonus without accelerating construction and survives lower resets', t => {
+    const {p,D,e,engine}=game(t);
+    p.organization.points=new D(1); p.shelter.homes=2;p.shelter.points=new D(8);p.food.points=p.water.points=new D(50);
+    p.civ.festival.runs=1;p.civ.festival.bonus=1.5; p.civ.festival.levels.spring=1;
+    assert.equal(e.startProject('shelter-home'),true);
+    assert.equal(p.civ.projectRequiredWork,16*Math.pow(1.35,2));
+    engine.advance(1); assert.ok(Math.abs(p.civ.growth-2/12)<1e-9);
+    p.points=new D(12); assert.equal(e.prestige('craft'),true);
+    assert.equal(e.supply().festivalGrowth,2);
+    p.food.points=new D(0); const before=p.civ.growth;
+    engine.advance(1); assert.equal(p.civ.growth,before);
+    const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);
+    assert.equal(loaded.session.modRules.civilization.supply().festivalGrowth,2);
+});
+
+test('pre-1.03 repeated seasons become one completion, preserving banked Time and Festival bonus', t => {
+    // Synthetic historical seasonal fields atop an actual prior-codec fixture.
+    const prior=require('../fixtures/shelter-upgrades-parent-v102.json');
+    const raw=JSON.parse(Buffer.from(prior.save,'base64').toString());
+    raw.civ.festival.runs=2; raw.civ.festival.bonus=3;
+    Object.assign(raw.civ.festival.levels,{spring:4,summer:3,autumn:2,winter:1});
+    raw.civ.festival.challenge='spring'; raw.civ.festival.elapsed=120; raw.civ.festival.earned=8;
+    raw.freeTime.points='8';
+    for(const migrationMode of ['dev','prod']) {
+        const engine=createBalanceEngine(raw,{migrationMode});t.after(engine.dispose);
+        const p=engine.player;
+        for(const id of ['spring','summer','autumn','winter'])assert.equal(p.civ.festival.levels[id],1);
+        assert.equal(p.civ.festival.challenge,'');assert.equal(p.civ.festival.bonus,3);
+        assert.equal(p.freeTime.points.toNumber(),8);
+        const loaded=createBalanceEngine(engine.exportPlayer(),{migrationMode});t.after(loaded.dispose);
+        assert.equal(loaded.exportPlayer(),engine.exportPlayer());
+        const invalid=structuredClone(raw);invalid.civ.festival.levels.spring=-1;
+        assert.equal(engine.session.saveCommands.saveCodec().decodePlayer(invalid).ok,false);
+    }
+});
+
+test('Season effects scale with the active Festival base bonus and are shown in the next Festival preview', t=>{
+    const {p,e,D,engine}=game(t);p.civ.festival.runs=1;
+    Object.assign(p.civ.festival.levels,{spring:1,summer:1,autumn:1,winter:1});
+    for(const strength of [1,1.1,1.5,2,5,10]){
+        p.civ.festival.bonus=strength;const effects=e.summary().festival.effects,b=strength-1;
+        assert.equal(effects.growth,1+2*b);
+        assert.equal(effects.waterConsumption,1/(1+0.1*b));
+        assert.equal(effects.foodStorage,1+0.2*b);
+        assert.equal(effects.foodConsumption,1/(1+0.1*b));
+    }
+    p.freeTime.points=new D(100);const preview=e.summary().festival;
+    assert.equal(preview.bonus,2);assert.equal(preview.nextEffects.growth,3);
+    assert.equal(e.prestige('freeTime'),true);
+    assert.deepEqual(e.summary().festival.effects,preview.nextEffects);
+    assert.equal(e.node('freeTime').unlocked,true);assert.equal(e.node('freeTime').runAvailable,false);
+    assert.equal(e.prestige('freeTime'),false);
+    const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);
+    assert.deepEqual(loaded.session.modRules.civilization.summary().festival.effects,preview.nextEffects);
 });

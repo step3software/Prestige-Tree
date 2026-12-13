@@ -20,12 +20,12 @@ test('Abundance activates at milestone seven without a purchase or currency paym
 test('stock and housing cannot accelerate growth until its Abundance milestone is earned',t=>{
     const {engine,p,e}=game(t);
     p.civ.improvements.hearth=true;p.civ.improvements.crafting=true;p.civ.equipment["water-storage"]=2;p.food.points=new Decimal(260);p.water.points=new Decimal(130);
-    p.shelter.homes=11;p.shelter.points=new Decimal(52);
+    p.shelter.homes=11;p.shelter.points=new Decimal(44);
     assert.equal(e.supply().abundance.enabled,false);assert.equal(e.supply().abundance.multiplier,1);
     engine.advance(12);assert.equal(p.points.toNumber(),6);
     p.organization.total=new Decimal(8);p.organization.points=new Decimal(8);assert.equal(e.supply().abundance.enabled,true);
-    assert.equal(e.supply().abundance.multiplier,10);
-    engine.advance(12);assert.equal(p.points.toNumber(),16);
+    assert.equal(e.supply().abundance.multiplier,4);
+    engine.advance(12);assert.equal(p.points.toNumber(),10);
     assert.equal(e.prestige('craft'),true);
     assert.equal(e.supply().abundance.enabled,true);
 });
@@ -40,7 +40,7 @@ test('both overseers unlock with milestone four without an extra purchase',t=>{
 test('actual v0.6 save loads into v0.9 without losing stocks, paid construction or active crews',t=>{
     const {engine,p,e}=game(t,fixtures.v06);
     const original=JSON.parse(atob(fixtures.v06));
-    assert.equal(p.version,'1.02');assert.equal(p.points.toString(),original.points);
+    assert.equal(p.version,'1.08');assert.equal(p.points.toString(),original.points);
     assert.equal(p.craft.points.toString(),original.craft.points);
     assert.equal(p.civ.project,'water-storage');assert.equal(p.civ.projectWork,original.civ.projectWork);
     assert.equal(Object.hasOwn(p.civ.actions),false,'Retired trips are cancelled without compensation');
@@ -51,15 +51,21 @@ test('actual v0.6 save loads into v0.9 without losing stocks, paid construction 
     engine.exportPlayer();
 });
 
-test('actual v0.7 save preserves the remaining repeat count and active job through v0.9 reload',t=>{
+test('v0.7 save keeps the paid trip and clears unsupported orders through reload',t=>{
     const {engine,p}=game(t,fixtures.v07);
     const original=JSON.parse(atob(fixtures.v07));
-    assert.equal(p.version,'1.02');assert.equal(p.civ.actions.gather.repeat,4);
+    assert.equal(p.version,'1.08');
+    assert.equal(original.civ.actions.gather.repeat,4);
+    assert.equal(p.organization.points.toNumber(),1);
+    assert.equal(p.civ.overseers.food,0);
+    assert.equal(p.civ.actions.gather.repeat,0);
     assert.equal(p.civ.actions.gather.remaining,original.civ.actions.gather.remaining);
     assert.equal(p.civ.actions.gather.reward,original.civ.actions.gather.reward);
     assert.equal(p.civ.improvements.overseer,true);
     const restored=game(t,engine.exportPlayer());restored.engine.advance(1);
-    assert.equal(restored.p.civ.actions.gather.repeat,4,'Reloading a running job consumes no repeat');
+    assert.equal(restored.p.civ.actions.gather.repeat,0);
+    assert.equal(restored.p.civ.actions.gather.remaining,original.civ.actions.gather.remaining-1);
+    assert.equal(restored.p.civ.actions.gather.reward,original.civ.actions.gather.reward);
 });
 
 test('malformed retired upgrade data is rejected before replacing the current save',t=>{

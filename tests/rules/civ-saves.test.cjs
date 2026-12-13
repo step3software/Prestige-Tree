@@ -62,7 +62,7 @@ test('active crews and repeat orders survive a codec round trip without duplicat
     assert.equal(target.run('gameUI.commands.importSave()'),true);
     target.run('p=s.saveState.player');
     assert.equal(target.run('p.civ.actions.gather.remaining'),7);
-    assert.equal(target.run('p.civ.actions.water.remaining'),5);
+    assert.equal(target.run('p.civ.actions.water.remaining'),7);
     assert.equal(target.run('p.civ.actions.gather.repeat'),1);
     target.run('s.advance(7)');
     assert.equal(target.run('p.civ.actions.gather.completed'),1);
@@ -71,7 +71,7 @@ test('active crews and repeat orders survive a codec round trip without duplicat
 
 test('0.1 Civ saves acquire current action defaults while retaining infrastructure and construction',t=>{
     const r=open(t);
-    r.run(`p.craft.points=new Decimal(1);e.startProject('water-storage');s.advance(2);var raw=JSON.parse(atob(s.saveCommands.saveCodec().encodePlayer(p).text));raw.version='0.1'; delete raw.civ.equipment;delete raw.food.routes;delete raw.shelter.comfort;for(var key of ['actions','improvements','projectWorkers','irrigation','autoIrrigate'])delete raw.civ[key];var result=s.saveCommands.saveCodec().decodePlayer(raw);`);
+    r.run(`p.craft.points=new Decimal(1);e.startProject('water-storage');s.advance(2);var raw=JSON.parse(atob(s.saveCommands.saveCodec().encodePlayer(p).text));raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.1';raw.civ.trade.repeat=false; delete raw.civ.equipment;delete raw.food.routes;delete raw.shelter.comfort;for(var key of ['actions','improvements','projectWorkers','irrigation','autoIrrigate'])delete raw.civ[key];var result=s.saveCommands.saveCodec().decodePlayer(raw);`);
     assert.equal(r.run('result.ok'),true);
     assert.equal(r.run('result.value.civ.project'),'water-storage');
     assert.equal(r.run('result.value.civ.projectWork'),r.run('raw.civ.projectWork'));

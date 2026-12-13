@@ -1,0 +1,93 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3",
+    "docs/agent-workflows/fix.md": "5ccd0b047ab4f7afc906e3ab6a77c03eeda76b2f771ceb47322b4386e26c61c6"
+  },
+  "source": "754e4303c3c5446964fd306f8876bc242cbb0a29",
+  "local_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "8191e153a221d614815a84d8a9c33ded7676adf82698374a7b85622c432be35c",
+    "docs/developer-guide.md": "9bb3f9f9fbc1d54e6921e4342d3dd219c064f3c30240e06bac4607c8093090f5",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "038dcc8df94fbe4b057388494ada655dd2b684aaccb284740a2f9a6ce67f83c0"
+  },
+  "implementation": "90378a3fa2f9aef3e876f1854ba70bb6c8b4197b",
+  "main": "3130a799d14f8992bc4d5ddedf6516f2ef17349d",
+  "requests": [
+    "Double Food/Water storage granted by buyables, with Water carrying bonuses matching each tier\u2019s storage amount.",
+    "Wooden spears increase speed only; Hunt bigger game gives 1.75x yield per level.",
+    "Check and fix CI."
+  ],
+  "container_bonuses": {
+    "food_basket_storage": 40,
+    "food_jar_storage": 80,
+    "water_basket_storage_and_first_carrying": 20,
+    "water_jar_storage_and_first_carrying": 40
+  },
+  "hunt_effects": {
+    "spear_speed_per_copy": 1.2,
+    "spear_yield_multiplier": 1,
+    "bigger_game_yield_per_level": 1.75,
+    "bigger_game_crew_per_level": "multiply by 1.5 then round up",
+    "copper_knives_yield_per_copy": 1.5
+  },
+  "preservation": "Existing container counts use current bonuses immediately. Base capacity, hearth storage, supply starting stock, prices and saved stocks remain unchanged. Water carrying applies once per container tier, before yokes and crew multipliers. Saved dispatched rewards/durations remain immutable, including through reload and prestige. No schema change.",
+  "requirements": {
+    "canonical_owners": "storageCapacity owns capacities; actionDefinition owns carrying, hunting speed/yield and crew size; equipmentProject and route projects own displayed effects. README and developer-guide link these owners and focused tests.",
+    "verification": "Existing construction tests exercise every container copy, caps, payments, cancelled work and reload. Water tests cover crew size, first-copy effects, yokes and preserved active load. Food-buyable tests cover speed-only spear levels, route multipliers, Copper knives composition and active snapshot preservation.",
+    "balance": "Current fresh-game policies complete all opening milestones and later parallel branches. Existing active/regular container/route acquisition and 5s/20s Water refill scenarios use real guarded commands. Smaller-step/reload comparisons pass. No accepted pacing target or optimum claim.",
+    "interface": "Effect text updated in existing card rows, with no new controls or layout. Local browser journeys verify first-copy text, actual capacities and route 1.75x text at desktop/narrow widths."
+  },
+  "local_checks": {
+    "full_rule_run": "345/346 passed; remaining assertion expected the retired spear yield bonus.",
+    "corrected_suite": "All nine early-milestone tests passed after replacing 54 Food with 36 (24 base x 1.5 Copper knives). Replacement GitHub CI passed the complete rule and sensitivity steps.",
+    "focused": "24 Water/container/hunt tests passed. Earlier broader 50-test run had two old Food capacity expectations; both are covered by the corrected 24-test run.",
+    "browser": "12/13 focused browser journeys passed initially; the remaining materials journey expected old 24-Water carrying and 60/70 storage. Updated to 34 and 70/90; focused rerun passed.",
+    "other": "Build, package/templates, syntax, static boundaries and static sensitivity passed in npm test; git diff --check passed."
+  },
+  "ci_correction": {
+    "failed_run": "https://github.com/step3software/Prestige-Tree/actions/runs/49002121910",
+    "failure": "early-milestones test expected 54 Food after Wooden spears and Copper knives; current speed-only spears correctly return 36.",
+    "fix": "90378a3 updates this test expectation; no runtime rollback or tolerance relaxation.",
+    "verification_run": "https://github.com/step3software/Prestige-Tree/actions/runs/49002685306",
+    "status_at_recording": "Replacement CI in progress; final result recorded on PR #48 after the published head completes."
+  },
+  "balance_observations": {
+    "fresh_active_balanced_seconds": 4650,
+    "fresh_active_organization_seconds": 4650,
+    "fresh_regular_seconds": 5245,
+    "trade_first_fixed_and_rough_seconds": {
+      "active": 8740,
+      "regular": 9520
+    },
+    "time_first_fixed_and_rough_seconds": {
+      "active": 8270,
+      "regular": 9140
+    },
+    "scope": "Legal policy observations, not accepted timing targets. Constructed section fixtures retain their documented skipped prefix."
+  },
+  "file_sha256": {
+    "js/civilization.js": "0d70fe0defb52995d4228cbd67810898c0a26fd3c492102081f7a189e1c6a934",
+    "tests/rules/manual-water.test.cjs": "db82e9eeabc5cd010ec7205d21989b95301e1fba88a997778cbaee7cf92b55d1",
+    "tests/rules/food-storage.test.cjs": "bdb85bc0c505c11fdeae4b1c13e743f840e3d4a36da44036617e76fd862d16b2",
+    "tests/rules/food-buyables.test.cjs": "5e517f786fe105cb78d983cfc5aaa2d52bdfeb8da97aedcfa4558a2b793974b7",
+    "tests/rules/early-milestones.test.cjs": "6bfb846fb27c4ee1afc722ad48ec116e9a74fb931771d6aaf440415e0cdd49e1",
+    "tests/rules/balance-simulation.test.cjs": "a3639950b34202a3485b4469d22b8b388fb6cafb17a588bd57105f881e6dcb2a",
+    "tests/browser/manual-water.spec.cjs": "3689eef0f20cb14c27c9a042ee683702b0e736d4dd7a51e0eca44a730a623aeb",
+    "tests/browser/materials.spec.cjs": "fc6f1a63fe7f415e43c98cf6c761e123c8d6f1595466867315f2dfeac7638e8d",
+    "tests/browser/route-buyables.spec.cjs": "cd286a4ae1f3776d70801840d7dd73441b0aa0230415184e4ff645944ddc36c3",
+    "docs/civilization.md": "bf9607aec1e3afae1e21026b1372678bd694075ea480644d53beeb7b66d24b95",
+    "docs/developer-guide.md": "53de9f58cdae29a2f7429cdeb96ce695feb5c99bea78f4a8b7fefdf95af69831"
+  }
+}

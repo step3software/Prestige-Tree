@@ -20,10 +20,10 @@ const get=(p,id)=>{
 
 test('Organization retains automation while materials own the moved equipment upgrades',t=>{
  const {p,e}=game(t);rich(p);
- assert.deepEqual(e.organizationMilestones().slice(0,2).map(row=>row.upgrades),[['joinery','wattleDaub'],[]]);
- assert.deepEqual(e.organizationMilestones()[3].benefits,['preparedMaterials','extendedExpeditions','workRosters']);
+ assert.deepEqual(e.organizationMilestones().slice(0,2).map(row=>row.upgrades),[['wattleDaub','dryStone','joinery'],[]]);
+ assert.deepEqual(e.organizationMilestones()[3].benefits,['preparedMaterials','workRosters']);
  p.organization.total=new Decimal(3);
- assert.equal(e.summary().rostersAvailable,true);assert.equal(e.actionDefinition('gather').extendedAvailable,true);
+ assert.equal(e.summary().rostersAvailable,true);assert.equal(e.setRouteLevel('gather',0),true);
  assert.equal(e.buyUpgrade('hunting'),false);assert.equal(e.buyUpgrade('crafting'),true);assert.equal(e.buyUpgrade('hunting'),true);
 });
 
@@ -59,7 +59,7 @@ test('earlier owned upgrades remain usable on load while new purchases obey curr
     const {engine,p,e}=game(t);
     p.civ.improvements.gravity=true;
     const raw=JSON.parse(atob(engine.exportPlayer()));
-    raw.version='0.3'; delete raw.civ.equipment;
+    raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.3';raw.civ.trade.repeat=false; delete raw.civ.equipment;
     const loaded=engine.session.loadPlayer(btoa(JSON.stringify(raw)));
     assert.equal(loaded.ok,true);
     const current=engine.player;

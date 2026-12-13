@@ -1,0 +1,59 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+  },
+  "source": "1b1474c833e1f023cefe6fabfbb11e96d77651f9",
+  "local_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "f6e0776e79ea11a52c5ba43fe2659dd1cab90779b3156265b96bc54acd989b20",
+    "docs/developer-guide.md": "62b4efbfbc8095fa37c2edea4f20cddaacda8fd966e6bc7f11aadee962e61c28",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "7137a82c64592357b1c95935d1dc4ea10858673b7613315d8e270816271ecf2c"
+  },
+  "scope": "Shelter row/prices/work/retention; two square-root growth upgrades; Spring growth and single-completion seasons; preserved general purchase-card alignment.",
+  "parent": "bc7b70583cd619ae299cfefba82bfee5eeed3735",
+  "requirements": {
+    "shared readable-code / single runtime": "Canonical civilization owners handle pricing, work, growth and retention; only detached codec ingress reads removed Mutual aid and historical seasonal levels.",
+    "shared interface-density / project UI": "Reuses purchase cards, challenge cards and contextual growth help. No additional header row. Existing title/effect top and cost bottom pattern retained.",
+    "Shelter order and cost": "wattle-daub rules plus browser journey; exact multi-currency debits and rejected purchases; ordered upgrade IDs.",
+    "retention": "wattle-daub combinatorial Craft/Organization scenarios exercise independent allowances, prospective Organization, supplies and codec; Timber scenarios exercise purchase spending and rebuilding.",
+    "growth": "chimneys and dancing-firelight rules cover square-root curves, multiplicative effects, shortages, fuel consumption, reset and reload. Spring rules prove actual 2x growth and unchanged construction work.",
+    "season caps": "festival rules reject completed replay/current over-cap saves, migrate valid old repeated levels and retain currency/paid Festival bonus. trade-time browser journeys verify the capped card, reward text and successor start.",
+    "balance": "Legal policies include all new upgrades and individual section predicates. Existing fresh-game and trade campaigns plus bounded new Firelight/Chimneys chunks at 0.5/1/5 seconds and 5/20-second decisions. Synthetic sections do not prove their skipped prefixes; no invented target pacing.",
+    "table": "scripts/balance/shelter-progression.cjs generates docs/shelter-progression.md through real construction/prestige commands. Three cap supplies, purchased knowledge and replenished stocks are explicit constructed inputs; only building time is measured."
+  },
+  "fixtures": {
+    "shelter-upgrades-parent-v102.json": "Actual 1.02 codec export at source 1b1474c; synthetic Org8 settlement, owned old Wattle/Timber/Mutual aid, paid unfinished hut. Seasonal migration tests explicitly alter historical seasonal fields atop that fixture."
+  },
+  "verification": {
+    "full_suite": "Build, package/template compilation, syntax, static boundaries, static sensitivity, 338 rules/balance tests and gameplay sensitivity passed. Initial Chromium run: 107/110 passed; three viewport variants failed because the revised test incorrectly expected Month level 2 to need 1 rather than 4 Time. Application calendar behavior was correct; corrected only that expectation.",
+    "rebase": "Clean rebase onto PR49 at 2c736d4a7f185138dc20f3df2a472d0a6ee805b7. Delta from the tested implementation is parent header navigation plus its docs/tests; no civilization rules or growth changes. A second clean rebase included bc7b705 worker-task spacing CSS and its regression. Rebuilt/package-checked again; all 16 interface-density journeys passed, including every responsive breakpoint.",
+    "final_checks": "Rebuilt combined artifact; package/template and syntax passed. All 28 focused Chromium journeys passed: fresh-game navigation, Dancing firelight, interface density, Time/calendar challenges at 1280/390/320px, and Wattle/Shelter growth at 1280/390px. Together with the initial full run, every browser journey is covered; no unresolved failures.",
+    "visual_inspection": "Inspected generated maxed-pipes and Fire desktop screenshots: titles/effects remain at the top and prices at the bottom. Inspected final Shelter and seasonal screenshots after the rebase.",
+    "pacing": "Fresh opening: active-balanced 4825s, active-organization 4725s, regular 5265s. New combined Firelight/Chimneys scenario: exact save parity after 40 supported seconds at 5s/20s decision cadence and 0.5s/1s/5s engine chunks, including reload. Constructed section inputs and no accepted pacing target are explicit in tests.",
+    "delivery": "Draft PR48 stacked on PR49; no merge or deployment. Original save migration policy retained."
+  },
+  "file_sha256": {
+    "js/civilization.js": "69ea3bec6d8352b5ea1336c03e3cc72b93fa6e74f376139d51fc90f62035bfc8",
+    "js/components.js": "e82c4eb3b5b38d945cce93e451dd8f34ed3c725e9b64f10affef291022180316",
+    "js/mod.js": "3fc56ee882662fb33159ec6e7654486589316aa7643faf1a51604154fa31f586",
+    "index.html": "d2bfe24ab7ac121db51ed2399dae77a5702ea527d17ee19a0b3759d2ce1b0559",
+    "scripts/balance/policy.cjs": "b668ab76152c059cd45cb33c3c23190500d1041e2990dd1e153c55427a99e6b4",
+    "scripts/balance/sections.cjs": "42a87631bbc81922b23f1dccfc9fd1fbb72a68643a07cc71d937bcf2095fefe0",
+    "tests/fixtures/shelter-upgrades-parent-v102.json": "f3792ce7a27303f5cd7bfa262bc29bd6eef6b96f4736dfdf46f2242ca2376bc6",
+    "tests/browser/trade-time.spec.cjs": "0a047154bc9a86e943701dcac984a9eaa2e820534fa2f4662ff509d296f4dd8d",
+    "civ.css": "fd3a0251414accf6bbf6ef3c94fec2034df4d26bd2ea0971f148ffd49972cac8"
+  },
+  "published_implementation": "2e740209c775586585fa62b9dd6923b4435e1aaf"
+}

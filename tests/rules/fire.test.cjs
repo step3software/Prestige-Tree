@@ -2,20 +2,20 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
 function game(t,save){const engine=createBalanceEngine(save,{migrationMode:"prod"});t.after(engine.dispose);const p=engine.player;return {engine,p,e:engine.session.modRules.civilization,D:p.points.constructor};}
-function stage(p,D,total=4){p.civ.features.hunting=true;p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.organization.total=new D(total);p.organization.points=new D(total);p.points=new D(8);p.shelter.homes=0;p.shelter.points=new D(8);p.civ.improvements.gravity=true;p.food.points=new D(50);p.water.points=new D(50);}
+function stage(p,D,total=4){p.civ.features.hunting=true;p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.organization.total=new D(total);p.organization.points=new D(total);p.points=new D(8);p.shelter.homes=0;p.shelter.points=new D(0);p.civ.improvements.gravity=true;p.food.points=new D(50);p.water.points=new D(50);}
 const near=(a,b,tolerance=1e-8)=>assert.ok(Math.abs(a-b)<tolerance,`${a} expected ${b}`);
 
 test('Fire unlocks at three with Cooking/hearths while jar access moves to Clay',t=>{
  const {p,e,D}=game(t);p.civ.fire=10;assert.equal(e.fireStatus().available,false);assert.equal(e.buyUpgrade('cooking'),false);
- p.organization.total=new D(4);p.organization.points=new D(4);assert.deepEqual(e.upgrades('fire').map(x=>[x.id,x.costs.fire]),[['hearth',3]]);
+ p.organization.total=new D(4);p.organization.points=new D(4);assert.deepEqual(e.upgrades('fire').map(x=>[x.id,x.costs.fire]),[['dancingFirelight',1],['hearth',3]]);
  assert.equal(e.buyUpgrade('jars'),false);
- for(const [id,cost] of [['hearth',3]]){p.civ.fire=cost;assert.equal(e.buyUpgrade(id),true);assert.equal(p.civ.fire,0);assert.equal(e.buyUpgrade(id),false);}
+ for(const [id,cost] of [['dancingFirelight',1],['hearth',3]]){p.civ.fire=cost;assert.equal(e.buyUpgrade(id),true);assert.equal(p.civ.fire,0);assert.equal(e.buyUpgrade(id),false);}
  assert.deepEqual(e.projects('water'),[]);p.craft.points=new D(10);assert.equal(e.buyUpgrade('crafting'),true);assert.ok(e.projects('water').length>0);
  p.organization.points=new D(3);assert.equal(e.supply().abundance.enabled,false);p.organization.total=new D(8);p.organization.points=new D(8);assert.equal(e.supply().abundance.enabled,true);
 });
 
 test('tending uses shared whole workers, accepts zero and preserves hut-based Fire capacity',t=>{
- const {p,e,D}=game(t);stage(p,D);p.shelter.homes=2;p.shelter.points=new D(16);
+ const {p,e,D}=game(t);stage(p,D);p.shelter.homes=2;p.shelter.points=new D(8);
  for(const bad of [-1,6,1.5,NaN,Infinity])assert.equal(e.setFireTenders(bad),false);
  assert.equal(e.fireStatus().maximum,14);p.civ.fire=7;
  assert.equal(e.setFireTenders(5),true);assert.equal(e.supply().availableWorkers,3);
@@ -63,7 +63,7 @@ test('actual PR12 codec export migrates once without retroactive fuel charges or
 });
 
 test('invalid Fire and cooked snapshots reject without changing live state; chunks and reloads stay identical',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);p.points=new D(12);p.shelter.homes=1;p.shelter.points=new D(12);p.civ.fire=1;e.setFireTenders(2);e.setCooks(5);e.dispatch('gather');engine.advance(2.25);
+ const {engine,p,e,D}=game(t);stage(p,D);p.points=new D(12);p.shelter.homes=1;p.shelter.points=new D(4);p.civ.fire=1;e.setFireTenders(2);e.setCooks(5);e.dispatch('gather');engine.advance(2.25);
  const encoded=engine.exportPlayer();
  for(const change of [x=>x.civ.fire=-1,x=>x.civ.fire=13,x=>x.civ.fireTenders=6,x=>x.civ.fireTenders=2.5,x=>x.civ.cooks=6,x=>x.civ.actions.water.cookingBonus=1,x=>x.civ.actions.gather.cookingBonus=25,x=>x.points='2']){
   const raw=JSON.parse(atob(encoded));change(raw);assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(raw))).ok,false);assert.equal(engine.exportPlayer(),encoded);
@@ -73,9 +73,9 @@ test('invalid Fire and cooked snapshots reject without changing live state; chun
  assert.equal(one.engine.exportPlayer(),chunks.engine.exportPlayer());
 });
 
-test('two huts and three tenders reproduce the proposed fill and upgrade timing without Cooking spend',t=>{
+test('two huts and three tenders fill Fire and buy hearths under quadratic burnout without Cooking spend',t=>{
  for(const spend of [false,true]){
-  const {engine,p,e,D}=game(t);stage(p,D);p.points=new D(16);p.shelter.homes=2;p.shelter.points=new D(16);p.food.points=new D(1000);p.water.points=new D(1000);e.setFireTenders(3);
+  const {engine,p,e,D}=game(t);stage(p,D);p.points=new D(16);p.shelter.homes=2;p.shelter.points=new D(8);p.food.points=new D(1000);p.water.points=new D(1000);e.setFireTenders(3);
   let elapsed=0;
   while(elapsed<600){
    engine.advance(1);elapsed++;
@@ -84,5 +84,22 @@ test('two huts and three tenders reproduce the proposed fill and upgrade timing 
   }
   assert.ok(spend?elapsed>0&&elapsed<338:elapsed>341&&elapsed<600);
   console.log(`Synthetic two-hut/three-tender ${spend?'Shared hearths purchase':'full Fire'}: ${elapsed}s; 1× Cooking, one-second simulation.`);
+ }
+});
+
+test('30 Fire burns 15 per minute regardless of capacity, with exact debits and reload/chunk parity',t=>{
+ const {engine,p,e,D}=game(t);stage(p,D);
+ p.civ.trade.runs=1;p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=3;
+ p.shelter.homes=18;p.civ.equipment.roofs=p.civ.equipment.bricks=6;p.shelter.points=new D(90);
+ p.civ.fire=30;
+ assert.equal(e.fireStatus().burnout,15);
+ engine.advance(1);near(p.civ.fire,29.75);
+ const save=engine.exportPlayer(),one=game(t,save),chunks=game(t,save);
+ one.engine.advance(60);
+ for(const seconds of [0.5,0.5,4,5,20,30])chunks.engine.advance(seconds);
+ assert.equal(one.engine.exportPlayer(),chunks.engine.exportPlayer());
+ for(const homes of [10,18]) {
+  p.shelter.homes=homes;p.civ.fire=30;
+  assert.equal(e.fireStatus().burnout,15,'more capacity does not weaken burnout');
  }
 });

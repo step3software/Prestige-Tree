@@ -21,17 +21,17 @@ function funded(t) {
     return g;
 }
 
-test('starting capacity, Food containers and every hearth storage contribution double without changing saved stocks',t=>{
+test('Food containers double their bonuses while base storage, hearths and saved stocks stay unchanged',t=>{
     const {engine,p,e,D}=funded(t);
     assert.equal(e.supply().storage.food,100);
     p.civ.improvements.clay=true;p.civ.improvements.hearth=true;
     p.civ.equipment.foodBaskets=3;p.civ.equipment.foodJars=3;p.points=new D(25);p.civ.fire=0;
-    assert.equal(e.supply().storage.food,380,'100 base + 60 baskets + 120 jars + 100 hearths');
+    assert.equal(e.supply().storage.food,560,'100 base + 120 baskets + 240 jars + 100 hearths');
     assert.equal(e.supply().hearth.foodStorage,100);
     assert.equal(e.supply().passiveProduction.food,0,'Storage does not multiply hearth income');
     const food=p.food.points.toString(),water=p.water.points.toString();
     const restored=game(t,engine.exportPlayer());
-    assert.equal(restored.e.supply().storage.food,380);
+    assert.equal(restored.e.supply().storage.food,560);
     assert.equal(restored.p.food.points.toString(),food);
     assert.equal(restored.p.water.points.toString(),water);
 });
@@ -41,32 +41,32 @@ test('Food containers add completed capacity through three woven and three earth
     const originalWater=e.actionDefinition('water').reward;
     const craft=p.craft.points.toNumber();
     for(let copy=1;copy<=3;copy++) {
-        assert.equal(e.supply().storage.food,100+20*(copy-1));
+        assert.equal(e.supply().storage.food,100+40*(copy-1));
         assert.equal(e.startProject('foodBaskets'),true);
-        assert.equal(e.supply().storage.food,100+20*(copy-1),'work in progress adds no capacity');
+        assert.equal(e.supply().storage.food,100+40*(copy-1),'work in progress adds no capacity');
         for(let tick=0;p.civ.project&&tick<1000;tick++)engine.advance(1);
-        assert.equal(e.supply().storage.food,100+20*copy);
+        assert.equal(e.supply().storage.food,100+40*copy);
     }
-    assert.equal(p.craft.points.toNumber(),craft,'woven tier costs work only');
+    assert.equal(p.craft.points.toNumber(),craft-3,'three woven copies each cost one Craft');
     assert.equal(e.startProject('foodBaskets'),false);
     const locked=e.projects('food').find(project=>project.id==='foodBaskets');
     assert.equal(locked.available,false);assert.equal(locked.completed,true);assert.equal(locked.level,3);
-    assert.equal(e.buyUpgrade('clay'),true);assert.equal(e.supply().storage.food,160);
+    p.civ.fire=20;assert.equal(e.buyUpgrade('clay'),true);p.civ.fire=10;assert.equal(e.supply().storage.food,220);
     const clayCraft=p.craft.points.toNumber();
     for(let copy=1;copy<=3;copy++) {
         const project=e.projects('food').find(item=>item.id==='foodJars');
-        assert.equal(project.craftCost,2);assert.equal(project.fireCost,0.5*1.5**(copy-1));
-        finish(g,'foodJars');assert.equal(e.supply().storage.food,160+40*copy);
+        assert.equal(project.craftCost,2);assert.equal(project.fireCost,2);
+        finish(g,'foodJars');assert.equal(e.supply().storage.food,220+80*copy);
     }
     assert.equal(p.craft.points.toNumber(),clayCraft-6);
     assert.equal(e.startProject('foodJars'),false);assert.equal(e.supply().storage.water,50);
     assert.equal(e.actionDefinition('water').reward,originalWater);
-    const restored=game(t,engine.exportPlayer());assert.equal(restored.e.supply().storage.food,280);
+    const restored=game(t,engine.exportPlayer());assert.equal(restored.e.supply().storage.food,460);
     assert.equal(restored.p.civ.equipment.foodBaskets,3);assert.equal(restored.p.civ.equipment.foodJars,3);
 });
 
 test('Food jars guard predecessor, Fire access and payment; canceled work does not add storage',t=>{
-    const g=funded(t),{p,e,D,engine}=g;e.buyUpgrade('clay');
+    const g=funded(t),{p,e,D,engine}=g;p.civ.fire=20;assert.equal(e.buyUpgrade('clay'),true);
     assert.equal(e.startProject('foodJars'),false);
     assert.equal(e.equipmentProjects(true).find(item=>item.id==='foodBaskets').tierCounts.includes('Earthenware'),false);
     p.civ.equipment.foodBaskets=3;p.organization.points=new D(2);p.organization.best=new D(2);
@@ -75,11 +75,11 @@ test('Food jars guard predecessor, Fire access and payment; canceled work does n
     assert.equal(e.startProject('foodJars'),false);
     p.organization.points=p.organization.best=new D(4);p.civ.fire=0;
     const before=engine.exportPlayer();assert.equal(e.startProject('foodJars'),false);assert.equal(engine.exportPlayer(),before);
-    p.civ.fire=1;const craft=p.craft.points.toNumber();
-    assert.equal(e.startProject('foodJars'),true);assert.equal(p.civ.fire,0.5);assert.equal(p.craft.points.toNumber(),craft-2);
+    p.civ.fire=3;const craft=p.craft.points.toNumber();
+    assert.equal(e.startProject('foodJars'),true);assert.equal(p.civ.fire,1);assert.equal(p.craft.points.toNumber(),craft-2);
     assert.equal(e.startProject('foodJars'),false);e.cancelProject();
-    assert.equal(e.supply().storage.food,160);assert.equal(p.civ.equipment.foodJars,0);
-    assert.equal(p.civ.fire,0.5);assert.equal(p.craft.points.toNumber(),craft-2);
+    assert.equal(e.supply().storage.food,220);assert.equal(p.civ.equipment.foodJars,0);
+    assert.equal(p.civ.fire,1);assert.equal(p.craft.points.toNumber(),craft-2);
 });
 
 test('the actual old 0.94 save gains zero Food counters without changing paid work, stocks or trips',t=>{
@@ -105,5 +105,5 @@ test('malformed new counters reject atomically and hearth storage remains additi
     }
     p.civ.equipment.foodBaskets=3;p.civ.equipment.foodJars=3;p.civ.improvements.clay=true;
     p.civ.improvements.hearth=true;p.points=new D(10);p.civ.fire=0;
-    assert.equal(e.supply().storage.food,330,'physical containers and hearth storage add together');
+    assert.equal(e.supply().storage.food,510,'physical containers and hearth storage add together');
 });

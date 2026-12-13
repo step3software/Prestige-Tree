@@ -26,14 +26,14 @@ for(const width of [1280,390,320])test(`retention supply adds to Timber frames o
   await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=new Decimal(3);p.points=new Decimal(60);p.food.points=p.water.points=new Decimal(1000);
    for(const id of ['crafting','clay','copper','farming','joinery'])p.civ.improvements[id]=true;
    for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=3;
-   p.shelter.homes=9;p.shelter.points=new Decimal(53);p.food.routes.gather=p.food.routes.hunt=3;
+   p.shelter.homes=9;p.shelter.points=new Decimal(45);p.food.routes.gather=p.food.routes.hunt=3;
   });
   await page.getByRole('button',{name:new RegExp('^'+prestige+',')}).click();
   const develop=page.getByRole('button',{name:'Develop '+prestige,exact:true});
   const snapshot=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
   page.once('dialog',d=>d.dismiss());await develop.click();expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(snapshot);
-  page.once('dialog',d=>{expect(d.message()).toContain('plus Timber frames');return d.accept();});await develop.press('Enter');
-  const expected=prestige==='Craft'?{homes:7,housing:42,roofs:2,bricks:2}:{homes:8,housing:47,roofs:3,bricks:2};
+  page.once('dialog',d=>{expect(d.message()).toContain('plus Shelter upgrades');return d.accept();});await develop.press('Enter');
+  const expected=prestige==='Craft'?{homes:7,housing:34,roofs:2,bricks:2}:{homes:8,housing:39,roofs:3,bricks:2};
   expect(await page.evaluate(()=>{const p=gameUI.session.saveState.player;return {homes:p.shelter.homes,housing:p.shelter.points.toNumber(),roofs:p.civ.equipment.roofs,bricks:p.civ.equipment.bricks};})).toEqual(expected);
   expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.equipment.hunting)).toBe(2);
   await page.evaluate(()=>gameUI.commands.save());await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());

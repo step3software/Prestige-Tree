@@ -21,15 +21,16 @@ test('keyboard cooks reduce the visible Food upkeep while base expedition yield 
     await resource(page, 'Energy').click();
     await page.locator('#cooks input[value="3"]').press('Space');
     await expect(page.getByTestId('cooking-status')).toContainText('Food upkeep ÷3');
-    await expect(page.getByTestId('fire-rates')).toContainText('Burnout');
+    await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout');await page.keyboard.press('Escape');
     await resource(page, 'Food').click();
-    const foodRate = page.locator('.flow-ledger > span').first();
-    await expect(foodRate).toContainText('2.2');
+    const tracker = page.getByTestId('resource-tracker'), foodRate = tracker.getByRole('tooltip');
+    await tracker.focus();
+    await expect(foodRate).toContainText('Population upkeep −2.2/min');await page.keyboard.press('Escape');
     await expect(page.locator('.action-stats').first()).toContainText('6 Food');
     await page.getByRole('button', {name: 'Send Gather', exact: true}).click();
     await page.evaluate(() => gameUI.session.advance(10));
     expect(await page.evaluate(() => gameUI.session.saveState.player.food.total.toNumber())).toBe(16);
-    await resource(page, 'Water').click(); await expect(foodRate).toContainText('6.5');
+    await resource(page, 'Water').click(); await tracker.focus();await expect(foodRate).toContainText('Population upkeep −6.5/min');await page.keyboard.press('Escape');
     await page.getByRole('button', {name: 'Save', exact: true}).click();
     await page.reload(); await page.evaluate(() => gameUI.session.runtimeServices.gameRuntime.stop());
     await resource(page, 'Energy').click();
@@ -68,7 +69,7 @@ test('three Water purchases add storage each time and only the first of each fam
         p.civ.improvements.crafting = true; p.civ.improvements.clay = true; p.craft.points = new Decimal(100);
     });
     await resource(page, 'Water').click();
-    for (const [name, key, reward] of [['Tightly woven baskets', 'water-storage', 24], ['Earthenware jars', 'jars', 44]]) {
+    for (const [name, key, reward] of [['Tightly woven baskets', 'water-storage', 34], ['Earthenware jars', 'jars', 74]]) {
         const button = page.getByTestId('water-buyables').getByRole('button', {name: new RegExp('^' + name)});
         for (let level = 1; level <= 3; level++) {
             await button.click(); await page.evaluate(() => gameUI.session.advance(40));
@@ -78,12 +79,12 @@ test('three Water purchases add storage each time and only the first of each fam
                 return {reward: r.actionDefinition('water').reward, storage: r.supply().storage.water, levels: {...s.saveState.player.civ.equipment}};
             });
             expect(status.reward).toBe(reward);
-            expect(status.storage).toBe(50 + 10 * status.levels['water-storage'] + 20 * status.levels.jars);
+            expect(status.storage).toBe(50 + 20 * status.levels['water-storage'] + 40 * status.levels.jars);
         }
         if (key === 'jars') { await expect(button).toBeDisabled(); await expect(button).toContainText('Maxed'); }
         expect(await page.evaluate(key => gameUI.session.modRules.civilization.startProject(key), key)).toBe(false);
     }
-    await expect(page.locator('.storage-line')).toContainText('/ 140');
+    await expect(page.locator('.storage-line')).toContainText('/ 230');
     expect(errors).toEqual([]);
 });
 
@@ -96,7 +97,7 @@ test('milestone ordering and the Timber preview show the revised gates and one h
     await page.evaluate(() => {
         const p = gameUI.session.saveState.player;
         p.organization.best = new Decimal(3); p.organization.points = new Decimal(3); p.organization.total = new Decimal(3);
-        p.craft.points = new Decimal(2); p.points = new Decimal(12); p.shelter.homes = 5; p.shelter.points = new Decimal(28);
+        p.craft.points = new Decimal(3); p.points = new Decimal(12); p.shelter.homes = 5; p.shelter.points = new Decimal(20);
     });
     await resource(page, 'Shelter').click();
     const timber = page.getByRole('button', {name: /^Timber frames/});

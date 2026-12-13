@@ -77,9 +77,9 @@ test('full stores, missing crews and active manual jobs never consume queued Foo
     p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);p.food.points=new Decimal(100);
     e.setRepeat('hunt',5);engine.advance(1);
     assert.equal(p.civ.actions.hunt.repeat,5,'Full storage waits');
-    e.dispatch('water');e.startProject('food-site');
+    e.setWaterWorkers(2);e.dispatch('water');e.startProject('food-site');
     p.food.points=new Decimal(10);engine.advance(1);
-    assert.equal(p.civ.actions.hunt.repeat,5,'Only one worker is free; hunting needs three');
+    assert.equal(p.civ.actions.hunt.repeat,5,'Fewer than three workers are free; hunting needs three');
     e.recall('water');e.cancelProject();
     assert.equal(e.dispatch('hunt'),true,'Manual dispatch is separate from queued repeats');
     engine.advance(1);
@@ -145,7 +145,7 @@ test('shortages preserve hut batch work and never overcommit managers or crews',
 
 test('0.6 purchases, trips and repeat orders migrate once without starting huts or duplicating jobs',t=>{
     const {engine}=game(t);
-    const raw=JSON.parse(atob(engine.exportPlayer()));raw.version='0.6'; delete raw.civ.equipment;raw.points='5';
+    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='5';
     raw.civ.improvements.waterOrders=true;raw.civ.improvements.overseer=true;
     for(const action of Object.values(raw.civ.actions)){delete action.jobs;action.repeat=false;}
     raw.civ.actions.water.repeat=true;
@@ -158,7 +158,7 @@ test('0.6 purchases, trips and repeat orders migrate once without starting huts 
     assert.equal(restored.p.civ.improvements.overseer,true);
     assert.equal('waterOrders' in restored.p.civ.improvements,false);
     assert.equal(restored.p.civ.hutRepeat,0);
-    assert.equal(restored.p.civ.actions.gather.repeat,1);
+    assert.equal(restored.p.civ.actions.gather.repeat,0);
     assert.equal(restored.p.civ.actions.gather.jobs,1);
     restored.e.setRepeat('gather',0);restored.engine.advance(5);
     assert.equal(restored.p.civ.actions.gather.completed,1);
@@ -169,7 +169,7 @@ test('0.6 purchases, trips and repeat orders migrate once without starting huts 
 
 test('migration pauses orders if the new Overseer cannot fit, preserving active crews',t=>{
     const {engine}=game(t);
-    const raw=JSON.parse(atob(engine.exportPlayer()));raw.version='0.6'; delete raw.civ.equipment;raw.points='1';raw.organization.points='3';
+    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='1';raw.organization.points='3';
     raw.civ.improvements.overseer=true;
     for(const action of Object.values(raw.civ.actions)){delete action.jobs;action.repeat=false;}
     Object.assign(raw.civ.actions.gather,{remaining:5,duration:10,workers:1,reward:6,repeat:true});

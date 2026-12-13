@@ -18,7 +18,7 @@ function built(g,{organization=1,timber=false}={}) {
  for(const id of ['crafting','clay','copper','farming'])p.civ.improvements[id]=true;
  p.civ.improvements.joinery=timber;
  for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=3;
- p.shelter.homes=9;p.shelter.points=new D(53);p.food.routes.gather=p.food.routes.hunt=3;
+ p.shelter.homes=9;p.shelter.points=new D(45);p.food.routes.gather=p.food.routes.hunt=3;
  p.food.points=p.water.points=new D(1000);
 }
 test('retention unlock costs ten, is inactive while pending and uses the five-level Money curve',t=>{
@@ -44,7 +44,7 @@ test('each active retention level keeps up to X completed copies of every tier a
   if(owned===6) {
    p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=5;
    for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=owned;
-   p.shelter.homes=3*owned;p.shelter.points=new D(8+15*owned);p.food.routes.gather=p.food.routes.hunt=owned;
+   p.shelter.homes=3*owned;p.shelter.points=new D(15*owned);p.food.routes.gather=p.food.routes.hunt=owned;
   }
   const expected=Math.min(level,owned),before=engine.exportPlayer();
   const plan=e.prestigePreview(prestige);assert.equal(engine.exportPlayer(),before,'Preview is pure');
@@ -53,7 +53,7 @@ test('each active retention level keeps up to X completed copies of every tier a
   assert.equal(e.prestige(prestige),true);
   for(const [id,count] of Object.entries(p.civ.equipment))assert.equal(count,expected,id);
   assert.equal(p.food.routes.gather,expected);assert.equal(p.food.routes.hunt,expected);
-  assert.equal(p.shelter.homes,3*expected);assert.equal(p.shelter.points.toNumber(),8+15*expected);
+  assert.equal(p.shelter.homes,3*expected);assert.equal(p.shelter.points.toNumber(),15*expected);
   assert.equal(p.civ.trade.active.retention,level);assert.equal(p.civ.trade.unlocks.retention,true);
   const saved=engine.exportPlayer(),loaded=game(t,saved);assert.equal(loaded.engine.exportPlayer(),saved);
  }
@@ -65,9 +65,9 @@ test('Timber frames adds its prospective Organization allowance after per-tier r
   const expected=Math.min(9,supplyHuts+timber),plan=e.prestigePreview(prestige);
   assert.equal(plan.retainedHuts,expected);assert.equal(e.prestige(prestige),true);assert.equal(p.shelter.homes,expected);
   assert.equal(p.civ.equipment.roofs,plan.retainedEquipment.roofs);assert.equal(p.civ.equipment.bricks,plan.retainedEquipment.bricks);
-  assert.equal(p.shelter.points.toNumber(),8+4*expected+p.civ.equipment.roofs+2*p.civ.equipment.bricks);
+  assert.equal(p.shelter.points.toNumber(),4*expected+p.civ.equipment.roofs+2*p.civ.equipment.bricks);
  }
- const g=funded(t,5);built(g,{organization:10,timber:true});g.p.shelter.homes=1;g.p.civ.equipment.roofs=g.p.civ.equipment.bricks=0;g.p.shelter.points=new g.D(12);
+ const g=funded(t,5);built(g,{organization:10,timber:true});g.p.shelter.homes=1;g.p.civ.equipment.roofs=g.p.civ.equipment.bricks=0;g.p.shelter.points=new g.D(4);
  assert.equal(g.e.prestige('craft'),true);assert.equal(g.p.shelter.homes,1,'No unbuilt hut is created');
 });
 test('milestone route protection can retain more than supplies and still uses the prospective held balance',t=>{
@@ -78,11 +78,11 @@ test('milestone route protection can retain more than supplies and still uses th
 });
 test('retained snapshots survive only while their modifiers and founder labor remain valid; unprotected work resets',t=>{
  for(const level of [1,3]) {
-  const g=funded(t,level),{p,e}=g;built(g,{organization:2});
+  const g=funded(t,level),{p,e}=g;built(g,{organization:2});p.food.points=new g.D(100);
   assert.equal(e.dispatch('gather'),true);const trip={...p.civ.actions.gather};
   assert.equal(e.startProject('gather-tools'),false,'At its tier cap');
   assert.equal(e.startProject('shelter-home'),false,'All hut tiers are full');
-  p.civ.equipment.hunting=2;assert.equal(e.startProject('hunting'),true);
+  p.craft.points=p.craft.points.add(1);p.civ.equipment.hunting=2;assert.equal(e.startProject('hunting'),true);
   assert.equal(e.prestige('craft'),true);assert.equal(p.civ.project,'','Unfinished equipment is not a completed copy');
   if(level===1)assert.equal(p.civ.actions.gather.remaining,0,'Losing modifiers recalls the trip without yield');
   else {assert.equal(p.civ.actions.gather.remaining,trip.remaining);assert.equal(p.civ.actions.gather.reward,trip.reward);}
@@ -97,14 +97,14 @@ test('retention cannot protect lower inventory from Money, Time or challenge res
   else {p.civ.festival.runs=1;assert.equal(e.startFestivalChallenge('spring'),true);}
   assert.equal(p.shelter.homes,0);assert.ok(Object.values(p.civ.equipment).every(count=>count===0));assert.equal(p.food.routes.gather,0);
   assert.equal(p.civ.trade.unlocks.retention,true);assert.equal(p.civ.trade.active.retention,higher==='money'?1:2);
-  p.points=new D(1);const before=engine.exportPlayer();assert.equal(e.prestige('craft'),false);assert.equal(e.prestige('organization'),false);assert.equal(engine.exportPlayer(),before);
+  p.points=new D(1);p.organization.points=new D(1);const before=engine.exportPlayer();assert.equal(e.prestige('money'),false);assert.equal(e.prestige('organization'),false);assert.equal(engine.exportPlayer(),before);
  }
 });
 test('actual 1.0 codec migrates with retention unowned and zero, preserves paid state and rejects malformed new values',t=>{
  const raw=JSON.parse(atob(previous.encoded));assert.equal(raw.version,'1.0');assert.equal(Object.hasOwn(raw.civ.trade.active,'retention'),false);
  for(const mode of ['dev','prod']) {
-  const {engine,p}=game(t,previous.encoded,mode);assert.equal(p.version,'1.02');
-  assert.deepEqual(p.civ.trade.unlocks,{retention:false,slots:true,speed:true});
+  const {engine,p}=game(t,previous.encoded,mode);assert.equal(p.version,'1.08');
+  assert.deepEqual(p.civ.trade.unlocks,{depot: false, retention: false,slots:true,speed:true});
   assert.equal(p.civ.trade.active.retention,0);assert.equal(p.civ.trade.pending.retention,0);
   for(const id of ['money','food','water','craft'])assert.equal(p[id].points.toString(),String(raw[id].points));
   assert.equal(p.civ.project,raw.civ.project);assert.equal(p.civ.projectRequiredWork,raw.civ.projectRequiredWork);

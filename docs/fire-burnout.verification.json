@@ -1,0 +1,80 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+  },
+  "source": "9d9c54410ff88c4c1681bc6f7bb6c5aaf402825d",
+  "local_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "8191e153a221d614815a84d8a9c33ded7676adf82698374a7b85622c432be35c",
+    "docs/developer-guide.md": "ab8ddf7f32a1a9cda5b7a4686e42b9a2e8476e1599ca7d514514fcf9574e977f",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "ef190a546973e7834a3c22913bd2449df81a17ba4568a7dc92165e1ec55c1570"
+  },
+  "implementation": "496b3f9516110beccc1ac551c70d6ad3c376fb28",
+  "main": "3130a799d14f8992bc4d5ddedf6516f2ef17349d",
+  "request": "Implement current Fire squared / 60 burnout per minute, targeting 15/min at 30 Fire.",
+  "formula": "burnout_per_minute = current_fire * current_fire / 60",
+  "rates": {
+    "1": 0.016666666666666666,
+    "5": 0.4166666666666667,
+    "10": 1.6666666666666667,
+    "20": 6.666666666666667,
+    "30": 15
+  },
+  "behavior": "The canonical fireStatus quote drives the display and actual debit. Capacity does not affect burnout. Tending, Cooking and save schema are unchanged. Natural decay approaches zero without a floor; Cooking and purchases can empty Fire.",
+  "requirements": {
+    "owner_target": "Rule and browser assertions verify 30 Fire -> 15/min and 29.75 Fire after one second without tenders/Cooks.",
+    "canonical_owner": "One formula in fireStatus; existing advanceFire and Energy display consume its quote.",
+    "save_runtime": "Exact save/reload and 0.5s/1s/larger chunk parity; existing prestige, Cooking funding and zero-stock restart tests.",
+    "balance": "Existing Cooking/burnout section checks 5s/20s manual cadences, 1s/5s steps and a reload at 40s over a 60s horizon. Constructed MS4/eight-person/10-Fire entry skips prefix. Fresh legal opening and both later branches still complete.",
+    "interface": "Browser asserts displayed rates at 1280px and 320px, no horizontal overflow, and the updated rate after actual consumption."
+  },
+  "checks": {
+    "commands": [
+      "npm test",
+      "node --test tests/rules/shared-hearths.test.cjs",
+      "npm run test:sensitivity",
+      "npm run test:browser"
+    ],
+    "rules": 340,
+    "browser": 112,
+    "result": "Passed across full runs and focused corrected expectations. Initial full run passed 339/340 rules; hearth shortage income expectation still assumed old burnout. Corrected to independently calculated 3.891602534395041 Food/min after ten ticks; all seven hearth tests passed. Build, package/templates, syntax, static boundaries/sensitivity and gameplay sensitivity passed. Browser full run passed 111/112; the remaining hearth display expectation changed from +3 to +2.9 Food/min and its focused rerun passed, including unchanged actual Food debit checks. The debit assertion uses post-burnout hearth income, matching advanceFire before supply in the tick.",
+    "focused": "20 Fire/upkeep/firelight tests passed before publication; exact target, capacity independence and chunk/reload parity included."
+  },
+  "balance_observations": {
+    "two_huts_three_tenders_full_fire_seconds": 456,
+    "two_huts_three_tenders_hearth_purchase_seconds": 119,
+    "fresh_active_balanced_seconds": 4510,
+    "fresh_active_organization_seconds": 4510,
+    "fresh_regular_seconds": 5045,
+    "trade_first_fixed_and_rough_seconds": {
+      "active": 8495,
+      "regular": 9300
+    },
+    "interpretation": "Observed timings, not accepted pacing targets. Two-hut fixture grants housing, workers and ample stocks with no Cooking; it does not establish prefix reachability. Fresh and trade-first simulations separately exercise legal commands."
+  },
+  "file_sha256": {
+    "js/civilization.js": "c9100719b9139672dafca620e92fb233d51773ff70f4bb5b0388daf8b2c61704",
+    "tests/rules/fire.test.cjs": "188ffe25c22a7c5f8ecc750bdc2a381da5a3f1ecf71359f5365e405d2d58540e",
+    "tests/rules/food-upkeep.test.cjs": "06f8aed1a7ec25a7a1652cf7feca9dba26bbfdbfdce831088b30f798fef25094",
+    "tests/rules/dancing-firelight.test.cjs": "1258e1b92597026bf5e14314d8902f0fbc31f14a316f0ca02e36b623ce9e9915",
+    "tests/rules/shared-hearths.test.cjs": "dbc02014b0770f5e06fd8e215428ed8f95c3e394fb3fab168b6174c20405facb",
+    "tests/browser/fire.spec.cjs": "086d72893e8beaaf0f716863e3a2207a49e59d302bf6aa677ac18d4bb4be8cdf",
+    "tests/browser/civilization.spec.cjs": "955679e08785228364e4cbf5526ae4e0ab8a9fc7b18a00316f2533612790b983",
+    "tests/rules/balance-simulation.test.cjs": "c8fb0647a7187a9e8e0247e0a3c9c577f290a99937d74094a51fb890a9220683",
+    "docs/civilization.md": "de58565a63b7566f7b97b3a594a9448d9acad38060a9a4fc64a2effc7b7c2589",
+    "docs/developer-guide.md": "d2d4c42711aac5fac756b66cd2569470ce4ac7bedd4def8abb25279b0739dc84",
+    "docs/balance-testing.md": "31833d7c030cef0ac20e2d8ae86e15654f85f0a841a5fb3af600b7330c5989e9"
+  }
+}

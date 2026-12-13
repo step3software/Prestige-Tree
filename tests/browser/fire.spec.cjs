@@ -7,7 +7,7 @@ async function open(page){
  await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
  await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());return errors;
 }
-async function stage(page,total=4){await page.evaluate(total=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(total);p.organization.points=new Decimal(total);p.points=new Decimal(12);p.shelter.homes=2;p.shelter.points=new Decimal(16);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(10);},total);await page.getByRole('button',{name:/^Energy,/}).click();}
+async function stage(page,total=4){await page.evaluate(total=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(total);p.organization.points=new Decimal(total);p.points=new Decimal(12);p.shelter.homes=2;p.shelter.points=new Decimal(8);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(10);},total);await page.getByRole('button',{name:/^Energy,/}).click();}
 
 test('Fire has separate keyboard tending and Cooking controls that persist with expedition settings',async({page})=>{
  // Exact codec comparisons exclude wall-clock offline work while reloading.
@@ -22,14 +22,14 @@ test('Fire has separate keyboard tending and Cooking controls that persist with 
  await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'3 Fire tenders'})).toBeVisible();await page.keyboard.press('Escape');
  const cooking=page.locator('#cooks');await cooking.locator('input[value="5"]').press('Space');await expect(cooking.getByRole('checkbox',{checked:true})).toHaveCount(5);
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=new Decimal(7);});
- await page.getByRole('button',{name:/^Food,/}).click();await page.getByLabel('Gather expedition length').selectOption('5');
+ await page.getByRole('button',{name:/^Food,/}).click();await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.food.routes.gather=3;gameUI.session.modRules.civilization.setRouteLevel('gather',2);});
  await page.getByRole('button',{name:'Send Gather',exact:true}).click();await page.evaluate(()=>gameUI.session.advance(2));
  await page.getByRole('button',{name:/^Energy,/}).click();
- await expect(page.getByTestId('fire-rates')).toContainText('Burnout');
+ await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout');await page.keyboard.press('Escape');
  await page.getByRole('button',{name:'Save',exact:true}).click();
  const saved=await page.evaluate(()=>({fire:gameUI.session.saveState.player.civ.fire,reward:gameUI.session.saveState.player.civ.actions.gather.reward}));
  await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
- await expect(tenders.getByRole('checkbox',{checked:true})).toHaveCount(3);await expect(cooking.getByRole('checkbox',{checked:true})).toHaveCount(5);await page.getByRole('button',{name:/^Food,/}).click();await expect(page.getByLabel('Gather expedition length')).toHaveValue('5');await page.getByRole('button',{name:/^Energy,/}).click();
+ await expect(tenders.getByRole('checkbox',{checked:true})).toHaveCount(3);await expect(cooking.getByRole('checkbox',{checked:true})).toHaveCount(5);await page.getByRole('button',{name:/^Food,/}).click();await expect(page.locator('#route-level-gather').getByRole('checkbox',{checked:true})).toHaveCount(2);await page.getByRole('button',{name:/^Energy,/}).click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBeCloseTo(saved.fire,8);
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.reward)).toBeCloseTo(saved.reward,8);
  for(const width of [1280,320]){
@@ -50,12 +50,12 @@ test('Clay jars are repeatable Craft equipment with upfront Fire and a builder',
  });
  await page.getByRole('button',{name:/^Water,/}).click();
  const jar=page.getByTestId('water-buyables').getByRole('button',{name:/^Earthenware jars/});
- await expect(jar).toContainText('2 Craft');await expect(jar).toContainText('0.5 Fire');await jar.click();
- expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(9.5);
+ await expect(jar).toContainText('2 Craft');await expect(jar).toContainText('2 Fire');await jar.click();
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(8);
  await page.evaluate(()=>gameUI.session.advance(20));await expect(jar).toContainText('Earthenware jars: 1/3');await expect(jar).toContainText('2 Craft');
- await expect(page.locator('.storage-line')).toContainText('/ 100');await expect(page.locator('.action-stats').filter({hasText:/44 Water/})).toBeVisible();
+ await expect(page.locator('.storage-line')).toContainText('/ 150');await expect(page.locator('.action-stats').filter({hasText:/74 Water/})).toBeVisible();
  await jar.click();await page.evaluate(()=>gameUI.session.advance(25));await expect(jar).toContainText('Earthenware jars: 2/3');
- await expect(page.locator('.storage-line')).toContainText('/ 120');await expect(page.locator('.action-stats').filter({hasText:/44 Water/})).toBeVisible();expect(errors).toEqual([]);
+ await expect(page.locator('.storage-line')).toContainText('/ 190');await expect(page.locator('.action-stats').filter({hasText:/74 Water/})).toBeVisible();expect(errors).toEqual([]);
 });
 
 test('empty Fire leaves Food running, rejected staffing restores the indicators and prestige explains its reset',async({page})=>{
@@ -108,4 +108,46 @@ test('dev startup drops retired Cooking and Boolean vessels without refund and c
  await cooks.locator('input[value="2"]').press('Space');await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(2);
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
  await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(2);expect(errors).toEqual([]);
+});
+
+test('Dancing firelight costs one Fire and keeps its title at the top after purchase and reload',async({page})=>{
+ const errors=await open(page);await stage(page,3);
+ const card=page.getByRole('button',{name:/^Dancing firelight/});
+ await expect(card).toBeDisabled();await expect(card).toContainText('1 Fire');
+ await expect(card).toContainText('Growth +20% × √Fire');
+ await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=5;});
+ for(const width of [1280,390]) {
+  await page.setViewportSize({width,height:800});
+  const top=await card.locator('strong').evaluate(el=>el.getBoundingClientRect().top-el.parentElement.getBoundingClientRect().top);
+  expect(top).toBeLessThan(35);
+  expect(await card.evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);
+ }
+ await card.focus();await page.keyboard.press('Enter');await expect(card).toContainText('Owned');
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(4);
+ const growth=page.locator('.growth-help');await growth.focus();
+ await expect(growth.getByRole('tooltip')).toContainText('Dancing firelight: 1.4× growth');
+ await page.keyboard.press('Escape');await page.getByRole('button',{name:'Save',exact:true}).click();
+ await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
+ await expect(card).toContainText('Owned');await expect(card).toBeDisabled();
+ expect(errors).toEqual([]);
+});
+
+test('Energy displays quadratic burnout at 30 Fire and consumes the quoted amount',async({page})=>{
+ const errors=await open(page);await stage(page,3);
+ await page.evaluate(()=>{
+  const p=gameUI.session.saveState.player;
+  p.shelter.homes=18;p.civ.equipment.roofs=p.civ.equipment.bricks=6;p.shelter.points=new Decimal(90);
+  p.civ.improvements.crafting=p.civ.improvements.clay=true;
+  p.civ.trade.runs=1;p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=3;
+  p.civ.fire=30;
+ });
+ for(const width of [1280,320]) {
+  await page.setViewportSize({width,height:900});
+  await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout −15/min');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+ await page.evaluate(()=>gameUI.session.advance(1));
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(29.75);
+ await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout −14.751/min');
+ expect(errors).toEqual([]);
 });

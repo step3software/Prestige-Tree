@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 
-test('shared range fills checkboxes, preserves bounds and switches at six with caller color',async({page})=>{
+test('shared range fills checkboxes, preserves bounds and switches at eight with caller color',async({page})=>{
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
     await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
@@ -40,13 +40,20 @@ test('shared range fills checkboxes, preserves bounds and switches at six with c
     await box(5).click();await expect(checked).toHaveCount(3);await expect(box(5)).not.toBeChecked();
     await page.evaluate(()=>window.rangeExample.disabled=true);
     for(const input of await control.locator('input').all()) await expect(input).toBeDisabled();
-    await page.evaluate(()=>{window.rangeExample.max=6;window.rangeExample.disabled=false;window.rangeExample.accept=true;});
+    for(const maximum of [6,7]) {
+        await page.evaluate(maximum=>{window.rangeExample.max=maximum;window.rangeExample.disabled=false;window.rangeExample.accept=true;},maximum);
+        await expect(control.getByRole('checkbox')).toHaveCount(maximum);
+        await expect(control.getByRole('slider')).toHaveCount(0);
+        await box(maximum).focus();await page.keyboard.press('Space');await expect(checked).toHaveCount(maximum);
+    }
+    await page.evaluate(()=>window.rangeExample.value=3);
+    await page.evaluate(()=>{window.rangeExample.max=8;window.rangeExample.disabled=false;window.rangeExample.accept=true;});
     const slider=control.getByRole('slider',{name:'Example selection with a long visible label'});
     await expect(control.getByRole('checkbox')).toHaveCount(0);
-    await expect(slider).toHaveAttribute('max','6');await expect(slider).toHaveAttribute('min','0');
-    await expect(slider).toHaveValue('3');await slider.focus();await page.keyboard.press('End');await expect(slider).toHaveValue('6');
+    await expect(slider).toHaveAttribute('max','8');await expect(slider).toHaveAttribute('min','0');
+    await expect(slider).toHaveValue('3');await slider.focus();await page.keyboard.press('End');await expect(slider).toHaveValue('8');
     await page.evaluate(()=>window.rangeExample.accept=false);
-    await page.keyboard.press('Home');await expect(slider).toHaveValue('6');
+    await page.keyboard.press('Home');await expect(slider).toHaveValue('8');
     await page.evaluate(()=>window.rangeExample.accept=true);
     await page.keyboard.press('Home');await expect(slider).toHaveValue('3');
     await page.keyboard.press('ArrowLeft');await expect(slider).toHaveValue('3');
@@ -68,5 +75,64 @@ test('shared range fills checkboxes, preserves bounds and switches at six with c
     await page.emulateMedia({forcedColors:'active'});
     await expect(box(3)).toHaveCSS('appearance','auto');await expect(box(3)).toBeChecked();
     await box(3).hover();await expect(box(3)).toHaveCSS('box-shadow','none');
+    expect(errors).toEqual([]);
+});
+
+test('dragging previews costs, active jobs and staffing without committing until release',async({page})=>{
+    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();
+        p.organization.points=p.organization.best=new Decimal(10);p.points=new Decimal(50);
+        p.food.points=new Decimal(2000);p.civ.fire=10;p.civ.councilScale=2;
+        p.civ.trade.active.slots=5;p.food.routes.gather=8;p.civ.routeLevels.gather=0;
+    });
+    const tab=name=>page.getByRole('button',{name:new RegExp('^'+name+',')}).click();
+    async function drag(id,fraction){
+        const slider=page.locator('#'+id+' input[type=range]');
+        await slider.scrollIntoViewIfNeeded();
+        const box=await slider.boundingBox();
+        await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+        await page.mouse.down();
+        await page.mouse.move(box.x+box.width*fraction,box.y+box.height/2,{steps:3});
+    }
+    await tab('Money');
+    const caravan=page.locator('[data-job=caravan]');
+    await drag('merchants',0.99);
+    await expect(caravan.locator('.action-stats')).toHaveText('300s · 50 Money');
+    await expect(caravan.getByRole('button',{name:/Send caravan/})).toContainText('1000 Food');
+    const merchants=()=>page.evaluate(()=>gameUI.session.saveState.player.civ.trade.merchants);
+    expect(await merchants()).toBe(1);
+    await page.mouse.up();expect(await merchants()).toBe(10);
+    await caravan.getByRole('button',{name:/Send caravan/}).click();
+    await drag('merchants',0.5);
+    await expect(caravan.locator('.action-stats')).toHaveText('10 > 5 workers · 300 > 150s · 50 > 25 Money');
+    await expect(page.getByText(/Caravan traveling/)).toContainText('500 Food');
+    expect(await merchants()).toBe(10);
+    await page.mouse.up();expect(await merchants()).toBe(5);
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.trade.caravan.workers)).toBe(10);
+    await tab('Food');
+    await page.evaluate(()=>{gameUI.session.saveState.player.food.points=new Decimal(10);});
+    await page.getByRole('button',{name:'Send Gather',exact:true}).click();
+    await drag('route-level-gather',0.5);
+    await expect(page.locator('[data-job=gather] .action-stats')).toContainText('10 > 20.7s · 6 > 30.4 Food');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.routeLevels.gather)).toBe(0);
+    await page.mouse.up();
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.routeLevels.gather)).toBe(4);
+    await drag('overseer-workers-food',0.5);
+    await expect(page.locator('#repeat-gather input[type=range]')).toHaveAttribute('max','25');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.overseers.food)).toBe(1);
+    await page.mouse.up();
+    await drag('repeat-gather',0.99);
+    await expect(page.locator('[data-job=gather] .repeat-count')).toHaveText('25/25');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.repeat)).toBe(0);
+    await page.mouse.up();
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.repeat)).toBe(25);
+    await tab('Energy');
+    await drag('cooks',0.5);
+    await expect(page.getByTestId('cooking-status')).toContainText('Food upkeep ÷5 · Cooking fuel 3.333/min');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.cooks)).toBe(0);
+    await page.mouse.up();
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.cooks)).toBe(5);
     expect(errors).toEqual([]);
 });

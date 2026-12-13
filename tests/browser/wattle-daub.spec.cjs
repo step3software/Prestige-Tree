@@ -19,7 +19,7 @@ for (const width of [1280,390]) {
         });
         await expect(upgrade).toBeDisabled();
         await expect(upgrade).toContainText('1 Craft');
-        await expect(upgrade).toContainText('+20% per completed hut');
+        await expect(upgrade).toContainText('Base hut work −20%');
         await page.evaluate(() => {gameUI.session.saveState.player.craft.points = new Decimal(1);});
         const bounds = () => page.locator('.population-banner').evaluate(el => {
             const r = el.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height};
@@ -34,10 +34,18 @@ for (const width of [1280,390]) {
         const build = page.getByTestId('buyable-shelter-home');
         await build.click();
         await page.evaluate(() => gameUI.session.advance(20));
-        expect(await page.evaluate(() => gameUI.session.saveState.player.shelter.points.toNumber())).toBe(12);
+        expect(await page.evaluate(() => gameUI.session.saveState.player.shelter.points.toNumber())).toBe(4);
+        await build.click();await page.evaluate(() => gameUI.session.advance(20));
+        expect(await page.evaluate(() => gameUI.session.saveState.player.shelter.points.toNumber())).toBe(8);
+        await page.evaluate(() => {
+            const p = gameUI.session.saveState.player;
+            p.organization.points = new Decimal(3); p.craft.points = new Decimal(3); p.civ.fire = 6;
+            gameUI.session.modRules.civilization.buyUpgrade('chimneys');
+            gameUI.session.modRules.civilization.buyUpgrade('dancingFirelight');
+        });
         const growth = page.locator('.growth-help');
         await growth.focus();
-        await expect(growth.getByRole('tooltip')).toContainText('Wattle and daub: 1.2× growth');
+        await expect(growth.getByRole('tooltip')).toContainText('Chimneys: 1.28× growth');
         await page.keyboard.press('Escape');
         await page.evaluate(() => {gameUI.commands.save();});
         await page.reload();

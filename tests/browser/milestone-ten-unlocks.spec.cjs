@@ -66,15 +66,15 @@ for (const [first, id, other, otherId] of [['Money', 'money', 'Time', 'freeTime'
         page.once('dialog', dialog => dialog.accept());
         await page.getByRole('button', {name: id === 'money' ? /^Fund expedition ·/ : 'Hold festival · all Time', exact: true}).click();
         await expect(page.getByRole('button', {name: new RegExp(`^${first},`)})).toBeEnabled();
-        await expect(page.getByRole('button', {name: new RegExp(`^${first}, locked`)})).toBeVisible();
-        await expect(page.getByRole('button', {name: new RegExp(`^${other}, locked`)})).toBeVisible();
-        await expect(page.getByTestId('tier-three-locked')).toHaveText(`Reach Organization 10 to unlock ${first}.`);
+        await expect(page.getByRole('button', {name: new RegExp(`^${first}, locked`)})).toHaveCount(0);
+        await expect(page.getByRole('button', {name: new RegExp(`^${other}, locked`)})).toHaveCount(otherId === 'money' ? 0 : 1);
+        await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);
         expect(await page.evaluate(otherId => gameUI.session.modRules.civilization.prestige(otherId), otherId)).toBe(false);
         await page.evaluate(() => gameUI.commands.save());
         await page.reload();
         await expect(page.getByRole('button', {name: new RegExp(`^${first},`)})).toBeEnabled();
-        await expect(page.getByRole('button', {name: new RegExp(`^${other}, locked`)})).toBeVisible();
-        await expect(page.getByTestId('tier-three-locked')).toHaveText(`Reach Organization 10 to unlock ${first}.`);
+        await expect(page.getByRole('button', {name: new RegExp(`^${other}, locked`)})).toHaveCount(otherId === 'money' ? 0 : 1);
+        await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);
         await page.evaluate(() => {
             const s = gameUI.session, p = s.saveState.player;
             s.runtimeServices.gameRuntime.stop();
@@ -87,6 +87,6 @@ for (const [first, id, other, otherId] of [['Money', 'money', 'Time', 'freeTime'
         await page.getByRole('button', {name: new RegExp(`^${other},`)}).click();
         page.once('dialog', dialog => dialog.accept());
         await page.getByRole('button', {name: otherId === 'money' ? /^Fund expedition ·/ : 'Hold festival · all Time', exact: true}).click();
-        for (const name of ['Money', 'Time']) await expect(page.getByRole('button', {name: new RegExp(`^${name}, locked`)})).toBeEnabled();
+        for (const name of ['Money', 'Time']) await expect(page.getByRole('button', {name: new RegExp(`^${name}, locked`)})).toHaveCount(0);
     });
 }

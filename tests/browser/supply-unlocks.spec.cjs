@@ -41,7 +41,7 @@ for (const width of [1280,390,320]) test(`Money unlocks supply types and funds a
     await fund.scrollIntoViewIfNeeded();await page.screenshot({path:`test-results/supply-unlocks-${width}.png`,fullPage:true});
     page.once('dialog',dialog=>{expect(dialog.message()).toContain('200 Food');expect(dialog.message()).toContain('100 Water');return dialog.accept();});
     await fund.press('Enter');
-    expect(await page.evaluate(()=>{const p=gameUI.session.saveState.player;return {money:p.money.points.toNumber(),food:p.food.points.toNumber(),water:p.water.points.toNumber(),active:p.civ.trade.active};})).toEqual({money:0,food:210,water:110,active:{food:2,water:1,retention: 0, slots: 1, speed: 1}});
+    expect(await page.evaluate(()=>{const p=gameUI.session.saveState.player;return {money:p.money.points.toNumber(),food:p.food.points.toNumber(),water:p.water.points.toNumber(),active:p.civ.trade.active};})).toEqual({money:0,food:210,water:110,active:{depot: 0, food: 2, water: 1, retention: 0, slots: 1, speed: 1}});
     await expect(page.getByTestId('active-supplies')).toContainText('Food +200');
     await expect(page.getByTestId('active-supplies')).toContainText('Worker speed 1.25×');
     await page.evaluate(()=>gameUI.commands.save());await page.reload();

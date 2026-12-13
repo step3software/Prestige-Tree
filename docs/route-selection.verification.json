@@ -1,0 +1,38 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3"
+  },
+  "source": "e9dbe6cc9b847579b19a4742474253cb52b5c527",
+  "local_documents": {
+    "AGENTS.md": "aca5c332ba10d11ee6fbcc74c9f97e931451ae89289b2a035521007c83682ca6",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "a3fcd98fea665f0d6f5e145806fa53a407d50c9c7d3b37e206415c0c423d9d71",
+    "docs/developer-guide.md": "5f05992fdbde49a97bc96682a052f53bec514efddc7b9d8de2b397a7ae8f8d75",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "00a6aa602d6120b82bb2507b87e46c49494ef264b3b50119fc9baf38b34f9642"
+  },
+  "task": "Hunting balance and selectable expedition levels",
+  "requirements": [
+    "Hunt bigger game yields 2x per applied level; Hunt base duration 40 seconds.",
+    "Wooden spears multiply speed by 1.1 and divide crew by 1.2 per level, final ceil and minimum one.",
+    "Yellow route selectors apply zero through owned levels and replace independent Length controls.",
+    "Active contracts stay immutable; left stats compare Current > Next per changed displayed value.",
+    "Existing saves retire validated length settings at ingress; repeat dispatch uses latest choices."
+  ],
+  "verification": {
+    "focused_rules": "12 passed (food-buyables and route-selection)",
+    "browser": "Route-selection and route-buyables: 4 passed at 1280/320. Screenshots inspected; singular label polished afterward. Existing Water comparison assertion updated; rerun pending.",
+    "full_checks": "Pending exact-head CI; final result will be recorded in PR."
+  },
+  "authority": "User requested implementation and publication; existing PR remains unmerged."
+}
