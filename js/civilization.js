@@ -1392,6 +1392,16 @@ function createCivilizationRules({ saveState }) {
             actions: Object.keys(actionBase).filter(key => actionBase[key].resource === id && (actionDefinition(key).unlocked || player().civ.actions[key].remaining > 0)).map(key => ({...actionDefinition(key), canDispatch: canDispatch(key)})),
             costs: Object.entries(investments(id)).map(([resource, cost]) => ({name: names[resource], cost})), canInvest: canInvest(id)};
     }
+    // Only copy branches written by staffing, route and repeat setters. The
+    // simulation, active trips and saves continue to use the committed player.
+    function previewSelection(apply) {
+        const current = player(), source = current.civ;
+        const civ = {...source, trade: {...source.trade}, overseers: {...source.overseers},
+            routeLevels: {...source.routeLevels},
+            actions: Object.fromEntries(Object.entries(source.actions).map(([id, action]) => [id, {...action}]))};
+        const preview = createCivilizationRules({saveState: {player: {...current, civ}}});
+        return apply(preview) ? {civ, summary: preview.summary()} : null;
+    }
     function summary() {
         const p = player(), s = supply(), project = projectDefinition(p.civ.project);
         const next = s.bottleneck.startsWith("Water") ? "water" : s.bottleneck.startsWith("Food") || s.bottleneck === "Production" ? "food" : "shelter";
@@ -1983,7 +1993,7 @@ function createCivilizationRules({ saveState }) {
         }
         if (crews > data.points.toNumber() + 1e-9) throw new Error("Overcommitted workers");
     }
-    return {startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, advance, shortageStatus,
+    return {startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, advance, shortageStatus,
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
         prestige, prestigeGain, prestigeRequirements, prestigePreview, organizationMilestones, organizationPopulationRequirement, investments, canInvest, invest, migrateData, validateData};

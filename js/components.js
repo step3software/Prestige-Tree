@@ -1,5 +1,5 @@
 /** Integer selection stays controlled by the caller, including rejected commands. */
-function createRangeControl() {
+function createRangeControl(preview = null) {
     return {
         props: {
             id: {type: String, required: true}, label: {type: String, required: true},
@@ -8,8 +8,26 @@ function createRangeControl() {
             disabled: {type: Boolean, default: false},
         },
         emits: ['change'],
+        data: () => ({startValue: null}),
+        beforeUnmount() { this.cancelPreview(); },
+        watch: {
+            disabled(value) { if (value) this.cancelPreview(); },
+            max(value) { if (value <= 7) this.cancelPreview(); },
+        },
         methods: {
+            previewInput(event) {
+                const value = Number(event.target.value);
+                if (!this.disabled && value >= this.min && value <= this.max) preview?.(this.id, value);
+                else this.cancelPreview();
+            },
+            cancelPreview() { preview?.(this.id, null); },
+            endDrag(event) {
+                // Native change follows pointerup, except when dragged back to the start.
+                if (event.target.value === this.startValue) this.cancelPreview();
+                this.startValue = null;
+            },
             choose(value, event) {
+                this.cancelPreview();
                 if (!this.disabled && value >= this.min && value <= this.max) this.$emit('change', value);
                 // A command can reject without changing props; restore native input state too.
                 this.$nextTick(() => {
@@ -32,7 +50,8 @@ function createRangeControl() {
             </div>
             <!-- Keep the physical scale at zero; min constrains choices, not the displayed count. -->
             <input v-else type="range" min="0" :max="max" step="1" :value="value" :disabled="disabled"
-                :aria-labelledby="id + '-label'" @change="choose(Number($event.target.value), $event)" @keydown.home.prevent="choose(min, $event)">
+                @input="previewInput" @pointercancel="cancelPreview" @blur="cancelPreview"
+                @pointerdown="startValue = $event.target.value" @pointerup="endDrag" :aria-labelledby="id + '-label'" @change="choose(Number($event.target.value), $event)" @keydown.home.prevent="choose(min, $event)">
         </div>`,
     };
 }
@@ -81,6 +100,22 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
     const ui = effects.observe({settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", supplyQuantities: {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0}});
+    const slider = effects.observe({draft: null});
+    function previewRange(id, value) {
+        if (value === null) {
+            if (slider.draft?.id === id) slider.draft = null;
+        } else slider.draft = {id, value};
+    }
+    const previewCommands = {
+        merchants: (rules, value) => rules.setMerchants(value),
+        'fire-tenders': (rules, value) => rules.setFireTenders(value),
+        cooks: (rules, value) => rules.setCooks(value),
+        'worker-scale': (rules, value) => rules.setCouncilScale(value),
+        'water-workers': (rules, value) => rules.setWaterWorkers(value),
+        'overseer-workers-food': (rules, value) => rules.setOverseers('food', value),
+        'overseer-workers-shelter': (rules, value) => rules.setOverseers('huts', value),
+        'repeat-huts': (rules, value) => rules.setHutRepeat(value),
+    };
     function bind() {
         binding.player = saveState.player;
         binding.allSaves = saveState.allSaves;
@@ -123,8 +158,20 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             return message.startsWith('Send a Food expedition') ? '' : message.split('. ')[0];
         },
         player() { return binding.player; }, allSaves() { return binding.allSaves; },
-        civ() { return binding.player && modRules.civilization.summary(); },
-        selected() { return modRules.civilization.node(binding.player.tab); },
+        selectionPreview() {
+            if (!slider.draft) return null;
+            const {id, value} = slider.draft;
+            const rules = modRules.civilization;
+            if (id.startsWith('route-level-')) return rules.previewSelection(draft => draft.setRouteLevel(id.slice('route-level-'.length), value));
+            if (id.startsWith('repeat-') && id !== 'repeat-huts' && id !== 'repeat-caravan') {
+                return rules.previewSelection(draft => draft.setRepeat(id.slice('repeat-'.length), value));
+            }
+            const apply = previewCommands[id];
+            return apply ? rules.previewSelection(draft => apply(draft, value)) : null;
+        },
+        staffing() { return this.selectionPreview?.civ ?? this.player.civ; },
+        civ() { return this.selectionPreview?.summary ?? (binding.player && modRules.civilization.summary()); },
+        selected() { return this.selectionPreview?.summary.nodes.find(node => node.id === binding.player.tab) ?? modRules.civilization.node(binding.player.tab); },
         upgradeGroups() {
             const upgrades = this.selected.upgrades;
             if (this.selected.id !== 'money') return [{title: 'Upgrades', upgrades}];
@@ -144,14 +191,18 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const food = this.selected.id === 'food';
             const kind = food ? 'food' : 'huts';
             const repeats = food ? Math.max(...Object.values(this.player.civ.actions).map(action => action.repeat)) : this.player.civ.hutRepeat;
-            const workers = this.player.civ.overseers[kind];
+            const workers = this.staffing.overseers[kind];
             return {kind, name: food ? 'Expedition planner' : 'Hut foreman', workers,
                 min: Math.min(workers, Math.max(0, Math.ceil(repeats / 5))),
                 max: Math.max(workers, this.civ.workerLimit)};
         },
         rows() { return [0,1,2,3].map(tier => this.civ.nodes.filter(node => node.tier === tier)); },
         frozen() { return binding.ruleStatus.gameEnded || gameRules.tickFaulted; },
-        expeditionFunding() { return modRules.civilization.tierThreePreview('money', ui.supplyQuantities); },
+        supplySelection() {
+            const draft = slider.draft;
+            return draft?.id.startsWith('supply-') ? {...ui.supplyQuantities, [draft.id.slice('supply-'.length)]: draft.value} : ui.supplyQuantities;
+        },
+        expeditionFunding() { return modRules.civilization.tierThreePreview('money', this.supplySelection); },
     };
     const methods = {
         number(value, digits = 1) {
@@ -228,7 +279,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             return actionable(() => modRules.civilization.startFestivalChallenge(id));
         },
         prestige(id) {
-            const plan = id === 'money' ? this.expeditionFunding : modRules.civilization.prestigePreview(id);
+            const plan = id === 'money' ? modRules.civilization.tierThreePreview('money', ui.supplyQuantities) : modRules.civilization.prestigePreview(id);
             if (gameRules.tickFaulted || !plan.gain) return false;
             let title = 'Gain ' + plan.gain + ' ' + modRules.civilization.node(id).name + '?';
             if (id === 'money') {
@@ -274,7 +325,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 root.style.removeProperty('--header-height');
             },
         });
-        application.component('range-control', createRangeControl());
+        application.component('range-control', createRangeControl(previewRange));
         application.component('job-row', createJobRow());
         application.config.errorHandler = error => {
             if (gameRules.tickFaulted) return;
@@ -380,8 +431,11 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     this.dismissed = true;
                 },
                 dismissOnEscape(event) { if (event.key === 'Escape' && this.open) this.dismiss(); },
+                hideWhileSliding(event) {
+                    if (event.target.type === 'range') this.dismiss();
+                },
                 reopenOnPointerMove(event) {
-                    if (!this.dismissed || event.pointerType === 'touch' || !(event.movementX || event.movementY)) return;
+                    if (!this.dismissed || event.buttons || event.pointerType === 'touch' || !(event.movementX || event.movementY)) return;
                     this.dismissed = false;
                     this.show(event);
                 },
@@ -390,7 +444,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     else { this.dismissed = false; this.show(); }
                 },
             },
-            template: `<span class="help-anchor" :aria-label="label" :aria-describedby="helpId" @pointerenter="show" @pointermove="reopenOnPointerMove" @pointerleave="hide" @focusin="show" @focusout="hide" @keydown.esc.stop.prevent="dismiss"><slot></slot><button v-if="text" type="button" class="touch-help" :aria-label="'Help: '+label" :aria-expanded="open" @pointerdown.prevent @click.stop="toggle">?</button><span v-show="open && text" :id="helpId" ref="tip" class="control-tooltip" role="tooltip">{{text}}</span></span>`,
+            template: `<span class="help-anchor" :aria-label="label" :aria-describedby="helpId" @input.capture="hideWhileSliding" @change.capture="hideWhileSliding" @pointerenter="show" @pointermove="reopenOnPointerMove" @pointerleave="hide" @focusin="show" @focusout="hide" @keydown.esc.stop.prevent="dismiss"><slot></slot><button v-if="text" type="button" class="touch-help" :aria-label="'Help: '+label" :aria-expanded="open" @pointerdown.prevent @click.stop="toggle">?</button><span v-show="open && text" :id="helpId" ref="tip" class="control-tooltip" role="tooltip">{{text}}</span></span>`,
         });
         application.component('resource-icon', {props: ['path'], template:
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="path"/></svg>'});
