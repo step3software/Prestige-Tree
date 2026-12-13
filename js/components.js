@@ -94,6 +94,322 @@ function createJobRow() {
     };
 }
 
+/** Build display rows from the same current or previewed settlement as the controls. */
+function trackerRows(view, id) {
+    const s = view.civ, p = view.player, state = view.staffing, facts = s.tracker;
+    const eq = state.equipment, owns = state.improvements, trade = s.trade, trip = trade.caravan;
+    const season = s.festival.effects, challenge = state.festival.challenge;
+    const node = key => s.nodes.find(item => item.id === key);
+    const n = (value, digits = 1) => view.number(value, digits);
+    const signed = (value, digits = 1) => (value < 0 ? '−' : '+') + n(Math.abs(value), digits);
+    const rate = (value, digits = 1) => signed(value, digits) + '/min';
+    const rows = [];
+    const line = (label, value = '', kind = '') => rows.push({label, value, kind});
+    const heading = (label, value = '') => line(label, value, 'heading');
+    const note = label => line(label, '', 'note');
+    const factor = (label, value) => { if (value !== 1) line(label, '×' + n(value, 3)); };
+    const gain = (label, value) => line(label, rate(value), 'gain');
+    const loss = (label, value, digits = 1) => line(label, '−' + n(value, digits) + '/min', 'loss');
+    const copies = (label, count, amount) => { if (count) line(count + ' × ' + label, signed(amount)); };
+    const org = p.organization.points.toNumber(), culture = p.culture.points.toNumber();
+    function speed() {
+        if (trade.active.speed) factor('Worker speed supplies', 1 + trade.active.speed * 0.25);
+        factor('Winter challenge · speed', season.workSpeed);
+    }
+    function upkeep(food) {
+        loss('Population upkeep', s.consumption[food ? 'food' : 'water']);
+        line(n(s.population) + ' people · base', n(s.population) + '/min');
+        if (org) line('Organization', '+' + n(org * 0.06, 2) + ' divisor');
+        if (culture) line('Culture', '+' + n(culture * 0.04, 2) + ' divisor');
+        if (org || culture) line('Combined upkeep', '÷' + n(1 / s.upkeep, 2));
+        factor(food ? 'Winter Festival · upkeep' : 'Summer Festival · upkeep', food ? season.foodConsumption : season.waterConsumption);
+        if (food && s.cooks) {
+            line(s.cooks + ' Cooks', '÷' + n(s.fire.cookingMultiplier, 3));
+            factor('Copper pots · cooking bonus', facts.cookingBonus);
+            if (s.fire.fuelLimited) note('Low Fire limits cooking savings.');
+        }
+    }
+    function stock(food) {
+        const flow = facts.flows[id], cap = s.storage[id], overflow = s.spoilage[id];
+        const passiveName = food ? 'Shared hearths' : 'Gravity-fed spring';
+        const active = view.selected.actions.filter(action => action.active);
+        heading(active.length ? 'Net average' : 'Net change', rate(flow.net));
+        if (active.length) line('Between deliveries', rate(flow.steady));
+        heading('Production', rate(flow.passive + flow.trips));
+        if (food ? owns.hearth : owns.gravity) {
+            gain(passiveName, flow.passive);
+            if (flow.suppressed > 1e-8) line(flow.room <= 0 ? 'Full · paused' : 'Storage limit · unused', n(flow.suppressed) + '/min');
+            if (food) {
+                line('Groups of 10 people', n(Math.floor(s.population / 10)));
+                line('Each group at full Fire', '4/min');
+                line('Fire fullness', n(s.fire.fill * 100) + '%');
+            } else {
+                line('Base spring', '8/min');
+                factor('Upkeep scaling', s.upkeep);
+                factor('Education · base spring', facts.knowledge);
+                if (eq.pipes) gain(eq.pipes + ' × clay pipes', 5 * eq.pipes);
+                if (eq.copperPipes) gain(eq.copperPipes + ' × copper pipes', 10 * eq.copperPipes);
+            }
+        }
+        for (const job of active) {
+            gain(job.name + ' · average', job.runningReward * 60 / job.runningDuration);
+            line('Returning in ' + n(job.remaining) + 's', signed(job.runningReward) + ' ' + view.selected.name);
+        }
+        if (active.length) note('Trips pay in full on return, even above capacity.');
+        heading('Consumption', rate(-s.consumption[id] - overflow));
+        upkeep(food);
+        if (overflow) loss(food ? 'Spoilage' : 'Seepage', overflow);
+        if (!view.selected.value.gt(0) && s.consumption[id] > flow.passive) note('Empty · upkeep demand exceeds supply.');
+        heading('Storage', n(cap));
+        line('Base capacity', n(facts.storageBase[id]));
+        for (const key of food ? ['foodBaskets','foodJars'] : ['water-storage','jars']) {
+            copies(key === 'foodBaskets' || key === 'water-storage' ? 'woven baskets' : 'earthenware jars', eq[key], facts.containers[key]);
+        }
+        if (food && owns.hearth) line('Shared hearths · capacity', signed(s.hearth.foodStorage));
+        if (food) factor('Autumn Festival · storage', season.foodStorage);
+        line(overflow ? 'Above capacity' : 'Available space', n(Math.abs(flow.room)));
+        if (overflow) note('Excess is lost per minute. The loss slows as the excess falls.');
+        if (food && s.foodOrdersAvailable) note('Queued crews wait for room for their full return.');
+        heading('Growth reserve', n(s.reserve));
+        line(flow.room + s.reserve <= cap ? 'Surplus' : 'Shortfall', n(Math.abs(view.selected.value.toNumber() - s.reserve)));
+        line('Upkeep covered', n(s.abundance[id].coverageSeconds) + 's');
+        if (s.abundance.enabled) line('Abundance · growth', '+' + n(s.abundance[id].bonus * 100) + '%');
+        heading(food ? 'Next expeditions' : 'Next collection');
+        for (const job of view.selected.actions.filter(action => action.unlocked)) {
+            line(job.name + ' · ' + job.workers + (job.workers === 1 ? ' worker' : ' workers'), signed(job.reward) + ' in ' + n(job.duration) + 's');
+            if (job.id === 'gather') {
+                factor('Explore farther · yield', 1.5 ** job.level);
+                factor('Explore farther · time', 1.2 ** job.level);
+                factor('Digging sticks · yield', 1.25 ** eq.digging);
+            } else if (job.id === 'hunt') {
+                factor('Bigger game · yield', 2 ** job.level);
+                if (job.level) line('Bigger game · crew', '×1.5 per level');
+                factor('Wooden spears · speed', 1.1 ** eq.hunting);
+                if (eq.hunting) line('Wooden spears · crew', '÷' + n(1.2 ** eq.hunting, 3));
+                factor('Copper knives · yield', 1.5 ** eq.butchery);
+            } else if (job.id === 'farm') {
+                factor('Copper sickles · time', 0.75 ** eq.sickles);
+                if (s.irrigation) line('Irrigation · ' + n(s.irrigation) + 's left', '×1.35 yield');
+            } else {
+                line('Base load per worker', '14');
+                if (eq['water-storage']) line('First basket', '+20');
+                if (eq.jars) line('First jar', '+40');
+                if (owns.buckets) factor('Carrying yokes', 2);
+                line('Each collector', n(job.reward / job.workers));
+            }
+        }
+        if (food && owns.autonomousFood) note('Autonomous food production removes crew requirements.');
+        factor('Education · trip yield', facts.knowledge);
+        factor(challenge.charAt(0).toUpperCase() + challenge.slice(1) + ' challenge · output', food ? season.foodProduction : season.waterProduction);
+        speed();
+        if (!food && s.irrigationAvailable) line(state.autoIrrigate ? 'Automatic irrigation' : 'Irrigation', '−20 per use');
+        if (food && node('money')?.runAvailable) {
+            line('Next caravan · ' + trip.merchants + (trip.merchants === 1 ? ' Merchant' : ' Merchants'), '−' + n(trip.cost));
+            line(state.trade.upgrades['bigger-wagons'] ? 'Bigger wagons · per Merchant' : 'Per Merchant', n(trip.foodPerMerchant) + ' Food');
+        }
+        if (node('money')?.runAvailable) {
+            line(view.selected.name + ' supplies', '−100 per level');
+            const cost = view.supplyPurchase(id).resourceCost;
+            if (cost) line('Selected for funding', '−' + n(cost));
+        }
+        heading('Starting ' + view.selected.name, n(facts.start[id]));
+        if (trade.active[id]) line('Included from supplies', signed(trade.active[id] * 100));
+    }
+    function fire() {
+        const f = s.fire;
+        heading('Net Fire', rate(facts.fireNet, 3));
+        line('Tending · ' + f.tenders + (f.tenders === 1 ? ' worker' : ' workers'), rate(f.gain, 3), 'gain');
+        line('Fire fullness', n(f.fill * 100) + '%');
+        line('Base per tender', n(0.5 + 1.5 * f.fill ** 2, 3) + '/min');
+        factor('Leather bellows', 1 + eq.bellows * 0.25);
+        if (f.net - facts.fireNet > 1e-8) line('Capacity · unused', n(f.net - facts.fireNet, 3) + '/min');
+        loss('Burnout', f.burnout, 3);
+        note('Burnout is current Fire squared ÷ 60 per minute.');
+        loss('Cooking · ' + s.cooks + ' Cooks', f.actualConsumption, 3);
+        if (s.cooks) {
+            line('Food demand before cooking', n(f.baseFoodDemand) + '/min');
+            line('Population', n(s.population));
+            if (org || culture) line('Organization and Culture', '÷' + n(1 / s.upkeep, 2));
+            factor('Winter Festival · demand', season.foodConsumption);
+            factor('Clay pots · fuel', 0.75 ** eq.clayPots);
+            factor('Copper pots · fuel', 0.75 ** eq.copperPots);
+            if (f.fuelLimited) line('Fuel limited · requested', n(f.consumption, 3) + '/min');
+        }
+        heading('Storage', n(f.maximum));
+        line('Base capacity', '10');
+        copies('completed huts', p.shelter.homes, 2 * p.shelter.homes);
+        line('Available space', n(f.maximum - f.current));
+        note('Prestige clears stored Fire.');
+    }
+    function housing() {
+        const count = p.shelter.homes, cap = trade.cap;
+        heading('Housing', n(s.housing));
+        for (const [label, owned, places, unlocked] of [['Basic',facts.basic,4,true],['Thatched',eq.roofs,5,owns.crafting],['Brick',eq.bricks,6,owns.clay]]) {
+            if (unlocked || owned) line(label + ' · ' + owned + '/' + cap + ' × ' + places, signed(owned * places));
+        }
+        line('Occupied', n(Math.min(s.population, s.housing)));
+        line(s.population > s.housing ? 'Housing deficit' : 'Free places', n(Math.abs(s.housing - s.population)));
+        if (trade.active.slots) line('Equipment slots per tier', signed(trade.active.slots));
+        line('Unlocked potential', n(cap * (4 + (owns.crafting ? 5 : 0) + (owns.clay ? 6 : 0))));
+        const hut = view.selected.projects.find(item => item.id === 'shelter-home');
+        if (hut) {
+            heading('Construction', count + ' huts built');
+            if (s.project?.id === 'shelter-home') {
+                const left = s.project.work - state.projectWork;
+                line('Building · ' + s.builders + (s.builders === 1 ? ' builder' : ' builders'), signed(s.project.housingPerCopy * s.project.jobs) + ' housing');
+                line(n(left) + ' work left', s.builders ? n(left / facts.buildingRate) + 's' : 'Paused');
+            } else if (hut.available) line(hut.name, '+' + hut.housingPerCopy + ' housing');
+            line('Base work', '16');
+            if (owns.wattleDaub) factor('Wattle and daub', 0.8);
+            line(owns.lashings ? 'Cord lashings' : 'Work per prior hut', owns.lashings ? '×1.25' : '×1.35');
+            if (facts.prepared) line('Prepared materials · queued', '×0.75 work');
+            factor('Organization · speed', 1 + org * 0.15);
+            if (owns.builderTools) factor('Construction tools', 2);
+            factor('Copper axes · speed', 2 ** eq.copperAxes);
+            factor('Spring challenge · speed', season.construction);
+            speed();
+        }
+        heading('Kept on prestige');
+        if (trade.active.retention) line('Retention supplies', trade.active.retention + ' per tier');
+        if (owns.dryStone) line('Dry stone walls', '1 per 4 Org');
+        if (owns.joinery) line('Timber frames', '+1 per 2 Org');
+        for (const key of ['craft','organization']) {
+            const plan = node(key).prestigePreview;
+            line(node(key).name, plan.gain ? plan.retainedHuts + ' huts · ' + plan.retainedHousing + ' places' : 'Unavailable');
+        }
+        note('Funding, Festivals and challenge starts clear all huts.');
+    }
+    function population() {
+        heading('Population', n(s.population) + ' / ' + n(s.housing));
+        line('Growth', s.growing ? rate(60 * facts.growthRate, 2) : 'Paused · ' + s.bottleneck);
+        line('Base time per person', s.abundance.secondsPerPerson + 's');
+        if (s.growing) line('Next person', n((1 - state.growth) / facts.growthRate) + 's');
+        factor('Abundance', s.abundance.multiplier);
+        factor('Chimneys', s.hutGrowth.multiplier);
+        factor('Dancing firelight', s.firelightGrowth.multiplier);
+        factor(state.festival.levels.spring ? 'Festival with Spring' : 'Festival', s.festivalGrowth);
+        line('Free places', n(s.abundance.shelter.freePlaces));
+        if (s.shortage.active) {
+            heading(s.shortage.resources.join(' + ') + ' empty');
+            line('Next loss', s.shortage.lastSurvivor ? 'Last survivor protected' : n(s.shortage.remaining) + 's');
+            line('People lost', n(s.shortage.losses));
+        }
+        if (owns.rationing) line('Emergency rations', '20s grace');
+        if (owns.waterReserves) line('Emergency cistern', '20s grace');
+        note('Prestige restarts with 5 people.');
+    }
+    function prestigeResource() {
+        const gainNow = view.selected.prestigeGain;
+        heading('On prestige', signed(gainNow) + ' ' + view.selected.name);
+        if (id === 'craft') {
+            line('Base', '+1');
+            line(n(s.population) + ' people · 1 per 2', signed(Math.floor(s.population / 2)));
+            note('Organization prestige keeps Craft.');
+        } else {
+            line('Population required', n(facts.organizationRequired));
+            if (state.trade.upgrades['civic-administration']) {
+                line('Civic administration · extra', signed(Math.max(0,gainNow - 1)));
+                line('Next gain at', n(facts.organizationRequired + 4 * gainNow) + ' people');
+            }
+            line('Upkeep divisor bonus', '+' + n(org * 0.06, 2));
+            line('Construction speed', '×' + n(1 + org * 0.15, 2));
+            if (s.councilAvailable) line('Council limit', s.councilWorkerCap + ' workers');
+            if (state.trade.upgrades['market-contacts']) line('Market contacts', signed(Math.floor(org / 5)) + ' per Merchant');
+            if (owns.dryStone) line('Dry stone walls', Math.floor(org / 4) + ' huts');
+            if (owns.joinery) line('Timber frames', Math.floor(org / 2) + ' huts');
+            for (const m of view.selected.organizationMilestones.filter(m => m.earned && m.retains)) note(m.name + ' keeps its route levels.');
+            note('Craft prestige keeps Organization.');
+        }
+        note('Funding, Festivals and challenge starts reset this balance.');
+    }
+    function money() {
+        const active = trip.remaining > 0;
+        heading('Caravan average', rate(active ? trip.reward * 60 / trip.duration : 0));
+        if (active) {
+            line(trip.workers + ' Merchants · ' + n(trip.remaining) + 's left', signed(trip.reward) + ' Money');
+            note('Paid on return. Recall forfeits provisions and payout.');
+        }
+        if (!view.selected.runAvailable) return note('New caravans need 10 Organization.');
+        heading('Next caravan', trip.merchants + (trip.merchants === 1 ? ' Merchant' : ' Merchants'));
+        line('Base per Merchant', '5 Money');
+        if (state.trade.upgrades['market-contacts']) line('Market contacts', signed(Math.floor(org / 5)) + ' per Merchant');
+        if (state.trade.upgrades['bigger-wagons']) line('Bigger wagons', '×2 payout and cost');
+        line(state.trade.upgrades['mapped-trade-routes'] ? 'Mapped trade routes' : 'Base travel per Merchant', trip.baseSecondsPerMerchant + 's');
+        speed();
+        line('Provisions', '−' + n(trip.cost) + ' Food');
+        line('Return in ' + n(trip.nextDuration) + 's', signed(trip.nextReward) + ' Money');
+        if (trip.repeatAvailable) line('Caravan office', trip.repeat + ' queued');
+        if (!active && trip.problem) note(trip.problem);
+        heading('Fund expedition', n(view.expeditionFunding.price) + ' Money');
+        for (const supply of trade.supplies) {
+            const count = view.supplySelection[supply.id];
+            if (count) line(count + ' × ' + supply.name, '−' + n(view.supplyPurchase(supply.id).price));
+        }
+        note('Funding spends all remaining Money. Festivals keep Money.');
+    }
+    function time() {
+        const festival = s.festival;
+        heading('Time income', rate(festival.rate));
+        if (!view.selected.runAvailable) note('Income paused until 10 Organization.');
+        else {
+            gain('Population potential', s.population);
+            for (const [label,count] of [['Food crews',s.workers.food - s.overseerWorkers],['Water collectors',s.workers.water],
+                ['Expedition planners',s.overseerWorkers],['Hut foremen',s.foremanWorkers],['Builders',s.builders],['Merchants',s.merchants],
+                ['Fire tenders',s.fireTenders],['Cooks',s.cooks],['Council',s.councilWorkers]]) if (count) loss(label,count);
+        }
+        heading('Festival', n(festival.time) + ' Time held');
+        for (const target of festival.targets) {
+            if (target.level && target.deadline !== null) line(target.name + ' · ' + target.level, '+' + n(10 * target.level) + '% bonus');
+        }
+        line('Strength', n(state.festival.bonus,3) + '× → ' + n(festival.bonus,3) + '×');
+        for (const [key,label] of [['growth',state.festival.levels.spring ? 'Spring · growth' : 'Growth'],['waterConsumption','Summer · Water upkeep'],
+            ['foodStorage','Autumn · Food storage'],['foodConsumption','Winter · Food upkeep']]) {
+            if (key === 'growth' || season[key] !== 1 || festival.nextEffects[key] !== 1)
+                line(label, n(season[key],3) + '× → ' + n(festival.nextEffects[key],3) + '×');
+        }
+        note('A Festival or challenge start spends all Time. Funding keeps Time.');
+    }
+    function spending() {
+        const costs = [];
+        for (const item of [...s.nodes.flatMap(resource => resource.id === 'money' && !resource.runAvailable ? [] : resource.upgrades), ...s.fireUpgrades, ...s.materialRows]) {
+            const cost = item.costs?.[id] ?? (id === 'money' ? item.cost : 0);
+            if (cost && item.available !== false && !item.owned) costs.push([item.name, cost]);
+        }
+        for (const key of ['culture','education']) {
+            const cost = node(key)?.costs.find(item => item.resource === id);
+            if (cost) costs.push([node(key).name, cost.cost]);
+        }
+        if (id === 'craft' || id === 'fire') {
+            for (const [key,label,price] of [['crafting','Basic crafting',1],['clay','Clay',2],['copper','Copper',3]]) {
+                if (owns[key] && (id === 'craft' || key !== 'crafting')) costs.push([label + ' per copy',price]);
+            }
+            const paid = s.project?.[id + 'Cost'];
+            if (paid) note(s.project.name + ' already paid ' + n(paid * s.project.jobs) + ' ' + (id === 'fire' ? 'Fire' : 'Craft') + '. Cancellation gives no refund.');
+        }
+        if (costs.length) heading('One-time costs');
+        for (const [name,cost] of costs) line(name,'−' + n(cost, 2));
+    }
+    if (id === 'population') population();
+    else if (id === 'food' || id === 'water') stock(id === 'food');
+    else if (id === 'fire') fire();
+    else if (id === 'shelter') housing();
+    else if (id === 'craft' || id === 'organization') prestigeResource();
+    else if (id === 'money') money();
+    else if (id === 'freeTime') time();
+    else if (id === 'education' || id === 'culture') {
+        heading('Investment', '+1 ' + view.selected.name);
+        for (const cost of view.selected.costs) line(cost.name,'−' + n(cost.cost,2));
+        if (id === 'education') line('Trip yield and base spring', '×' + n(facts.knowledge,2));
+        else {
+            line('Culture · upkeep divisor', '+' + n(culture * 0.04,2));
+            line('Upkeep and base spring', '×' + n(s.upkeep,3));
+        }
+    }
+    if (!['population','shelter'].includes(id)) spending();
+    if (!['food','water','fire','population','shelter'].includes(id)) line('Storage','Unlimited');
+    return rows;
+}
+
 /** The Civ view observes the session's canonical player; it owns only UI state. */
 function createGameView({derivedState, effects, gameHelpers, gameRules, helpContent, layerRegistry, modRules, saveCommands, saveState, runtimeServices}) {
     let app;
@@ -205,6 +521,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         expeditionFunding() { return modRules.civilization.tierThreePreview('money', this.supplySelection); },
     };
     const methods = {
+        resourceHelp() { return trackerRows(this, this.selected.id === 'energy' ? 'fire' : this.selected.id); },
+        populationHelp() { return trackerRows(this, 'population'); },
         number(value, digits = 1) {
             const amount = value instanceof Decimal ? value.toNumber() : Number(value);
             return Number.isFinite(amount) ? amount.toLocaleString('en-US', {maximumFractionDigits: digits}) : gameHelpers.format(value);
@@ -272,7 +590,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
         recallCaravan() { return actionable(() => modRules.civilization.recallCaravan()); },
         setSupplyQuantity(id, value) { ui.supplyQuantities[id] = value; },
-        supplyPurchase(id) { return modRules.civilization.supplyPurchase(id, ui.supplyQuantities[id]); },
+        supplyPurchase(id) { return modRules.civilization.supplyPurchase(id, this.supplySelection[id]); },
         startFestivalChallenge(id) {
             if (gameRules.tickFaulted) return false;
             if (!effects.confirm('Start or retry ' + id + '? All current Time and every lower-layer upgrade, milestone, equipment, hut and unfinished job are lost. Population returns to 5, Food/Water to 10 and housing to 0. Keep the previous Festival bonus and the other branch; recall caravans without payout.')) return false;
@@ -308,7 +626,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     function loadVue() {
         bind();
         if (app) return app;
-        const root = effects.document.documentElement;
+        const root = effects.document?.documentElement;
         let headerObserver;
         const application = effects.Vue.createApp({
             data: () => ({ui}), computed, methods,
@@ -431,6 +749,15 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     this.dismissed = true;
                 },
                 dismissOnEscape(event) { if (event.key === 'Escape' && this.open) this.dismiss(); },
+                scrollDetails(event) {
+                    if (!this.open || typeof this.text !== 'function') return;
+                    const tip = this.$refs.tip;
+                    if (tip.scrollHeight <= tip.clientHeight) return;
+                    const offset = {ArrowUp: -32, ArrowDown: 32, PageUp: -tip.clientHeight, PageDown: tip.clientHeight}[event.key];
+                    if (!offset) return;
+                    event.preventDefault();
+                    tip.scrollTop += offset;
+                },
                 hideWhileSliding(event) {
                     if (event.target.type === 'range') this.dismiss();
                 },
@@ -444,7 +771,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     else { this.dismissed = false; this.show(); }
                 },
             },
-            template: `<span class="help-anchor" :aria-label="label" :aria-describedby="helpId" @input.capture="hideWhileSliding" @change.capture="hideWhileSliding" @pointerenter="show" @pointermove="reopenOnPointerMove" @pointerleave="hide" @focusin="show" @focusout="hide" @keydown.esc.stop.prevent="dismiss"><slot></slot><button v-if="text" type="button" class="touch-help" :aria-label="'Help: '+label" :aria-expanded="open" @pointerdown.prevent @click.stop="toggle">?</button><span v-show="open && text" :id="helpId" ref="tip" class="control-tooltip" role="tooltip">{{text}}</span></span>`,
+            template: `<span class="help-anchor" :aria-label="label" :aria-describedby="helpId" @input="hideWhileSliding" @change="hideWhileSliding" @pointerenter="show" @pointermove="reopenOnPointerMove" @pointerleave="hide" @focusin="show" @focusout="hide" @keydown="scrollDetails" @keydown.esc.stop.prevent="dismiss"><slot></slot><button v-if="text" type="button" class="touch-help" :aria-label="'Help: '+label" :aria-expanded="open" @pointerdown.prevent @click.stop="toggle">?</button><span v-show="open && text" :id="helpId" ref="tip" class="control-tooltip" role="tooltip"><template v-if="typeof text === 'function'"><span v-for="(row,index) in open ? text() : []" :key="index" class="ledger-row" :class="row.kind && 'ledger-' + row.kind"><span>{{row.label}}</span> <strong v-if="row.value">{{row.value}}</strong></span></template><template v-else>{{text}}</template></span></span>`,
         });
         application.component('resource-icon', {props: ['path'], template:
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="path"/></svg>'});

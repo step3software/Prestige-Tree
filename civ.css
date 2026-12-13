@@ -44,7 +44,7 @@ progress { display: block; width: 100%; height: 7px; border: 1px solid var(--col
 .fire-panel h2 { display: block; color: #ffb0a6; font-size: 15px; margin: 0 0 6px; }
 .fire-bar { accent-color: #e34b42; }
 .fire-bar::-webkit-progress-value { background: #e34b42; }
-.fire-rates, .cooking-status { display: block; font-size: 11px; line-height: 1.4; margin: 6px 0; }
+.cooking-status { display: block; font-size: 11px; line-height: 1.4; margin: 6px 0; }
 .fire-controls label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; }
 .fire-controls .help-anchor { width: 100%; margin: 4px 0; }
 .fire-upgrades, .fire-buyables { display: grid; gap: 6px; margin: 8px 0; }
@@ -72,8 +72,6 @@ progress { display: block; width: 100%; height: 7px; border: 1px solid var(--col
 .resource-total { margin: 0; font-size: 18px; }
 .resource-total small { font-size: 13px; }
 .storage-line { font-size: 20px; margin: 0; }
-.flow-ledger { display: flex; justify-content: center; gap: 16px 24px; flex-wrap: wrap; font-size: 13px; margin: 16px 0 20px; }
-.flow-ledger > * { margin: 0; }
 .staffing-row, .route-controls label { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; }
 .staffing-row { margin: 8px 0 4px; }
 input[type="range"] { width: 140px; max-width: 100%; min-height: 24px; margin: 0; }
@@ -255,9 +253,6 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 
 
 /* Rate values change during staffing; fixed cells keep controls stationary. */
-.fire-rates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.fire-rates > span { min-width: 0; white-space: nowrap; }
-.fire-rates strong { display: block; font: inherit; font-variant-numeric: tabular-nums; }
 
 /* Preserve the base pane hierarchy; compact does not mean undifferentiated. */
 .resource-description { max-width: 60ch; margin: 8px auto 20px; font-size: 14px; line-height: 1.5; text-align: center; color: #c8c8c8; }
@@ -350,3 +345,16 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 }
 
 .route-controls .crew-control .range-label { position: static; width: auto; height: auto; padding: 0; margin: 0; overflow: visible; clip-path: none; white-space: nowrap; }
+
+.resource-tracker.help-anchor { flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0; }
+.fire-tracker.help-anchor { display: flex; width: fit-content; margin: 0 auto; }
+.tracker-help { cursor: help; }
+.tracker-help .control-tooltip { white-space: normal; font-variant-numeric: tabular-nums; }
+.tracker-help .ledger-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding: 2px 0; text-align: left; }
+.tracker-help .ledger-row > * { margin: 0; text-align: left; }
+.tracker-help .ledger-row > strong { flex-shrink: 0; max-width: 58%; text-align: right; }
+.tracker-help .ledger-heading { border-top: 1px solid #555; margin-top: 7px; padding-top: 7px; color: #fff; font-weight: bold; }
+.tracker-help .ledger-heading:first-child { border: 0; padding-top: 0; margin-top: 0; }
+.tracker-help .ledger-gain { color: #96e89e; }
+.tracker-help .ledger-loss { color: #ffaaa2; }
+.tracker-help .ledger-note { color: #ccc; font-size: 12px; }

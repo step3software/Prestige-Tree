@@ -197,10 +197,12 @@ test('Shared hearths buys with Fire and displays fullness-scaled Food without ch
     await expect(hearths).toContainText('Owned');
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(9);
     await node(page,'Food').click();
-    await expect(page.getByTestId('hearth-benefits')).toContainText('+0 Food storage');
+    const tracker=page.getByTestId('resource-tracker'),tip=tracker.getByRole('tooltip');
+    await tracker.focus();
+    await expect(tip).toContainText('Shared hearths · capacity +0');
     await page.evaluate(()=>gameUI.session.advance(12));
-    await expect(page.getByTestId('hearth-benefits')).toContainText('+50 Food storage');
-    await expect(page.getByTestId('hearth-benefits')).toContainText('+2.2 Food/min');
+    await expect(tip).toContainText('Shared hearths · capacity +50');
+    await expect(tip).toContainText('Shared hearths +2.2/min');await page.keyboard.press('Escape');
     expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().support)).toBe(12);
     await node(page,'Food').click();
     await expect(page.locator('.storage-line')).toContainText('/ 150');
@@ -212,7 +214,7 @@ test('Shared hearths buys with Fire and displays fullness-scaled Food without ch
     expect(after-before).toBeCloseTo((actualHearth-demand)/60,8);
     for(const width of [1280,320]){
         await page.setViewportSize({width,height:800});
-        await expect(page.getByTestId('hearth-benefits')).toBeVisible();
+        await tracker.blur();await tracker.focus();await expect(tip).toBeVisible();await page.keyboard.press('Escape');
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     }
     expect(errors).toEqual([]);
@@ -224,7 +226,7 @@ test('fresh game renders the resource tree, shared labor and current growth cons
     for(const name of ['Money','Time','Education','Culture'])await expect(node(page,name)).toHaveCount(0);
     await node(page,'Water').click();
     await expect(page.locator('#resource-title')).toHaveText('Water');
-    await expect(page.getByText('Population upkeep',{exact:true})).toBeVisible();
+    await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Population upkeep');await page.keyboard.press('Escape');
     await page.evaluate(()=>gameUI.session.advance(60));
     await expect(page.getByTestId('population')).toHaveText('5');
     await expect(page.locator('.growth-overview').getByText(/Growth paused/)).toBeVisible();

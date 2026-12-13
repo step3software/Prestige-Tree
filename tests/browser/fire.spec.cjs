@@ -25,7 +25,7 @@ test('Fire has separate keyboard tending and Cooking controls that persist with 
  await page.getByRole('button',{name:/^Food,/}).click();await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.food.routes.gather=3;gameUI.session.modRules.civilization.setRouteLevel('gather',2);});
  await page.getByRole('button',{name:'Send Gather',exact:true}).click();await page.evaluate(()=>gameUI.session.advance(2));
  await page.getByRole('button',{name:/^Energy,/}).click();
- await expect(page.getByTestId('fire-rates')).toContainText('Burnout');
+ await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout');await page.keyboard.press('Escape');
  await page.getByRole('button',{name:'Save',exact:true}).click();
  const saved=await page.evaluate(()=>({fire:gameUI.session.saveState.player.civ.fire,reward:gameUI.session.saveState.player.civ.actions.gather.reward}));
  await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
@@ -143,11 +143,11 @@ test('Energy displays quadratic burnout at 30 Fire and consumes the quoted amoun
  });
  for(const width of [1280,320]) {
   await page.setViewportSize({width,height:900});
-  await expect(page.getByTestId('fire-rates')).toContainText('Burnout−15 / min');
+  await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout −15/min');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  await page.evaluate(()=>gameUI.session.advance(1));
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(29.75);
- await expect(page.getByTestId('fire-rates')).toContainText('Burnout−14.751 / min');
+ await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout −14.751/min');
  expect(errors).toEqual([]);
 });

@@ -567,8 +567,12 @@ function createCivilizationRules({ saveState }) {
         const fill = Math.min(1, player().civ.fire / fireCapacity());
         return {foodStorage: groups * 50, foodProduction: groups * 4 * fill};
     }
-    const storageCapacity = () => ({food: (100 + 40 * equipmentLevel("foodBaskets") + 80 * equipmentLevel("foodJars") + hearthBenefits().foodStorage) * seasonalEffects().foodStorage,
-        water: 50 + 20 * equipmentLevel("water-storage") + 40 * equipmentLevel("jars")});
+    const storageBase = {food: 100, water: 50};
+    const containerCapacity = {foodBaskets: 40, foodJars: 80, "water-storage": 20, jars: 40};
+    const containerStorage = id => containerCapacity[id] * equipmentLevel(id);
+    const storageCapacity = () => ({food: (storageBase.food + containerStorage("foodBaskets") + containerStorage("foodJars") + hearthBenefits().foodStorage) * seasonalEffects().foodStorage,
+        water: storageBase.water + containerStorage("water-storage") + containerStorage("jars")});
+    const passiveCredit = (rate, room, minutes) => Math.min(rate * minutes, Math.max(0, room));
     function shortageStatus() {
         const p = player(), state = p.civ.shortage;
         const resources = ["food", "water"].filter(id => p[id].points.lte(0));
@@ -935,7 +939,7 @@ function createCivilizationRules({ saveState }) {
         const name = {basic: "Build a new hut", roofs: "Build a thatched hut", bricks: "Build a brick hut"}[selectedTier];
         const material = {basic: "", roofs: "crafting", bricks: "clay"}[selectedTier];
         const available = featureAvailable("huts") && counts[selectedTier] < equipmentCap() && (!material || owns(material));
-        return {id: "shelter-home", resource: "shelter", name, stackName: "Housing", tier: selectedTier, level: counts[selectedTier],
+        return {id: "shelter-home", resource: "shelter", name, stackName: "Housing", tier: selectedTier, housingPerCopy, level: counts[selectedTier],
             available, completed: counts[selectedTier] >= equipmentCap(), craftCost, fireCost: selectedTier === "basic" ? 0 : (improvementDefinitions[selectedTier].costs.fire || 0), remaining: Math.max(0, equipmentCap() - counts[selectedTier]),
             tierCounts: [["basic", "Basic huts"], ["roofs", "Thatched huts"], ["bricks", "Brick huts"]]
                 .filter(([id]) => id === selectedTier || counts[id] > 0).map(([id, label]) => label + ": " + counts[id] + "/" + equipmentCap()).join(" · "),
@@ -1177,13 +1181,14 @@ function createCivilizationRules({ saveState }) {
     }
     /** Spend only eligible growth time. Birth boundaries recheck the curves and
      * limits, so later tuning can exceed one person per simulation second. */
+    const growthRate = growth => growth.abundance.multiplier * growth.hutGrowth.multiplier * growth.firelightGrowth.multiplier * growth.festivalGrowth / growthSettings.secondsPerPerson;
     function advanceGrowth(seconds) {
         const p = player();
         let remaining = seconds;
         while (remaining > 1e-9) {
             const growth = supply();
             if (!growth.growing) return;
-            const rate = growth.abundance.multiplier * growth.hutGrowth.multiplier * growth.firelightGrowth.multiplier * growth.festivalGrowth / growthSettings.secondsPerPerson;
+            const rate = growthRate(growth);
             const untilBirth = (1 - p.civ.growth) / rate;
             if (remaining + 1e-9 < untilBirth) {
                 p.civ.growth += remaining * rate;
@@ -1195,6 +1200,7 @@ function createCivilizationRules({ saveState }) {
             p.civ.message = "Your population has grown to " + p.points.toString() + ".";
         }
     }
+    const buildingRate = p => p.civ.projectWorkers * (1 + amount("organization") * 0.15) * (owns("builderTools") ? 2 : 1) * (p.civ.project === "shelter-home" ? Math.pow(2, equipmentLevel("copperAxes")) : 1);
     function step(seconds) {
         const p = player();
         syncTierThreeAccess(p);
@@ -1205,13 +1211,13 @@ function createCivilizationRules({ saveState }) {
         const before = supply(), minutes = seconds / 60;
         for (const id of ["food", "water"]) {
             const passive = before.passiveProduction[id];
-            if (passive) addResource(id, Math.min(passive * minutes, Math.max(0, before.storage[id] - amount(id))));
+            if (passive) addResource(id, passiveCredit(passive, before.storage[id] - amount(id), minutes));
             const consumption = id === "food" ? fire.foodDemand : before.consumption.water;
             p[id].points = p[id].points.sub((consumption + before.spoilage[id]) * minutes).max(0);
         }
         advanceShortage(seconds);
         if (p.civ.project && p.civ.projectWorkers) {
-            p.civ.projectWork += seconds * p.civ.projectWorkers * (1 + amount("organization") * 0.15) * (owns("builderTools") ? 2 : 1) * (p.civ.project === "shelter-home" ? Math.pow(2, equipmentLevel("copperAxes")) : 1);
+            p.civ.projectWork += seconds * buildingRate(p);
             if (p.civ.projectWork >= projectDefinition(p.civ.project).work) completeProject(p.civ.project);
         }
         advanceGrowth(seconds);
@@ -1390,7 +1396,7 @@ function createCivilizationRules({ saveState }) {
             buyableRetention: buyableRetentionText(id),
             projects: projectViews(id), upgrades: upgrades(id),
             actions: Object.keys(actionBase).filter(key => actionBase[key].resource === id && (actionDefinition(key).unlocked || player().civ.actions[key].remaining > 0)).map(key => ({...actionDefinition(key), canDispatch: canDispatch(key)})),
-            costs: Object.entries(investments(id)).map(([resource, cost]) => ({name: names[resource], cost})), canInvest: canInvest(id)};
+            costs: Object.entries(investments(id)).map(([resource, cost]) => ({resource, name: names[resource], cost})), canInvest: canInvest(id)};
     }
     // Only copy branches written by staffing, route and repeat setters. The
     // simulation, active trips and saves continue to use the committed player.
@@ -1402,10 +1408,29 @@ function createCivilizationRules({ saveState }) {
         const preview = createCivilizationRules({saveState: {player: {...current, civ}}});
         return apply(preview) ? {civ, summary: preview.summary()} : null;
     }
+    // Use the same one-second storage limit as step(). Trips are quoted separately
+    // because they credit their entire saved reward only on arrival.
+    function trackerFacts(s) {
+        const p = player();
+        const flows = {};
+        for (const id of ["food", "water"]) {
+            const room = s.storage[id] - amount(id);
+            const passive = passiveCredit(s.passiveProduction[id], room, 1 / 60) * 60;
+            const trips = s.production[id] - s.passiveProduction[id];
+            const steady = Math.max(-amount(id) * 60, passive - s.consumption[id] - s.spoilage[id]);
+            flows[id] = {room, passive, trips, steady, net: steady + trips, suppressed: Math.max(0, s.passiveProduction[id] - passive)};
+        }
+        return {flows, storageBase, containers: Object.fromEntries(Object.keys(containerCapacity).map(id => [id, containerStorage(id)])),
+            start: settlementStart(), knowledge: knowledgeEffect(), cookingBonus: cookingBonusFactor(),
+            growthRate: s.growing ? growthRate(s) : 0, buildingRate: buildingRate(p), basic: basicHuts(p.shelter.homes, p.civ.equipment),
+            organizationRequired: organizationPopulationRequirement(),
+            fireNet: Math.min(s.fire.net, (s.fire.maximum - s.fire.current) * 60),
+            prepared: milestoneBenefitAvailable("preparedMaterials")};
+    }
     function summary() {
         const p = player(), s = supply(), project = projectDefinition(p.civ.project);
         const next = s.bottleneck.startsWith("Water") ? "water" : s.bottleneck.startsWith("Food") || s.bottleneck === "Production" ? "food" : "shelter";
-        return {...s, trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, activeText: supplyManifestText(p.civ.trade.active), pendingText: supplyManifestText(p.civ.trade.pending), supplies: Object.keys(supplyDefinitions).filter(supplyUnlocked).map(id => supplyPurchase(id, 0)), speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), councilWorkerCap: councilWorkerCap(), councilMultiplier: workerMultiplier(councilAvailable() && p.civ.councilScale <= councilWorkerCap() ? p.civ.councilScale : 0), workerLimit: workerLimit(), cookingVessels: projectViews("fire"), fireUpgrades: upgrades("fire"), materialRows: materialRows(), shortage: shortageStatus(), irrigation: p.civ.irrigation, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), foodOrdersPaused: !s.overseerWorkers && Object.values(p.civ.actions).some(action => action.repeat > 0), hutOrdersPaused: !s.foremanWorkers && p.civ.hutRepeat > 0, rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: resourceMilestoneAvailable("organization", 8) && owns("farming"), housing: housing(), growth: p.civ.growth, nodes: ["energy", ...Object.keys(names).filter(id => resourceVisible(id))].map(node),
+        return {...s, tracker: trackerFacts(s), trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, activeText: supplyManifestText(p.civ.trade.active), pendingText: supplyManifestText(p.civ.trade.pending), supplies: Object.keys(supplyDefinitions).filter(supplyUnlocked).map(id => supplyPurchase(id, 0)), speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), councilWorkerCap: councilWorkerCap(), councilMultiplier: workerMultiplier(councilAvailable() && p.civ.councilScale <= councilWorkerCap() ? p.civ.councilScale : 0), workerLimit: workerLimit(), cookingVessels: projectViews("fire"), fireUpgrades: upgrades("fire"), materialRows: materialRows(), shortage: shortageStatus(), irrigation: p.civ.irrigation, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), foodOrdersPaused: !s.overseerWorkers && Object.values(p.civ.actions).some(action => action.repeat > 0), hutOrdersPaused: !s.foremanWorkers && p.civ.hutRepeat > 0, rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: resourceMilestoneAvailable("organization", 8) && owns("farming"), housing: housing(), growth: p.civ.growth, nodes: ["energy", ...Object.keys(names).filter(id => resourceVisible(id))].map(node),
             project: project ? {...project, jobs: p.civ.projectJobs, workers: p.civ.projectWorkers, paused: p.civ.projectWorkers === 0, progress: Math.min(1, p.civ.projectWork / project.work)} : null,
             next, advice: s.growing ? "Your supplies and housing support another person." :
                 s.bottleneck.includes("reserves") ? "Restore supplies before the shortage countdown runs out." :

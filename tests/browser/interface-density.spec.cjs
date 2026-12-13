@@ -618,8 +618,6 @@ test('touch help and narrow reflow preserve controls without accidental orders',
 
 test('Energy and Council reuse compact rows and rejected staffing never moves controls',async({page})=>{
     const errors=await open(page,true);
-    // Exercise the larger rate-text metrics that exposed wrapping on Linux CI.
-    await page.addStyleTag({content:'[data-testid=fire-rates] { font-size: 14px; }'});
     await page.evaluate(()=>{
         const p=gameUI.session.saveState.player;
         p.organization.total=new Decimal(9);p.organization.points=p.organization.best=new Decimal(8);
@@ -627,7 +625,7 @@ test('Energy and Council reuse compact rows and rejected staffing never moves co
     });
     await node(page,'Energy').click();
     await expect(page.getByTestId('council-panel').locator('p')).toHaveCount(0);
-    await expect(page.getByTestId('fire-panel').locator('.small-note')).toHaveCount(1);
+    await expect(page.getByTestId('fire-panel').locator('.small-note')).toHaveCount(0);
     const bounds=async()=>{
         await page.evaluate(()=>scrollTo(0,0));
         return page.evaluate(()=>['.population-banner','#resource-title','#worker-scale','#fire-tenders','#cooks'].map(selector=>{
