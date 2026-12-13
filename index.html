@@ -117,7 +117,7 @@
                             <button class="reset primary" :disabled="frozen || !selected.canPrestige" @click="prestige('freeTime')">Hold festival · all Time</button>
                             <p class="tier-feedback" role="status">{{!civ.festival.canHold ? 'Needs ' + number(civ.festival.minimum,3) + ' Time.' : civ.festival.target ? (civ.festival.qualifies ? 'Next Festival earns this level.' : civ.festival.target.deadline === null ? 'Challenge needs newly earned Time.' : 'Challenge needs newly earned Time before its deadline.') : ''}}</p>
                         </template>
-                        <section v-if="selected.school.available || selected.school.founded" class="tier-prestige" aria-labelledby="school-title">
+                        <section v-if="selected.school.available || selected.school.founded" class="tier-prestige school-panel" aria-labelledby="school-title">
                             <div class="section-heading">
                                 <h3 id="school-title">School</h3>
                                 <span role="status"><template v-if="selected.school.advanced">First advance complete</template><template v-else-if="selected.school.founded">Founded<span v-if="!selected.school.available"> · Advance at Organization milestone 10</span></template></span>

@@ -319,6 +319,7 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 .supply-selection { white-space: nowrap; }
 @media (max-width: 1150px) { .supply-row { grid-template-columns: 1fr; row-gap: 0; padding-block: 4px; } }
 .tier-prestige p, .tier-reset p { margin-block: .5rem; }
+.school-panel .reset:disabled { color: #eee; background: #484848; opacity: 1; }
 .tier-reset { margin-block-start: .75rem; }
 .tier-three button { min-block-size: 2.5rem; }
 
