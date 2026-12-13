@@ -386,26 +386,6 @@ function trackerRows(view, id) {
         }
         note('A Festival or challenge start spends all Time. Funding keeps Time.');
     }
-    function spending() {
-        const costs = [];
-        for (const item of [...s.nodes.flatMap(resource => resource.id === 'money' && !resource.runAvailable ? [] : resource.upgrades), ...s.fireUpgrades, ...s.materialRows]) {
-            const cost = item.costs?.[id] ?? (id === 'money' ? item.cost : 0);
-            if (cost && item.available !== false && !item.owned) costs.push([item.name, cost]);
-        }
-        for (const key of ['culture','education']) {
-            const cost = node(key)?.costs.find(item => item.resource === id);
-            if (cost) costs.push([node(key).name, cost.cost]);
-        }
-        if (id === 'craft' || id === 'fire') {
-            for (const [key,label,price] of [['crafting','Basic crafting',1],['clay','Clay',2],['copper','Copper',3]]) {
-                if (owns[key] && (id === 'craft' || key !== 'crafting')) costs.push([label + ' per copy',price]);
-            }
-            const paid = s.project?.[id + 'Cost'];
-            if (paid) note(s.project.name + ' already paid ' + n(paid * s.project.jobs) + ' ' + (id === 'fire' ? 'Fire' : 'Craft') + '. Cancellation gives no refund.');
-        }
-        if (costs.length) heading('One-time costs');
-        for (const [name,cost] of costs) line(name,'−' + n(cost, 2));
-    }
     if (id === 'population') population();
     else if (id === 'food' || id === 'water') stock(id === 'food');
     else if (id === 'fire') fire();
@@ -420,7 +400,6 @@ function trackerRows(view, id) {
             line('Upkeep and base spring', '×' + n(s.upkeep,3));
         }
     }
-    if (!['population','shelter'].includes(id)) spending();
     if (!['food','water','fire','population','shelter'].includes(id)) line('Storage','Unlimited');
     return rows;
 }

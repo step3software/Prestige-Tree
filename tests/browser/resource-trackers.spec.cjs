@@ -26,6 +26,7 @@ for (const width of [1280,320]) test('tracker details show effective flows and s
             else await tracker.focus();
             await expect(tip).toBeVisible();
             await expect(tip).toContainText(detail);
+            await expect(tip).not.toContainText(/One-time costs|Basic crafting per copy|Carrying yokes|Civic administration/);
             expect(await tip.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&el.scrollWidth<=el.clientWidth;})).toBe(true);
         }
         await inspect('Food','Autumn Festival');
