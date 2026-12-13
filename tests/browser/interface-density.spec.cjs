@@ -160,6 +160,45 @@ test('prestige inventories stay off the page until the Develop action needs help
     expect(errors).toEqual([]);
 });
 
+test('long prestige help leaves Develop clickable through scroll, resize and content changes',async({page})=>{
+    const errors=await open(page,true);
+    await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(60);});
+    await node(page,'Organization').click();
+    const help=page.getByTestId('prestige-preview');
+    const action=help.getByRole('button',{name:'Develop Organization',exact:true});
+    const tip=help.getByRole('tooltip');
+    await page.setViewportSize({width:390,height:260});
+    await action.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await action.focus();
+    async function checkPlacement(){
+        await expect(tip).toBeVisible();
+        await expect.poll(()=>help.evaluate(anchor=>{
+            const box=anchor.getBoundingClientRect(),popup=anchor.querySelector('[role=tooltip]').getBoundingClientRect();
+            return popup.top>=0 && popup.bottom<=innerHeight && popup.left>=0 && popup.right<=innerWidth &&
+                (popup.bottom<=box.top-8 || popup.top>=box.bottom+8 || popup.right<=box.left-8 || popup.left>=box.right+8);
+        })).toBe(true);
+        await expect.poll(()=>action.evaluate(el=>{
+            const r=el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+        })).toBe(true);
+    }
+    await checkPlacement();
+    expect(await tip.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
+    await tip.evaluate(el=>{el.scrollTop=24;});
+    await page.evaluate(()=>window.scrollBy(0,35));
+    await checkPlacement();
+    expect(await tip.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+    await page.setViewportSize({width:400,height:420});
+    await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.active.retention=3;});
+    await expect(tip).toContainText('retention supplies');
+    await checkPlacement();
+    const dialog=page.waitForEvent('dialog');
+    const click=action.click({timeout:2000});
+    await (await dialog).dismiss();
+    await click;
+    expect(errors).toEqual([]);
+});
+
 test('prestige reset help opens on touch without activating or moving Develop',async({browser})=>{
     const context=await browser.newContext({viewport:{width:320,height:800},hasTouch:true,isMobile:true});
     try{

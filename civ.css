@@ -116,7 +116,7 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .prestige-box { margin: 24px 0; padding: 18px 0; border-top: 1px solid #555; border-bottom: 1px solid #555; text-align: center; }
 .prestige-box h3 { display: block; font-size: 21px; margin: 0 0 8px; text-align: center; }
 .prestige-box p { display: block; margin: 0; font-size: 13px; text-align: center; }
-.prestige-action .control-tooltip { white-space: pre-line; max-height: calc(100dvh - 24px); overflow-y: auto; }
+.prestige-action .control-tooltip { white-space: pre-line; }
 .primary.reset { display: inline-block; width: auto; height: auto; min-height: 36px; padding: 6px 12px; font-size: 14px; margin: 4px 0; }
 .organization-milestones { margin-top: 14px; }
 .organization-milestones h3 small { font-size: 12px; margin-left: 10px; }
@@ -133,7 +133,7 @@ footer > * { margin: 0; }
 .actions button { min-height: 36px; padding: 6px 10px; font-size: 13px; }
 .help-anchor { display: inline-flex; align-items: center; min-width: 0; position: relative; }
 .control-tooltip, .help-content { color: var(--color); background: #202020; border: 1px solid #aaa; border-radius: 6px; padding: 10px; font-size: 13px; line-height: 1.45; font-weight: normal; box-shadow: 0 3px 12px #000; z-index: 100; text-align: left; }
-.control-tooltip { position: fixed; width: min(320px,calc(100vw - 24px)); pointer-events: auto; }
+.control-tooltip { position: fixed; visibility: hidden; overflow-y: auto; overflow-wrap: anywhere; pointer-events: auto; }
 .touch-help { display: none; }
 .inline-help { position: relative; }
 .inline-help summary { cursor: help; list-style: none; white-space: nowrap; }
@@ -190,7 +190,6 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
     .material-items { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .save-row { flex-direction: column; }
     .inline-help .help-content { position: fixed; left: 12px; top: 150px; }
-    .control-tooltip { left: 12px !important; }
 }
 @media (hover: none) {
     .touch-help { display: inline-block; flex-shrink: 0; min-width: 28px; min-height: 32px; margin: 0 2px; padding: 3px; font-size: 13px; background: transparent; color: var(--color); border: 0; text-decoration: underline; }

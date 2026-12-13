@@ -263,18 +263,70 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         };
         application.component('help-tip', {
             props: ['text', 'label'],
-            data: () => ({open: false, dismissed: false, left: 12, top: 12, helpId: 'control-help-' + helpSequence++}),
+            data: () => ({open: false, dismissed: false, closeTimer: null, helpId: 'control-help-' + helpSequence++}),
             mounted() {
                 this.syncControls();
-                effects.window.addEventListener('resize', this.hide);
-                effects.window.addEventListener('keydown', this.dismissOnEscape, true);
             },
-            beforeUnmount() {
-                effects.window.removeEventListener('resize', this.hide);
-                effects.window.removeEventListener('keydown', this.dismissOnEscape, true);
+            watch: {
+                open(visible) {
+                    if (!visible) return this.stopTracking();
+                    effects.window.addEventListener('resize', this.place);
+                    effects.window.addEventListener('scroll', this.place, true);
+                    effects.window.addEventListener('keydown', this.dismissOnEscape, true);
+                },
             },
-            updated() { this.syncControls(); },
+            beforeUnmount() { this.stopTracking(); },
+            updated() {
+                this.syncControls();
+                if (this.open) this.place();
+            },
             methods: {
+                stopTracking() {
+                    effects.window.clearTimeout(this.closeTimer);
+                    effects.window.removeEventListener('resize', this.place);
+                    effects.window.removeEventListener('scroll', this.place, true);
+                    effects.window.removeEventListener('keydown', this.dismissOnEscape, true);
+                },
+                place(event) {
+                    const tip = this.$refs.tip;
+                    if (!this.open || !this.text || event?.target === tip) return;
+                    const bounds = this.$el.getBoundingClientRect();
+                    const margin = 12, gap = 8;
+                    const right = effects.document.documentElement.clientWidth - margin;
+                    const bottom = effects.window.innerHeight - margin;
+                    const width = Math.min(320, right - margin);
+                    // Measure at normal width without losing the reader's scroll position.
+                    const scrollTop = tip.scrollTop;
+                    tip.style.width = width + 'px';
+                    tip.style.maxHeight = 'none';
+                    const height = tip.getBoundingClientRect().height;
+                    const spaces = [
+                        {side: 'above', w: width, h: bounds.top - gap - margin},
+                        {side: 'below', w: width, h: bottom - bounds.bottom - gap},
+                        {side: 'right', w: Math.min(width, right - bounds.right - gap), h: bottom - margin},
+                        {side: 'left', w: Math.min(width, bounds.left - gap - margin), h: bottom - margin},
+                    ].filter(space => space.w >= 48 && space.h >= 42);
+                    const space = spaces.find(s => s.w >= width && s.h >= height)
+                        || spaces.sort((a,b) => b.w * b.h - a.w * a.h)[0];
+                    // A control filling the viewport leaves no safe place for a tooltip.
+                    if (!space || bounds.bottom <= 0 || bounds.top >= bottom + margin) {
+                        tip.style.visibility = 'hidden';
+                        return;
+                    }
+                    tip.style.width = space.w + 'px';
+                    tip.style.maxHeight = space.h + 'px';
+                    const size = tip.getBoundingClientRect();
+                    let x = Math.max(margin, Math.min(bounds.left, right - size.width));
+                    let y = Math.max(margin, Math.min(bounds.top, bottom - size.height));
+                    if (space.side === 'above') y = bounds.top - gap - size.height;
+                    if (space.side === 'below') y = bounds.bottom + gap;
+                    if (space.side === 'right') x = bounds.right + gap;
+                    if (space.side === 'left') x = bounds.left - gap - size.width;
+                    tip.style.left = x + 'px';
+                    tip.style.top = y + 'px';
+                    tip.scrollTop = scrollTop;
+                    tip.style.visibility = 'visible';
+                },
                 syncControls() {
                     // Controls already in the tab order need no additional stop.
                     const controls = this.$el.querySelectorAll('button:not(.touch-help), input, select');
@@ -284,19 +336,19 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 show(event) {
                     if (event?.type === 'focusin' && !this.$el.contains(event.relatedTarget)) this.dismissed = false;
                     if (this.dismissed || !this.text || event?.pointerType === 'touch' || event?.target?.classList?.contains('touch-help')) return;
+                    effects.window.clearTimeout(this.closeTimer);
                     this.open = true;
-                    this.$nextTick(() => {
-                        const bounds = this.$el.getBoundingClientRect();
-                        const tip = this.$refs.tip;
-                        this.left = Math.max(12, Math.min(bounds.left, effects.window.innerWidth - tip.offsetWidth - 12));
-                        this.top = bounds.top >= tip.offsetHeight + 12 ? bounds.top - tip.offsetHeight - 4 : Math.min(effects.window.innerHeight - tip.offsetHeight - 8, bounds.bottom + 4);
-                    });
                 },
                 hide(event) {
                     // Touch leaves the anchor before its click toggles help.
                     if (event?.type === 'pointerleave' && event.pointerType === 'touch') return;
                     if (event?.type === 'focusout' && this.$el.contains(event.relatedTarget)) return;
                     if (event?.type === 'pointerleave' && this.$el.contains(effects.document.activeElement)) return;
+                    if (event?.type === 'pointerleave' && this.open) {
+                        // Allow the pointer to cross the gap to scroll or select the help text.
+                        this.closeTimer = effects.window.setTimeout(() => this.hide(), 150);
+                        return;
+                    }
                     this.open = false;
                     this.dismissed = false;
                 },
@@ -316,7 +368,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     else { this.dismissed = false; this.show(); }
                 },
             },
-            template: `<span class="help-anchor" :aria-label="label" :aria-describedby="helpId" @pointerenter="show" @pointermove="reopenOnPointerMove" @pointerleave="hide" @focusin="show" @focusout="hide" @keydown.esc.stop.prevent="dismiss"><slot></slot><button v-if="text" type="button" class="touch-help" :aria-label="'Help: '+label" :aria-expanded="open" @pointerdown.prevent @click.stop="toggle">?</button><span v-show="open && text" :id="helpId" ref="tip" class="control-tooltip" role="tooltip" :style="{left:left+'px',top:top+'px'}">{{text}}</span></span>`,
+            template: `<span class="help-anchor" :aria-label="label" :aria-describedby="helpId" @pointerenter="show" @pointermove="reopenOnPointerMove" @pointerleave="hide" @focusin="show" @focusout="hide" @keydown.esc.stop.prevent="dismiss"><slot></slot><button v-if="text" type="button" class="touch-help" :aria-label="'Help: '+label" :aria-expanded="open" @pointerdown.prevent @click.stop="toggle">?</button><span v-show="open && text" :id="helpId" ref="tip" class="control-tooltip" role="tooltip">{{text}}</span></span>`,
         });
         application.component('resource-icon', {props: ['path'], template:
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="path"/></svg>'});
