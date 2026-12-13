@@ -16,7 +16,11 @@ function fund(g) {
     p.civ.fire = 10;
 }
 function finish(g,id) {
-    g.p.civ.fire = 10; // Isolated construction fixture, including the declared Fire price.
+    // Keep the builder supplied across consecutive projects so starvation cannot pause construction.
+    const storage = g.e.supply().storage;
+    g.p.food.points = new g.D(storage.food);
+    g.p.water.points = new g.D(storage.water);
+    g.p.civ.fire = 10;
     assert.equal(g.e.startProject(id),true,id);
     const work = g.e.summary().project.work;
     g.engine.advance(Math.ceil(work));
