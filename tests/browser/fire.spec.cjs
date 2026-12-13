@@ -9,6 +9,30 @@ async function open(page){
 }
 async function stage(page,total=4){await page.evaluate(total=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(total);p.organization.points=new Decimal(total);p.points=new Decimal(12);p.shelter.homes=2;p.shelter.points=new Decimal(8);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(10);},total);await page.getByRole('button',{name:/^Energy,/}).click();}
 
+test('a starving sole survivor is released from Fire tending and can gather after reload', async ({page}) => {
+    const errors = await open(page);
+    await stage(page);
+    await page.evaluate(() => {
+        const session = gameUI.session, p = session.saveState.player;
+        session.modRules.civilization.setFireTenders(1);
+        p.points = new Decimal(1);
+        p.food.points = new Decimal(0);
+    });
+    const tender = page.getByRole('checkbox', {name: 'Fire tenders: set 1'});
+    await expect(tender).toBeDisabled();
+    await expect(tender).not.toBeChecked();
+    await expect(page.getByTestId('available-workers')).toHaveText('1 workers available');
+    await page.evaluate(() => gameUI.commands.save());
+    await page.reload();
+    await page.evaluate(() => gameUI.session.runtimeServices.gameRuntime.stop());
+    await expect(tender).toBeDisabled();
+    expect(await page.evaluate(() => gameUI.session.saveState.player.civ.fireTenders)).toBe(0);
+    await page.getByRole('button', {name: /^Food,/}).click();
+    await expect(page.getByRole('button', {name: 'Send Gather', exact: true})).toBeEnabled();
+    await page.getByRole('button', {name: 'Send Gather', exact: true}).click();
+    expect(errors).toEqual([]);
+});
+
 test('Fire has separate keyboard tending and Cooking controls that persist with expedition settings',async({page})=>{
  // Exact codec comparisons exclude wall-clock offline work while reloading.
  await page.clock.setFixedTime(new Date('2026-11-28T05:00:00Z'));

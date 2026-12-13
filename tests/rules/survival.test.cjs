@@ -89,6 +89,31 @@ test('the last survivor can gather after tending Fire, while a solo delivery sta
     }
 });
 
+test('a starving sole survivor stays free from Fire tending across commands and reload', t => {
+    for (const missing of ['food', 'water']) {
+        const {engine, p, e} = game(t);
+        shortage(p, missing, 1);
+        assert.equal(e.setFireTenders(1), false);
+        assert.equal(e.supply().availableWorkers, 1);
+
+        const raw = JSON.parse(atob(engine.exportPlayer()));
+        raw.civ.fireTenders = 1;
+        const loaded = createBalanceEngine(btoa(JSON.stringify(raw)));
+        t.after(loaded.dispose);
+        const rules = loaded.session.modRules.civilization;
+        assert.equal(loaded.player.civ.fireTenders, 0);
+        assert.equal(rules.supply().availableWorkers, 1);
+        assert.equal(rules.dispatch(missing === 'food' ? 'gather' : 'water'), true);
+
+        p[missing].points = new Decimal(20);
+        assert.equal(e.setFireTenders(1), true);
+        p[missing].points = new Decimal(0);
+        engine.advance(1);
+        assert.equal(p.civ.fireTenders, 0);
+        assert.equal(e.supply().availableWorkers, 1);
+    }
+});
+
 test('one survivor retains solo recovery actions and can grow again',t=>{
     const {engine,p,e}=game(t);p.shelter.homes=2;p.shelter.points=new (p.points.constructor)(8);shortage(p,'both');
     engine.advance(120);

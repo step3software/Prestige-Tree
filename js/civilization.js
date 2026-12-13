@@ -641,8 +641,12 @@ function createCivilizationRules({ saveState }) {
     function fireAvailable(data = player()) {
         return resourceMilestoneAvailable("organization", 3, data);
     }
+    function fireTenderLimit(data) {
+        const soleSurvivorInShortage = data.points.lte(1) && missingSurvivalSupplies(data).length > 0;
+        return fireAvailable(data) && !soleSurvivorInShortage ? workerLimit(5, data) : 0;
+    }
     function activeFireTenders(data) {
-        return fireAvailable(data) && data.civ.fireTenders <= workerLimit(5, data) ? data.civ.fireTenders : 0;
+        return data.civ.fireTenders <= fireTenderLimit(data) ? data.civ.fireTenders : 0;
     }
     function activeCooks(data = player()) {
         return fireAvailable(data) && data.civ.cooks <= workerLimit(5, data) ? data.civ.cooks : 0;
@@ -664,13 +668,14 @@ function createCivilizationRules({ saveState }) {
         const cookingMultiplier = 1 + (level - 1) * suppliedFraction * cookingBonusFactor();
         return {available: fireAvailable(), current: p.civ.fire, maximum, fill, gain, consumption, actualConsumption, burnout,
             net: gain - Math.min(burnout, p.civ.fire * 60 + gain) - actualConsumption,
-            tenders, level, baseFoodDemand, cookingMultiplier, foodDemand: baseFoodDemand / cookingMultiplier,
+            tenders, tenderLimit: fireTenderLimit(p), level, baseFoodDemand, cookingMultiplier, foodDemand: baseFoodDemand / cookingMultiplier,
             cookingAvailable: fireAvailable(), fuelLimited: suppliedFraction < 1};
     }
     function setFireTenders(workers) {
         const p = player();
-        if (!Number.isInteger(workers) || workers < 0 || workers > workerLimit() || (workers > 0 && !fireAvailable()) ||
-            workers - occupiedWorkers().fireTenders > occupiedWorkers().availableWorkers) return false;
+        if (!Number.isInteger(workers) || workers < 0 || workers > fireTenderLimit(p)) return false;
+        const staffing = occupiedWorkers(p);
+        if (workers - staffing.fireTenders > staffing.availableWorkers) return false;
         p.civ.fireTenders = workers;
         return true;
     }
@@ -700,9 +705,12 @@ function createCivilizationRules({ saveState }) {
     const storageCapacity = () => ({food: (storageBase.food + containerStorage("foodBaskets") + containerStorage("foodJars") + hearthBenefits().foodStorage) * seasonalEffects().foodStorage,
         water: storageBase.water + containerStorage("water-storage") + containerStorage("jars")});
     const passiveCredit = (rate, room, minutes) => Math.min(rate * minutes, Math.max(0, room));
+    function missingSurvivalSupplies(data) {
+        return ["food", "water"].filter(id => data[id].points.lte(0));
+    }
     function shortageStatus() {
         const p = player(), state = p.civ.shortage;
-        const resources = ["food", "water"].filter(id => p[id].points.lte(0));
+        const resources = missingSurvivalSupplies(p);
         const graceFor = id => 10 * (owns(id === "food" ? "rationing" : "waterReserves") ? 2 : 1);
         const grace = resources.length ? Math.min(...resources.map(graceFor)) : 10;
         const decay = 0.8;
@@ -718,7 +726,7 @@ function createCivilizationRules({ saveState }) {
         const c = p.civ;
         c.councilScale = Math.min(c.councilScale, councilAvailable(p) ? councilWorkerCap(p) : 0);
         const limit = workerLimit(5, p);
-        c.fireTenders = Math.min(c.fireTenders, fireAvailable(p) ? limit : 0);
+        c.fireTenders = Math.min(c.fireTenders, fireTenderLimit(p));
         c.cooks = Math.min(c.cooks, fireAvailable(p) ? limit : 0);
         c.trade.merchants = Math.min(c.trade.merchants, limit);
         const rosters = milestoneBenefitAvailable("workRosters", p);
