@@ -64,10 +64,12 @@ function createJobRow() {
             color: {type: String, required: true}, formatNumber: {type: Function, required: true},
             frozen: {type: Boolean, default: false}, showSend: {type: Boolean, default: true},
             sendLabel: {type: String, required: true}, recallLabel: {type: String, required: true},
+            details: {type: Function, required: true},
             sendHelp: {type: String, default: ''}, repeatHelp: {type: String, required: true},
         },
         emits: ['send', 'recall', 'repeat'],
         methods: {
+            actionHelp() { return this.details(this.job, this.sendHelp); },
             stat(current, next) {
                 const changed = this.job.active && this.formatNumber(current) !== this.formatNumber(next);
                 return changed ? this.formatNumber(current) + ' > ' + this.formatNumber(next) : this.formatNumber(this.job.active ? current : next);
@@ -84,7 +86,7 @@ function createJobRow() {
                 <slot name="controls"></slot>
             </div>
             <div v-if="job.active || showSend" class="action-controls">
-                <help-tip :label="job.active ? recallLabel : sendLabel" :text="job.active ? 'Recall returns workers immediately and forfeits the unfinished yield. Paid provisions are not refunded; repeats stop.' : sendHelp">
+                <help-tip class="tracker-help" :label="job.active ? recallLabel : sendLabel" :text="actionHelp">
                     <button v-if="!job.active" class="upg" :class="{can:job.canDispatch,locked:!job.canDispatch}" :style="{backgroundColor:job.canDispatch ? color : undefined}" :disabled="frozen || !job.canDispatch" @click="$emit('send')">{{sendLabel}}</button>
                     <button v-else class="tabButton" :disabled="frozen" @click="$emit('recall')">{{recallLabel}}</button>
                 </help-tip>
@@ -94,12 +96,7 @@ function createJobRow() {
     };
 }
 
-/** Build display rows from the same current or previewed settlement as the controls. */
-function trackerRows(view, id) {
-    const s = view.civ, p = view.player, state = view.staffing, facts = s.tracker;
-    const eq = state.equipment, owns = state.improvements, trade = s.trade, trip = trade.caravan;
-    const season = s.festival.effects, challenge = state.festival.challenge;
-    const node = key => s.nodes.find(item => item.id === key);
+function breakdown(view) {
     const n = (value, digits = 1) => view.number(value, digits);
     const signed = (value, digits = 1) => (value < 0 ? '−' : '+') + n(Math.abs(value), digits);
     const rate = (value, digits = 1) => signed(value, digits) + '/min';
@@ -111,11 +108,109 @@ function trackerRows(view, id) {
     const gain = (label, value) => line(label, rate(value), 'gain');
     const loss = (label, value, digits = 1) => line(label, '−' + n(value, digits) + '/min', 'loss');
     const copies = (label, count, amount) => { if (count) line(count + ' × ' + label, signed(amount)); };
-    const org = p.organization.points.toNumber(), culture = p.culture.points.toNumber();
-    function speed() {
-        if (trade.active.speed) factor('Worker speed supplies', 1 + trade.active.speed * 0.25);
-        factor('Winter challenge · speed', season.workSpeed);
+    return {rows,n,signed,rate,line,heading,note,factor,gain,loss,copies};
+}
+
+function workSpeedRows(s, factor) {
+    if (s.trade.active.speed) factor('Worker speed supplies', 1 + s.trade.active.speed * 0.25);
+    factor('Winter challenge · speed', s.festival.effects.workSpeed);
+}
+
+// Current rewards belong to the dispatched crew. Only the next quote uses live settings.
+function jobRows(view, job, problem) {
+    const {rows,n,signed,line,heading,note,factor} = breakdown(view);
+    const s = view.civ, state = view.staffing, eq = state.equipment, owns = state.improvements;
+    const caravan = job.id === 'caravan', food = job.resource === 'food';
+    const unit = caravan ? 'Money' : food ? 'Food' : 'Water';
+    function payout(label, reward, duration) {
+        heading(label, signed(reward) + ' ' + unit);
+        if (duration > 0) line(n(duration) + 's per trip', signed(reward * 60 / duration) + ' ' + unit + '/min');
     }
+    if (job.active) {
+        payout('Current trip', job.runningReward, job.runningDuration);
+        line('Returning in', n(job.remaining) + 's');
+        note(caravan ? 'Recall forfeits the payout and provisions and stops repeats.' :
+            'Recall returns workers immediately and forfeits the unfinished yield. Repeats stop.');
+    } else if (problem) note(problem);
+    if (!job.unlocked) return rows;
+    if (!job.active) payout(job.name, job.reward, job.duration);
+    else if (job.reward !== job.runningReward || job.duration !== job.runningDuration) {
+        payout('Next trip', job.reward, job.duration);
+    }
+    if (caravan) {
+        const trip = s.trade.caravan, org = view.player.organization.points.toNumber();
+        line('Base per Merchant', '5 Money');
+        if (state.trade.upgrades['market-contacts']) line('Market contacts', signed(Math.floor(org / 5)) + ' per Merchant');
+        if (state.trade.upgrades['bigger-wagons']) line('Bigger wagons', '×2 payout and cost');
+        line(state.trade.upgrades['mapped-trade-routes'] ? 'Mapped trade routes' : 'Base travel per Merchant', trip.baseSecondsPerMerchant + 's');
+        line('Provisions', '−' + n(trip.cost) + ' Food');
+        if (trip.repeatAvailable) line('Caravan office', trip.repeat + ' queued');
+    } else {
+        if (job.id === 'gather') {
+            factor('Explore farther · yield', 1.5 ** job.level);
+            factor('Explore farther · time', 1.2 ** job.level);
+            factor('Digging sticks · yield', 1.25 ** eq.digging);
+        } else if (job.id === 'hunt') {
+            factor('Bigger game · yield', 2 ** job.level);
+            if (job.level) line('Bigger game · crew', '×1.5 per level');
+            factor('Wooden spears · speed', 1.1 ** eq.hunting);
+            if (eq.hunting) line('Wooden spears · crew', '÷' + n(1.2 ** eq.hunting, 3));
+            factor('Copper knives · yield', 1.5 ** eq.butchery);
+        } else if (job.id === 'farm') {
+            factor('Copper sickles · time', 0.75 ** eq.sickles);
+            if (s.irrigation) line('Irrigation · ' + n(s.irrigation) + 's left', '×1.35 yield');
+        } else {
+            line('Base load per worker', '14');
+            if (eq['water-storage']) line('First basket', '+20');
+            if (eq.jars) line('First jar', '+40');
+            if (owns.buckets) factor('Carrying yokes', 2);
+            line('Each collector', n(job.reward / job.workers));
+        }
+        if (food && owns.autonomousFood) note('Autonomous food production removes crew requirements.');
+        factor('Education · trip yield', s.tracker.knowledge);
+        const challenge = state.festival.challenge, season = s.festival.effects;
+        factor(challenge.charAt(0).toUpperCase() + challenge.slice(1) + ' challenge · output', food ? season.foodProduction : season.waterProduction);
+        note('Paid in full on return, even above capacity.');
+    }
+    workSpeedRows(s, factor);
+    return rows;
+}
+
+function hutRows(view) {
+    const {rows,n,signed,line,heading,note,factor} = breakdown(view);
+    const s = view.civ, state = view.staffing, eq = state.equipment, owns = state.improvements;
+    const facts = s.tracker, org = view.player.organization.points.toNumber(), count = view.player.shelter.homes;
+    const hut = view.selected.projects.find(item => item.id === 'shelter-home');
+    if (hut) {
+        heading('Construction', count + ' huts built');
+        if (s.project?.id === 'shelter-home') {
+            const left = s.project.work - state.projectWork;
+            line('Building · ' + s.builders + (s.builders === 1 ? ' builder' : ' builders'), signed(s.project.housingPerCopy * s.project.jobs) + ' housing');
+            line(n(left) + ' work left', s.builders ? n(left / facts.buildingRate) + 's' : 'Paused');
+        } else if (hut.available) line(hut.name, '+' + hut.housingPerCopy + ' housing');
+        line('Base work', '16');
+        if (owns.wattleDaub) factor('Wattle and daub', 0.8);
+        line(owns.lashings ? 'Cord lashings' : 'Work per prior hut', owns.lashings ? '×1.25' : '×1.35');
+        if (facts.prepared) line('Prepared materials · queued', '×0.75 work');
+        factor('Organization · speed', 1 + org * 0.15);
+        if (owns.builderTools) factor('Construction tools', 2);
+        factor('Copper axes · speed', 2 ** eq.copperAxes);
+        factor('Spring challenge · speed', s.festival.effects.construction);
+        workSpeedRows(s, factor);
+    }
+    if (hut) note(hut.description);
+    note('One active construction job. Payments are made at start and are lost on cancellation.');
+    return rows;
+}
+
+/** Build display rows from the same current or previewed settlement as the controls. */
+function trackerRows(view, id) {
+    const s = view.civ, p = view.player, state = view.staffing, facts = s.tracker;
+    const eq = state.equipment, owns = state.improvements, trade = s.trade, trip = trade.caravan;
+    const season = s.festival.effects;
+    const node = key => s.nodes.find(item => item.id === key);
+    const {rows,n,signed,rate,line,heading,note,factor,gain,loss,copies} = breakdown(view);
+    const org = p.organization.points.toNumber(), culture = p.culture.points.toNumber();
     function upkeep(food) {
         loss('Population upkeep', s.consumption[food ? 'food' : 'water']);
         line(n(s.population) + ' people · base', n(s.population) + '/min');
@@ -132,12 +227,11 @@ function trackerRows(view, id) {
     function stock(food) {
         const flow = facts.flows[id], cap = s.storage[id], overflow = s.spoilage[id];
         const passiveName = food ? 'Shared hearths' : 'Gravity-fed spring';
-        const active = view.selected.actions.filter(action => action.active);
-        heading(active.length ? 'Net average' : 'Net change', rate(flow.net));
-        if (active.length) line('Between deliveries', rate(flow.steady));
-        heading('Production', rate(flow.passive + flow.trips));
+        heading('Net change', rate(flow.net));
+        heading('Automated production', rate(flow.passive));
         if (food ? owns.hearth : owns.gravity) {
             gain(passiveName, flow.passive);
+            factor('Challenge · output', food ? season.foodProduction : season.waterProduction);
             if (flow.suppressed > 1e-8) line(flow.room <= 0 ? 'Full · paused' : 'Storage limit · unused', n(flow.suppressed) + '/min');
             if (food) {
                 line('Groups of 10 people', n(Math.floor(s.population / 10)));
@@ -151,11 +245,6 @@ function trackerRows(view, id) {
                 if (eq.copperPipes) gain(eq.copperPipes + ' × copper pipes', 10 * eq.copperPipes);
             }
         }
-        for (const job of active) {
-            gain(job.name + ' · average', job.runningReward * 60 / job.runningDuration);
-            line('Returning in ' + n(job.remaining) + 's', signed(job.runningReward) + ' ' + view.selected.name);
-        }
-        if (active.length) note('Trips pay in full on return, even above capacity.');
         heading('Consumption', rate(-s.consumption[id] - overflow));
         upkeep(food);
         if (overflow) loss(food ? 'Spoilage' : 'Seepage', overflow);
@@ -174,34 +263,6 @@ function trackerRows(view, id) {
         line(flow.room + s.reserve <= cap ? 'Surplus' : 'Shortfall', n(Math.abs(view.selected.value.toNumber() - s.reserve)));
         line('Upkeep covered', n(s.abundance[id].coverageSeconds) + 's');
         if (s.abundance.enabled) line('Abundance · growth', '+' + n(s.abundance[id].bonus * 100) + '%');
-        heading(food ? 'Next expeditions' : 'Next collection');
-        for (const job of view.selected.actions.filter(action => action.unlocked)) {
-            line(job.name + ' · ' + job.workers + (job.workers === 1 ? ' worker' : ' workers'), signed(job.reward) + ' in ' + n(job.duration) + 's');
-            if (job.id === 'gather') {
-                factor('Explore farther · yield', 1.5 ** job.level);
-                factor('Explore farther · time', 1.2 ** job.level);
-                factor('Digging sticks · yield', 1.25 ** eq.digging);
-            } else if (job.id === 'hunt') {
-                factor('Bigger game · yield', 2 ** job.level);
-                if (job.level) line('Bigger game · crew', '×1.5 per level');
-                factor('Wooden spears · speed', 1.1 ** eq.hunting);
-                if (eq.hunting) line('Wooden spears · crew', '÷' + n(1.2 ** eq.hunting, 3));
-                factor('Copper knives · yield', 1.5 ** eq.butchery);
-            } else if (job.id === 'farm') {
-                factor('Copper sickles · time', 0.75 ** eq.sickles);
-                if (s.irrigation) line('Irrigation · ' + n(s.irrigation) + 's left', '×1.35 yield');
-            } else {
-                line('Base load per worker', '14');
-                if (eq['water-storage']) line('First basket', '+20');
-                if (eq.jars) line('First jar', '+40');
-                if (owns.buckets) factor('Carrying yokes', 2);
-                line('Each collector', n(job.reward / job.workers));
-            }
-        }
-        if (food && owns.autonomousFood) note('Autonomous food production removes crew requirements.');
-        factor('Education · trip yield', facts.knowledge);
-        factor(challenge.charAt(0).toUpperCase() + challenge.slice(1) + ' challenge · output', food ? season.foodProduction : season.waterProduction);
-        speed();
         if (!food && s.irrigationAvailable) line(state.autoIrrigate ? 'Automatic irrigation' : 'Irrigation', '−20 per use');
         if (food && node('money')?.runAvailable) {
             line('Next caravan · ' + trip.merchants + (trip.merchants === 1 ? ' Merchant' : ' Merchants'), '−' + n(trip.cost));
@@ -242,7 +303,7 @@ function trackerRows(view, id) {
         note('Prestige clears stored Fire.');
     }
     function housing() {
-        const count = p.shelter.homes, cap = trade.cap;
+        const cap = trade.cap;
         heading('Housing', n(s.housing));
         for (const [label, owned, places, unlocked] of [['Basic',facts.basic,4,true],['Thatched',eq.roofs,5,owns.crafting],['Brick',eq.bricks,6,owns.clay]]) {
             if (unlocked || owned) line(label + ' · ' + owned + '/' + cap + ' × ' + places, signed(owned * places));
@@ -251,24 +312,6 @@ function trackerRows(view, id) {
         line(s.population > s.housing ? 'Housing deficit' : 'Free places', n(Math.abs(s.housing - s.population)));
         if (trade.active.slots) line('Equipment slots per tier', signed(trade.active.slots));
         line('Unlocked potential', n(cap * (4 + (owns.crafting ? 5 : 0) + (owns.clay ? 6 : 0))));
-        const hut = view.selected.projects.find(item => item.id === 'shelter-home');
-        if (hut) {
-            heading('Construction', count + ' huts built');
-            if (s.project?.id === 'shelter-home') {
-                const left = s.project.work - state.projectWork;
-                line('Building · ' + s.builders + (s.builders === 1 ? ' builder' : ' builders'), signed(s.project.housingPerCopy * s.project.jobs) + ' housing');
-                line(n(left) + ' work left', s.builders ? n(left / facts.buildingRate) + 's' : 'Paused');
-            } else if (hut.available) line(hut.name, '+' + hut.housingPerCopy + ' housing');
-            line('Base work', '16');
-            if (owns.wattleDaub) factor('Wattle and daub', 0.8);
-            line(owns.lashings ? 'Cord lashings' : 'Work per prior hut', owns.lashings ? '×1.25' : '×1.35');
-            if (facts.prepared) line('Prepared materials · queued', '×0.75 work');
-            factor('Organization · speed', 1 + org * 0.15);
-            if (owns.builderTools) factor('Construction tools', 2);
-            factor('Copper axes · speed', 2 ** eq.copperAxes);
-            factor('Spring challenge · speed', season.construction);
-            speed();
-        }
         heading('Kept on prestige');
         if (trade.active.retention) line('Retention supplies', trade.active.retention + ' per tier');
         if (owns.dryStone) line('Dry stone walls', '1 per 4 Org');
@@ -299,22 +342,12 @@ function trackerRows(view, id) {
         note('Prestige restarts with 5 people.');
     }
     function prestigeResource() {
-        const gainNow = view.selected.prestigeGain;
-        heading('On prestige', signed(gainNow) + ' ' + view.selected.name);
         if (id === 'craft') {
-            line('Base', '+1');
-            line(n(s.population) + ' people · 1 per 2', signed(Math.floor(s.population / 2)));
             note('Organization prestige keeps Craft.');
         } else {
-            line('Population required', n(facts.organizationRequired));
-            if (state.trade.upgrades['civic-administration']) {
-                line('Civic administration · extra', signed(Math.max(0,gainNow - 1)));
-                line('Next gain at', n(facts.organizationRequired + 4 * gainNow) + ' people');
-            }
             line('Upkeep divisor bonus', '+' + n(org * 0.06, 2));
             line('Construction speed', '×' + n(1 + org * 0.15, 2));
             if (s.councilAvailable) line('Council limit', s.councilWorkerCap + ' workers');
-            if (state.trade.upgrades['market-contacts']) line('Market contacts', signed(Math.floor(org / 5)) + ' per Merchant');
             if (owns.dryStone) line('Dry stone walls', Math.floor(org / 4) + ' huts');
             if (owns.joinery) line('Timber frames', Math.floor(org / 2) + ' huts');
             for (const m of view.selected.organizationMilestones.filter(m => m.earned && m.retains)) note(m.name + ' keeps its route levels.');
@@ -323,23 +356,7 @@ function trackerRows(view, id) {
         note('Funding, Festivals and challenge starts reset this balance.');
     }
     function money() {
-        const active = trip.remaining > 0;
-        heading('Caravan average', rate(active ? trip.reward * 60 / trip.duration : 0));
-        if (active) {
-            line(trip.workers + ' Merchants · ' + n(trip.remaining) + 's left', signed(trip.reward) + ' Money');
-            note('Paid on return. Recall forfeits provisions and payout.');
-        }
         if (!view.selected.runAvailable) return note('New caravans need 10 Organization.');
-        heading('Next caravan', trip.merchants + (trip.merchants === 1 ? ' Merchant' : ' Merchants'));
-        line('Base per Merchant', '5 Money');
-        if (state.trade.upgrades['market-contacts']) line('Market contacts', signed(Math.floor(org / 5)) + ' per Merchant');
-        if (state.trade.upgrades['bigger-wagons']) line('Bigger wagons', '×2 payout and cost');
-        line(state.trade.upgrades['mapped-trade-routes'] ? 'Mapped trade routes' : 'Base travel per Merchant', trip.baseSecondsPerMerchant + 's');
-        speed();
-        line('Provisions', '−' + n(trip.cost) + ' Food');
-        line('Return in ' + n(trip.nextDuration) + 's', signed(trip.nextReward) + ' Money');
-        if (trip.repeatAvailable) line('Caravan office', trip.repeat + ' queued');
-        if (!active && trip.problem) note(trip.problem);
         heading('Fund expedition', n(view.expeditionFunding.price) + ' Money');
         for (const supply of trade.supplies) {
             const count = view.supplySelection[supply.id];
@@ -397,8 +414,6 @@ function trackerRows(view, id) {
     else if (id === 'money') money();
     else if (id === 'freeTime') time();
     else if (id === 'education' || id === 'culture') {
-        heading('Investment', '+1 ' + view.selected.name);
-        for (const cost of view.selected.costs) line(cost.name,'−' + n(cost.cost,2));
         if (id === 'education') line('Trip yield and base spring', '×' + n(facts.knowledge,2));
         else {
             line('Culture · upkeep divisor', '+' + n(culture * 0.04,2));
@@ -450,6 +465,17 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const staffing = project.paused ? 'Paused: needs workers' : project.workers + ' builder';
             return project.name + ' · ' + staffing + ' · ' + this.number(this.player.civ.projectWork) + ' / ' + this.number(project.work) + ' work. Canceling loses work and paid resources.';
         },
+        prestigeHelp() {
+            const {id, prestigePreview, prestigeGain} = this.selected;
+            if (id !== 'craft' && id !== 'organization') return '';
+            const required = this.civ.tracker.organizationRequired;
+            let gain = id === 'craft' ? 'Base +1 Craft, plus 1 per 2 people (+' + Math.floor(this.civ.population / 2) + ').'
+                : 'Population required: ' + required + '.';
+            if (id === 'organization' && this.staffing.trade.upgrades['civic-administration']) {
+                gain += ' Civic administration adds 1 per extra 4 people. Next gain at ' + (required + 4 * prestigeGain) + ' people.';
+            }
+            return gain + '\n\nRestart: ' + prestigePreview.resetText + '\n\nKeep: ' + prestigePreview.keepText;
+        },
         growthHelp() {
             const status = this.civ.growing ? 'Progress toward the next person.' : this.civ.bottleneck + ' limits growth.';
             const abundance = this.civ.abundance;
@@ -499,7 +525,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         caravanAction() {
             const trip = this.civ.trade.caravan;
             return {id: 'caravan', name: 'Caravan', unlocked: this.selected.runAvailable, active: trip.remaining > 0,
-                workers: trip.merchants, crew: trip.workers, duration: trip.nextDuration, runningDuration: trip.duration,
+                workers: trip.merchants, crew: trip.workers, remaining: trip.remaining, duration: trip.nextDuration, runningDuration: trip.duration,
                 reward: trip.nextReward, runningReward: trip.reward, progress: trip.duration ? 1 - trip.remaining / trip.duration : 0,
                 canDispatch: trip.canSend, repeatAvailable: trip.repeatAvailable, repeat: trip.repeat, repeatCap: 5, repeatCanSet: true};
         },
@@ -521,6 +547,14 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         expeditionFunding() { return modRules.civilization.tierThreePreview('money', this.supplySelection); },
     };
     const methods = {
+        jobHelp(job, problem) { return jobRows(this, job, problem); },
+        hutHelp() { return hutRows(this); },
+        investmentHelp() {
+            const {rows,heading,line,n} = breakdown(this);
+            heading('Investment', '+1 ' + this.selected.name);
+            for (const cost of this.selected.costs) line(cost.name, '−' + n(cost.cost,2));
+            return rows;
+        },
         resourceHelp() { return trackerRows(this, this.selected.id === 'energy' ? 'fire' : this.selected.id); },
         populationHelp() { return trackerRows(this, 'population'); },
         number(value, digits = 1) {

@@ -35,16 +35,35 @@ for (const width of [1280,320]) test('tracker details show effective flows and s
         await expect(tip).toContainText('Per Merchant 100 Food');
         await expect(tip).toContainText('Starting Food 10');
         await page.evaluate(()=>{const s=gameUI.session;s.saveState.player.food.points=new Decimal(400);s.modRules.civilization.dispatch('gather');});
-        await expect(tip).toContainText('Net average +27.5/min');
-        await expect(tip).toContainText('Between deliveries −8.5/min');
+        await expect(tip).toContainText('Automated production +4/min');
+        await expect(tip).toContainText('Net change −8.5/min');
+        await expect(tip).not.toContainText('Gather');
         if(width===1280){
             await page.keyboard.press('PageDown');
             expect(await tip.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
         }
         await page.keyboard.press('Escape');await expect(tip).toBeHidden();
+        async function actionHelp(anchor,detail){
+            await anchor.scrollIntoViewIfNeeded();
+            if(width===320)await anchor.locator('.touch-help').tap();
+            else {await anchor.blur();await anchor.focus();}
+            const help=anchor.getByRole('tooltip');
+            await expect(help).toContainText(detail);
+            await page.keyboard.press('Escape');
+        }
+        const button=id=>page.locator('[data-job="'+id+'"] .action-controls .help-anchor');
+        await actionHelp(button('gather'),'+36 Food/min');
+        await page.evaluate(()=>{gameUI.session.saveState.player.civ.equipment.digging=1;});
+        await actionHelp(button('gather'),'Next trip +7.5 Food');
         for(const [name,detail] of [['Water','Seepage'],['Energy','Burnout'],['Shelter','Kept on prestige'],
-            ['Craft','On prestige'],['Organization','Population required'],['Money','Next caravan'],['Time','Food crews']]){
-            await inspect(name,detail);await page.keyboard.press('Escape');
+            ['Craft','Organization prestige keeps Craft'],['Organization','Upkeep divisor bonus'],['Money','Fund expedition'],['Time','Food crews']]){
+            await inspect(name,detail);
+            await expect(tip).not.toContainText(/Base load per worker|Caravan average|Base per Merchant|Next caravan|On prestige|Population required|Base work/);
+            await page.keyboard.press('Escape');
+            if(name==='Water')await actionHelp(button('water'),'+84 Water/min');
+            if(name==='Money')await actionHelp(button('caravan'),'Base per Merchant');
+            if(name==='Shelter')await actionHelp(page.getByTestId('buyable-shelter-home').locator('..'),'Base work');
+            if(name==='Craft'||name==='Organization')await actionHelp(page.getByTestId('prestige-preview'),name==='Craft'?'Base +1 Craft':'Population required');
         }
         await page.getByLabel('Population details',{exact:true}).focus();
         await expect(page.getByLabel('Population details',{exact:true}).getByRole('tooltip')).toContainText('Free places');

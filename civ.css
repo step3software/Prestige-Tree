@@ -350,11 +350,11 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 .fire-tracker.help-anchor { display: flex; width: fit-content; margin: 0 auto; }
 .tracker-help { cursor: help; }
 .tracker-help .control-tooltip { white-space: normal; font-variant-numeric: tabular-nums; }
-.tracker-help .ledger-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding: 2px 0; text-align: left; }
-.tracker-help .ledger-row > * { margin: 0; text-align: left; }
-.tracker-help .ledger-row > strong { flex-shrink: 0; max-width: 58%; text-align: right; }
-.tracker-help .ledger-heading { border-top: 1px solid #555; margin-top: 7px; padding-top: 7px; color: #fff; font-weight: bold; }
-.tracker-help .ledger-heading:first-child { border: 0; padding-top: 0; margin-top: 0; }
-.tracker-help .ledger-gain { color: #96e89e; }
-.tracker-help .ledger-loss { color: #ffaaa2; }
-.tracker-help .ledger-note { color: #ccc; font-size: 12px; }
+.control-tooltip .ledger-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding: 2px 0; text-align: left; }
+.control-tooltip .ledger-row > * { margin: 0; text-align: left; }
+.control-tooltip .ledger-row > strong { flex-shrink: 0; max-width: 58%; text-align: right; }
+.control-tooltip .ledger-heading { border-top: 1px solid #555; margin-top: 7px; padding-top: 7px; color: #fff; font-weight: bold; }
+.control-tooltip .ledger-heading:first-child { border: 0; padding-top: 0; margin-top: 0; }
+.control-tooltip .ledger-gain { color: #96e89e; }
+.control-tooltip .ledger-loss { color: #ffaaa2; }
+.control-tooltip .ledger-note { color: #ccc; font-size: 12px; }

@@ -1408,17 +1408,15 @@ function createCivilizationRules({ saveState }) {
         const preview = createCivilizationRules({saveState: {player: {...current, civ}}});
         return apply(preview) ? {civ, summary: preview.summary()} : null;
     }
-    // Use the same one-second storage limit as step(). Trips are quoted separately
-    // because they credit their entire saved reward only on arrival.
+    // Track continuous income only. Trips pay once on arrival, including queued trips.
     function trackerFacts(s) {
         const p = player();
         const flows = {};
         for (const id of ["food", "water"]) {
             const room = s.storage[id] - amount(id);
             const passive = passiveCredit(s.passiveProduction[id], room, 1 / 60) * 60;
-            const trips = s.production[id] - s.passiveProduction[id];
-            const steady = Math.max(-amount(id) * 60, passive - s.consumption[id] - s.spoilage[id]);
-            flows[id] = {room, passive, trips, steady, net: steady + trips, suppressed: Math.max(0, s.passiveProduction[id] - passive)};
+            const net = Math.max(-amount(id) * 60, passive - s.consumption[id] - s.spoilage[id]);
+            flows[id] = {room, passive, net, suppressed: Math.max(0, s.passiveProduction[id] - passive)};
         }
         return {flows, storageBase, containers: Object.fromEntries(Object.keys(containerCapacity).map(id => [id, containerStorage(id)])),
             start: settlementStart(), knowledge: knowledgeEffect(), cookingBonus: cookingBonusFactor(),
