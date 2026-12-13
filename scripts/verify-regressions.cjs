@@ -12,7 +12,7 @@ function observation(text, higher=false){
     }finally{r.run('gameUI.session.dispose()');r.dispose();}
 }
 const needle='p.points = new Decimal(startingSettlement.population);';
-for(const [startMarker,endMarker,higher] of [['    function prestige(','    function investments(id)',false],['    function resetLowerLayers() {','    function tierThreePrestige(',true]]){
+for(const [startMarker,endMarker,higher] of [['    function prestige(','    function investments(id)',false],['    function resetLowerLayers(','    function tierThreePrestige(',true]]){
     assert.equal(observation(source,higher),5,'Baseline must reset Population to the founding five');
     const start=source.indexOf(startMarker),end=source.indexOf(endMarker,start);
     assert.ok(start>=0&&end>start,'Real reset owner must exist');

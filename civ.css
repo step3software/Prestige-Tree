@@ -320,10 +320,10 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 @media (max-width: 1150px) { .supply-row { grid-template-columns: 1fr; row-gap: 0; padding-block: 4px; } }
 .tier-prestige p, .tier-reset p { margin-block: .5rem; }
 .school-panel .reset:disabled { color: #eee; background: #484848; opacity: 1; }
-.school-balances { margin-block: .5rem; }
-.classroom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 11rem)); gap: .5rem; }
-.classroom, .school-panel .classroom.reset { display: grid; place-content: center; gap: .4rem; width: 100%; aspect-ratio: 1; margin: 0; padding: .5rem; border: 1px solid #777; border-radius: .25rem; text-align: center; font-size: .85rem; }
-.classroom .reset { margin-top: .25rem; }
+.section-heading.school-balances { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .25rem .8rem; margin-block: .5rem; }
+.classroom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.75rem), 8.75rem)); align-items: start; gap: .5rem; }
+.classroom, .school-panel .classroom.reset { display: grid; place-content: center; gap: .25rem; width: 100%; aspect-ratio: 1; margin: 0; padding: .35rem; border: 1px solid #777; border-radius: .25rem; text-align: center; font-size: .8rem; }
+.classroom .reset { margin-top: .25rem; padding: 4px 8px; }
 .school-feedback { min-height: 2.5em; margin-block: .25rem; }
 .tier-reset { margin-block-start: .75rem; }
 .tier-three button { min-block-size: 2.5rem; }
