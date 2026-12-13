@@ -6,6 +6,46 @@ const {simulate}=require('../../scripts/balance/simulate.cjs');
 const {compareReference}=require('../../scripts/balance/report.cjs');
 const {createRuntime}=require('../support/game-runtime.cjs');
 
+test('School section earns the final Money and Time with active and regular manual checks', t => {
+ const {createSchoolPolicy}=require('../../scripts/balance/policy.cjs');
+ const {sections}=require('../../scripts/balance/sections.cjs');
+ const {roughSchedule}=require('../../scripts/balance/rough.cjs');
+ const schoolComplete=sections.find(section=>section.id==='school-advanced');
+ const seed=createBalanceEngine();t.after(seed.dispose);
+ const p=seed.player,D=p.points.constructor;
+ const costs=seed.session.modRules.civilization.schoolView();
+ // Constructed post-unlock settlement skips earning all but one caravan and five Time.
+ p.organization.points=new D(10);
+ p.points=new D(8);
+ p.food.points=new D(100);
+ p.water.points=new D(100);
+ p.money.points=new D(costs.foundingCost-5);
+ p.freeTime.points=new D(costs.advanceCost-5);
+ const start=seed.exportPlayer();
+ for (const cadence of [5,20]) {
+  const completion=[];
+  for (const mode of ['fixed','rough']) {
+   const engine=createBalanceEngine(start);t.after(engine.dispose);
+   const policy=createSchoolPolicy(engine);
+   let time=0;
+   while(time<120) {
+    if(time%cadence===0)policy.act();
+    if(schoolComplete.test(engine.player))break;
+    const scheduledStep=mode==='fixed' ? 1 : roughSchedule(engine,{decisionSeconds:cadence},null,cadence).stepSeconds;
+    const step=Math.min(scheduledStep,cadence-time%cadence,120-time);
+    engine.advance(step);
+    time+=step;
+   }
+   assert.ok(schoolComplete.test(engine.player),'School advances within the bounded section');
+   assert.equal(engine.player.money.points.toNumber(),0);
+   assert.ok(engine.player.freeTime.points.toNumber()>=0);
+   completion.push(time);
+  }
+  assert.equal(completion[0],completion[1]);
+  console.log(`School section at a ${cadence}s decision cadence: fixed ${completion[0]}s / rough ${completion[1]}s.`);
+ }
+});
+
 test('active and regular checks complete each final route level then respect the shared cap', t => {
  // Constructed section skips the prefix: held MS10, two levels of both routes,
  // full founding stores. This measures final construction, not prefix pacing.

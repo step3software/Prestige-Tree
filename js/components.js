@@ -584,6 +584,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         resumeConstruction() { return actionable(() => modRules.civilization.resumeConstruction()); },
         cancelProject() { return actionable(() => modRules.civilization.cancelProject()); },
         invest(id) { return actionable(() => modRules.civilization.invest(id)); },
+        foundSchool() { return actionable(() => modRules.civilization.foundSchool()); },
+        advanceSchool() { return actionable(() => modRules.civilization.advanceSchool()); },
         setMerchants(value) { return actionable(() => modRules.civilization.setMerchants(value)); },
         setCaravanRepeat(value) { return actionable(() => modRules.civilization.setCaravanRepeat(value)); },
         sendCaravan() {

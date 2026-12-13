@@ -1,8 +1,20 @@
 # Later-tier owner ideas
 
-These are the owner's basic design ideas from the conversation through
-2026-12-01. They describe future content, not implemented behavior or a detailed
-implementation plan. Unspecified mechanics remain unspecified.
+The first School slice is playable from Time. The remaining ideas record the
+owner's direction through 2026-12-01.
+
+## Found and advance the School
+
+With Organization milestone 10 active, open Time and found the School for
+1,000 Money. The first advance costs 100 banked Time. These are initial tuning
+values. Founding and the advance each happen once. Festivals, funded expeditions
+and Time challenges keep both, and the School is visible while rebuilding
+Organization. Re-earn milestone 10 to resume School actions.
+
+School spending uses previously banked Time before fresh Time from the current
+Festival attempt. Only unspent fresh Time can qualify the next Festival for a
+challenge reward. The first advance records School progress. Subject purchases
+and their effects are future work.
 
 ## School tier
 
@@ -16,9 +28,8 @@ implementation plan. Unspecified mechanics remain unspecified.
 - The subjects should differ mechanically and unlock upgrades in earlier layers.
 - **Writing lets you keep Organization milestones.**
 
-The School's exact unlock requirement, currency and price, subject prices and
-price increases, other subject mechanics, and the details of Writing's retention
-effect have not been specified. The final list of additional subjects remains open.
+Subject prices, price increases, other subject mechanics and the details of
+Writing's retention effect remain open, along with the final subject list.
 
 ## Following tier
 

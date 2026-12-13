@@ -211,7 +211,8 @@ function createCivilizationRules({ saveState }) {
         return {remaining: 0, duration: 0, workers: 0, reward: 0, jobs: 0, completed: 0, repeat: 0};
     }
     function defaults() {
-        return {trade: {merchants: 1, caravan: emptyCaravan(), pending: emptySupplies(), active: emptySupplies(), unlocks: {retention: false, slots: false, speed: false, depot: false}, upgrades: emptyTradeUpgrades(), repeat: 0, runs: 0},
+        return {school: "unfounded",
+            trade: {merchants: 1, caravan: emptyCaravan(), pending: emptySupplies(), active: emptySupplies(), unlocks: {retention: false, slots: false, speed: false, depot: false}, upgrades: emptyTradeUpgrades(), repeat: 0, runs: 0},
             festival: {bonus: 1, elapsed: 0, earned: 0, challenge: "", started: Object.fromEntries(festivalTargets.map(target => [target.id, false])), levels: Object.fromEntries(festivalTargets.map(target => [target.id, 0])), runs: 0}, councilScale: 0, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, projectWorkers: 1, projectJobs: 1, hutRepeat: 0,
             features: {huts: false, hunting: false, buyables: false},
             waterWorkers: 1, overseers: {food: 1, huts: 1}, routeLevels: {gather: null, hunt: null},
@@ -398,6 +399,36 @@ function createCivilizationRules({ saveState }) {
         const levels = festivalTargets.filter(target => target.deadline !== null).reduce((sum, target) => sum + player().civ.festival.levels[target.id], 0);
         return 1 + Math.sqrt(time / 100) * (1 + 0.1 * levels);
     }
+    const schoolFoundingCost = 1000;
+    const schoolAdvanceCost = 100;
+    function schoolView() {
+        const p = player(), available = resourceAvailable("freeTime");
+        return {
+            available,
+            founded: p.civ.school !== "unfounded",
+            advanced: p.civ.school === "advanced",
+            foundingCost: schoolFoundingCost,
+            advanceCost: schoolAdvanceCost,
+            canFound: available && p.civ.school === "unfounded" && p.money.points.gte(schoolFoundingCost),
+            canAdvance: available && p.civ.school === "founded" && p.freeTime.points.gte(schoolAdvanceCost),
+        };
+    }
+    function foundSchool() {
+        if (!schoolView().canFound) return false;
+        const p = player();
+        p.money.points = p.money.points.sub(schoolFoundingCost);
+        p.civ.school = "founded";
+        return true;
+    }
+    function advanceSchool() {
+        if (!schoolView().canAdvance) return false;
+        const p = player();
+        p.freeTime.points = p.freeTime.points.sub(schoolAdvanceCost);
+        // Banked Time is spent first. A Festival can count only unspent fresh Time.
+        p.civ.festival.earned = Math.min(p.civ.festival.earned, amount("freeTime"));
+        p.civ.school = "advanced";
+        return true;
+    }
     function festivalView() {
         const p = player(), state = p.civ.festival, target = challengeView(state.challenge), time = amount("freeTime");
         const minimum = target ? Math.min(1, target.required) : 1;
@@ -430,10 +461,11 @@ function createCivilizationRules({ saveState }) {
         return {gain: canPrestige ? 1 : 0, canPrestige, title: isMoney ? "Fund expedition" : "Hold festival", spent: amount(id),
             incoming: isMoney ? incoming : festival.bonus, incomingText: supplyManifestText(incoming), resourceCosts, startingSettlement: start, price: isMoney ? price : 0, festival,
             resetText: "all lower-layer progress: Population to 5, Food to " + start.food + ", Water to " + start.water + ", housing to 0; Craft/Organization amounts, best/total, upgrades, materials, milestones, equipment, huts, construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart",
-            keepText: "supply unlocks, active supplies, the other branch's currency and active bonus, completed challenge levels; re-earn Organization milestone 10 for Money and Time actions"};
+            keepText: "supply unlocks, active supplies, the other branch's currency and active bonus, completed challenge levels" +
+                (p.civ.school !== "unfounded" ? ", School and its progress" : "") + "; re-earn Organization milestone 10 for Money and Time actions"};
     }
     function resetLowerLayers() {
-        const p = player(), retained = {trade: p.civ.trade, festival: p.civ.festival}, supplies = settlementStart();
+        const p = player(), retained = {trade: p.civ.trade, festival: p.civ.festival, school: p.civ.school}, supplies = settlementStart();
         for (const id of ["food", "water", "shelter", "craft", "organization"]) {
             const start = id === "shelter" ? startingSettlement.shelter : ["food", "water"].includes(id) ? supplies[id] : 0;
             Object.assign(p[id], {first: 0, unlocked: ["food", "water", "shelter"].includes(id), points: new Decimal(start), best: new Decimal(start), total: new Decimal(start),
@@ -1379,7 +1411,7 @@ function createCivilizationRules({ saveState }) {
     }
     function retainedRunEffects(id, data = player()) {
         if (id === "money") return data.civ.trade.runs > 0 || Object.values(data.civ.trade.upgrades).some(Boolean) || Object.values(data.civ.trade.active).some(level => level > 0) || Object.values(data.civ.trade.pending).some(level => level > 0);
-        return id === "freeTime" && data.civ.festival.runs > 0;
+        return id === "freeTime" && (data.civ.festival.runs > 0 || data.civ.school !== "unfounded");
     }
     function resourceVisible(id, data = player()) {
         // Retained contracts stay inspectable without granting another run.
@@ -1400,6 +1432,7 @@ function createCivilizationRules({ saveState }) {
             canPrestige: prestigeGain(id) > 0, prestigeGain: prestigeGain(id), prestigePreview: isPrestige || isTierThree ? prestigePreview(id) : null,
             organizationMilestones: id === "organization" ? organizationMilestones() : [], organizationEarned: amountTotal("organization"), organizationHeld: amount("organization"),
             buyableRetention: buyableRetentionText(id),
+            school: id === "freeTime" ? schoolView() : null,
             projects: projectViews(id), upgrades: upgrades(id),
             actions: Object.keys(actionBase).filter(key => actionBase[key].resource === id && (actionDefinition(key).unlocked || player().civ.actions[key].remaining > 0)).map(key => ({...actionDefinition(key), canDispatch: canDispatch(key)})),
             costs: Object.entries(investments(id)).map(([resource, cost]) => ({resource, name: names[resource], cost})), canInvest: canInvest(id)};
@@ -1892,6 +1925,7 @@ function createCivilizationRules({ saveState }) {
      * every loaded game then uses this single current economy. */
     function validateTierThreeData(data) {
         const civ = data.civ, trade = civ.trade, festival = civ.festival;
+        if (!["unfounded", "founded", "advanced"].includes(civ.school)) throw new Error("Invalid School progress");
         const count = value => Number.isSafeInteger(value) && value >= 0;
         const finite = value => Number.isFinite(value) && value >= 0;
         for (const id of ["money", "freeTime"]) if (!Number.isFinite(data[id].points.toNumber())) throw new Error("Invalid tier-three currency");
@@ -2027,5 +2061,6 @@ function createCivilizationRules({ saveState }) {
     return {startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, advance, shortageStatus,
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
+        schoolView, foundSchool, advanceSchool,
         prestige, prestigeGain, prestigeRequirements, prestigePreview, organizationMilestones, organizationPopulationRequirement, investments, canInvest, invest, migrateData, validateData};
 }

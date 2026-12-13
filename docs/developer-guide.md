@@ -43,6 +43,15 @@ permissions, timeout and failure artifacts remain unchanged.
 
 ## Owning modules
 
+From the README School link, follow the Time panel in `index.html` to the
+`foundSchool()` and `advanceSchool()` commands in `js/civilization.js`.
+`schoolView()` supplies the same prices and guards to the panel and commands.
+`player.civ.school` is the saved stage. `resetLowerLayers()` carries it through
+expeditions, Festivals and challenge starts. Run
+`node --test tests/rules/school.test.cjs` for payment, save and reset behavior,
+`npm run test:balance` for real resource accrual, and
+`npx playwright test tests/browser/school.spec.cjs` for desktop and narrow layouts.
+
 | Behavior | Entry and owner | Focused check |
 | --- | --- | --- |
 | Production, upkeep, shared labor, growth, construction, prestige and investments | `js/civilization.js` -> `createCivilizationRules` | `node --test tests/rules/civilization.test.cjs` |

@@ -22,6 +22,8 @@ const sections = [
     ['roofs','bricks','hunting','digging','jars','clayPots','pipes','copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars','bellows'].every(id=>p.civ.equipment[id]>0)},
   {id:'trade-discovered',name:'Money unlocked',test:(p,s)=>s.modRules.civilization.resourceAvailable('money')},
   {id:'time-discovered',name:'Time unlocked',test:(p,s)=>s.modRules.civilization.resourceAvailable('freeTime')},
+  {id:'school-founded',name:'School founded',test:p=>p.civ.school!=='unfounded'},
+  {id:'school-advanced',name:'School advanced',test:p=>p.civ.school==='advanced'},
   {id:'money-prestige',name:'First funded expedition',test:p=>p.civ.trade.runs>0},
   {id:'food-supplies',name:'Food expedition supplies active',test:p=>p.civ.trade.active.food>0},
   {id:'water-supplies',name:'Water expedition supplies active',test:p=>p.civ.trade.active.water>0},

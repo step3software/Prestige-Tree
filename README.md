@@ -33,7 +33,7 @@ Run `npm test` for package integrity, syntax, lexical/type boundaries, sensitivi
 
 - [Current Time challenges](docs/civilization.md#calendar-challenges): literal calendar deadlines, finite level counts, quadratic Festival goals, seasonal constraints and permanent rewards.
 - [Money and Time plan](docs/milestones/TIER01.md): historical Money/Time delivery scope; current rules are in the Civilization design. Money expedition milestones remain deferred.
-- [Later-tier owner ideas](docs/progression-ideas.md): basic School-tier direction, Writing retention, escalating subject prices and the following Religion/Statecraft/Art/Philosophy tier; unspecified mechanics remain open.
+- [School and later-tier ideas](docs/progression-ideas.md) covers founding with Money, the first Time-funded advance, and the proposed subjects and following tier.
 - [Craft materials and Water implementation plan](docs/milestones/MAT01.md): material rows, costs, research and migration; see the verification companion for implementation evidence.
 - [Civilization design](docs/civilization.md): resource relationships, pacing coefficients, reset consequences and save isolation.
 - [Developer guide](docs/developer-guide.md): actual owners, commands and focused checks.

@@ -150,4 +150,19 @@ function createDepotPolicy(engine) {
     if(p.civ.trade.unlocks.depot && p.civ.trade.active.depot===0)economy.prestige('money',{depot:3});
   }};
 }
-module.exports={strategies,createPolicy,createCaravanUpgradePolicy,createDepotPolicy};
+function createSchoolPolicy(engine) {
+  const economy = engine.session.modRules.civilization;
+  const p = engine.player;
+  return {act() {
+    const school = economy.schoolView();
+    if (!school.available || school.advanced) return;
+    if (!school.founded && !economy.foundSchool()) {
+      economy.setMerchants(1);
+      economy.sendCaravan();
+    }
+    economy.advanceSchool();
+    if (p.food.points.lt(25)) economy.dispatch('gather');
+    if (p.water.points.lt(25)) economy.dispatch('water');
+  }};
+}
+module.exports={strategies,createPolicy,createCaravanUpgradePolicy,createDepotPolicy,createSchoolPolicy};
