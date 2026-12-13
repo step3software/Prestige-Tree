@@ -593,9 +593,10 @@ test('touch help and narrow reflow preserve controls without accidental orders',
         });
         await node(page,'Organization').tap();
         await page.locator('#worker-scale input[value="1"]').tap();
-        await page.getByRole('button',{name:'Help: Council feedback',exact:true}).tap();
-        await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 7'})).toBeVisible();
-        expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.councilScale)).toBe(2);
+        await page.keyboard.press('Escape');
+        await page.getByRole('button',{name:'Help: Worker scale',exact:true}).tap();
+        await expect(page.getByRole('tooltip').filter({hasText:'Current effect: 1.5×'})).toBeVisible();
+        expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.councilScale)).toBe(1);
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(2);p.civ.actions.gather.repeat=0;p.civ.overseers.food=1;});
         await node(page,'Food').tap();
         await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toBeDisabled();
@@ -644,15 +645,13 @@ test('Energy and Council reuse compact rows and rejected staffing never moves co
         await node(page,'Organization').click();
         const before=await bounds();
         await page.locator('#worker-scale input[value="1"]').press('Space');
-        await expect(page.getByLabel('Council feedback',{exact:true})).toContainText('Reduce assignments first');
-        expect(await bounds()).toEqual(before);
-        await page.getByLabel('Council feedback',{exact:true}).focus();
-        await expect(page.getByRole('tooltip').filter({hasText:'Food overseers to 7'})).toBeVisible();
+        expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.repeat)).toBe(35);
+        await expect(page.getByRole('tooltip').filter({hasText:'Current effect: 1.5×'})).toBeVisible();
         expect(await bounds()).toEqual(before);
         await page.keyboard.press('Escape');
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.civ.actions.gather.repeat=0;p.civ.overseers.food=1;});
         await page.locator('#worker-scale input[value="1"]').press('Space');
-        await expect(page.getByLabel('Council feedback',{exact:true})).toBeEmpty();
+        await expect(page.locator('#worker-scale input:checked')).toHaveCount(0);
         expect(await bounds()).toEqual(before);
         await node(page,'Energy').click();
         for(const [id,key] of [['fire-tenders','fireTenders'],['cooks','cooks']]){

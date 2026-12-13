@@ -35,5 +35,5 @@ test('saved pending supervisors share Fire and active crews without overbooking 
  assert.equal(e.supply().councilWorkers,0,'Newly unlocked Council yields to existing paid crews');
  const loaded=game(t,engine.exportPlayer());assert.equal(loaded.e.supply().overseerWorkers,0);assert.equal(loaded.e.supply().foremanWorkers,0);
  for(let i=0;i<30;i++){loaded.engine.advance(1);assert.ok(loaded.e.supply().laborUsed<=loaded.p.points.toNumber());}
- assert.ok(loaded.p.civ.actions.gather.repeat<4);loaded.engine.exportPlayer();
+ assert.equal(loaded.p.civ.actions.gather.repeat,0);assert.deepEqual(loaded.p.civ.overseers,{food:0,huts:0});loaded.engine.exportPlayer();
 });

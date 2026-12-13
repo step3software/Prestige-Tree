@@ -32,7 +32,7 @@ test('Organization payment deactivates Council and re-earning current nine resto
     assert.equal(loaded.e.councilAvailable(),true);
     assert.equal(loaded.e.organizationMilestones()[9].earned,false);
 });
-test('paid work and saved staffing survive a falling threshold, pause above its current limit and reload', t => {
+test('paid work survives a falling threshold while lower staffing and queues persist on reload', t => {
     const {engine,p,e,D}=game(t);
     p.organization.points=p.organization.best=new D(10);p.organization.total=new D(100);
     p.points=new D(60);p.craft.points=new D(10);p.shelter.homes=3;p.shelter.points=new D(12);
@@ -42,15 +42,16 @@ test('paid work and saved staffing survive a falling threshold, pause above its 
     assert.equal(e.dispatch('gather'),true);
     const trip=structuredClone(p.civ.actions.gather);
     assert.equal(e.buyUpgrade('joinery'),true);
-    assert.equal(e.workerLimit(),5);
-    assert.equal(e.supply().overseerWorkers,0);
-    assert.deepEqual(p.civ.actions.gather,trip);
+    assert.equal(e.workerLimit(),7);
+    assert.equal(e.supply().overseerWorkers,7);
+    assert.deepEqual(p.civ.actions.gather,{...trip,repeat:35});
     const loaded=game(t,engine.exportPlayer());
-    assert.equal(loaded.p.civ.actions.gather.repeat,50);
-    assert.equal(loaded.p.civ.councilScale,2);
+    assert.equal(loaded.p.civ.actions.gather.repeat,35);
+    assert.equal(loaded.p.civ.councilScale,1);
     loaded.p.points=new D(8);
     loaded.e.advance(1);
-    assert.equal(loaded.p.civ.actions.gather.repeat,50);
+    assert.equal(loaded.p.civ.councilScale,0);
+    assert.equal(loaded.p.civ.actions.gather.repeat,25);
     assert.equal(loaded.p.civ.actions.gather.remaining,9);
 });
 test('automatic benefits, Fire, orders and prospective hut retention follow current Organization', t => {
@@ -72,5 +73,7 @@ test('automatic benefits, Fire, orders and prospective hut retention follow curr
     assert.equal(e.prestigePreview('organization').retainedHuts,1);
     const loaded=game(t,engine.exportPlayer());
     assert.equal(loaded.e.supply().overseerWorkers,0);
-    assert.equal(loaded.p.civ.actions.gather.repeat,25);
+    assert.equal(loaded.p.civ.actions.gather.repeat,0);
+    assert.equal(loaded.p.civ.cooks,0);
+    assert.equal(loaded.p.civ.fireTenders,0);
 });

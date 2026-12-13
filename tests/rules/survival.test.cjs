@@ -88,7 +88,7 @@ test('one survivor retains solo recovery actions and can grow again',t=>{
     assert.equal(engine.session.saveCommands.saveCodec().encodePlayer(p).ok,true);
 });
 
-test('population losses pause construction without losing work and resume when labor and supplies recover',t=>{
+test('population losses pause construction without losing work until explicitly resumed',t=>{
     const {engine,p,e}=game(t);shortage(p,'food',4);
     p.civ.equipment["water-storage"]=2;p.craft.points=new Decimal(16);
     assert.equal(e.startProject('water-storage'),true);
@@ -100,7 +100,10 @@ test('population losses pause construction without losing work and resume when l
     assert.equal(p.civ.projectWork,work);
     assert.ok(e.supply().laborUsed<=3);
     p.food.points=new Decimal(50);p.water.points=new Decimal(50);
+    assert.equal(e.resumeConstruction(),false);
     e.recall('hunt');engine.advance(1);
+    assert.equal(p.civ.projectWorkers,0);
+    assert.equal(e.resumeConstruction(),true);
     assert.equal(p.civ.projectWorkers,1);
     assert.equal(p.civ.projectWork,work);
     engine.advance(1);assert.ok(p.civ.projectWork>work);

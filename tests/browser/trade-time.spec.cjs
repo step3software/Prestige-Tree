@@ -35,7 +35,7 @@ for(const width of [1280,390,320]){
         await expect(send).toBeEnabled();
         await send.focus();await page.keyboard.press('Enter');
         expect(await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber())).toBe(200);
-        await expect(page.getByText('1 Merchants traveling',{exact:true})).toBeVisible();
+        await expect(page.getByText('Caravan traveling',{exact:true})).toBeVisible();
         await page.evaluate(()=>gameUI.session.modRules.civilization.advance(30));
         await expect(page.getByRole('button',{name:/^Buy (Worker speed|Equipment slots)/})).toHaveCount(0);
         const fund=page.getByRole('button',{name:/^Fund expedition ·/});

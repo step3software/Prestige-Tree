@@ -12,7 +12,7 @@ for(const width of [1280,320])test(`Water collectors, yokes and first-copy text 
     const yokes=page.getByRole('button',{name:/^Carrying yokes/});
     await expect(yokes).toBeVisible();await expect(yokes).toContainText('1 Craft');await expect(yokes).toBeDisabled();
     await crew.getByRole('checkbox').nth(4).focus();await page.keyboard.press('Space');
-    await expect(page.locator('.action-stats')).toContainText('5 workers · 10s · 70 Water');
+    await expect(page.locator('.action-stats')).toHaveText('10s · 70 Water');
     await send.click();await expect(page.getByTestId('available-workers')).toContainText('0 workers');
     await crew.getByRole('checkbox').first().click();
     await expect(page.locator('.action-stats')).toContainText('5 > 1 workers');
@@ -21,7 +21,7 @@ for(const width of [1280,320])test(`Water collectors, yokes and first-copy text 
     await page.evaluate(()=>gameUI.session.advance(1));await expect(send).toBeDisabled();await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Seepage');await page.keyboard.press('Escape');
     await page.evaluate(()=>{gameUI.session.saveState.player.craft.points=new Decimal(1);});
     await yokes.click();await expect(yokes).toContainText('Owned');await expect(yokes).toBeDisabled();
-    await expect(page.locator('.action-stats')).toContainText('1 worker · 10s · 28 Water');
+    await expect(page.locator('.action-stats')).toHaveText('10s · 28 Water');
     expect(await page.evaluate(()=>gameUI.session.saveState.player.craft.points.toNumber())).toBe(0);
     await page.evaluate(()=>{
         const p=gameUI.session.saveState.player;
@@ -40,7 +40,7 @@ for(const width of [1280,320])test(`Water collectors, yokes and first-copy text 
     await crew.getByRole('checkbox').nth(2).check();
     await page.evaluate(()=>gameUI.commands.save());await page.reload();
     await page.getByRole('button',{name:/^Water,/}).click();
-    await expect(crew).toContainText('Collectors: 3');await expect(yokes).toContainText('Owned');
+    await expect(crew.locator('input:checked')).toHaveCount(3);await expect(yokes).toContainText('Owned');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.screenshot({path:`test-results/water-collectors-${width}.png`,fullPage:true});
     expect(errors).toEqual([]);

@@ -25,11 +25,11 @@ for (const width of [1280, 320]) test(`zero staffing, Organization cap and maxed
     await resource(page,'Organization').click();
     const council=page.locator('#worker-scale');
     await expect(council.getByRole('checkbox')).toHaveCount(2);
-    await expect(council).toContainText('0 / 2 workers · 1×');
+    await expect(council).not.toContainText('0 / 2');
     await council.getByRole('checkbox').first().press('Space');
-    await expect(council).toContainText('1 / 2 workers · 1.5×');
+    await expect(page.getByRole('tooltip').filter({hasText:'Current effect: 1.5×'})).toBeVisible();
     await council.getByRole('checkbox').first().press('Space');
-    await expect(page.getByTestId('council-staffing')).toHaveText('0 reserved');
+    await expect(page.getByTestId('council-staffing')).toHaveCount(0);
     await resource(page,'Energy').click();
     const cooks=page.locator('#cooks').getByRole('checkbox').first();
     await cooks.press('Space');await expect(page.getByTestId('cooking-status')).toContainText('÷1.5');

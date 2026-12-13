@@ -4,7 +4,7 @@ for(const width of [1280,320])test(`caravans, expeditions and Water share job ro
  await page.setViewportSize({width,height:900});await installPausedClock(page);await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
  await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();p.organization.points=new Decimal(10);p.points=new Decimal(8);p.food.points=new Decimal(200);p.water.points=new Decimal(50);p.civ.trade.upgrades['caravan-office']=true;});
  await page.getByRole('button',{name:/^Money,/}).click();
- const caravan=page.locator('[data-job=caravan]'),stats=caravan.locator('.action-stats');await expect(caravan.locator('h4')).toHaveText('Caravan');await expect(stats).toHaveText('1 worker · 30s · 5 Money');
+ const caravan=page.locator('[data-job=caravan]'),stats=caravan.locator('.action-stats');await expect(caravan.locator('h4')).toHaveText('Caravan');await expect(stats).toHaveText('30s · 5 Money');
  await caravan.getByRole('button',{name:/^Send caravan/}).click();
  await caravan.locator('#merchants input[value="2"]').click();
  await expect(stats).toHaveText('1 > 2 workers · 30 > 60s · 5 > 10 Money');

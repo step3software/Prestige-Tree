@@ -99,7 +99,7 @@ test('dragging previews costs, active jobs and staffing without committing until
     await tab('Money');
     const caravan=page.locator('[data-job=caravan]');
     await drag('merchants',0.99);
-    await expect(caravan.locator('.action-stats')).toHaveText('10 workers · 300s · 50 Money');
+    await expect(caravan.locator('.action-stats')).toHaveText('300s · 50 Money');
     await expect(caravan.getByRole('button',{name:/Send caravan/})).toContainText('1000 Food');
     const merchants=()=>page.evaluate(()=>gameUI.session.saveState.player.civ.trade.merchants);
     expect(await merchants()).toBe(1);
@@ -107,7 +107,7 @@ test('dragging previews costs, active jobs and staffing without committing until
     await caravan.getByRole('button',{name:/Send caravan/}).click();
     await drag('merchants',0.5);
     await expect(caravan.locator('.action-stats')).toHaveText('10 > 5 workers · 300 > 150s · 50 > 25 Money');
-    await expect(page.getByText(/Merchants traveling/)).toContainText('500 Food');
+    await expect(page.getByText(/Caravan traveling/)).toContainText('500 Food');
     expect(await merchants()).toBe(10);
     await page.mouse.up();expect(await merchants()).toBe(5);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.trade.caravan.workers)).toBe(10);
@@ -120,7 +120,7 @@ test('dragging previews costs, active jobs and staffing without committing until
     await page.mouse.up();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.routeLevels.gather)).toBe(4);
     await drag('overseer-workers-food',0.5);
-    await expect(page.locator('#overseer-workers-food')).toContainText('5 workers · 25 repeats');
+    await expect(page.locator('#repeat-gather input[type=range]')).toHaveAttribute('max','25');
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.overseers.food)).toBe(1);
     await page.mouse.up();
     await drag('repeat-gather',0.99);

@@ -77,7 +77,7 @@ function createJobRow() {
         },
         template: `<div class="action-row" :data-job="job.id">
             <h4>{{job.name}}</h4>
-            <span v-if="job.unlocked || job.active" class="action-stats" title="Current > Next when the next trip changes. Active trips keep their crew, total duration and yield.">{{stat(job.crew,job.workers)}} {{job.workers === 1 && (!job.active || job.crew === 1) ? 'worker' : 'workers'}} · {{stat(job.runningDuration,job.duration)}}s · {{stat(job.runningReward,job.reward)}} {{unit}}</span>
+            <span v-if="job.unlocked || job.active" class="action-stats" title="Current > Next when the next trip changes. Active trips keep their crew, total duration and yield."><template v-if="job.resource === 'food' || (job.active && job.crew !== job.workers)">{{stat(job.crew,job.workers)}} {{job.workers === 1 && (!job.active || job.crew === 1) ? 'worker' : 'workers'}} · </template>{{stat(job.runningDuration,job.duration)}}s · {{stat(job.runningReward,job.reward)}} {{unit}}</span>
             <div v-if="$slots.controls || job.repeatAvailable" class="route-controls">
                 <help-tip v-if="job.repeatAvailable" :key="job.unlocked" :label="job.name + ' repeats'" :text="repeatHelp">
                     <span v-if="job.repeatCap > 5" class="repeat-count" aria-hidden="true">{{job.repeat}}/{{job.repeatCap}}</span>
@@ -494,9 +494,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
         eventSummary() {
             if (binding.player.offTime && binding.player.offTime.remain >= 1) return 'Offline progress: ' + Math.ceil(binding.player.offTime.remain) + 's';
-            if ((this.selected.id === 'food' && this.civ.foodOrdersPaused) || (this.selected.id === 'shelter' && this.civ.hutOrdersPaused)) return 'Orders paused: waiting for supervisors · repeats kept';
             const message = binding.player.civ.message;
-            if (message.startsWith('Reduce ')) return 'Worker scale unchanged · reduce assignments first';
             return message.startsWith('Send a Food expedition') ? '' : message.split('. ')[0];
         },
         player() { return binding.player; }, allSaves() { return binding.allSaves; },
@@ -529,13 +527,17 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 reward: trip.nextReward, runningReward: trip.reward, progress: trip.duration ? 1 - trip.remaining / trip.duration : 0,
                 canDispatch: trip.canSend, repeatAvailable: trip.repeatAvailable, repeat: trip.repeat, repeatCap: 5, repeatCanSet: true};
         },
+        councilHelp() {
+            const effect = 'Current effect: ' + this.civ.councilMultiplier + '× staffing limits (' + this.civ.workerLimit + ' per job).';
+            return [effect, 'One Council worker per 5 Organization. Lower limits release excess workers and trim queues.', this.ui.councilFeedback].filter(Boolean).join(' ');
+        },
         overseerStaffing() {
             const food = this.selected.id === 'food';
             const kind = food ? 'food' : 'huts';
-            const repeats = food ? Math.max(...Object.values(this.player.civ.actions).map(action => action.repeat)) : this.player.civ.hutRepeat;
             const workers = this.staffing.overseers[kind];
             return {kind, name: food ? 'Expedition planner' : 'Hut foreman', workers,
-                min: Math.min(workers, Math.max(0, Math.ceil(repeats / 5))),
+                help: 'Current capacity: ' + workers * 5 + (food ? ' repeats per route.' : ' hut repeats.') +
+                    ' Each worker supports 5 repeats. Lowering staffing trims excess orders.',
                 max: Math.max(workers, this.civ.workerLimit)};
         },
         rows() { return [0,1,2,3].map(tier => this.civ.nodes.filter(node => node.tier === tier)); },
@@ -612,6 +614,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         buyUpgrade(id) { return actionable(() => modRules.civilization.buyUpgrade(id)); },
         irrigate() { return actionable(() => modRules.civilization.irrigate()); },
         toggleIrrigation() { return actionable(() => { if (modRules.civilization.summary().autoIrrigateAvailable) binding.player.civ.autoIrrigate = !binding.player.civ.autoIrrigate; }); },
+        resumeConstruction() { return actionable(() => modRules.civilization.resumeConstruction()); },
         cancelProject() { return actionable(() => modRules.civilization.cancelProject()); },
         invest(id) { return actionable(() => modRules.civilization.invest(id)); },
         setMerchants(value) { return actionable(() => modRules.civilization.setMerchants(value)); },

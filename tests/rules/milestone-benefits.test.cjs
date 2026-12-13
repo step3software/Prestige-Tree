@@ -93,9 +93,11 @@ test('Overseers unlock at four and Abundance plus exploration retention at seven
     p.organization.points=new D(3);
     assert.equal(rules.summary().foodOrdersAvailable,false);
     const loaded=game(t,engine.exportPlayer());
-    assert.deepEqual(loaded.p.civ.actions.gather,paid);
+    assert.deepEqual(loaded.p.civ.actions.gather,{...paid,repeat:0});
     assert.equal(loaded.rules.summary().foodOrdersAvailable,false);
     loaded.p.organization.points=new D(4);
     assert.equal(loaded.rules.summary().foodOrdersAvailable,true);
+    assert.equal(loaded.p.civ.overseers.food,0);
+    assert.equal(loaded.p.civ.actions.gather.repeat,0);
     assert.equal(loaded.rules.supply().abundance.enabled,false);
 });

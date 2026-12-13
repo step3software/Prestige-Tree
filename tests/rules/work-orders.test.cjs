@@ -158,7 +158,7 @@ test('0.6 purchases, trips and repeat orders migrate once without starting huts 
     assert.equal(restored.p.civ.improvements.overseer,true);
     assert.equal('waterOrders' in restored.p.civ.improvements,false);
     assert.equal(restored.p.civ.hutRepeat,0);
-    assert.equal(restored.p.civ.actions.gather.repeat,1);
+    assert.equal(restored.p.civ.actions.gather.repeat,0);
     assert.equal(restored.p.civ.actions.gather.jobs,1);
     restored.e.setRepeat('gather',0);restored.engine.advance(5);
     assert.equal(restored.p.civ.actions.gather.completed,1);

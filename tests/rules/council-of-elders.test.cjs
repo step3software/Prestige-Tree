@@ -33,16 +33,16 @@ test('every scale raises real-worker limits without assigning staff or changing 
  assert.equal(e.summary().rostersAvailable,true);assert.equal(e.setOverseers('food',2),true);
  assert.equal(e.summary().foodRepeatCap,10);assert.equal(e.setCouncilScale(6),false);
 });
-test('unsafe reductions explain each assignment and queue, reject atomically, and preserve snapshots',t=>{
+test('Council reductions trim settings and queues without changing paid snapshots',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);e.setCouncilScale(5);
  e.setOverseers('food',25);e.setOverseers('huts',20);e.setFireTenders(15);
  p.craft.points=new D(1);e.setRepeat('gather',125);e.setHutRepeat(100);assert.equal(e.dispatch('gather'),true);assert.equal(e.startProject('digging'),true);
  const snapshot=JSON.stringify({action:p.civ.actions.gather,work:p.civ.projectWork,project:p.civ.project});
- const before=engine.exportPlayer();assert.equal(e.setCouncilScale(2),false);assert.equal(engine.exportPlayer(),before);
- for(const text of ['Food overseers to 10','Hut overseers to 10','Fire tenders to 10','Gather repeats to 50','Hut repeats to 50'])assert.ok(e.councilScaleProblem(2).includes(text));
- e.setRepeat('gather',50);e.setHutRepeat(50);assert.equal(e.setCouncilScale(2),false);
- e.setOverseers('food',10);e.setOverseers('huts',10);e.setFireTenders(10);
  assert.equal(e.setCouncilScale(2),true);
+ assert.deepEqual(p.civ.overseers,{food:10,huts:10});
+ assert.equal(p.civ.fireTenders,10);
+ assert.equal(e.setCouncilScale(5),true);
+ assert.equal(p.civ.fireTenders,10);
  assert.equal(JSON.stringify({action:{...p.civ.actions.gather,repeat:125},work:p.civ.projectWork,project:p.civ.project}),snapshot);
  assert.equal(p.civ.actions.gather.repeat,50);assert.equal(p.civ.hutRepeat,50);
 });
@@ -50,20 +50,59 @@ test('Council and independent supervisors spend the shared workforce, and increa
  const {p,e,D}=game(t);stage(p,D);p.points=new D(16);assert.equal(e.setCouncilScale(2),true);
  e.setOverseers('food',5);e.setOverseers('huts',4);e.setRepeat('gather',25);e.setHutRepeat(20);e.setFireTenders(3);
  assert.equal(e.supply().laborUsed,14);assert.equal(e.supply().availableWorkers,2);
- assert.equal(e.setCouncilScale(4),false);assert.equal(e.setOverseers('huts',7),false);
+ assert.equal(e.setCouncilScale(5),false);assert.equal(e.setOverseers('huts',7),false);
  assert.equal(e.setFireTenders(6),false);
  assert.equal(e.dispatch('hunt'),false);assert.equal(e.dispatch('water'),true);
  assert.ok(e.supply().laborUsed<=16);
 });
-test('Council staffing suspends before touching paid work and recovers after crew return or prestige',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);e.setCouncilScale(5);e.setOverseers('food',25);e.setRepeat('gather',125);
- e.setRepeat('gather',0);e.setOverseers('food',1);e.dispatch('gather');const action=structuredClone(p.civ.actions.gather);
- p.points=new D(5);assert.equal(e.supply().councilWorkers,0);assert.deepEqual(p.civ.actions.gather,action);
- assert.equal(p.civ.councilScale,5);p.points=new D(7);assert.equal(e.supply().councilWorkers,5);
- p.points=new D(12);assert.equal(e.prestige('craft'),true);assert.equal(p.civ.councilScale,5);assert.equal(e.supply().councilWorkers,0);
- e.recall('gather');p.points=new D(1);assert.equal(e.dispatch('gather'),true);e.recall('gather');assert.equal(e.dispatch('water'),true);
- engine.exportPlayer();
+test('Council reductions persist after returning crews, prestige and reload',t=>{
+ const {engine,p,e,D}=game(t);stage(p,D);
+ assert.equal(e.setCouncilScale(5),true);assert.equal(e.dispatch('gather'),true);
+ assert.equal(e.prestige('craft'),true);
+ assert.equal(p.civ.councilScale,4);assert.equal(e.supply().availableWorkers,0);
+ assert.equal(e.recall('gather'),true);
+ p.points=new D(12);assert.equal(e.supply().councilWorkers,4);
+ assert.equal(game(t,engine.exportPlayer()).p.civ.councilScale,4);
 });
+
+test('shortages release higher tiers, managers, then Fire, builders, Food and Water in order',t=>{
+ const {p,e,D}=game(t);stage(p,D);p.points=new D(11);p.shelter.homes=2;p.shelter.points=new D(8);
+ p.food.points=new D(100);p.water.points=new D(10);
+ assert.ok(e.sendCaravan());assert.ok(e.setCouncilScale(1));
+ assert.ok(e.setHutRepeat(5));assert.ok(e.setRepeat('gather',5));
+ assert.ok(e.setCooks(1));assert.ok(e.setFireTenders(1));
+ assert.ok(e.startProject('shelter-home'));assert.ok(e.dispatch('hunt'));assert.ok(e.dispatch('water'));
+ assert.equal(e.supply().availableWorkers,0);
+ const c=p.civ;
+ // Force the next shortage loss without allowing trips to finish.
+ function loseOne(){
+  c.shortage.elapsed=9;c.shortage.losses=0;
+  e.advance(1);assert.ok(e.supply().laborUsed<=p.points.toNumber());
+ }
+ loseOne();assert.equal(c.trade.caravan.workers,0);assert.equal(c.trade.merchants,0);assert.equal(c.councilScale,1);
+ loseOne();assert.equal(c.councilScale,0);assert.equal(c.hutRepeat,5);
+ loseOne();assert.equal(c.overseers.huts,0);assert.equal(c.hutRepeat,0);assert.equal(c.overseers.food,1);
+ loseOne();assert.equal(c.overseers.food,0);assert.equal(c.actions.gather.repeat,0);assert.equal(c.cooks,1);
+ loseOne();assert.equal(c.cooks,0);assert.equal(c.fireTenders,1);
+ loseOne();assert.equal(c.fireTenders,0);assert.equal(c.projectWorkers,1);
+ loseOne();assert.equal(c.projectWorkers,0);assert.equal(c.actions.hunt.workers,3);
+ loseOne();assert.equal(c.actions.hunt.workers,0);assert.equal(c.actions.water.workers,1);
+ p.points=new D(20);e.advance(1);assert.equal(e.supply().laborUsed,1);
+});
+
+test('a partial loss trims only the displaced foreman and excess hut orders',t=>{
+ const {engine,p,e,D}=game(t);stage(p,D);
+ p.points=new D(5);p.food.points=new D(0);p.water.points=new D(10);
+ assert.ok(e.setOverseers('huts',3));assert.ok(e.setOverseers('food',2));
+ assert.ok(e.setHutRepeat(15));assert.ok(e.setRepeat('gather',10));
+ p.civ.shortage.elapsed=9;e.advance(1);
+ assert.deepEqual(p.civ.overseers,{huts:2,food:2});
+ assert.equal(p.civ.hutRepeat,10);assert.equal(p.civ.actions.gather.repeat,10);
+ const loaded=game(t,engine.exportPlayer());loaded.p.points=new D(10);
+ assert.deepEqual(loaded.p.civ.overseers,{huts:2,food:2});
+ assert.equal(loaded.p.civ.hutRepeat,10);
+});
+
 test('missing Council field migrates to zero; scaled staffing, queues and work reload through the normal codec',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);
  const old=JSON.parse(atob(engine.exportPlayer()));delete old.civ.councilScale;
@@ -89,9 +128,9 @@ test('progression exposes Farming, Abundance, Irrigation and Council at the plan
  assert.deepEqual(e.organizationMilestones().slice(3,9).map(x=>x.name),['Overseers','Gravity-fed spring','Farming','Abundance','Irrigation','Council of Elders']);
 });
 
-test('historical Council cannot bypass current Fire gates; dormant selections reload without effects',t=>{
+test('historical Council cannot bypass current Fire gates; unavailable assignments clear on reload',t=>{
  const {engine,p,e,D}=game(t);p.organization.total=new D(100);p.organization.best=new D(100);p.organization.points=new D(0);
  assert.equal(e.setCouncilScale(2),false);assert.equal(e.setFireTenders(1),false);
  p.civ.councilScale=2;p.civ.fireTenders=1;
- const loaded=game(t,engine.exportPlayer());assert.equal(loaded.e.councilAvailable(),false);assert.equal(loaded.e.supply().fireTenders,0);
+ const loaded=game(t,engine.exportPlayer());assert.equal(loaded.e.councilAvailable(),false);assert.equal(loaded.e.supply().fireTenders,0);assert.equal(loaded.p.civ.councilScale,0);assert.equal(loaded.p.civ.fireTenders,0);
 });

@@ -12,9 +12,9 @@ test('the actual pre-redesign v0.8 codec export keeps discovered activities and 
  assert.equal(p.civ.project,raw.civ.project);assert.equal(p.civ.projectWork,raw.civ.projectWork);
  assert.equal(p.civ.preparedHut,false);
  assert.equal(p.civ.actions.hunt.reward,raw.civ.actions.hunt.reward);assert.equal(p.civ.actions.hunt.remaining,raw.civ.actions.hunt.remaining);
- assert.equal(p.civ.actions.gather.repeat,raw.civ.actions.gather.repeat);
+ assert.equal(p.civ.actions.gather.repeat,0);
  assert.equal(e.actionDefinition('fish'),null);assert.ok(e.projects('food').length>0,'Paid historical equipment migrates to Craft capability');
- assert.deepEqual(p.civ.overseers,{food:1,huts:1});
+ assert.equal(p.civ.overseers.food,0);
  const loaded=game(t,engine.exportPlayer());assert.deepEqual(loaded.p.civ.features,p.civ.features);
 });
 
@@ -35,20 +35,20 @@ test('fresh play retains eight-person hut bootstrap and unlocks hunting at Organ
 });
 
 test('material equipment and retained Organization upgrades charge their actual currencies once',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);p.craft.points=new D(100);e.buyUpgrade('crafting');p.civ.fire=20;assert.equal(e.buyUpgrade('clay'),true);p.civ.fire=30;assert.equal(e.buyUpgrade('copper'),true);p.civ.fire=3;
+ const {engine,p,e,D}=game(t);stage(p,D);p.craft.points=new D(100);e.buyUpgrade('crafting');p.civ.fire=20;assert.equal(e.buyUpgrade('clay'),true);p.civ.fire=30;assert.equal(e.buyUpgrade('copper'),true);p.civ.fire=12;
  const buy=(id,currency,cost)=>{const before=p[currency].points.toNumber(),total=p.organization.total.toNumber();assert.equal(e.buyUpgrade(id),true);assert.equal(p[currency].points.toNumber(),before-cost);assert.equal(p.organization.total.toNumber(),total);assert.equal(e.buyUpgrade(id),false);if(Object.hasOwn(p.civ.equipment,id))engine.advance(12);};
  buy('copperAxes','craft',3);buy('digging','craft',1);buy('hunting','craft',1);buy('butchery','craft',3);
  assert.equal(e.actionDefinition('gather').reward,7.5);assert.equal(e.actionDefinition('hunt').reward,36);assert.equal(e.actionDefinition('hunt').workers,3);
  assert.equal(e.summary().rostersAvailable,true);assert.equal(e.setRouteLevel('gather',0),true);
 });
 
-test('separate 1-5 overseer assignments support finite 5-25 repeat caps and cannot erase orders',t=>{
+test('separate 1-5 overseer assignments support finite 5-25 repeat caps and trim excess orders',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);
  assert.equal(e.setOverseers('food',5),true);assert.equal(e.setOverseers('huts',3),true);
  assert.equal(e.setRepeat('gather',25),true);assert.equal(e.setHutRepeat(15),true);
  assert.equal(e.supply().overseerWorkers,5);assert.equal(e.supply().foremanWorkers,3);
  assert.equal(e.setRepeat('gather',26),false);assert.equal(e.setHutRepeat(16),false);
- const before=JSON.stringify(p);assert.equal(e.setOverseers('food',4),false);assert.equal(JSON.stringify(p),before);
+ assert.equal(e.setOverseers('food',4),true);assert.equal(p.civ.actions.gather.repeat,20);assert.equal(e.setOverseers('food',5),true);
  e.setRepeat('gather',0);assert.equal(e.supply().overseerWorkers,0);assert.equal(e.supply().foremanWorkers,3);
  e.setHutRepeat(0);assert.equal(e.supply().foremanWorkers,0);
  p.points=new D(8);assert.equal(e.setOverseers('huts',5),true);e.setRepeat('gather',25);
