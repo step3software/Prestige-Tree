@@ -16,7 +16,7 @@ for(const width of [1280,390,320]) test(`Money upgrades, repeat control and save
     const contacts=page.getByRole('button',{name:/^Market contacts/});
     await page.evaluate(()=>{gameUI.session.saveState.player.money.points=new Decimal(24);});
     await expect(contacts).toBeDisabled();
-    for(const [name,cost] of [['Market contacts',25],['Bigger wagons',50],['Mapped trade routes',250],['Civic administration',500],['Caravan office',1000]]) {
+    for(const [name,cost] of [['Market contacts',25],['Bigger wagons',50],['Mapped trade routes',250],['Civil administration',500],['Caravan office',1000]]) {
         await page.evaluate(cost=>{gameUI.session.saveState.player.money.points=new Decimal(cost);},cost);
         const upgrade=page.getByRole('button',{name:new RegExp('^'+name)});
         await upgrade.focus();await page.keyboard.press('Enter');await expect(upgrade).toContainText('Owned');

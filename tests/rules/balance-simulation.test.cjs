@@ -6,21 +6,19 @@ const {simulate}=require('../../scripts/balance/simulate.cjs');
 const {compareReference}=require('../../scripts/balance/report.cjs');
 const {createRuntime}=require('../support/game-runtime.cjs');
 
-test('School section earns the final Money and Time with active and regular manual checks', t => {
+test('School section earns the final Money with active and regular manual checks', t => {
  const {createSchoolPolicy}=require('../../scripts/balance/policy.cjs');
  const {sections}=require('../../scripts/balance/sections.cjs');
  const {roughSchedule}=require('../../scripts/balance/rough.cjs');
- const schoolComplete=sections.find(section=>section.id==='school-advanced');
+ const schoolComplete=sections.find(section=>section.id==='math-school');
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor;
- const costs=seed.session.modRules.civilization.schoolView();
- // Constructed post-unlock settlement skips earning all but one caravan and five Time.
+ // Constructed post-unlock settlement skips earning all but one caravan.
  p.organization.points=new D(10);
  p.points=new D(8);
  p.food.points=new D(100);
  p.water.points=new D(100);
- p.money.points=new D(costs.foundingCost-5);
- p.freeTime.points=new D(costs.advanceCost-5);
+ p.money.points=new D(10995);
  const start=seed.exportPlayer();
  for (const cadence of [5,20]) {
   const completion=[];
@@ -36,9 +34,8 @@ test('School section earns the final Money and Time with active and regular manu
     engine.advance(step);
     time+=step;
    }
-   assert.ok(schoolComplete.test(engine.player),'School advances within the bounded section');
+   assert.ok(schoolComplete.test(engine.player),'School of Math is founded within the bounded section');
    assert.equal(engine.player.money.points.toNumber(),0);
-   assert.ok(engine.player.freeTime.points.toNumber()>=0);
    completion.push(time);
   }
   assert.equal(completion[0],completion[1]);

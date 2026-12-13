@@ -154,13 +154,10 @@ function createSchoolPolicy(engine) {
   const economy = engine.session.modRules.civilization;
   const p = engine.player;
   return {act() {
-    const school = economy.schoolView();
-    if (!school.available || school.advanced) return;
-    if (!school.founded && !economy.foundSchool()) {
-      economy.setMerchants(1);
-      economy.sendCaravan();
-    }
-    economy.advanceSchool();
+    economy.buyUpgrade('school-administration');
+    if (p.civ.school.math || economy.foundSchool('math')) return;
+    economy.setMerchants(1);
+    economy.sendCaravan();
     if (p.food.points.lt(25)) economy.dispatch('gather');
     if (p.water.points.lt(25)) economy.dispatch('water');
   }};

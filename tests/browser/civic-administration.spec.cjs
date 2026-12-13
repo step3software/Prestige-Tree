@@ -6,7 +6,7 @@ for(const width of [1280,320])test(`Civic purchase, multi-gain confirmation and 
     await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
     await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();p.organization.points=p.organization.best=new Decimal(10);p.points=new Decimal(48);p.money.points=new Decimal(499);});
     await page.getByRole('button',{name:/^Money,/}).click();
-    const civic=page.getByRole('button',{name:/^Civic administration/});
+    const civic=page.getByRole('button',{name:/^Civil administration/});
     await expect(page.getByRole('heading',{name:'Administrative upgrades',exact:true})).toBeVisible();
     await expect(page.getByRole('heading',{name:'Supply upgrades',exact:true})).toBeVisible();
     await expect(civic).toContainText('500 Money');await civic.locator('..').focus();await expect(page.getByRole('tooltip').filter({hasText:'Gain the maximum available Organization'})).toContainText('Gain the maximum available Organization on each prestige.');await page.keyboard.press('Escape');await expect(civic).toBeDisabled();
@@ -35,5 +35,5 @@ for(const width of [1280,320])test(`Civic purchase, multi-gain confirmation and 
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.screenshot({path:`test-results/civic-depots-${width}.png`,fullPage:true});
     await page.evaluate(()=>gameUI.commands.save());await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
-    await expect(page.getByRole('button',{name:/^Civic administration/})).toContainText('Owned');await expect(page.locator('#supply-depot').getByRole('slider')).toHaveAttribute('max','8');expect(errors).toEqual([]);
+    await expect(page.getByRole('button',{name:/^Civil administration/})).toContainText('Owned');await expect(page.locator('#supply-depot').getByRole('slider')).toHaveAttribute('max','8');expect(errors).toEqual([]);
 });

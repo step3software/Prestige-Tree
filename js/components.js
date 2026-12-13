@@ -439,7 +439,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             let gain = id === 'craft' ? 'Base +1 Craft, plus 1 per 2 people (+' + Math.floor(this.civ.population / 2) + ').'
                 : 'Population required: ' + required + '.';
             if (id === 'organization' && this.staffing.trade.upgrades['civic-administration']) {
-                gain += ' Civic administration adds 1 per extra 4 people. Next gain at ' + (required + 4 * prestigeGain) + ' people.';
+                gain += ' Civil administration adds 1 per extra 4 people. Next gain at ' + (required + 4 * prestigeGain) + ' people.';
             }
             return gain + '\n\nRestart: ' + prestigePreview.resetText + '\n\nKeep: ' + prestigePreview.keepText;
         },
@@ -483,7 +483,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const upgrades = this.selected.upgrades;
             if (this.selected.id !== 'money') return [{title: 'Upgrades', upgrades}];
             return [
-                {title: 'Administrative upgrades', upgrades: upgrades.filter(upgrade => !Object.hasOwn(upgrade, 'supply'))},
+                {title: 'Trade upgrades', upgrades: upgrades.filter(upgrade => !upgrade.administrative && !Object.hasOwn(upgrade, 'supply'))},
+                {title: 'Administrative upgrades', upgrades: upgrades.filter(upgrade => upgrade.administrative)},
                 {title: 'Supply upgrades', upgrades: upgrades.filter(upgrade => Object.hasOwn(upgrade, 'supply'))},
             ];
         },
@@ -543,7 +544,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         select(id) {
             if (!layerRegistry.layers[id] || !modRules.civilization.summary().nodes.some(node => node.id === id)) return;
             binding.player.tab = id;
-            if (["money", "freeTime"].includes(id)) this.$nextTick(() => {
+            if (["money", "freeTime"].includes(id) || Object.hasOwn(modRules.civilization.schools, id)) this.$nextTick(() => {
                 const panel = effects.document?.getElementById('resource-panel');
                 panel?.focus({preventScroll: true});
                 panel?.scrollIntoView({block: 'start'});
@@ -584,8 +585,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         resumeConstruction() { return actionable(() => modRules.civilization.resumeConstruction()); },
         cancelProject() { return actionable(() => modRules.civilization.cancelProject()); },
         invest(id) { return actionable(() => modRules.civilization.invest(id)); },
-        foundSchool() { return actionable(() => modRules.civilization.foundSchool()); },
-        advanceSchool() { return actionable(() => modRules.civilization.advanceSchool()); },
+        foundSchool(id) { return actionable(() => modRules.civilization.foundSchool(id)); },
         setMerchants(value) { return actionable(() => modRules.civilization.setMerchants(value)); },
         setCaravanRepeat(value) { return actionable(() => modRules.civilization.setCaravanRepeat(value)); },
         sendCaravan() {

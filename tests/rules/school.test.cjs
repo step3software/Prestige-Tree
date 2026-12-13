@@ -2,87 +2,88 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
 
-function game(t, save) {
-    const engine = createBalanceEngine(save, {migrationMode: 'prod'});
+function game(t, save, migrationMode = 'prod') {
+    const engine = createBalanceEngine(save, {migrationMode});
     t.after(engine.dispose);
     const p = engine.player;
     return {engine, p, D: p.points.constructor, rules: engine.session.modRules.civilization};
 }
 
-test('School founding and first advance each charge only their quoted currency, once', t => {
+const schoolIds = ['math', 'writing', 'science'];
+function schoolNodes(rules) {
+    return rules.summary().nodes.filter(node => schoolIds.includes(node.id)).map(node => node.id);
+}
+
+test('School administration unlocks three nodes and only Math can be founded for $10,000', t => {
     const {engine, p, D, rules} = game(t);
-    const {foundingCost, advanceCost} = rules.schoolView();
-    p.money.points = new D(foundingCost);
-    p.freeTime.points = new D(advanceCost);
-    const locked = engine.exportPlayer();
-    assert.equal(rules.foundSchool(), false);
-    assert.equal(rules.advanceSchool(), false);
-    assert.equal(engine.exportPlayer(), locked);
+    p.money.points = new D(11000);
+    p.freeTime.points = new D(200);
+    assert.deepEqual(schoolNodes(rules), []);
+    assert.equal(rules.buyUpgrade('school-administration'), false);
+    assert.equal(rules.foundSchool('math'), false);
 
     p.organization.points = new D(10);
-    assert.equal(rules.advanceSchool(), false);
-    p.money.points = new D(foundingCost - 1);
-    assert.equal(rules.foundSchool(), false);
-    assert.equal(p.money.points.toNumber(), foundingCost - 1);
-    p.money.points = new D(foundingCost);
-    assert.equal(rules.foundSchool(), true);
-    assert.equal(rules.foundSchool(), false);
+    p.money.points = new D(999);
+    assert.equal(rules.buyUpgrade('school-administration'), false);
+    assert.deepEqual(schoolNodes(rules), []);
+    p.money.points = new D(1000);
+    assert.equal(rules.buyUpgrade('school-administration'), true);
     assert.equal(p.money.points.toNumber(), 0);
-    assert.equal(p.freeTime.points.toNumber(), advanceCost);
+    assert.deepEqual(schoolNodes(rules), schoolIds);
+    assert.equal(Object.hasOwn(p.math, 'points'), false);
 
-    p.freeTime.points = new D(advanceCost - 1);
-    assert.equal(rules.advanceSchool(), false);
-    assert.equal(p.freeTime.points.toNumber(), advanceCost - 1);
-    p.freeTime.points = new D(advanceCost);
-    assert.equal(rules.advanceSchool(), true);
-    assert.equal(rules.advanceSchool(), false);
-    assert.equal(p.freeTime.points.toNumber(), 0);
-    assert.equal(game(t, engine.exportPlayer()).rules.schoolView().advanced, true);
+    p.money.points = new D(9999);
+    assert.equal(rules.foundSchool('math'), false);
+    p.money.points = new D(10000);
+    const before = engine.exportPlayer();
+    for (const id of ['writing', 'science', 'unknown']) assert.equal(rules.foundSchool(id), false);
+    assert.equal(engine.exportPlayer(), before);
+    assert.equal(rules.foundSchool('math'), true);
+    assert.equal(rules.foundSchool('math'), false);
+    assert.equal(p.money.points.toNumber(), 0);
+    assert.equal(p.freeTime.points.toNumber(), 200);
+    assert.equal(game(t, engine.exportPlayer()).rules.node('math').founded, true);
 });
 
-test('School advances spend banked Time first and leave valid Festival progress', t => {
+test('The school tier and founded Math school survive Festivals, expeditions and challenge starts', t => {
     const {engine, p, D, rules} = game(t);
-    p.organization.points = new D(10);
-    const {foundingCost, advanceCost} = rules.schoolView();
-    p.money.points = new D(foundingCost);
-    assert.equal(rules.foundSchool(), true);
-    p.freeTime.points = new D(advanceCost + 15);
-    p.civ.festival.earned = 25;
-    assert.equal(rules.advanceSchool(), true);
-    assert.equal(p.civ.festival.earned, 15);
-    assert.equal(game(t, engine.exportPlayer()).p.civ.festival.earned, 15);
-});
-
-test('School and its advance survive expeditions, Festivals and challenge starts', t => {
-    const {engine, p, D, rules} = game(t);
-    const unlockTime = () => { p.organization.points = new D(10); };
-    const {foundingCost, advanceCost} = rules.schoolView();
-    unlockTime();
-    p.money.points = new D(foundingCost + 1);
-    p.food.points = new D(100);
-    assert.equal(rules.foundSchool(), true);
-    assert.equal(rules.prestige('money', {food: 1}), true);
-    assert.equal(rules.schoolView().founded, true);
-    assert.equal(rules.node('freeTime').unlocked, true);
-    assert.equal(rules.node('freeTime').runAvailable, false);
-    p.freeTime.points = new D(advanceCost + 1);
-    assert.equal(rules.advanceSchool(), false);
-    unlockTime();
-    assert.equal(rules.advanceSchool(), true);
+    const restoreOrganization = () => { p.organization.points = new D(10); };
+    restoreOrganization();
+    p.money.points = new D(11000);
+    p.freeTime.points = new D(1);
+    assert.equal(rules.buyUpgrade('school-administration'), true);
     assert.equal(rules.prestige('freeTime'), true);
-    assert.equal(rules.schoolView().advanced, true);
-    unlockTime();
+    assert.deepEqual(schoolNodes(rules), schoolIds);
+    assert.equal(rules.foundSchool('math'), true);
+
+    restoreOrganization();
+    p.money.points = new D(1);
+    p.food.points = new D(100);
+    assert.equal(rules.prestige('money', {food: 1}), true);
+    restoreOrganization();
     assert.equal(rules.startFestivalChallenge('spring'), true);
+    p.tab = 'math';
     const loaded = game(t, engine.exportPlayer());
-    assert.equal(loaded.rules.schoolView().available, false);
-    assert.equal(loaded.rules.schoolView().advanced, true);
+    assert.deepEqual(schoolNodes(loaded.rules), schoolIds);
+    assert.equal(loaded.rules.node('math').founded, true);
+    assert.equal(loaded.p.tab, 'math');
 });
 
-test('School defaults to unfounded in older saves and rejects unknown saved stages', t => {
+test('Previously paid School founding becomes School administration in both save modes', t => {
     const {engine} = game(t);
     const raw = JSON.parse(atob(engine.exportPlayer()));
-    delete raw.civ.school;
-    assert.equal(game(t, btoa(JSON.stringify(raw))).rules.schoolView().founded, false);
-    raw.civ.school = 'unknown';
-    assert.throws(() => createBalanceEngine(btoa(JSON.stringify(raw)), {migrationMode: 'prod'}), /Invalid School progress/);
+    delete raw.civ.trade.upgrades['school-administration'];
+    for (const migrationMode of ['prod', 'dev']) {
+        raw.civ.school = 'unfounded';
+        assert.deepEqual(schoolNodes(game(t, btoa(JSON.stringify(raw)), migrationMode).rules), []);
+        for (const stage of ['founded', 'advanced']) {
+            raw.civ.school = stage;
+            const loaded = game(t, btoa(JSON.stringify(raw)), migrationMode);
+            assert.deepEqual(schoolNodes(loaded.rules), schoolIds);
+            assert.equal(loaded.rules.node('math').founded, false);
+            assert.equal(loaded.p.money.points.toNumber(), 0);
+        }
+        raw.civ.school = {math: true};
+        assert.throws(() => createBalanceEngine(btoa(JSON.stringify(raw)), {migrationMode}), /Invalid School ownership/);
+    }
 });

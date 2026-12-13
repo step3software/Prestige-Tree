@@ -186,7 +186,7 @@ Settings provides **Restart at 0 Organization milestones** and **Restart at 7 Or
 
 Craft requires only Population: it grants `1 + floor(Population / 2)`, so 5 gives 3 Craft, 12 gives 7, and every additional two people add one Craft. It has no Food, Water or housing eligibility requirement.
 
-Organization requires only current Population: the next point needs `4 × current Organization held` people. The sequence is 0, 4, 8, 12 and onward. Without Civic administration it grants exactly one point per action even with excess Population; spending Organization immediately lowers the next requirement. Civic administration costs 500 Money and permanently changes the gain to `max(0, 1 + floor((Population - 4 × held Organization) / 4))`. At 10 held Organization, 39/40/43/44/48 Population grants 0/1/1/2/3. Preview, confirmation, milestone benefits and retained huts use the full prospective balance in one reset. Extra empty housing alone cannot qualify, and stocks/housing do not otherwise gate the prestige command.
+Organization requires only current Population: the next point needs `4 × current Organization held` people. The sequence is 0, 4, 8, 12 and onward. Without Civil administration it grants exactly one point per action even with excess Population; spending Organization immediately lowers the next requirement. Civil administration costs 500 Money and permanently changes the gain to `max(0, 1 + floor((Population - 4 × held Organization) / 4))`. At 10 held Organization, 39/40/43/44/48 Population grants 0/1/1/2/3. Preview, confirmation, milestone benefits and retained huts use the full prospective balance in one reset. Extra empty housing alone cannot qualify, and stocks/housing do not otherwise gate the prestige command.
 
 All resource milestones are active only while current held currency meets their threshold. Council follows the same rule at nine Organization. Historical `organization.best` and `organization.total` never activate milestones. Spending reduces current access and lowers the next Population requirement. Unavailable staffing and unsupported orders are cleared. Restoring the balance allows new assignments. Already-paid trips and construction keep their snapshots. Permanent purchased upgrades and completed equipment retain their existing ownership and effects. Prestige still clears queues according to its reset contract.
 
@@ -229,19 +229,20 @@ Selection alone spends nothing. Fund expedition quotes the combined Money, Food 
 
 Each active Supply depot level raises every supply purchase cap by one, including its own: `5 + active.depot`. Fund three depots to make the next run's caps eight; fund eight there to make the following caps thirteen. Selecting or paying pending depots never raises the current cap. Funding replaces the entire manifest, so fewer depots can reduce future caps while valid paid supplies remain active above them. Depots survive lower resets and Time festivals. Depot levels use the normal 1, 10, 100… Money prices, without Food/Water charges. Quotes and aggregate funding reject non-finite prices atomically; detached paid-manifest validation uses numeric feasibility rather than current purchase caps.
 
-Save 1.07 defaults Civic administration to unowned and depot unlock/levels to false/zero. Under the current dev policy, the retired fixed-cap Supply depots flag is discarded without refunds or an inferred new unlock. Historical paid manifests up to ten levels and all surviving paid work stay intact. Prod rejects a save owning the removed fixed-cap purchase until a separate preservation conversion is specified; current 1.07 saves use one schema in both modes.
+Save 1.07 defaults Civil administration to unowned and depot unlock/levels to false/zero. Under the current dev policy, the retired fixed-cap Supply depots flag is discarded without refunds or an inferred new unlock. Historical paid manifests up to ten levels and all surviving paid work stay intact. Prod rejects a save owning the removed fixed-cap purchase until a separate preservation conversion is specified; current 1.07 saves use one schema in both modes.
 
 ### Money caravan upgrades (1.0.2)
 
-The Administrative upgrades row contains these permanent, one-time Money purchases; the Supply upgrades row contains supply-type unlocks, including Supply depots at 10,000 Money. All require current Organization 10. They survive every prestige. Existing paid trips retain their quoted reward and duration; upgrades and changed Organization affect future departures only.
+Money divides permanent purchases into Trade upgrades, Administrative upgrades and Supply upgrades. All require current Organization 10 and survive every prestige. Trade upgrades apply to future departures. Existing paid trips keep their quoted reward and duration. Supply upgrades unlock supply types, including Supply depots at 10,000 Money.
 
 | Cost | Upgrade | Effect |
 | --- | --- | --- |
 | 25 Money | Market contacts | Add `floor(current held Organization / 5)` to the base 5 Money per Merchant. |
 | 50 Money | Bigger wagons | Double Food provisions and the whole Money reward per Merchant, including Market contacts. |
 | 250 Money | Mapped trade routes | 24 base seconds per Merchant instead of 30, divided by active worker speed. |
-| 500 Money | Civic administration | Gain the maximum available Organization on each prestige. |
 | 1,000 Money | Caravan office | Queue up to five caravan departures. |
+
+**Administrative upgrades.** Civil administration costs 500 Money and grants the maximum available Organization on each prestige. School administration costs 1,000 Money and opens Math, Writing and Science. The School of Math costs 10,000 Money on the Math node. School administration and founding ownership are permanent. [School rules](progression-ideas.md#school-tier)
 
 At 10 held Organization, Market contacts and Bigger wagons quote 200 Food and 14 Money per Merchant. At 15 Organization they quote 16 Money. Supply level ten costs 1,000,000,000 Money; all ten levels together cost 1,111,111,111. Existing supply effects, activation and Food/Water costs per level stay unchanged.
 

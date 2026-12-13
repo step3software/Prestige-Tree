@@ -1,35 +1,20 @@
 # Later-tier owner ideas
 
-The first School slice is playable from Time. The remaining ideas record the
-owner's direction through 2026-12-01.
-
-## Found and advance the School
-
-With Organization milestone 10 active, open Time and found the School for
-1,000 Money. The first advance costs 100 banked Time. These are initial tuning
-values. Founding and the advance each happen once. Festivals, funded expeditions
-and Time challenges keep both, and the School is visible while rebuilding
-Organization. Re-earn milestone 10 to resume School actions.
-
-School spending uses previously banked Time before fresh Time from the current
-Festival attempt. Only unspent fresh Time can qualify the next Festival for a
-challenge reward. The first advance records School progress. Subject purchases
-and their effects are future work.
-
 ## School tier
 
-- Time unlocks access to this tier.
-- Eventually, an expensive **School upgrade** becomes available.
-- The tier includes **Writing, Technology, Science and Mathematics**, with more
-  subjects to be selected.
-- School is the proposed place to choose subjects.
-- **Every subject purchase makes all remaining unpurchased subjects more
-  expensive again.** This happens after every purchase, not just the first.
-- The subjects should differ mechanically and unlock upgrades in earlier layers.
-- **Writing lets you keep Organization milestones.**
+With Organization milestone 10 active, open Money and buy **School administration**
+under **Administrative upgrades** for **$1,000**. This opens **Math**, **Writing**
+and **Science**. Open Math and select **Found School of Math** for **$10,000**.
+Each node has a single founding button. Writing and Science await their founding
+prices and mechanics.
 
-Subject prices, price increases, other subject mechanics and the details of
-Writing's retention effect remain open, along with the final subject list.
+School administration and founded schools survive Festivals, funded expeditions
+and Time challenges. A previous $1,000 School founding is credited as School
+administration on load. Founding the School of Math is a separate purchase.
+
+The owner previously proposed that Writing retain Organization milestones and
+that subject purchases raise the prices of all remaining subjects. Those ideas
+remain separate from the current founding prices.
 
 ## Following tier
 
@@ -45,11 +30,7 @@ No additional tier name or relationship to an existing Culture node is selected.
 
 ## Source and scope
 
-The owner stated:
-
-> Time will unlock them. Eventually we will unlock an expensive school upgrade.
-
-The subsequent corrections establish the price rule and Writing's effect:
+Earlier subject-design notes record the price rule and Writing's effect:
 
 > everything remaining gets more expensive with every purchase
 
