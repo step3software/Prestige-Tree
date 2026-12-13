@@ -1,7 +1,8 @@
 /* Compact operating layout; retain the original theme, nodes and button identity. */
 html, body { min-height: 100%; height: auto; }
-body { overflow: auto; }
-#app { box-sizing: border-box; column-count: auto; column-width: auto; min-height: 100vh; padding: 10px 16px; }
+html { scroll-padding-top: var(--header-height, 0px); }
+body { overflow: visible; }
+#app { box-sizing: border-box; column-count: auto; column-width: auto; min-height: 100vh; padding: 0 16px 10px; }
 #app *, dialog, #save-recovery { box-sizing: border-box; }
 #app * { transition-property: color, background-color, border-color, box-shadow; }
 [v-cloak], :not(dialog)[hidden] { display: none !important; }
@@ -9,6 +10,7 @@ body { overflow: auto; }
 button:disabled { cursor: not-allowed; }
 button, input, select, summary { touch-action: manipulation; }
 button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--points); outline-offset: 3px; }
+.game-header { position: sticky; top: 0; z-index: 101; background: var(--background); padding: 10px 0 6px; border-bottom: 1px solid var(--color); }
 .masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin-bottom: 4px; }
 .game-title { margin: 0; font-size: 17px; }
 .masthead nav { display: flex; gap: 6px; align-items: center; margin: 0; }
@@ -35,7 +37,7 @@ progress { display: block; width: 100%; height: 7px; border: 1px solid var(--col
 .shortage-warning { display: inline-flex; align-items: center; gap: 6px; color: #ff8f8f; margin-left: auto; white-space: nowrap; }
 .shortage-warning .text-button { color: var(--color); }
 .text-button { background: transparent; color: var(--color); border: 0; text-decoration: underline; cursor: pointer; }
-.game-layout { display: grid; grid-template-columns: 320px minmax(0,1fr); border-top: 1px solid var(--color); margin-top: 6px; gap: 24px; }
+.game-layout { display: grid; grid-template-columns: 320px minmax(0,1fr); gap: 24px; }
 .tree-section { margin: 0; padding: 18px 12px; min-width: 0; border-right: 1px solid #555; }
 #tree-title { display: block; margin: 0 0 18px; font-size: 17px; text-align: center; }
 .fire-panel { border-top: 1px solid #a8463e; padding-top: 8px; margin-top: 8px; }
@@ -164,7 +166,8 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
     .node-row { gap: 4px; }
 }
 @media (max-width: 900px) {
-    #app { padding: 8px 12px; }
+    #app { padding: 0 12px 8px; }
+    .game-header { padding-top: 8px; }
     .population-banner { flex-wrap: wrap; gap: 4px 12px; padding: 4px 0; }
     .shortage-warning { margin-left: 0; flex-wrap: wrap; white-space: normal; }
     .game-layout { display: flex; flex-direction: column; gap: 0; }

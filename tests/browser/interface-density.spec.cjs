@@ -160,6 +160,33 @@ test('prestige inventories stay off the page until the Develop action needs help
     expect(errors).toEqual([]);
 });
 
+test('game controls and population stay pinned while both panes scroll below them',async({page})=>{
+    const errors=await open(page,true);
+    for(const width of [1280,320]){
+        await page.setViewportSize({width,height:600});
+        await node(page,'Food').click();
+        await page.evaluate(()=>scrollTo(0,0));
+        const header=page.locator('.game-header');
+        const before=await header.boundingBox();
+        const panes=()=>page.locator('.tree-section, .resource-panel').evaluateAll(rows=>rows.map(el=>el.getBoundingClientRect().top));
+        const positions=await panes();
+        await page.evaluate(()=>scrollBy(0,260));
+        await expect.poll(panes).toEqual(positions.map(y=>y-260));
+        expect(await header.boundingBox()).toEqual(before);
+        await expect(header.getByTestId('header-work')).toBeInViewport();
+        await page.screenshot({path:'test-results/pinned-'+width+'.png'});
+        const settings=page.getByRole('button',{name:'Settings',exact:true});
+        await settings.click();
+        await expect(page.locator('#settings h2')).toBeInViewport();
+        expect((await page.locator('#settings').boundingBox()).y).toBeGreaterThanOrEqual(before.height-1);
+        await settings.click();
+        await node(page,'Money').click();
+        await expect(page.locator('#resource-title')).toBeInViewport();
+        expect((await page.locator('#resource-title').boundingBox()).y).toBeGreaterThanOrEqual(before.height-1);
+    }
+    expect(errors).toEqual([]);
+});
+
 test('long prestige help leaves Develop clickable through scroll, resize and content changes',async({page})=>{
     const errors=await open(page,true);
     await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(60);});

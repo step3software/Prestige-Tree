@@ -164,6 +164,10 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const minutes = Math.floor(seconds % 3600 / 60), remainder = Math.floor(seconds % 60);
             return [days ? days + 'd' : '', hours ? hours + 'h' : '', minutes ? minutes + 'm' : '', remainder || !seconds ? remainder + 's' : ''].filter(Boolean).join(' ') || '0s';
         },
+        toggleSettings() {
+            ui.settings = !ui.settings;
+            if (ui.settings) this.$nextTick(() => effects.document.getElementById('settings')?.scrollIntoView({block: 'start'}));
+        },
         select(id) {
             if (!layerRegistry.layers[id] || !modRules.civilization.summary().nodes.some(node => node.id === id)) return;
             binding.player.tab = id;
@@ -253,7 +257,23 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     function loadVue() {
         bind();
         if (app) return app;
-        const application = effects.Vue.createApp({data: () => ({ui}), computed, methods});
+        const root = effects.document.documentElement;
+        let headerObserver;
+        const application = effects.Vue.createApp({
+            data: () => ({ui}), computed, methods,
+            mounted() {
+                // Wrapping, touch controls and shortage warnings all change the pinned height.
+                const header = this.$refs.gameHeader;
+                const measure = () => root.style.setProperty('--header-height', header.offsetHeight + 'px');
+                measure();
+                headerObserver = new effects.window.ResizeObserver(measure);
+                headerObserver.observe(header);
+            },
+            beforeUnmount() {
+                headerObserver.disconnect();
+                root.style.removeProperty('--header-height');
+            },
+        });
         application.component('range-control', createRangeControl());
         application.component('job-row', createJobRow());
         application.config.errorHandler = error => {
@@ -292,7 +312,9 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     if (!this.open || !this.text || event?.target === tip) return;
                     const bounds = this.$el.getBoundingClientRect();
                     const margin = 12, gap = 8;
-                    const right = effects.document.documentElement.clientWidth - margin;
+                    const header = this.$refs.tip.closest('.game-header');
+                    const top = header ? margin : this.$root.$refs.gameHeader.getBoundingClientRect().bottom + gap;
+                    const right = root.clientWidth - margin;
                     const bottom = effects.window.innerHeight - margin;
                     const width = Math.min(320, right - margin);
                     // Measure at normal width without losing the reader's scroll position.
@@ -301,15 +323,15 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     tip.style.maxHeight = 'none';
                     const height = tip.getBoundingClientRect().height;
                     const spaces = [
-                        {side: 'above', w: width, h: bounds.top - gap - margin},
+                        {side: 'above', w: width, h: bounds.top - gap - top},
                         {side: 'below', w: width, h: bottom - bounds.bottom - gap},
-                        {side: 'right', w: Math.min(width, right - bounds.right - gap), h: bottom - margin},
-                        {side: 'left', w: Math.min(width, bounds.left - gap - margin), h: bottom - margin},
+                        {side: 'right', w: Math.min(width, right - bounds.right - gap), h: bottom - top},
+                        {side: 'left', w: Math.min(width, bounds.left - gap - margin), h: bottom - top},
                     ].filter(space => space.w >= 48 && space.h >= 42);
                     const space = spaces.find(s => s.w >= width && s.h >= height)
                         || spaces.sort((a,b) => b.w * b.h - a.w * a.h)[0];
                     // A control filling the viewport leaves no safe place for a tooltip.
-                    if (!space || bounds.bottom <= 0 || bounds.top >= bottom + margin) {
+                    if (!space || bounds.bottom <= top - gap || bounds.top >= bottom + margin) {
                         tip.style.visibility = 'hidden';
                         return;
                     }
@@ -317,7 +339,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     tip.style.maxHeight = space.h + 'px';
                     const size = tip.getBoundingClientRect();
                     let x = Math.max(margin, Math.min(bounds.left, right - size.width));
-                    let y = Math.max(margin, Math.min(bounds.top, bottom - size.height));
+                    let y = Math.max(top, Math.min(bounds.top, bottom - size.height));
                     if (space.side === 'above') y = bounds.top - gap - size.height;
                     if (space.side === 'below') y = bounds.bottom + gap;
                     if (space.side === 'right') x = bounds.right + gap;
