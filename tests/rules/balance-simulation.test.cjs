@@ -294,7 +294,7 @@ test('abundance rebuilds legally reached high shelter after actual starvation wi
   }
   assert.equal(p.points.toNumber(),target);
   assert.ok(recoverySeconds<baselineMinimum/3,'Recovery is materially quicker than even uninterrupted old growth');
-  assert.ok(peak>1&&peak<=10, "Larger hearth storage changes fullness; recovery still must beat one-third of unbuffed time");
+  assert.ok(peak>1&&peak<=4, "Larger hearth storage changes fullness; recovery still must beat one-third of unbuffed time");
   assert.ok(p.food.points.gt(0)&&p.water.points.gt(0));
   console.log(strategy+' actual-starvation recovery: 1 -> '+target+' in '+recoverySeconds+'s after '+orders+' repeat orders; old unbuffed minimum '+baselineMinimum+'s; peak '+peak.toFixed(2)+'x (synthetic).');
  }

@@ -107,8 +107,12 @@ test('Automatic milestone benefits enable separate 25/10 overseer caps through r
  await expect(planner.getByRole('checkbox',{checked:true})).toHaveCount(5);
  await expect(page.locator('#route-level-gather').getByRole('checkbox',{checked:true})).toHaveCount(2);
  await expect(slider).toHaveAttribute('max','25');
- await expect(planner.locator('input[value="4"]')).toBeDisabled();
- await planner.locator('input[value="5"]').click();await expect(planner.getByRole('checkbox',{checked:true})).toHaveCount(5);
+ await planner.locator('input[value="4"]').click();
+ await expect(planner.getByRole('checkbox',{checked:true})).toHaveCount(4);
+ await expect(slider).toHaveValue('20');
+ await planner.locator('input[value="5"]').click();
+ await expect(slider).toHaveAttribute('max','25');
+ await expect(slider).toHaveValue('20');
  await slider.focus();await page.keyboard.press('Home');
  await planner.locator('input[value="1"]').click();await expect(planner.getByRole('checkbox',{checked:true})).toHaveCount(1);
  await expect(page.locator('#repeat-gather').getByRole('slider')).toHaveCount(0);
@@ -121,8 +125,10 @@ test('Automatic milestone benefits enable separate 25/10 overseer caps through r
  await planner.locator('input[value="3"]').click();await expect(planner.getByRole('checkbox',{checked:true})).toHaveCount(2);
  await node(page,'Shelter').click();await expect(foreman.getByRole('checkbox',{checked:true})).toHaveCount(2);
  await expect(foreman.getByRole('checkbox')).toHaveCount(5);
- await expect(foreman.locator('input[value="1"]')).toBeDisabled();
- await foreman.locator('input[value="2"]').click();await expect(foreman.getByRole('checkbox',{checked:true})).toHaveCount(2);
+ await foreman.locator('input[value="1"]').click();
+ await expect(foreman.getByRole('checkbox',{checked:true})).toHaveCount(1);
+ await expect(page.locator('#repeat-huts input:checked')).toHaveCount(5);
+ expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().availableWorkers)).toBe(1);
  for(const panel of ['Food','Shelter']){
   await node(page,panel).click();
   for(const width of [1280,320]){

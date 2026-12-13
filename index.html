@@ -51,8 +51,12 @@
             <help-tip label="Workers" :text="civ.workers.food + civ.workers.water - civ.overseerWorkers + ' on trips · ' + civ.overseerWorkers + ' Expedition planner · ' + civ.foremanWorkers + ' Hut foreman · ' + staffing.fireTenders + ' Fire tenders · ' + civ.cooks + ' Cooks · ' + civ.councilWorkers + ' Council · ' + civ.builders + ' building · ' + civ.merchants + ' Merchants'"><span data-testid="worker-ledger"><span data-testid="available-workers">{{civ.availableWorkers}} workers available</span></span></help-tip>
             <span v-if="civ.shortage.active" class="shortage-warning" role="status" data-testid="shortage-warning"><strong>{{civ.shortage.resources.join(' + ')}} empty</strong><span>{{civ.shortage.lastSurvivor ? 'Last survivor' : number(civ.shortage.remaining) + 's · ' + civ.shortage.losses + ' lost'}}</span><button class="text-button" @click="select('food')">Food</button><button class="text-button" @click="select('water')">Water</button></span>
             <div class="header-work" :inert="frozen" data-testid="header-work">
-                <button v-if="civ.project?.paused" class="text-button" :disabled="frozen || civ.availableWorkers < civ.project.jobs" @click="resumeConstruction">Resume</button>
-                <help-tip v-else label="Work progress" :text="workHelp"><span class="work-overview"><span><span class="work-label">Work </span>{{civ.project ? number(civ.project.progress * 100,0) + '%' : 'Idle'}}</span><progress :value="civ.project ? civ.project.progress : 0" max="1" aria-label="Construction progress" :aria-valuetext="civ.project ? number(civ.project.progress * 100,0) + '%' : 'No active construction'"></progress></span></help-tip>
+                <help-tip label="Work progress" :text="workHelp">
+                    <span class="work-overview">
+                        <span><button v-if="civ.project?.paused" class="text-button resume-project" :disabled="frozen || civ.availableWorkers < civ.project.jobs" @click="resumeConstruction">Resume</button><template v-else><span class="work-label">Work </span>{{civ.project ? number(civ.project.progress * 100,0) + '%' : 'Idle'}}</template></span>
+                        <progress :value="civ.project ? civ.project.progress : 0" max="1" aria-label="Construction progress" :aria-valuetext="civ.project ? number(civ.project.progress * 100,0) + '%' : 'No active construction'"></progress>
+                    </span>
+                </help-tip>
                 <help-tip label="Cancel project" :text="civ.project ? 'Cancel ' + civ.project.name + '. Work and paid resources are lost.' : 'No active construction to cancel.'"><button class="text-button cancel-project" aria-label="Cancel project" :disabled="!civ.project" @click="cancelProject">×</button></help-tip>
             </div>
         </section>

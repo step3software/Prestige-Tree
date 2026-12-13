@@ -31,6 +31,7 @@ progress { display: block; width: 100%; height: 7px; border: 1px solid var(--col
 .header-work > .help-anchor { margin: 0; }
 .work-overview { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .work-overview > span { width: 9ch; flex-shrink: 0; text-align: right; }
+#app .resume-project { width: 100%; padding: 0; font-size: 12px; }
 .work-overview progress { width: 80px; height: 6px; }
 #app .cancel-project { width: 28px; min-height: 30px; padding: 2px; font-size: 20px; text-decoration: none; }
 .cancel-project:disabled { opacity: .4; }

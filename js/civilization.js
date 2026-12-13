@@ -48,7 +48,7 @@ function createCivilizationRules({ saveState }) {
         water: {resource: "water", workers: 1, duration: 10, reward: 14},
     };
     const improvementDefinitions = {
-        crafting: {effect: "Basic crafted buyables", resource: "craft", name: "Crafting", description: "Unlock basic Crafting buyables, including Thatched huts and Woven baskests.", costs: {craft: 10}},
+        crafting: {effect: "Basic crafted buyables", resource: "craft", name: "Crafting", description: "Unlock basic Crafting buyables, including Thatched huts and Woven baskets.", costs: {craft: 10}},
         clay: {effect: "Clay buyables", resource: "craft", name: "Clay", description: "Unlock more advanced buyables made of Clay.  This enables Earthenware jars, Brick huts, as well as new cooking-vessel and pipes.", costs: {craft: 20, fire: 20}},
         copper: {effect: "Copper buyables", resource: "craft", name: "Copper working", description: "Unlock copper vessels and pipes, plus axe, knife and sickle stacks.", costs: {craft: 30, fire: 30}},
         roofs: {effect: "+5 housing per new hut", resource: "shelter", name: "Thatched huts", description: "+5 housing for each newly built thatched hut.", costs: {craft: 1}},
@@ -590,9 +590,14 @@ function createCivilizationRules({ saveState }) {
         c.hutRepeat = Math.min(c.hutRepeat, 5 * c.overseers.huts);
         for (const action of Object.values(c.actions)) action.repeat = Math.min(action.repeat, 5 * c.overseers.food);
     }
-    function releaseUnavailableWorkers(p = player()) {
+    function releaseUnavailableWorkers(p = player(), afterLoss = false) {
         const c = p.civ, returned = [];
-        const deficit = () => Math.max(0, occupiedWorkers(p).laborUsed - p.points.toNumber());
+        // At the final loss, free the survivor for recovery unless already
+        // bringing supplies home. Do not cancel later manual assignments.
+        const recovering = afterLoss && p.points.eq(1);
+        const inTransit = recovering && Object.values(c.actions).some(action => action.workers === 1);
+        const budget = recovering && !inTransit ? 0 : p.points.toNumber();
+        const deficit = () => Math.max(0, occupiedWorkers(p).laborUsed - budget);
         trimStaffing(p);
         if (!deficit()) return {returned, paused: false, overseerStopped: false, foremanStopped: false};
         // Money, then Organization. An underway caravan is one indivisible job.
@@ -643,7 +648,7 @@ function createCivilizationRules({ saveState }) {
             state.losses++;
             p.points = p.points.sub(1);
             p.civ.growth = 0;
-            const released = releaseUnavailableWorkers();
+            const released = releaseUnavailableWorkers(p, true);
             p.civ.message = "Shortage: Population fell to " + p.points.toString() + "." +
                 (released.paused ? " Construction paused; progress kept." : "") +
                 (released.overseerStopped ? " Food repeat orders switched off to release the Overseer." : "") +

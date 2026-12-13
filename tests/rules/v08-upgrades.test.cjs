@@ -51,15 +51,21 @@ test('actual v0.6 save loads into v0.9 without losing stocks, paid construction 
     engine.exportPlayer();
 });
 
-test('actual v0.7 save preserves the remaining repeat count and active job through v0.9 reload',t=>{
+test('v0.7 save keeps the paid trip and clears unsupported orders through reload',t=>{
     const {engine,p}=game(t,fixtures.v07);
     const original=JSON.parse(atob(fixtures.v07));
-    assert.equal(p.version,'1.08');assert.equal(p.civ.actions.gather.repeat,4);
+    assert.equal(p.version,'1.08');
+    assert.equal(original.civ.actions.gather.repeat,4);
+    assert.equal(p.organization.points.toNumber(),1);
+    assert.equal(p.civ.overseers.food,0);
+    assert.equal(p.civ.actions.gather.repeat,0);
     assert.equal(p.civ.actions.gather.remaining,original.civ.actions.gather.remaining);
     assert.equal(p.civ.actions.gather.reward,original.civ.actions.gather.reward);
     assert.equal(p.civ.improvements.overseer,true);
     const restored=game(t,engine.exportPlayer());restored.engine.advance(1);
-    assert.equal(restored.p.civ.actions.gather.repeat,4,'Reloading a running job consumes no repeat');
+    assert.equal(restored.p.civ.actions.gather.repeat,0);
+    assert.equal(restored.p.civ.actions.gather.remaining,original.civ.actions.gather.remaining-1);
+    assert.equal(restored.p.civ.actions.gather.reward,original.civ.actions.gather.reward);
 });
 
 test('malformed retired upgrade data is rejected before replacing the current save',t=>{

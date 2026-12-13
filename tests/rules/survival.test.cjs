@@ -71,6 +71,24 @@ test('removed Mutual aid cannot be bought or slow accelerating losses',t=>{
     engine.advance(8);assert.equal(p.points.toNumber(),8);
 });
 
+test('the last survivor can gather after tending Fire, while a solo delivery stays underway',t=>{
+    for (const trip of [false,true]) {
+        const {engine,p,e}=game(t);
+        shortage(p,'food',2);
+        assert.ok(e.setFireTenders(1));
+        if(trip)assert.ok(e.dispatch('gather'));
+        p.civ.shortage.elapsed=9;
+        engine.advance(1);
+        assert.equal(p.points.toNumber(),1);
+        assert.equal(p.civ.fireTenders,0);
+        if(trip)assert.equal(p.civ.actions.gather.remaining,9);
+        else assert.ok(e.dispatch('gather'));
+        engine.advance(10);
+        assert.ok(p.food.points.gt(0));
+        assert.equal(p.civ.fireTenders,0);
+    }
+});
+
 test('one survivor retains solo recovery actions and can grow again',t=>{
     const {engine,p,e}=game(t);p.shelter.homes=2;p.shelter.points=new (p.points.constructor)(8);shortage(p,'both');
     engine.advance(120);

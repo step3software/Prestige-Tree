@@ -68,7 +68,7 @@ Zero Food or zero Water starts one shared shortage episode. With no protection, 
 
 Restore both supplies above zero to reset the episode's elapsed time and loss count. The current missing supplies determine the stricter grace period. Emergency rations (Organization 8, then a Craft purchase) double Food grace and related intervals to 20 seconds; Emergency cistern (Organization 5) does the same for Water. An unprotected missing supply still controls a combined shortage. These permanent upgrades change the actual calculation, not only the displayed countdown.
 
-Population cannot fall below one survivor. That survivor retains one usable worker. At very low Population, select one Water collector for the normal ten-second base trip; Gather remains available. Recovery can grow the community again.
+Population cannot fall below one survivor. The final loss releases the survivor for recovery or lets an active solo supply trip finish. At very low Population, select one Water collector for the normal ten-second base trip; Gather remains available. Recovery can grow the community again.
 
 Each loss recalculates the labor budget. Release workers in order from caravans, Council, Hut foremen, Expedition planners, Cooks, Fire tenders, construction, Food trips and finally Water collection. Release only as many as needed. Trips and construction batches use whole crews. Recall the Food trip with the most time left first. Recalled trips forfeit their payout and any provisions. Construction retains paid progress until the player chooses Resume.
 
@@ -77,7 +77,7 @@ Each loss recalculates the labor budget. Release workers in order from caravans,
 | Action | Initial crew | Base duration | Base yield |
 | --- | --- | --- | --- |
 | Gather | 1 | 10s | 6 Food |
-| Hunt | 3 | 25s | 24 Food |
+| Hunt | 3 | 40s | 24 Food |
 | Farm, after fields unlock | 3 | 60s | 75 Food |
 | Collect water | 1–5 selected | 10s | 14 Water per worker |
 
@@ -89,7 +89,7 @@ Each Wooden spear level multiplies hunting speed by 1.1 and divides the bigger-g
 
 ## Materials and equipment
 
-Buyables are purchased through one stack button per family on its resource tab. Each tier allows three completed copies. The next purchase is always the earliest unfinished tier; learning a material never skips unused cheaper slots or improves completed copies. Every copy uses its material price: Crafting 1 Craft, Clay 2 Craft and Copper 3 Craft, paid once at start, regardless of its position within a family. Basic huts remain work-only. Craft and Fire prices stay flat for every copy; only construction work scales. Clay pots, brick huts and clay pipes cost 2 Fire per copy; copper pots, axes, sickles and pipes cost 3 Fire; Food and Water jars cost 0.5 Fire. Copper knives have no Fire cost. The three-copy base caps and prerequisites remain. Material knowledge is bought only on Craft: Crafting costs 10 Craft, Clay 20 Craft + 20 Fire and Copper working 30 Craft + 30 Fire, once each, and remains learned on prestige.
+Buyables are purchased through one stack button per family on its resource tab. Each tier allows three completed copies. The next purchase is always the earliest unfinished tier; learning a material never skips unused cheaper slots or improves completed copies. Every copy uses its material price: Crafting 1 Craft, Clay 2 Craft and Copper 3 Craft, paid once at start, regardless of its position within a family. Basic huts remain work-only. Craft and Fire prices stay flat for every copy; only construction work scales. All Clay and Copper copies also cost Fire equal to their Craft price, including jars, brick huts, pipes and knives. The three-copy base caps and prerequisites remain. Material knowledge is bought only on Craft: Crafting costs 10 Craft, Clay 20 Craft + 20 Fire and Copper working 30 Craft + 30 Fire, once each, and remains learned on prestige.
 
 | Location / stack | Initial tier: three copies | Next tiers: three copies each |
 | --- | --- | --- |
@@ -106,9 +106,9 @@ Buyables are purchased through one stack button per family on its resource tab. 
 
 Housing capacity is `4*basicHuts + 5*thatchedHuts + 6*brickHuts`. Three basic huts give 12 capacity, then three thatched huts give 27, then three brick huts give 45. Copy payments total 0, 3 and 6 Craft respectively, excluding the separate material unlocks. At full Population these stages yield 7, 14 and 23 Craft on prestige. No thatch/brick purchase applies a global housing multiplier. Huts keep `16 * 1.35^totalHuts` work (or 1.25 scaling with existing Cord lashings); material learning cannot change an active hut's tier or required work.
 
-Other stack purchases require `12 * 1.35^completedCopiesInFamily` work with one builder. Baskets remain +20 carrying when jars become available; clay vessels retain their own effects when copper vessels unlock. Raw Collect water load is `14 + (baskets > 0 ? 20 : 0) + (jars > 0 ? 40 : 0)`, and storage is `50 + 20*baskets + 40*jars`. Three of each gives a 74-Water base load per worker and 230 storage. Carrying yokes is visible on Water, costs 1 Craft, and doubles each worker’s full load, including container bonuses. A collection trip sends the selected 1–5 workers together for 10 base seconds; existing worker-speed bonuses still apply, and crew size does not change duration. Selection changes affect only future trips. Cards show carrying bonuses only before the first completed purchase of each type, then storage only. Existing Knowledge still scales trip output. Jars retain their firing recipe of `0.5` Fire at start and require Fire access. Each Fired-clay pipe copy costs 2 Craft and 2 Fire at construction start, with no ongoing pipe fuel use. Cancellation does not refund either payment; already-started construction is not charged again on completion or reload. Three copies of a tier must be completed before the next tier can be purchased.
+Other stack purchases require `12 * 1.35^completedCopiesInFamily` work with one builder. Baskets remain +20 carrying when jars become available; clay vessels retain their own effects when copper vessels unlock. Raw Collect water load is `14 + (baskets > 0 ? 20 : 0) + (jars > 0 ? 40 : 0)`, and storage is `50 + 20*baskets + 40*jars`. Three of each gives a 74-Water base load per worker and 230 storage. Carrying yokes is visible on Water, costs 1 Craft, and doubles each worker’s full load, including container bonuses. A collection trip sends the selected 1–5 workers together for 10 base seconds; existing worker-speed bonuses still apply, and crew size does not change duration. Selection changes affect only future trips. Cards show carrying bonuses only before the first completed purchase of each type, then storage only. Existing Knowledge still scales trip output. Jars cost 2 Fire at start and require Fire access. Each Fired-clay pipe copy costs 2 Craft and 2 Fire at construction start, with no ongoing pipe fuel use. Cancellation does not refund either payment; already-started construction is not charged again on completion or reload. Three copies of a tier must be completed before the next tier can be purchased.
 
-Food capacity is `100 + 40*foodBaskets + 80*foodJars + hearthStorage`; three woven baskets and three Food jars give 460 before hearths. Food and Water containers have separate counts. Food jars use the same `0.5` Fire recipe and require Fire access. Learning Clay does not replace the baskets or grant jar capacity.
+Food capacity is `100 + 40*foodBaskets + 80*foodJars + hearthStorage`; three woven baskets and three Food jars give 460 before hearths. Food and Water containers have separate counts. Food jars use the same 2 Fire recipe and require Fire access. Learning Clay does not replace the baskets or grant jar capacity.
 
 Locked unbuilt buyable families are hidden. When a family's next tier is locked, its last built tier remains visible with its actual completed levels shown once and a disabled button marked Maxed. Housing and cooking vessels follow the same rule. Learning the next material replaces that built-tier display with the newly available purchase; unmet prerequisites never appear as a buyable button. Unaffordable or busy unlocked tiers retain their normal details. Completed families keep their built levels visible and disabled.
 
@@ -143,14 +143,15 @@ The Energy tab’s compact Fire panel shows reserves, tenders, Cooks, vessels, b
 ```text
 maximum = 10 + 2*huts
 fill = min(1, Fire/maximum)
-gain/min = tenders * (0.5 + 1.5*fill^2)
+gain/min = tenders * (0.5 + 1.5*fill^2) * (1 + 0.25*bellows)
 burnout/min = Fire^2 / 60
 base upkeep/min = Population / (1 + 0.06*heldOrganization + 0.04*Culture)
+Food demand/min = base upkeep * Winter Festival consumption factor
 setting = assignedCooks == 1 ? 1.5 : max(1, assignedCooks)
-Cooking fuel/min = 0.2*(setting-1)^2*(base upkeep/30)*0.75^(clayPotLevels + copperPotLevels)
+Cooking fuel/min = 0.2*(setting-1)^2*(Food demand/30)*0.75^(clayPotLevels + copperPotLevels)
 divisor = 1 + (setting-1)*fundedFraction*(1 + 0.25*copperPotLevels)
-Food upkeep/min = base upkeep/divisor
-Water upkeep/min = base upkeep
+Food upkeep/min = Food demand/divisor
+Water upkeep/min = base upkeep * Summer Festival consumption factor
 ```
 
 Cooking applies while people consume Food, including between expeditions. It never multiplies new expedition rewards or Shared hearth income. With sufficient fuel and no Copper pots, 3 Cooks divide Food upkeep by 3; 5 divide it by 5. Zero Cooks releases workers and restores normal upkeep. One Cook retains the base divisor of 1 with no Cooking fuel cost. Clay/Copper vessel levels remain independent physical equipment.
@@ -163,7 +164,7 @@ Cooks yield before survival crews after Population loss. Craft and Organization 
 
 Collect water remains available after purchasing Gravity-fed spring, with its normal crew and active-job guards. There is no automatic Water repeat queue. Water-container stacks on the Water tab own carrying and storage capacity; material knowledge remains in Craft.
 
-Gravity-fed spring unlocks at milestone 5 and costs 2 Craft only, without spending Food or Organization. Emergency cistern also unlocks at 5 and costs 2 Craft, 100 Water and 1 Organization. With actual per-person upkeep `u`, passive Water/min is `u * 8 * knowledgeEffect + 5 * clayPipeLevels + 10 * copperPipeLevels`. Pipe bonuses are fixed Water/min additions, independent of Knowledge and upkeep. They supply no Water until the spring is purchased. Three clay pipes unlock the Copper working tier in the same Water stack; each copper pipe costs 3 Craft with no Fire charge and caps at three. Clay pipes retain their additive bonus. With no pipes or Knowledge the spring sustains exactly eight people at any Organization balance. Hauling supplements it above that level. Removed wells no longer alter manual collection or spring flow. Previously bought Carrying yokes remains owned and now doubles each collector’s capacity.
+Gravity-fed spring unlocks at milestone 5 and costs 2 Craft only, without spending Food or Organization. Emergency cistern also unlocks at 5 and costs 2 Craft, 100 Water and 1 Organization. With actual per-person upkeep `u`, passive Water/min is `u * 8 * knowledgeEffect + 5 * clayPipeLevels + 10 * copperPipeLevels`. Pipe bonuses are fixed Water/min additions, independent of Knowledge and upkeep. They supply no Water until the spring is purchased. Three clay pipes unlock the Copper working tier in the same Water stack; each copper pipe costs 3 Craft and 3 Fire with a base cap of three. Clay pipes retain their additive bonus. With no pipes or Knowledge the spring sustains exactly eight people at any Organization balance. Hauling supplements it above that level. Removed wells no longer alter manual collection or spring flow. Previously bought Carrying yokes remains owned and now doubles each collector’s capacity.
 
 Irrigation keeps its milestone-8/Farming gate, 20 surplus Water payment, protected household reserve, 35% new Farming yield bonus and 45-second duration. It does not change existing dispatched snapshots.
 
@@ -350,7 +351,7 @@ Route buyables expose `organizationRequired = 2 + current route level`; `canStar
 
 Only future starts/purchases change. Existing balances, completed buyable levels, learned upgrades and saved construction work are unchanged; there is no retroactive refund or payment. The save schema remains 0.97.
 
-Council applies to every configurable worker assignment: Food/Hut overseers, Fire tenders, Cooks and Merchants. Lost Organization pauses oversized Cook assignments and new caravan departures; already-paid caravans finish with their full saved crew and reward. Lowering the next Merchant selection allows reducing Council without recalling an existing caravan. Expedition length remains a duration choice, not a worker assignment.
+Council applies to every configurable worker assignment: Food/Hut overseers, Fire tenders, Cooks and Merchants. Lower Council limits trim excess staffing and the next Merchant selection. Paid caravans keep their crew and reward unless recalled. Expedition route sliders apply purchased levels to future trips.
 
 Upgrade cards sort by currency-ranked price, not unlock milestone: Food < Water < Fire < Craft < Organization < Money < Time < Education. Compare amounts from the highest currency down, treating missing costs as zero. Equal prices keep authored order. Bought cards stay in place. Current Shelter order is Wattle and daub, Dry stone walls, Chimneys, Timber frames; Fire shows Dancing firelight before Shared hearths. Water shows Gravity-fed spring before Emergency cistern. Money keeps its two existing groups and sorts each by Money price.
 
