@@ -242,7 +242,7 @@ Money divides permanent purchases into Trade upgrades, Administrative upgrades a
 | 250 Money | Mapped trade routes | 24 base seconds per Merchant instead of 30, divided by active worker speed. |
 | 1,000 Money | Caravan office | Queue up to five caravan departures. |
 
-**Administrative upgrades.** Civil administration costs 500 Money and grants the maximum available Organization on each prestige. School administration costs 1,000 Money and opens Math, Writing and Science. The School of Math costs 10,000 Money on the Math node. School administration and founding ownership are permanent. [School rules](progression-ideas.md#school-tier)
+**Administrative upgrades.** Civil administration costs 500 Money and grants the maximum available Organization on each prestige. Organization milestone 20 opens Math, Writing, and Science. Tier 4 prestige converts Study into Knowledge and clears Money and Time upgrades and rewards along with lower-layer progress. [School rules](progression-ideas.md#school-tier)
 
 At 10 held Organization, Market contacts and Bigger wagons quote 200 Food and 14 Money per Merchant. At 15 Organization they quote 16 Money. Supply level ten costs 1,000,000,000 Money; all ten levels together cost 1,111,111,111. Existing supply effects, activation and Food/Water costs per level stay unchanged.
 

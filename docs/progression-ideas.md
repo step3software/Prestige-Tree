@@ -2,15 +2,30 @@
 
 ## School tier
 
-With Organization milestone 10 active, open Money and buy **School administration**
-under **Administrative upgrades** for **$1,000**. This opens **Math**, **Writing**
-and **Science**. Open Math and select **Found School of Math** for **$10,000**.
-Each node has a single founding button. Writing and Science await their founding
-prices and mechanics.
+Reach **20 held Organization** to open **Math**, **Writing**, and **Science**.
+Each school costs **$10,000**. After founding, build independent classrooms in
+that school. The first costs **$100**, the second **$10,000**, and each following
+classroom costs 100 times the previous price. Each room has space for **one
+teacher and five students**.
 
-School administration and founded schools survive Festivals, funded expeditions
-and Time challenges. A previous $1,000 School founding is credited as School
-administration on load. Founding the School of Math is a separate purchase.
+Start a class to pay **$1,000 per teacher** and **1,000 Time per student** up
+front. A full class costs **$1,000 and 5,000 Time** and reserves six workers from
+the shared labor pool for **60 game seconds**. A completed class pays **5 Study**
+in its subject, one per student, and releases its workers. Idle rooms leave
+workers available. Each room displays its own quote or countdown. School staff
+generate no free-worker Time during the class.
+
+The shared **Tier 4 prestige** converts banked Study from all three schools to
+matching Mathematical, Written, or Scientific Knowledge at an initial **1:1**
+rate. The confirmation previews the gains and reset. Prestige clears all progress
+through Money and Time, including currency, upgrades, supplies, Festival bonuses,
+and challenges. Founded schools, classrooms, and Knowledge survive. Rebuild to
+Organization 20 to start new classes or fund another school.
+
+Lower prestiges and Time challenges keep founded schools, classrooms, Study, and
+Knowledge. They end running classes without Study or a refund. Labor shortages
+also end classes before interrupting supply work. Existing draft saves keep an
+already-founded School of Math and follow the Organization 20 gate.
 
 The owner previously proposed that Writing retain Organization milestones and
 that subject purchases raise the prices of all remaining subjects. Those ideas

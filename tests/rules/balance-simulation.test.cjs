@@ -6,19 +6,45 @@ const {simulate}=require('../../scripts/balance/simulate.cjs');
 const {compareReference}=require('../../scripts/balance/report.cjs');
 const {createRuntime}=require('../support/game-runtime.cjs');
 
-test('School section earns the final Money with active and regular manual checks', t => {
+test('three funded equipment slots support a legal 19-to-20 Organization prestige', t => {
+ const seed=createBalanceEngine();t.after(seed.dispose);
+ const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
+ p.organization.points=new D(10);
+ p.money.points=new D(1000);
+ assert.equal(e.buyUpgrade('supply-slots'),true);
+ assert.equal(e.prestige('money',{slots:3}),true);
+ // Construct the late checkpoint after rebuilding with the funded cap and materials.
+ p.organization.points=new D(19);
+ p.points=new D(75);
+ p.shelter.homes=18;
+ p.shelter.points=new D(90);
+ p.civ.equipment.roofs=p.civ.equipment.bricks=6;
+ p.civ.improvements.crafting=p.civ.improvements.clay=true;
+ p.food.points=p.water.points=new D(100);
+ const engine=createBalanceEngine(seed.exportPlayer());t.after(engine.dispose);
+ const rules=engine.session.modRules.civilization;
+ assert.equal(rules.resourceAvailable('math'),false);
+ assert.equal(rules.prestige('organization'),false);
+ engine.advance(12);
+ assert.ok(engine.player.points.gte(76));
+ assert.equal(rules.prestige('organization'),true);
+ assert.equal(rules.resourceAvailable('math'),true);
+});
+
+test('School section completes a paid class and converts its first Study', t => {
  const {createSchoolPolicy}=require('../../scripts/balance/policy.cjs');
  const {sections}=require('../../scripts/balance/sections.cjs');
  const {roughSchedule}=require('../../scripts/balance/rough.cjs');
- const schoolComplete=sections.find(section=>section.id==='math-school');
+ const schoolComplete=sections.find(section=>section.id==='math-study');
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor;
- // Constructed post-unlock settlement skips earning all but one caravan.
- p.organization.points=new D(10);
- p.points=new D(8);
+ // Constructed post-unlock settlement skips prior earning except one caravan and five Time.
+ p.organization.points=new D(20);
+ p.points=new D(12);
  p.food.points=new D(100);
  p.water.points=new D(100);
- p.money.points=new D(10995);
+ p.money.points=new D(21095);
+ p.freeTime.points=new D(4995);
  const start=seed.exportPlayer();
  for (const cadence of [5,20]) {
   const completion=[];
@@ -34,8 +60,11 @@ test('School section earns the final Money with active and regular manual checks
     engine.advance(step);
     time+=step;
    }
-   assert.ok(schoolComplete.test(engine.player),'School of Math is founded within the bounded section');
+   assert.ok(schoolComplete.test(engine.player),'School of Math pays Study within the bounded section');
    assert.equal(engine.player.money.points.toNumber(),0);
+   assert.equal(engine.player.civ.school.math.study,5);
+   assert.equal(engine.session.modRules.civilization.prestigeSchools(),true);
+   assert.equal(engine.player.civ.school.math.knowledge,5);
    completion.push(time);
   }
   assert.equal(completion[0],completion[1]);

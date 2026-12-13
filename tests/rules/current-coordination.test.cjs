@@ -13,7 +13,7 @@ test('spending lowers the next Population requirement and deactivates current th
     assert.equal(p.organization.points.toNumber(),7);
     assert.equal(p.organization.total.toNumber(),50);
     assert.equal(e.organizationPopulationRequirement(),28);
-    assert.deepEqual(e.organizationMilestones().map(m=>m.earned),[true,true,true,true,true,true,true,false,false,false]);
+    assert.deepEqual(e.organizationMilestones().map(m=>m.earned),[true,true,true,true,true,true,true,false,false,false,false]);
     const loaded=game(t,engine.exportPlayer());
     assert.equal(loaded.e.organizationMilestones()[7].earned,false);
     assert.equal(loaded.p.civ.improvements.joinery,true);

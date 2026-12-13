@@ -82,7 +82,21 @@
                 </div><p v-if="selected.description" class="resource-description">{{selected.description}}</p>
                 <div v-if="!selected.unlocked" class="unlock-note" data-testid="tier-three-locked"><h3>{{selected.requirement}}</h3></div>
                 <section v-else-if="selected.school" class="school-panel" aria-labelledby="resource-title">
-                    <button class="reset primary" :disabled="frozen || !selected.canFound" @click="foundSchool(selected.id)">{{selected.founded ? 'School of ' + selected.name + ' founded' : 'Found School of ' + selected.name}}<template v-if="!selected.founded && selected.cost !== null"> · ${{number(selected.cost)}}</template></button>
+                    <button v-if="!selected.founded" class="reset primary" :disabled="frozen || !selected.canFound" @click="foundSchool(selected.id)">Found School of {{selected.name}} · ${{number(selected.cost)}}</button>
+                    <template v-else>
+                        <div class="section-heading school-balances"><span>{{number(selected.study)}} {{selected.field}} Study</span><span>{{number(selected.knowledge)}} {{selected.field}} Knowledge</span></div>
+                        <div class="classroom-grid">
+                            <article v-for="room in selected.classrooms" :key="room.id" class="classroom" :aria-labelledby="'classroom-' + room.id">
+                                <strong :id="'classroom-' + room.id">Classroom {{room.id}}</strong>
+                                <span>{{selected.teachers}} teacher · {{selected.students}} students</span>
+                                <span>{{room.remaining ? room.study + ' Study on completion' : '$' + number(selected.startCost.money) + ' · ' + number(selected.startCost.time) + ' Time'}}</span>
+                                <button class="reset primary" :disabled="frozen || !!room.remaining || !!selected.classProblem" @click="startClass(selected.id, room.id)">{{room.remaining ? room.remaining + 's left' : 'Start class'}}</button>
+                            </article>
+                            <button v-if="selected.nextClassroomCost !== null" class="classroom reset primary" :disabled="frozen || !selected.canBuild" @click="buildClassroom(selected.id)">Build classroom · ${{number(selected.nextClassroomCost)}}</button>
+                        </div>
+                        <p class="school-feedback" role="status">{{!selected.classrooms.length || selected.classrooms.some(room => !room.remaining) ? selected.classProblem : ''}}</p>
+                        <button class="reset primary" :disabled="frozen || !schoolPrestige.canPrestige" @click="prestigeSchools">Tier 4 prestige · Convert Study</button>
+                    </template>
                 </section>
                 <template v-if="!selected.school && (selected.unlocked || selected.id === 'freeTime')">
                     <section v-if="selected.id === 'money'" class="tier-three" aria-label="Money runs">

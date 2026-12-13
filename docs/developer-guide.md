@@ -43,15 +43,16 @@ permissions, timeout and failure artifacts remain unchanged.
 
 ## Owning modules
 
-From the README School link, follow Money's Administrative upgrades to
-`tradeUpgradeDefinitions` in `js/civilization.js`. School administration unlocks
-the navigation nodes registered in `js/layers/manifest.js`. `schoolNode()` quotes
-the same price and guard that `foundSchool()` checks at purchase.
-`player.civ.school` holds founding ownership. `resetLowerLayers()` retains it
-with the paid administrative upgrade through higher resets. Run
-`node --test tests/rules/school.test.cjs` for payment, save and reset behavior,
-`npm run test:balance` for real resource accrual, and
-`npx playwright test tests/browser/school.spec.cjs` for desktop and narrow layouts.
+From the README School link, follow `organizationRewards` and `schoolNode()` in
+`js/civilization.js` to the Math, Writing, and Science panels. The rules own the
+quotes for `foundSchool()`, `buildClassroom()`, and `startClass()`.
+`player.civ.school` owns the paid rooms, live timers, Study, and Knowledge.
+`occupiedWorkers()` and `releaseUnavailableWorkers()` keep classroom crews in
+the shared labor budget. `advanceClasses()` settles runs through the existing
+economy step. `schoolPrestigePreview()` and `prestigeSchools()` use the same
+conversion and reset. Run `node --test tests/rules/school.test.cjs` for payment,
+save and reset behavior, `npm run test:balance` for progression and timed payout,
+and `npx playwright test tests/browser/school.spec.cjs` for both layouts.
 
 | Behavior | Entry and owner | Focused check |
 | --- | --- | --- |
@@ -323,7 +324,7 @@ Separate purchase effects render on separate block lines through `effectLines()`
 
 Food expeditions, Water collection and Money caravans render through the shared `job-row` registered in `js/components.js`. The component owns name, Current > Next stats, finite repeats, Send/Recall and progress. Callers provide canonical quotes and domain commands; a controls slot adds route levels or collector/Merchant selection. `caravanAction` adapts the caravan quote to the same row shape without changing its saved trip or duplicating dispatch logic. `tests/browser/shared-jobs.spec.cjs` verifies all three consumers and live next-trip changes at desktop/mobile widths.
 
-Civil administration and Supply depots (1.07): `tradeUpgradeDefinitions` owns the permanent 500-Money Civic purchase; `prestigeGain` retains the canonical `organizationPopulationRequirement` and computes extra gain only when owned. `prestigePreview` applies that entire gain to retention and milestones. `supplyUnlockDefinitions` owns the 10,000-Money depot unlock; `emptySupplies`, `supplyMaximum`, `supplyPurchase` and `tierThreePreview` own the sixth type and atomic manifest replacement. Only active depots expand caps. Paid manifests validate against finite-price feasibility independently of purchase limits. `migrateData` introduces zero depot fields, retires the old fixed-cap flag under dev policy and preserves paid supplies/trips; prod rejects an unspecified conversion for an owned removed purchase. The actual 1.06 fixture is `tests/fixtures/civic-parent-v106.json`. Run `node --test tests/rules/civic-administration.test.cjs` and `npx playwright test civic-administration`; the balance suite compares Civic rebuilding and depot funding curves. Money groups Civil and School administration together, with mechanics in attached help.
+Civil administration and Supply depots (1.07): `tradeUpgradeDefinitions` owns the permanent 500-Money Civic purchase; `prestigeGain` retains the canonical `organizationPopulationRequirement` and computes extra gain only when owned. `prestigePreview` applies that entire gain to retention and milestones. `supplyUnlockDefinitions` owns the 10,000-Money depot unlock; `emptySupplies`, `supplyMaximum`, `supplyPurchase` and `tierThreePreview` own the sixth type and atomic manifest replacement. Only active depots expand caps. Paid manifests validate against finite-price feasibility independently of purchase limits. `migrateData` introduces zero depot fields, retires the old fixed-cap flag under dev policy and preserves paid supplies/trips; prod rejects an unspecified conversion for an owned removed purchase. The actual 1.06 fixture is `tests/fixtures/civic-parent-v106.json`. Run `node --test tests/rules/civic-administration.test.cjs` and `npx playwright test civic-administration`; the balance suite compares Civic rebuilding and depot funding curves. Money groups Civil administration separately from Trade and Supply upgrades, with mechanics in attached help.
 
 For bellows and purchased-only housing (1.08): `equipmentIds`, `equipmentStacks`, `materialDefinitions` and `equipmentProject()` register bellows in the ordinary Basic crafting path; `fireStatus()` applies its additive multiplier only to gross tender generation. `startingSettlement.shelter`, the resource defaults, `housingCapacity()` and reset previews use zero base housing. `growthSettings` gives each Abundance curve a maximum +1. Existing `growthHelp` displays the effective Festival multiplier. Tests: `tests/rules/bellows-shelter-growth.test.cjs`, `abundance-growth.test.cjs` and `tests/browser/bellows-shelter-growth.spec.cjs`. The owner waived additional older-save compatibility work; existing ingress normalization remains bounded and current saves must round-trip.
 

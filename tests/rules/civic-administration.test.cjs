@@ -26,7 +26,7 @@ test('Civic administration keeps current thresholds and applies one prospective 
     const plan=r.prestigePreview('organization');assert.equal(plan.gain,7);assert.equal(plan.retainedHuts,6);
     assert.equal(r.prestige('organization'),true);assert.equal(p.organization.points.toNumber(),10);assert.equal(p.points.toNumber(),5);
     assert.equal(p.shelter.homes,6);assert.equal(r.organizationPopulationRequirement(),40);
-    assert.ok(r.organizationMilestones().every(row=>row.earned));assert.equal(r.summary().councilWorkerCap,2);
+    assert.ok(r.organizationMilestones().filter(row=>row.requirement<=10).every(row=>row.earned));assert.equal(r.summary().councilWorkerCap,2);
     assert.equal(r.node('money').runAvailable,true);assert.equal(r.node('freeTime').runAvailable,true);
     const loaded=game(t,engine.exportPlayer());assert.equal(loaded.p.civ.trade.upgrades['civic-administration'],true);
     p.freeTime.points=new D(1);assert.equal(r.prestige('freeTime'),true);assert.equal(p.civ.trade.upgrades['civic-administration'],true);

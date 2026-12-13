@@ -360,7 +360,7 @@ function trackerRows(view, id) {
             gain('Population potential', s.population);
             for (const [label,count] of [['Food crews',s.workers.food - s.overseerWorkers],['Water collectors',s.workers.water],
                 ['Expedition planners',s.overseerWorkers],['Hut foremen',s.foremanWorkers],['Builders',s.builders],['Merchants',s.merchants],
-                ['Fire tenders',s.fireTenders],['Cooks',s.cooks],['Council',s.councilWorkers]]) if (count) loss(label,count);
+                ['Fire tenders',s.fireTenders],['Cooks',s.cooks],['Council',s.councilWorkers],['Classes',s.schoolWorkers]]) if (count) loss(label,count);
         }
         heading('Festival', n(festival.time) + ' Time held');
         for (const target of festival.targets) {
@@ -479,6 +479,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         staffing() { return this.selectionPreview?.civ ?? this.player.civ; },
         civ() { return this.selectionPreview?.summary ?? (binding.player && modRules.civilization.summary()); },
         selected() { return this.selectionPreview?.summary.nodes.find(node => node.id === binding.player.tab) ?? modRules.civilization.node(binding.player.tab); },
+        schoolPrestige() { return modRules.civilization.schoolPrestigePreview(); },
         upgradeGroups() {
             const upgrades = this.selected.upgrades;
             if (this.selected.id !== 'money') return [{title: 'Upgrades', upgrades}];
@@ -586,6 +587,17 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         cancelProject() { return actionable(() => modRules.civilization.cancelProject()); },
         invest(id) { return actionable(() => modRules.civilization.invest(id)); },
         foundSchool(id) { return actionable(() => modRules.civilization.foundSchool(id)); },
+        buildClassroom(id) { return actionable(() => modRules.civilization.buildClassroom(id)); },
+        startClass(id, roomId) { return actionable(() => modRules.civilization.startClass(id, roomId)); },
+        prestigeSchools() {
+            const rules = modRules.civilization, plan = rules.schoolPrestigePreview();
+            if (gameRules.tickFaulted || !plan.canPrestige) return false;
+            const gains = plan.conversions.map(({field, gain}) => gain + ' ' + field + ' Study → ' + gain + ' ' + field + ' Knowledge').join('\n');
+            if (!effects.confirm(gains + '\n\n' + plan.resetText + '\n' + plan.keepText)) return false;
+            const changed = actionable(() => rules.prestigeSchools());
+            if (changed) ui.supplyQuantities = {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0};
+            return changed;
+        },
         setMerchants(value) { return actionable(() => modRules.civilization.setMerchants(value)); },
         setCaravanRepeat(value) { return actionable(() => modRules.civilization.setCaravanRepeat(value)); },
         sendCaravan() {

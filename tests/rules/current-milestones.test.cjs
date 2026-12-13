@@ -7,13 +7,14 @@ function game(t, save) {
 }
 test('every Organization milestone uses current held currency, independently of best and lifetime totals', t => {
     const {engine,p,e,D} = game(t);
-    for (let held=0; held<=11; held++) {
+    for (let held=0; held<=21; held++) {
         p.organization.points = new D(held); p.organization.best = new D(100); p.organization.total = new D(1000);
-        const expected = Array.from({length:10},(_,i)=>held>=i+1);
+        const expected = [...Array.from({length:10},(_,i)=>held>=i+1), held>=20];
         assert.deepEqual(e.organizationMilestones().map(m=>m.earned),expected);
         assert.equal(e.councilAvailable(),held>=9);
         assert.equal(e.resourceAvailable('money'),held>=10);
         assert.equal(e.resourceAvailable('freeTime'),held>=10);
+        assert.equal(e.resourceAvailable('math'),held>=20);
         const loaded=game(t,engine.exportPlayer());
         assert.deepEqual(loaded.e.organizationMilestones().map(m=>m.earned),expected);
     }
