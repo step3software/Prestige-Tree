@@ -140,7 +140,7 @@ test('Copper pipe section completes through active and regular policies with mat
  p.organization.points=p.organization.best=new D(10);
  p.craft.points=p.craft.total=new D(100);p.food.points=new D(10000);p.water.points=new D(10000);
  for(const id of ['crafting','clay','copper','gravity','waterReserves','farming','joinery','wattleDaub','dryStone','chimneys'])p.civ.improvements[id]=true;
- for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=3;
+ for(const id of Object.keys(p.civ.equipment))if(!["longhouse","roundhouse","domus"].includes(id))p.civ.equipment[id]=3;
  p.civ.fire=4;p.civ.equipment.copperPipes=0;p.shelter.homes=9;p.shelter.points=new D(45);
  const encodedPlayer=seed.exportPlayer();
  for(const strategy of ['active-balanced','regular']){

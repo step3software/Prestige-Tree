@@ -83,7 +83,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
       const targetHousing=p.organization.points.lt(10)?Math.max(12,economy.organizationPopulationRequirement(),p.craft.points.lt(nextMaterial)?24:0):24;
       // Save for permanent knowledge before optional physical equipment, which
       // resets on prestige. After milestone ten build one of each family.
-      const equipment=economy.equipmentProjects().find(item=>(item.level<1||['foodBaskets','water-storage','clayPots','pipes','hunting','digging'].includes(item.id)&&item.level<slotCap)&&economy.canStartProject(item.id));
+      const equipment=economy.equipmentProjects().find(item=>!item.organizationCost&&(item.level<1||['foodBaskets','water-storage','clayPots','pipes','hunting','digging'].includes(item.id)&&item.level<slotCap)&&economy.canStartProject(item.id));
       // The equipment checkpoint needs a brick hut; rebuild its predecessors
       // after prestige instead of relying on the removed milestone-ten retention.
       const needsBrickHut=p.organization.points.gte(10)&&p.civ.improvements.clay&&p.civ.equipment.bricks<1;
