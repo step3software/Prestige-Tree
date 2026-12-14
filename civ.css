@@ -132,7 +132,7 @@ footer > * { margin: 0; }
 .actions button { min-height: 36px; padding: 6px 10px; font-size: 13px; }
 .help-anchor { display: inline-flex; align-items: center; min-width: 0; position: relative; }
 .control-tooltip, .help-content { color: var(--color); background: #202020; border: 1px solid #aaa; border-radius: 6px; padding: 10px; font-size: 13px; line-height: 1.45; font-weight: normal; box-shadow: 0 3px 12px #000; z-index: 100; text-align: left; }
-.control-tooltip { position: fixed; visibility: hidden; overflow-y: auto; overflow-wrap: anywhere; pointer-events: auto; }
+.control-tooltip { position: fixed; visibility: hidden; overflow-y: auto; overflow-wrap: anywhere; pointer-events: none; }
 .touch-help { display: none; }
 .inline-help { position: relative; }
 .inline-help summary { cursor: help; list-style: none; white-space: nowrap; }

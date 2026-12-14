@@ -142,7 +142,17 @@ test('prestige inventories stay off the page until the Develop action needs help
             expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);
             expect(bounds.y).toBeGreaterThanOrEqual(0);
             expect(bounds.y+bounds.height).toBeLessThanOrEqual(800);
-            await tip.hover();await expect(tip).toBeVisible();
+            const readingPoint = await tip.evaluate(element => {
+                const {left, top, width, height} = element.getBoundingClientRect();
+                for (const fraction of [0.5, 0.1, 0.9]) {
+                    const x = left + width * fraction, y = top + height * fraction;
+                    if (!document.elementFromPoint(x, y)?.closest('button, input, select, textarea, a[href], summary, [role="button"]')) return {x, y};
+                }
+            });
+            expect(readingPoint).toBeDefined();
+            await page.mouse.move(readingPoint.x, readingPoint.y);
+            await expect(tip).toHaveCSS('pointer-events', 'auto');
+            await expect(tip).toBeVisible();
             expect(await action.boundingBox()).toEqual(before);
             await page.mouse.move(0,0);
             await action.focus();await expect(tip).toBeVisible();
@@ -708,4 +718,27 @@ test('worker task names and details keep a minimum gap at every responsive break
         }
     }
     expect(errors).toEqual([]);
+});
+
+test('an open tooltip leaves a different button clickable when their bounds overlap', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 650});
+    await open(page, true);
+    await node(page, 'Organization').click();
+    const trigger = page.getByTestId('prestige-preview');
+    await trigger.focus();
+    const tip = page.getByTestId('prestige-preview').getByRole('tooltip');
+    await expect(tip).toBeVisible();
+    const settings = page.getByRole('button', {name: 'Settings', exact: true});
+    const center = await settings.evaluate(button => {
+        const bounds = button.getBoundingClientRect();
+        return {x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2};
+    });
+    // Force the overlap so the click-through contract is independent of page layout.
+    await tip.evaluate((element, point) => {
+        element.style.setProperty('left', point.x - 12 + 'px', 'important');
+        element.style.setProperty('top', point.y - 12 + 'px', 'important');
+    }, center);
+    await page.mouse.move(center.x, center.y);
+    await page.mouse.click(center.x, center.y);
+    await expect(page.locator('#settings h2')).toBeVisible();
 });

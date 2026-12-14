@@ -695,6 +695,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     effects.window.addEventListener('resize', this.place);
                     effects.window.addEventListener('scroll', this.place, true);
                     effects.window.addEventListener('keydown', this.dismissOnEscape, true);
+                    effects.window.addEventListener('pointermove', this.allowReading, true);
+                    effects.window.addEventListener('pointerover', this.allowReading, true);
                 },
             },
             beforeUnmount() { this.stopTracking(); },
@@ -708,6 +710,20 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     effects.window.removeEventListener('resize', this.place);
                     effects.window.removeEventListener('scroll', this.place, true);
                     effects.window.removeEventListener('keydown', this.dismissOnEscape, true);
+                    effects.window.removeEventListener('pointermove', this.allowReading, true);
+                    effects.window.removeEventListener('pointerover', this.allowReading, true);
+                    if (this.$refs.tip) this.$refs.tip.style.pointerEvents = '';
+                },
+                allowReading(event) {
+                    const tip = this.$refs.tip;
+                    if (!tip) return;
+                    const {clientX: x, clientY: y} = event;
+                    const bounds = tip.getBoundingClientRect();
+                    const inside = x >= bounds.left && x < bounds.right && y >= bounds.top && y < bounds.bottom;
+                    // Keep covered controls clickable while letting readers hover or scroll the rest of the tooltip.
+                    const coversControl = inside && effects.document.elementsFromPoint(x, y).some(element =>
+                        !tip.contains(element) && element.closest('button, input, select, textarea, a[href], summary, [role="button"]'));
+                    tip.style.pointerEvents = inside && !coversControl && event.pointerType !== 'touch' ? 'auto' : '';
                 },
                 place(event) {
                     const tip = this.$refs.tip;
@@ -783,7 +799,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 },
                 dismissOnEscape(event) { if (event.key === 'Escape' && this.open) this.dismiss(); },
                 scrollDetails(event) {
-                    if (!this.open || typeof this.text !== 'function') return;
+                    if (!this.open || event.target.matches('input, select, textarea')) return;
                     const tip = this.$refs.tip;
                     if (tip.scrollHeight <= tip.clientHeight) return;
                     const offset = {ArrowUp: -32, ArrowDown: 32, PageUp: -tip.clientHeight, PageDown: tip.clientHeight}[event.key];
