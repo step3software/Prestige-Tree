@@ -586,3 +586,34 @@ test('tree nodes show a name and a bare primary balance with prestige in the glo
     await expect(tree.getByRole('button', {name: /^Craft,/})).toHaveClass(/resetNotify/);
     await expect(tree.getByText('Prestige available', {exact: true})).toHaveCount(0);
 });
+
+test('Communal labor purchases show their Organization prices and unlock builder and queue controls', async ({page}) => {
+    const errors = await open(page, false);
+    await page.evaluate(() => {
+        const p = gameUI.session.saveState.player;
+        p.organization.points = p.organization.best = new Decimal(16);
+        p.civ.improvements.crafting = true;
+        p.craft.points = new Decimal(12);
+    });
+    await node(page, 'Shelter').click();
+    for (const [name, cost] of [['Work songs', 1], ['Builder crews', 2], ['Work queue', 3]]) {
+        const upgrade = page.getByRole('button', {name: new RegExp('^' + name)});
+        await expect(upgrade).toContainText(cost + ' Organization');
+        await upgrade.click();
+        await expect(upgrade).toContainText('Owned');
+    }
+    expect(await page.evaluate(() => gameUI.session.saveState.player.organization.points.toNumber())).toBe(10);
+    await page.getByTestId('buyable-shelter-home').click();
+    const oneBuilder = page.getByRole('checkbox', {name: 'Builders: set 1'});
+    const twoBuilders = page.getByRole('checkbox', {name: 'Builders: set 2'});
+    await expect(oneBuilder).toBeChecked();
+    await expect(twoBuilders).not.toBeChecked();
+    await twoBuilders.press('Space');
+    await expect(twoBuilders).toBeChecked();
+    await page.getByRole('button', {name: 'Queue Longhouse', exact: true}).click();
+    const queue = page.getByTestId('construction-queue');
+    await expect(queue).toContainText('Work queue 1 / 5');
+    await queue.getByRole('button', {name: 'Remove Longhouse from queue', exact: true}).click();
+    await expect(queue).toContainText('Work queue 0 / 5');
+    expect(errors).toEqual([]);
+});

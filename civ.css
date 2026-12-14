@@ -362,3 +362,6 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 .control-tooltip .ledger-gain { color: #96e89e; }
 .control-tooltip .ledger-loss { color: #ffaaa2; }
 .control-tooltip .ledger-note { color: #ccc; font-size: 12px; }
+
+.construction-queue-button { align-self: flex-end; }
+.project-grid > .help-anchor:has(.construction-queue-button), .cooking-vessels > .help-anchor:has(.construction-queue-button) { flex-direction: column; align-items: stretch; }

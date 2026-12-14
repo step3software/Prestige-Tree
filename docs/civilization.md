@@ -168,6 +168,8 @@ Irrigation keeps its milestone-15/Farming gate, 20 surplus Water payment, protec
 
 ## Shelter: expand housing
 
+Communal labor unlocks Work songs for 1 Organization, Builder crews for 2 and Work queue for 3. Work songs makes each builder contribute 25% more construction work per second. Builder crews can assign 0–5 available workers to one active construction project, with each assigned builder contributing work. Setting the crew to zero pauses construction without canceling it. The Work queue holds up to five buyables in order, including buyables on other resource tabs. A queued job pays its normal cost when it starts and waits for its requirements, resources and a builder. Pending jobs can be removed without a charge, and reset on prestige.
+
 At eight held Organization, Shelter opens a separate Houses stack. Longhouse requires Crafting and costs 4 Craft + 1 Organization for 8 housing. Its first copy starts at 120 work before construction modifiers. Roundhouse requires Copper working and costs 6 Craft + 2 Organization for 10 housing. Domus requires Masonry and costs 8 Craft + 3 Organization for 12 housing. Each tier uses the normal construction copy limit. Masonry is a 40 Craft research purchase after Copper working. House construction uses the shared builder but receives no hut-specific bonuses.
 
 There are no building slots and no Shelter milestone track.

@@ -195,6 +195,7 @@ function hutRows(view) {
         if (facts.prepared) line('Prepared materials · queued', '×0.75 work');
         factor('Organization · speed', 1 + org * 0.15);
         if (owns.builderTools) factor('Construction tools', 2);
+        if (owns.workSongs) factor('Work songs', 1.25);
         factor('Copper axes · speed', 2 ** eq.copperAxes);
         factor('Spring challenge · speed', s.festival.effects.construction);
         workSpeedRows(s, factor);
@@ -556,6 +557,9 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
 
         build(id) { return actionable(() => modRules.civilization.startProject(id)); },
+        setBuilders(workers) { return actionable(() => modRules.civilization.setBuilders(workers)); },
+        queueProject(id) { return actionable(() => modRules.civilization.queueProject(id)); },
+        removeQueuedProject(index) { return actionable(() => modRules.civilization.removeQueuedProject(index)); },
         dispatch(id) { return actionable(() => modRules.civilization.dispatch(id)); },
         recall(id) { return actionable(() => modRules.civilization.recall(id)); },
         setRepeat(id, value) { return actionable(() => modRules.civilization.setRepeat(id, value)); },
