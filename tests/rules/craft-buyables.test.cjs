@@ -26,10 +26,10 @@ function finish(g,id) {
     g.engine.advance(Math.ceil(work));
     assert.equal(g.p.civ.project,'',id+' completed');
 }
-test('material knowledge stays on Craft and resource tabs consolidate equipment into ten stacks',t=>{
+test('material knowledge stays on Craft and resource tabs consolidate equipment into nine stacks',t=>{
     const g=game(t);fund(g);
     assert.deepEqual(g.e.materialRows().map(row=>row.id),['crafting','clay','copper']);
-    assert.equal(g.e.equipmentProjects().length,10);assert.deepEqual(g.e.projects('craft'),[]);
+    assert.equal(g.e.equipmentProjects().length,9);assert.deepEqual(g.e.projects('craft'),[]);
     assert.deepEqual(g.e.projects('water').map(item=>item.id),['water-storage','pipes']);
     assert.deepEqual(g.e.projects('fire').map(item=>item.id),['clayPots','bellows']);
     assert.deepEqual(g.e.projects('shelter').map(item=>item.id),['shelter-home','copperAxes']);
@@ -47,7 +47,7 @@ test('both prestiges reset every equipment cost even at milestone ten, then surv
         assert.equal(g.p.shelter.homes,5);assert.equal(g.p.shelter.points.toNumber(),22);
         assert.ok(equipment.filter(id=>!['roofs','bricks'].includes(id)).every(id=>g.p.civ.equipment[id]===0));
         const loaded=game(t,g.engine.exportPlayer());
-        assert.deepEqual(loaded.e.equipmentProjects(true).map(item=>item.craftCost),[1,1,2,1,1,1,2,3,3,3]);
+        assert.deepEqual(loaded.e.equipmentProjects(true).map(item=>item.craftCost),[1,1,2,1,1,1,2,3,3]);
         assert.ok(['crafting','clay','copper'].every(id=>loaded.p.civ.improvements[id]));
         finish(loaded,'water-storage');assert.equal(loaded.p.civ.equipment['water-storage'],1);
     }
@@ -147,7 +147,7 @@ test('repeatable tools, housing, pipes and vessels apply real effects after cons
     for(let i=0;i<3;i++)finish(g,'water-storage');assert.equal(g.e.supply().storage.water,110);finish(g,'jars');assert.equal(g.e.supply().storage.water,150);
     const flow=g.e.supply().passiveProduction.water;finish(g,'pipes');assert.ok(Math.abs(g.e.supply().passiveProduction.water-flow-5)<1e-8);
     const duration=g.e.actionDefinition('farm').duration;finish(g,'sickles');finish(g,'sickles');assert.equal(g.e.actionDefinition('farm').duration,duration*.75**2);
-    finish(g,'hunting');const hunt=g.e.actionDefinition('hunt');finish(g,'butchery');assert.equal(g.e.actionDefinition('hunt').workers,hunt.workers);assert.equal(g.e.actionDefinition('hunt').reward,hunt.reward*1.5);
+    for(let i=0;i<3;i++)finish(g,'hunting');const hunt=g.e.actionDefinition('hunt');finish(g,'butchery');assert.equal(g.e.actionDefinition('hunt').workers,hunt.workers);assert.equal(g.e.actionDefinition('hunt').reward,hunt.reward*1.5);
     for(let i=0;i<3;i++)finish(g,'clayPots');finish(g,'copperPots');g.p.points=new g.D(8);g.p.food.points=new g.D(50);g.p.water.points=new g.D(50);assert.equal(g.e.setCooks(3),true);g.p.civ.fire=10;g.e.dispatch('gather');assert.equal(g.e.fireStatus().cookingMultiplier,3.5);
     const rate=g.e.fireStatus().consumption+g.e.fireStatus().burnout;g.engine.advance(1);assert.ok(Math.abs(g.p.civ.fire-(10-rate/60))<1e-8);g.engine.exportPlayer();
 });

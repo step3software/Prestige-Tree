@@ -90,7 +90,8 @@ function createCivilizationRules({ saveState }) {
         {name: "Food storage", tiers: ["foodBaskets", "foodJars"]},
         {name: "Water containers", tiers: ["water-storage", "jars"]},
         {name: "Cooking vessels", tiers: ["clayPots", "copperPots"]},
-        ...["bellows", "hunting", "digging", "pipes", "copperAxes", "butchery", "sickles"].map(id => ({
+        {name: "Hunting tools", tiers: ["hunting", "butchery"]},
+        ...["bellows", "digging", "pipes", "copperAxes", "sickles"].map(id => ({
             name: id === "pipes" ? "Pipes" : improvementDefinitions[id].name,
             tiers: id === "pipes" ? ["pipes", "copperPipes"] : [id],
         })),
