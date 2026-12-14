@@ -567,3 +567,22 @@ for(const version of ['v06','v07']){
     expect(errors).toEqual([]);
  });
 }
+
+test('tree nodes show a name and a bare primary balance with prestige in the glow', async ({page}) => {
+    await open(page, false);
+    await page.evaluate(() => {
+        const p = gameUI.session.saveState.player;
+        p.organization.points = p.organization.best = new Decimal(20);
+        p.points = new Decimal(16);
+        p.civ.fire = 5;
+        p.civ.school.math.founded = true;
+        p.civ.school.math.study = 5;
+    });
+    const tree = page.locator('.resource-tree');
+    for (const [name, balance] of [['Energy', '5'], ['Organization', '20'], ['Math', '5']]) {
+        const cell = tree.locator('.node-cell').filter({has: page.getByText(name, {exact: true})});
+        await expect(cell.locator('.node-value')).toHaveText(balance);
+    }
+    await expect(tree.getByRole('button', {name: /^Craft,/})).toHaveClass(/resetNotify/);
+    await expect(tree.getByText('Prestige available', {exact: true})).toHaveCount(0);
+});
