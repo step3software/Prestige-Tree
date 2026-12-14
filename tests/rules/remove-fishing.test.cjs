@@ -28,8 +28,8 @@ test('fishing commands and river traps are absent even at every earned milestone
     assert.ok(e.node('food').actions.every(action => action.id !== 'fish'));
     assert.ok(e.projects('food').every(project => project.id !== 'fish-tools'));
     assert.ok(e.organizationMilestones().every(m => !/fish|trap/i.test(JSON.stringify(m))));
-    assert.equal(e.organizationMilestones()[7].name, 'Houses');
-    assert.equal(e.organizationMilestones()[8].name, 'Council of Elders');
+    assert.equal(e.organizationMilestones()[7].name, 'Communal labor');
+    assert.equal(e.organizationMilestones()[8].name, 'Village leadership');
     assert.equal(e.organizationMilestones()[7].earned, true);
     assert.equal(e.organizationMilestones()[8].earned, true, 'This historical fixture holds nine Organization despite zero lifetime total');
 });

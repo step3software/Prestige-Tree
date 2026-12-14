@@ -116,7 +116,7 @@ On both lower prestiges, ordinary equipment keeps up to X copies of each tier fr
 
 ## Council of Elders
 
-At nine held Organization (`organization.points`), Council is available. Spending below nine releases Council workers. It costs no currency and has no upgrades or passive production bonus. All resource milestones and retention use current held Organization. The progression is Craft equipment, MS1 Huts, MS2 Hunting (using the parent route/equipment rules), MS3 Fire, MS4 Overseers, MS5 spring, MS6 Farming, MS7 Abundance, MS8 Houses, MS9 Council, and MS15 Irrigation.
+At nine held Organization (`organization.points`), Council is available. Spending below nine releases Council workers. It costs no currency and has no upgrades or passive production bonus. All resource milestones and retention use current held Organization. The progression is Craft equipment, MS1 Huts, MS2 Hunting (using the parent route/equipment rules), MS3 Fire, MS4 Overseers, MS5 spring, MS6 Farming, MS7 Abundance, MS8 Communal labor (Houses), MS9 Village leadership (Council), and MS15 Irrigation.
 
 `player.civ.councilScale` saves the selected Council worker count, default 0. The Organization control permits 0 through `floor(current held Organization / 5)`: the Council still unlocks at 9 Organization, allowing one worker then and two at 10, with no fixed five-worker ceiling. Zero gives 1×, one gives 1.5×, two gives 2×, then three gives 3× and so on. Other worker limits are `floor(5 × multiplier)`, so one elder permits seven overseers, tenders, Cooks or Merchants. Assign those workers separately. Work rosters activates at milestone 4. Food/Hut overseers clear their queues at zero assignments; each assigned overseer still permits five finite repeats. Cooks and Merchants share the Council-scaled worker cap. Cooks use their staffed multiplier for fueled upkeep savings; Merchant cost, reward and duration still scale per worker. Route selections and paid snapshots are unchanged.
 
@@ -204,7 +204,7 @@ New games can view the three material unlocks in Craft. Material spending owns e
 | 6 | Cultivated fields | None |
 | 7 | Free Abundance | Explore farther afield |
 | 8 | Farming-only irrigation, Emergency rations | Hunt bigger game |
-| 9 | Council of Elders (nine current held Organization) | None |
+| 9 | Village leadership (Council of Elders, nine held Organization) | None |
 | 10 | Unlock Money and Time | None |
 
 Equipment never inherits retention from a resource layer. Its canonical levels own both effects and costs and reset together.
