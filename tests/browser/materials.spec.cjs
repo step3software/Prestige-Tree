@@ -140,6 +140,17 @@ test('equipment families stay as resource stacks and material knowledge never up
  await expect(knives).toContainText('Wooden spears: 3/3');
  await expect(knives).toContainText('3 Craft');
  await expect(knives).toContainText('3 Fire');
+ const sticks=page.getByTestId('buyable-digging'),sickles=page.getByTestId('buyable-sickles');
+ await page.evaluate(()=>{gameUI.session.saveState.player.civ.improvements.farming=true;});
+ for(let i=0;i<3;i++){
+  await expect(sickles).toHaveCount(0);
+  await sticks.press('Enter');
+  await page.evaluate(()=>gameUI.session.advance(12));
+ }
+ await expect(sticks).toHaveCount(0);
+ await expect(sickles).toContainText('Digging sticks: 3/3');
+ await expect(sickles).toContainText('3 Craft');
+ await expect(sickles).toContainText('3 Fire');
  await node(page,'Energy').click();const vessels=page.getByTestId('cooking-vessels');await expect(vessels.getByRole('button')).toHaveCount(2);
  const clay=page.getByTestId('buyable-clayPots');await expect(clay).toBeEnabled();await expect(clay).toContainText('2 Craft');
  for(let i=0;i<3;i++){await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=10;});await clay.press('Enter');await page.evaluate(()=>gameUI.session.advance(30));}

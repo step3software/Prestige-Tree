@@ -27,10 +27,10 @@ function createPolicy(engine,settings,onAction=()=>{}){
     const developingEquipment=p.organization.points.gte(10)&&p.civ.improvements.copper&&['clayPots','bellows','hunting','digging','pipes','copperAxes','butchery','sickles'].some(id=>p.civ.equipment[id]>0);
     // Bank for one of every final tier and all predecessor copies at the current slot cap.
     // Spending Organization on upgrades changes which Craft batches reach this point.
-    // Final tiers and bellows cost 21 Craft; each predecessor slot adds 7 Craft.
+    // Final tiers and bellows cost 20 Craft; each predecessor slot adds 8 Craft.
     // Food/Water storage bought before Copper must not end this banking phase.
     const slotCap=3+p.civ.trade.active.slots;
-    const equipmentCraftReserve=21+7*slotCap;
+    const equipmentCraftReserve=20+8*slotCap;
     const nextMaterial=!p.civ.improvements.crafting?12:!p.civ.improvements.clay?25:!p.civ.improvements.copper?35:finishedEquipment?0:equipmentCraftReserve;
     // Before staffed orders, retain the original legal Organization/Craft bootstrap.
     // Later bank material purchases in bounded population cycles rather than
@@ -83,7 +83,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
       const targetHousing=p.organization.points.lt(10)?Math.max(12,economy.organizationPopulationRequirement(),p.craft.points.lt(nextMaterial)?24:0):24;
       // Save for permanent knowledge before optional physical equipment, which
       // resets on prestige. After milestone ten build one of each family.
-      const equipment=economy.equipmentProjects().find(item=>(item.level<1||['foodBaskets','water-storage','clayPots','pipes','hunting'].includes(item.id)&&item.level<slotCap)&&economy.canStartProject(item.id));
+      const equipment=economy.equipmentProjects().find(item=>(item.level<1||['foodBaskets','water-storage','clayPots','pipes','hunting','digging'].includes(item.id)&&item.level<slotCap)&&economy.canStartProject(item.id));
       // The equipment checkpoint needs a brick hut; rebuild its predecessors
       // after prestige instead of relying on the removed milestone-ten retention.
       const needsBrickHut=p.organization.points.gte(10)&&p.civ.improvements.clay&&p.civ.equipment.bricks<1;
