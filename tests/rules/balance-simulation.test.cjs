@@ -331,6 +331,7 @@ test('Dry stone walls rebuilds below and above Organization ten on active/regula
     const rules=engine.session.modRules.civilization;
     assert.equal(rules.prestige('craft'),true);
     assert.equal(engine.player.shelter.homes,scenario.retained);
+    if(scenario.bricks)engine.player.civ.fire=2;
     assert.equal(rules.startProject('shelter-home'),true);
     let elapsed=0;
     while(engine.player.shelter.homes===scenario.retained&&elapsed<120){
