@@ -73,7 +73,7 @@ function createCivilizationRules({ saveState }) {
         roundhouse: {effect: "+10 housing", resource: "shelter", name: "Roundhouse", description: "Adds 10 housing.", costs: {craft: 6, organization: 2}},
         domus: {effect: "+12 housing", resource: "shelter", name: "Domus", description: "Adds 12 housing.", costs: {craft: 8, organization: 3}},
         copperPots: {effect: "Food-upkeep divisor bonus +25% · fuel −25%", resource: "fire", name: "Copper pots", description: "New copper vessels reduce fuel use by 25% and add 25% to the fueled Food-upkeep divisor bonus.", costs: {craft: 3, fire: 3}},
-        copperAxes: {effect: "Hut construction speed 2×", resource: "shelter", name: "Copper axes", description: "Double hut construction speed; builders are still required.", costs: {craft: 3, fire: 3}},
+        copperAxes: {effect: "Construction speed ×2", resource: "shelter", name: "Copper axes", description: "Double construction speed for Huts and Houses.", costs: {craft: 3, fire: 3}},
         sickles: {effect: "Farming time −25%", resource: "food", name: "Copper sickles", description: "New Farming trips take 25% less time with the same crew and reward.", costs: {craft: 3, fire: 3}},
         pipes: {effect: "Spring flow +5 Water/min", resource: "water", name: "Fired-clay pipes", description: "Add 5 Water/min to spring flow per pipe. Pay Fire once, without ongoing fuel use.", costs: {craft: 2, fire: 2}},
         copperPipes: {effect: "Spring flow +10 Water/min", resource: "water", name: "Copper pipes", description: "Add 10 Water/min to spring flow per pipe; clay pipes keep their bonus.", costs: {craft: 3, fire: 3}},
@@ -1069,7 +1069,7 @@ function createCivilizationRules({ saveState }) {
                 (level === 0 ? " · +" + containerCapacity.copperWaterVessels + " carrying capacity" : ""),
             digging: "Gather yield ×1.25 per level", butchery: "Hunt yield ×1.5 per level",
             clayPots: "Cooking fuel ×0.75 per level", copperPots: "Fuel ×0.75 · Food-upkeep divisor bonus +25% per level",
-            pipes: "Spring flow +5 Water/min per pipe.", copperPipes: "Spring flow +10 Water/min per pipe.", copperAxes: "Hut speed ×2 per level",
+            pipes: "Spring flow +5 Water/min per pipe.", copperPipes: "Spring flow +10 Water/min per pipe.", copperAxes: "Construction speed ×2 per level",
             sickles: "Farming time ×0.75 per level",
         };
         const descriptions = {
@@ -1082,7 +1082,7 @@ function createCivilizationRules({ saveState }) {
             copperPots: "Each vessel reduces Cooking fuel use by 25% and adds 25% to the fueled Food-upkeep divisor bonus.",
             pipes: "Each pipe adds 5 Water/min to spring flow. Fire is paid once, with no ongoing fuel use.",
             copperPipes: "Each pipe adds 10 Water/min to spring flow; clay pipes keep their bonus.",
-            copperAxes: "Each copy doubles hut construction speed; builders are still required.",
+            copperAxes: "Each copy doubles construction speed for Huts and Houses. Builders are still required.",
             sickles: "Each copy makes new Farming trips 25% shorter with the same crew and reward.",
         };
         const fireCost = definition.costs.fire || 0;
@@ -1386,7 +1386,7 @@ function createCivilizationRules({ saveState }) {
             p.civ.message = "Your population has grown to " + p.points.toString() + ".";
         }
     }
-    const buildingRate = p => p.civ.projectWorkers * (1 + amount("organization") * 0.15) * (owns("builderTools") ? 2 : 1) * (p.civ.project === "shelter-home" ? Math.pow(2, equipmentLevel("copperAxes")) : 1);
+    const buildingRate = p => p.civ.projectWorkers * (1 + amount("organization") * 0.15) * (owns("builderTools") ? 2 : 1) * (p.civ.project === "shelter-home" || houseIds.includes(p.civ.project) ? 2 ** equipmentLevel("copperAxes") : 1);
     function step(seconds) {
         const p = player();
         syncTierThreeAccess(p);

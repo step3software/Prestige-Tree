@@ -100,7 +100,7 @@ Buyables are purchased through one stack button per family on its resource tab. 
 | Food / Hunting tools | Wooden spears (Crafting): each level multiplies Hunt speed by 1.1 and divides required crew by 1.2, rounded up, minimum one | Fill all spear slots and learn Copper working to build Copper knives (3 Craft + 3 Fire each). Each adds a ×1.5 Hunt yield multiplier alongside spear effects. |
 | Food / Harvesting tools | Digging sticks (Crafting): Gather yield ×1.25 each | Fill all stick slots, learn Copper working and buy Cultivated fields to build Copper sickles (3 Craft + 3 Fire each). Each multiplies new Farming duration by 0.75. |
 | Water / Pipes | Clay and Fire access: 2 Craft + 2 Fire and +5 Water/min spring flow each | Copper pipes: 3 Craft and +10 Water/min each |
-| Shelter / Copper axes | Copper: 3 Craft and hut construction speed ×2 each | No further tier yet |
+| Shelter / Copper axes | Copper: 3 Craft and 3 Fire per copy, construction speed ×2 for Huts and Houses | No further tier yet |
 
 Housing capacity is `4*basicHuts + 5*thatchedHuts + 6*brickHuts`. Three basic huts give 12 capacity, then three thatched huts give 27, then three brick huts give 45. Copy payments total 0, 3 and 6 Craft respectively, excluding the separate material unlocks. At full Population these stages yield 7, 14 and 23 Craft on prestige. No thatch/brick purchase applies a global housing multiplier. Huts keep `16 * 1.35^totalHuts` work (or 1.25 scaling with existing Cord lashings); material learning cannot change an active hut's tier or required work.
 

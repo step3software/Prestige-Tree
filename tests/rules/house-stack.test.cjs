@@ -100,3 +100,24 @@ test('Roundhouse and Domus require completed earlier tiers and their own materia
     assert.equal(p.civ.equipment.domus, 1);
     assert.equal(p.shelter.points.toNumber(), 66);
 });
+
+test('Copper axes double construction speed per copy for both Huts and Houses', t => {
+    const game = createBalanceEngine();
+    t.after(game.dispose);
+    const p = game.player;
+    const e = game.session.modRules.civilization;
+    const D = p.points.constructor;
+    p.organization.points = p.organization.best = new D(12);
+    p.craft.points = new D(20);
+    p.food.points = p.water.points = new D(100);
+    p.civ.improvements.crafting = p.civ.improvements.copper = true;
+    p.civ.equipment.copperAxes = 2;
+    for (const [id, multiplier] of [['shelter-home', 4], ['longhouse', 4], ['hunting', 1]]) {
+        assert.equal(e.startProject(id), true);
+        const work = p.civ.projectRequiredWork;
+        game.advance(1);
+        assert.equal(p.civ.projectWork, multiplier * (1 + 0.15 * p.organization.points.toNumber()), id);
+        assert.equal(p.civ.projectRequiredWork, work, id + ' keeps its quoted work');
+        e.cancelProject();
+    }
+});
