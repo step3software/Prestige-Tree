@@ -168,7 +168,7 @@ Irrigation keeps its milestone-15/Farming gate, 20 surplus Water payment, protec
 
 ## Shelter: expand housing
 
-At eight held Organization, Shelter opens a separate Houses stack. Longhouse requires Crafting and costs 4 Craft + 1 Organization for 8 housing. Roundhouse requires Copper working and costs 6 Craft + 2 Organization for 10 housing. Domus requires Masonry and costs 8 Craft + 3 Organization for 12 housing. Each tier uses the normal construction copy limit. Masonry is a 40 Craft research purchase after Copper working. House construction uses the shared builder but receives no hut-specific bonuses.
+At eight held Organization, Shelter opens a separate Houses stack. Longhouse requires Crafting and costs 4 Craft + 1 Organization for 8 housing. Its first copy starts at 120 work before construction modifiers. Roundhouse requires Copper working and costs 6 Craft + 2 Organization for 10 housing. Domus requires Masonry and costs 8 Craft + 3 Organization for 12 housing. Each tier uses the normal construction copy limit. Masonry is a 40 Craft research purchase after Copper working. House construction uses the shared builder but receives no hut-specific bonuses.
 
 There are no building slots and no Shelter milestone track.
 
