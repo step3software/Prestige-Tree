@@ -2,7 +2,9 @@
 
 Run `npm ci` in the checkout, then open `index.html` for one and three built classrooms, or add `?state=one` / `?state=three`.
 This standalone preview changes no game files or saves. Teachers and Students use the actual `createRangeControl()` component from
-`js/components.js` and its unmodified checkbox styling from `civ.css`; Launch demonstrates the locked running state. Build and prestige
+`js/components.js` and its unmodified checkbox styling from `civ.css`. One Start semester button beneath each grid starts all selected idle classes.
+Each running card retains its own countdown. A zero teacher or student selection
+leaves that classroom out; an already-running classroom continues unchanged. Build and prestige
 only identify themselves as preview actions.
 
 Two columns use square 224px cards at the supplied 492px viewport. At 390px and
@@ -15,9 +17,9 @@ currently launches a fixed one-teacher, five-student class. This mockup does not
 adopt new game rules. Its illustrative quote uses the documented per-person prices
 and 60-second duration.
 
-The existing staff, quote, launch/countdown, and build rows are reused. No help
-paragraph is added to the operating cards. Study yield sits in the action label
-while idle and in the quote slot while running; prices remain visible before launch.
+The existing staff, quote, semester/countdown, and build rows are reused. No help
+paragraph is added to the operating cards. Study yield sits in the card footer while idle and in the quote slot while
+running; prices remain visible before starting the semester.
 The scenario captions exist only in this comparison artifact.
 
 Source: PR 33, `docs/later-tier-ideas` at
@@ -27,9 +29,13 @@ remain separate.
 
 Validation: headless Chromium at 492/390/320px passed two-column layout, square
 cards at 492px, no horizontal overflow, keyboard checkbox/quote updates, stable
-Launch/countdown bounds, disabled running controls, and no page errors.
+Start semester button bounds, disabled running controls, and no page errors.
 Screenshots: comparison.png, one.png, three.png. Production files are unchanged.
 
 The teacher maximum is 1 and student maximum is 5. The shared component selects
 checkbox mode automatically; checked indicators fill cumulatively. No range inputs
 are rendered in these mockups. Vue loads from the locked local npm installation.
+
+The semester action reuses the action area beneath the grid, replacing per-card
+launch buttons. Card footers show Study or their individual countdown. No extra
+instruction row is needed; zero staffing displays Not selected in that footer.
