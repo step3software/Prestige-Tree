@@ -47,7 +47,7 @@ test('v0.91 cancels fishing and paid trap work without compensation and preserve
     assert.equal(p.civ.project, '');
     assert.equal(p.civ.projectWork, 0);
     assert.match(p.civ.message, /cancelled without compensation/);
-    assert.equal(e.supply().builders, 0);
+    assert.equal(e.supply().projectWorkers, 0);
     assert.equal(e.supply().overseerWorkers, 0);
     assert.equal(e.supply().laborUsed, original.civ.actions.gather.workers + e.supply().councilWorkers);
     const expected={...original.civ.actions.gather};delete expected.cookingBonus;assert.deepEqual(p.civ.actions.gather, expected);

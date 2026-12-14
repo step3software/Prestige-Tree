@@ -186,8 +186,8 @@ function hutRows(view) {
         heading('Construction', count + ' huts built');
         if (s.project?.id === 'shelter-home') {
             const left = s.project.work - state.projectWork;
-            line('Building · ' + s.builders + (s.builders === 1 ? ' builder' : ' builders'), signed(s.project.housingPerCopy * s.project.jobs) + ' housing');
-            line(n(left) + ' work left', s.builders ? n(left / facts.buildingRate) + 's' : 'Paused');
+            line('Building · ' + s.projectWorkers + (s.projectWorkers === 1 ? ' worker' : ' workers'), signed(s.project.housingPerCopy * s.project.jobs) + ' housing');
+            line(n(left) + ' work left', s.projectWorkers ? n(left / facts.buildingRate) + 's' : 'Paused');
         } else if (hut.available) line(hut.name, '+' + hut.housingPerCopy + ' housing');
         line('Base work', '16');
         if (owns.wattleDaub) factor('Wattle and daub', 0.8);
@@ -201,7 +201,7 @@ function hutRows(view) {
         workSpeedRows(s, factor);
     }
     if (hut) note(hut.description);
-    note('One active construction job. Payments are made at start and are lost on cancellation.');
+    note('One active buyable at a time. Payments are made at start and are lost on cancellation.');
     return rows;
 }
 
@@ -343,7 +343,7 @@ function trackerRows(view, id) {
             note('Organization prestige keeps Craft.');
         } else {
             line('Upkeep divisor bonus', '+' + n(org * 0.06, 2));
-            line('Construction speed', '×' + n(1 + org * 0.15, 2));
+            line('Work speed', '×' + n(1 + org * 0.15, 2));
             if (s.councilAvailable) line('Council limit', s.councilWorkerCap + ' workers');
             if (owns.dryStone) line('Dry stone walls', Math.floor(org / 4) + ' huts');
             if (owns.joinery) line('Timber frames', Math.floor(org / 2) + ' huts');
@@ -363,7 +363,7 @@ function trackerRows(view, id) {
         else {
             gain('Population potential', s.population);
             for (const [label,count] of [['Food crews',s.workers.food - s.overseerWorkers],['Water collectors',s.workers.water],
-                ['Expedition planners',s.overseerWorkers],['Hut foremen',s.foremanWorkers],['Builders',s.builders],['Merchants',s.merchants],
+                ['Expedition planners',s.overseerWorkers],['Hut foremen',s.foremanWorkers],['Project workers',s.projectWorkers],['Merchants',s.merchants],
                 ['Fire tenders',s.fireTenders],['Cooks',s.cooks],['Council',s.councilWorkers],['Classes',s.schoolWorkers]]) if (count) loss(label,count);
         }
         heading('Festival', n(festival.time) + ' Time held');
@@ -432,8 +432,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         saveFeedback() { return saveCommands.saveStatus; },
         workHelp() {
             const project = this.civ.project;
-            if (!project) return 'No active construction.';
-            const staffing = project.paused ? 'Paused: needs workers' : project.workers + ' builder';
+            if (!project) return 'No active buildable.';
+            const staffing = project.paused ? 'Paused: needs workers' : project.workers + (project.workers === 1 ? ' worker' : ' workers');
             return project.name + ' · ' + staffing + ' · ' + this.number(this.player.civ.projectWork) + ' / ' + this.number(project.work) + ' work. Canceling loses work and paid resources.';
         },
         prestigeHelp() {
@@ -557,7 +557,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
 
         build(id) { return actionable(() => modRules.civilization.startProject(id)); },
-        setBuilders(workers) { return actionable(() => modRules.civilization.setBuilders(workers)); },
+        setProjectWorkers(workers) { return actionable(() => modRules.civilization.setProjectWorkers(workers)); },
         queueProject(id) { return actionable(() => modRules.civilization.queueProject(id)); },
         removeQueuedProject(index) { return actionable(() => modRules.civilization.removeQueuedProject(index)); },
         dispatch(id) { return actionable(() => modRules.civilization.dispatch(id)); },

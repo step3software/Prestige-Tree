@@ -261,7 +261,7 @@ test('prestige reset help opens on touch without activating or moving Develop',a
 test('population row keeps pause reasons in Growth help and retains stable work progress',async({page})=>{
     const errors=await open(page,true);
     const work=page.getByTestId('header-work');
-    const bar=work.getByRole('progressbar',{name:'Construction progress'});
+    const bar=work.getByRole('progressbar',{name:'Work progress'});
     const workHelp=work.locator('.help-anchor').first();
     const cancel=work.getByRole('button',{name:'Cancel project',exact:true});
     await expect(page.locator('.masthead [data-testid="header-work"]')).toHaveCount(0);
@@ -303,10 +303,10 @@ test('population row keeps pause reasons in Growth help and retains stable work 
         await expect(work.locator('.work-overview')).toContainText('42%');
         expect(await bar.evaluate(el=>el.value)).toBeCloseTo(.42);
         expect(await geometry()).toEqual(idle);
-        await expect(page.locator('#resource-panel progress[aria-label="Construction progress"]')).toHaveCount(0);
+        await expect(page.locator('#resource-panel progress[aria-label="Work progress"]')).toHaveCount(0);
         await expect(workHelp.getByRole('tooltip')).toBeHidden();
         await workHelp.focus();
-        await expect(workHelp.getByRole('tooltip')).toContainText('builder');
+        await expect(workHelp.getByRole('tooltip')).toContainText('worker');
         await expect(workHelp.getByRole('tooltip')).toContainText('Canceling loses work and paid resources');
         expect(await geometry()).toEqual(idle);
         await page.keyboard.press('Escape');
@@ -342,7 +342,7 @@ test('header work and growth details open on touch without moving the bars',asyn
     const context=await browser.newContext({viewport:{width:320,height:800},hasTouch:true,isMobile:true});
     const page=await context.newPage();const errors=await open(page,true);
     await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;s.modRules.civilization.startProject('shelter-home');p.civ.projectWork=p.civ.projectRequiredWork*.42;});
-    for(const [label,content] of [['Work progress','builder'],['Growth','Abundance:']]){
+    for(const [label,content] of [['Work progress','worker'],['Growth','Abundance:']]){
         const help=page.getByRole('button',{name:'Help: '+label,exact:true});
         const wrapper=help.locator('..');const bar=wrapper.getByRole('progressbar');
         const before=await bar.boundingBox();await help.tap();

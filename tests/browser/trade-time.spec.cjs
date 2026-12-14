@@ -101,7 +101,7 @@ for(const width of [1280,390,320]){
         await expect(hold).toHaveCount(0);
         await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
         await expect(spring).toContainText('Festival: 1 Time');
-        await expect(spring).toContainText('Rain: construction speed ×0.5');
+        await expect(spring).toContainText('Rain: housing construction speed ×0.5');
         await expect(summer).toHaveCount(0);
         await page.screenshot({path:`test-results/time-before-start-${width}.png`,fullPage:true});
         const unchanged=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
