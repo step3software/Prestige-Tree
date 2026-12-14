@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classroom layout mockup</title>
+<style>
+* {box-sizing:border-box} body {margin:0;background:#0f0f0f;color:#dfdfdf;font: bold 14px/1.3 Consolas,monospace}
+main {display:flex;align-items:flex-start;justify-content:center;gap:32px;padding:24px 16px;flex-wrap:wrap}
+.scenario {width:460px;max-width:100%} h1 {font-size:14px;color:#aaa;margin:0 0 24px;text-align:left;font-weight:normal}
+.balances {display:flex;justify-content:space-between;gap:8px;margin:0 0 12px;font-size:16px}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.room,.build {width:100%;min-width:0;aspect-ratio:1;min-height:224px;border:1px solid #777;border-radius:4px;padding:12px}
+.room {display:flex;flex-direction:column;gap:6px} h2 {font-size:16px;text-align:center;margin:0 0 2px}
+label {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;font-size:14px} output {font-variant-numeric:tabular-nums}
+input {min-width:0;grid-column:1/-1;width:100%;height:16px;margin:0;accent-color:#dfdfdf;cursor:pointer}
+.quote {text-align:center;font-size:12px;min-height:32px;display:flex;align-items:center;justify-content:center}
+button {font:inherit;color:inherit;cursor:pointer} .launch,.prestige {background:#484848;border:4px solid #383838;border-radius:25% / 22%;min-height:38px;padding:4px 10px;font-size:15px}
+.launch {width:100%;margin-top:auto;flex:0 0 44px;height:44px;line-height:16px;padding:0 6px;font-size:14px} .build {display:flex;align-items:center;justify-content:center;background:#484848;text-align:center;font-size:15px}
+.prestige {display:block;margin:24px 0 0;min-height:44px;font-size:15px} button:hover {background:#595959} :focus-visible {outline:2px solid white;outline-offset:3px}
+.feedback {height:20px;margin:12px 0 0;font-size:13px} .room.running input {opacity:.45} .room.running .launch {cursor:default}
+body[data-only="one"] #three,body[data-only="three"] #one {display:none}
+@media(max-width:420px) {main {padding:16px 12px}.grid {gap:8px}.room,.build {padding:9px}.balances {font-size:14px}.prestige {font-size:13px}}
+</style>
+<main></main>
+<script>
+const only = new URLSearchParams(location.search).get('state'); if(only) document.body.dataset.only=only;
+const room = (scenario,id,students=5,running=false) => `<article class="room ${running?'running':''}"><h2>Classroom ${id}</h2>
+<label for="${scenario}-teachers-${id}">Teachers <output>1 / 1</output><input id="${scenario}-teachers-${id}" data-role="teachers" type="range" min="0" max="1" value="1" ${running?'disabled':''}></label>
+<label for="${scenario}-students-${id}">Students <output>${students} / 5</output><input id="${scenario}-students-${id}" data-role="students" type="range" min="0" max="5" value="${students}" ${running?'disabled':''}></label>
+<div class="quote">${running ? students+' Study on completion' : '$1,000 · '+(students*1000).toLocaleString('en-US')+' Time · 60s'}</div>
+<button class="launch" ${running?'disabled':''}>${running?'43s left':'Launch · '+students+' Study'}</button></article>`;
+for (const [id,count] of [['one',1],['three',3]]) {
+ const section=document.createElement('section');section.id=id;section.className='scenario';section.setAttribute('aria-label',count+' classrooms built');
+ section.innerHTML=`<h1>${count} classroom${count===1?'':'s'} built</h1><div class="balances"><span>0 Written Study</span><span>0 Knowledge</span></div><div class="grid">${room(id,1)}${count===3?room(id,2,3)+room(id,3,5,true):''}<button class="build">Build classroom<br>$${(100**(count+1)).toLocaleString('en-US')}</button></div><button class="prestige">Tier 4 prestige · Convert Study</button><p class="feedback" role="status"></p>`;
+ document.querySelector('main').append(section);
+}
+document.querySelectorAll('.room').forEach(card=>{
+ const teachers=card.querySelector('[data-role="teachers"]'),students=card.querySelector('[data-role="students"]'),button=card.querySelector('button');
+ const update=()=>{ for(const input of [teachers,students]) input.previousElementSibling.value=input.value+' / '+input.max;
+ card.querySelector('.quote').textContent='$'+(teachers.value*1000).toLocaleString('en-US')+' · '+(students.value*1000).toLocaleString('en-US')+' Time · 60s';
+ button.textContent='Launch · '+students.value+' Study';button.disabled=teachers.value==='0'||students.value==='0'; };
+ for(const input of [teachers,students]) input.addEventListener('input',update);
+ button.addEventListener('click',()=>{card.classList.add('running');teachers.disabled=students.disabled=button.disabled=true;card.querySelector('.quote').textContent=students.value+' Study on completion';button.textContent='60s left';});
+});
+document.querySelectorAll('.build,.prestige').forEach(button=>button.addEventListener('click',()=>button.closest('.scenario').querySelector('.feedback').textContent='Layout preview only'));
+</script></html>

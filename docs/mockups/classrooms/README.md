@@ -1,0 +1,31 @@
+# Classroom layout mockup
+
+Open `index.html` for one and three built classrooms, or add `?state=one` / `?state=three`.
+This standalone preview changes no game files or saves. Teachers and Students use
+native sliders; Launch demonstrates the locked running state. Build and prestige
+only identify themselves as preview actions.
+
+Two columns use square 224px cards at the supplied 492px viewport. At 390px and
+320px they retain two columns and a 224px minimum height to keep labels and controls
+readable. The three-room state includes an idle partial selection and an active
+countdown. Prices use PR 33's existing 100× classroom progression.
+
+The proposed partial-student selection illustrates the requested sliders; PR 33
+currently launches a fixed one-teacher, five-student class. This mockup does not
+adopt new game rules. Its illustrative quote uses the documented per-person prices
+and 60-second duration.
+
+The existing staff, quote, launch/countdown, and build rows are reused. No help
+paragraph is added to the operating cards. Study yield sits in the action label
+while idle and in the quote slot while running; prices remain visible before launch.
+The scenario captions exist only in this comparison artifact.
+
+Source: PR 33, `docs/later-tier-ideas` at
+`b0f2e8f5db745a780311f2b4cf2687e055d7e09c`. Shared standards and local instruction
+hashes are recorded in `standards.json`. Scope is mockups only; merge and deployment
+remain separate.
+
+Validation: headless Chromium at 492/390/320px passed two-column layout, square
+cards at 492px, no horizontal overflow, keyboard slider/quote updates, stable
+Launch/countdown bounds, disabled running controls, and no page errors.
+Screenshots: comparison.png, one.png, three.png. Production files are unchanged.
