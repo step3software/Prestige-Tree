@@ -33,7 +33,7 @@ test('housing builds three of each future-only tier for 53 capacity and nine Cra
     p.points=new D(53);assert.equal(e.prestigeGain('craft'),27);assert.equal(e.startProject('shelter-home'),false);
     assert.equal(e.projects('shelter')[0].requirement,'All tiers complete.');g.engine.exportPlayer();
 });
-test('materials reveal ten resource stacks and copies use their material prices with exact three-copy caps',t=>{
+test('materials reveal nine resource stacks and copies use their material prices with exact three-copy caps',t=>{
     const g=game(t);fund(g);const {e,p}=g;
     for(const material of ['crafting','clay','copper']){p.civ.fire={crafting:0,clay:20,copper:30}[material];assert.equal(e.buyUpgrade(material),true);}p.civ.fire=10;
     assert.equal(e.equipmentProjects().length,9);assert.equal(e.projects('craft').length,0);
