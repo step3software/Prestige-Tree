@@ -1,8 +1,8 @@
 # Classroom layout mockup
 
-Open `index.html` for one and three built classrooms, or add `?state=one` / `?state=three`.
-This standalone preview changes no game files or saves. Teachers and Students use
-native sliders; Launch demonstrates the locked running state. Build and prestige
+Run `npm ci` in the checkout, then open `index.html` for one and three built classrooms, or add `?state=one` / `?state=three`.
+This standalone preview changes no game files or saves. Teachers and Students use the actual `createRangeControl()` component from
+`js/components.js` and its unmodified checkbox styling from `civ.css`; Launch demonstrates the locked running state. Build and prestige
 only identify themselves as preview actions.
 
 Two columns use square 224px cards at the supplied 492px viewport. At 390px and
@@ -26,6 +26,10 @@ hashes are recorded in `standards.json`. Scope is mockups only; merge and deploy
 remain separate.
 
 Validation: headless Chromium at 492/390/320px passed two-column layout, square
-cards at 492px, no horizontal overflow, keyboard slider/quote updates, stable
+cards at 492px, no horizontal overflow, keyboard checkbox/quote updates, stable
 Launch/countdown bounds, disabled running controls, and no page errors.
 Screenshots: comparison.png, one.png, three.png. Production files are unchanged.
+
+The teacher maximum is 1 and student maximum is 5. The shared component selects
+checkbox mode automatically; checked indicators fill cumulatively. No range inputs
+are rendered in these mockups. Vue loads from the locked local npm installation.
