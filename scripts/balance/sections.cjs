@@ -17,6 +17,8 @@ const sections = [
   {id:'council-staffed',name:'Council scale raised with actual workers',test:p=>p.organization.points.gte(9)&&p.civ.councilScale>=1},
   {id:'food-storage-woven',name:'Woven Food storage',test:p=>p.civ.equipment.foodBaskets>0},
   {id:'food-storage-earthenware',name:'Earthenware Food storage',test:p=>p.civ.equipment.foodJars>0},
+  {id:'food-storage-copper',name:'Copper Food vessels completed',test:p=>p.civ.equipment.copperFoodVessels>0},
+  {id:'water-storage-copper',name:'Copper Water vessels completed',test:p=>p.civ.equipment.copperWaterVessels>0},
   {id:'copper-pipes',name:'Copper spring pipes completed',test:p=>p.civ.equipment.copperPipes>0},
   {id:'endgame',name:'Opening chapter complete',test:p=>p.civ.improvements.overseer && p.civ.improvements.gravity && p.civ.improvements.farming && p.organization.points.gte(10) && p.civ.improvements.copper &&
     ['roofs','bricks','hunting','digging','jars','clayPots','pipes','copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars','bellows'].every(id=>p.civ.equipment[id]>0)},

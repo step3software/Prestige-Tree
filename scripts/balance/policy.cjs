@@ -169,4 +169,15 @@ function createSchoolPolicy(engine) {
     if (p.water.points.lt(25)) economy.dispatch('water');
   }};
 }
-module.exports={strategies,createPolicy,createCaravanUpgradePolicy,createDepotPolicy,createSchoolPolicy};
+function createCopperStoragePolicy(engine) {
+  const economy = engine.session.modRules.civilization;
+  const p = engine.player;
+  return {act() {
+    const unfinished = [['copperFoodVessels', 'Food storage'], ['copperWaterVessels', 'Water containers']]
+      .find(([id]) => !p.civ.equipment[id]);
+    if (!unfinished) return;
+    const next = economy.equipmentProjects().find(project => project.stackName === unfinished[1]);
+    if (next) economy.startProject(next.id);
+  }};
+}
+module.exports={strategies,createPolicy,createCaravanUpgradePolicy,createDepotPolicy,createSchoolPolicy,createCopperStoragePolicy};

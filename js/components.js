@@ -163,6 +163,7 @@ function jobRows(view, job, problem) {
             line('Base load per worker', '14');
             if (eq['water-storage']) line('First basket', '+20');
             if (eq.jars) line('First jar', '+40');
+            if (eq.copperWaterVessels) line('First copper vessel', '+60');
             if (owns.buckets) factor('Carrying yokes', 2);
             line('Each collector', n(job.reward / job.workers));
         }
@@ -251,8 +252,10 @@ function trackerRows(view, id) {
         if (!view.selected.value.gt(0) && s.consumption[id] > flow.passive) note('Empty · upkeep demand exceeds supply.');
         heading('Storage', n(cap));
         line('Base capacity', n(facts.storageBase[id]));
-        for (const key of food ? ['foodBaskets','foodJars'] : ['water-storage','jars']) {
-            copies(key === 'foodBaskets' || key === 'water-storage' ? 'woven baskets' : 'earthenware jars', eq[key], facts.containers[key]);
+        const containers = food ? ['foodBaskets', 'foodJars', 'copperFoodVessels'] : ['water-storage', 'jars', 'copperWaterVessels'];
+        for (const [index, label] of ['woven baskets', 'earthenware jars', 'copper vessels'].entries()) {
+            const key = containers[index];
+            copies(label, eq[key], facts.containers[key]);
         }
         if (food && owns.hearth) line('Shared hearths · capacity', signed(s.hearth.foodStorage));
         if (food) factor('Autumn Festival · storage', season.foodStorage);

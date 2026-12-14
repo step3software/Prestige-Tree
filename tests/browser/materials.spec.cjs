@@ -199,3 +199,57 @@ test('Food containers keep the maxed current tier until the next material unlock
  for(const width of [1280,320]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:'test-results/food-storage-'+width+'.png',fullPage:true});}
  expect(errors).toEqual([]);
 });
+
+for (const width of [1280, 320]) test(`Copper vessels complete the Food and Water storage stacks at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height: 900});
+    await settlement(page);
+    await learnMaterial(page, 'crafting');
+    await learnMaterial(page, 'clay');
+    await page.evaluate(() => {
+        const p = gameUI.session.saveState.player;
+        Object.assign(p.civ.equipment, {foodBaskets: 3, foodJars: 3, 'water-storage': 3, jars: 3});
+    });
+    await node(page, 'Water').click();
+    await expect(page.getByTestId('buyable-jars')).toBeDisabled();
+    await expect(page.getByTestId('buyable-copperWaterVessels')).toHaveCount(0);
+    await node(page, 'Craft').click();
+    await learnMaterial(page, 'copper');
+
+    for (const [resource, id, storage, baseline] of [
+        ['Food', 'copperFoodVessels', 580, 460],
+        ['Water', 'copperWaterVessels', 290, 230],
+    ]) {
+        await node(page, resource).click();
+        const vessel = page.getByTestId('buyable-' + id);
+        await expect(vessel).toBeEnabled();
+        await expect(vessel).toContainText('Copper vessels');
+        await expect(vessel).toContainText('3 Craft');
+        await expect(vessel).toContainText('3 Fire');
+        if (resource === 'Water') await expect(vessel).toContainText('+60 carrying capacity');
+        const before = await page.evaluate(() => ({
+            craft: gameUI.session.saveState.player.craft.points.toNumber(),
+            fire: gameUI.session.saveState.player.civ.fire,
+        }));
+        await vessel.click();
+        const during = await page.evaluate(resource => {
+            const session = gameUI.session, p = session.saveState.player;
+            return {craft: p.craft.points.toNumber(), fire: p.civ.fire,
+                storage: session.modRules.civilization.supply().storage[resource.toLowerCase()]};
+        }, resource);
+        expect(during).toEqual({craft: before.craft - 3, fire: before.fire - 3, storage: baseline});
+        await page.evaluate(() => {
+            const session = gameUI.session;
+            session.advance(Math.ceil(session.saveState.player.civ.projectRequiredWork));
+        });
+        await expect(vessel).toContainText('Copper vessels: 1/3');
+        expect(await page.evaluate(resource => gameUI.session.modRules.civilization.supply().storage[resource.toLowerCase()], resource)).toBe(storage);
+        if (resource === 'Water') {
+            await expect(vessel).not.toContainText('carrying capacity');
+            expect(await page.evaluate(() => gameUI.session.modRules.civilization.actionDefinition('water').reward)).toBe(134);
+        }
+    }
+    await page.evaluate(() => gameUI.commands.save());
+    await page.reload();
+    await expect(page.getByTestId('buyable-copperWaterVessels')).toContainText('Copper vessels: 1/3');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

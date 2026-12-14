@@ -15,7 +15,7 @@ test('all three copies cost their material price, even the initial buyable in a 
     const groups = [
         [1, ['foodBaskets', 'water-storage', 'hunting', 'digging']],
         [2, ['foodJars', 'jars', 'clayPots', 'pipes']],
-        [3, ['copperPots', 'copperPipes', 'copperAxes', 'butchery', 'sickles']],
+        [3, ['copperPots', 'copperPipes', 'copperAxes', 'butchery', 'sickles', 'copperFoodVessels', 'copperWaterVessels']],
     ];
     for (const [price, ids] of groups) for (const id of ids) {
         const {engine, p, D, rules} = game(t);
@@ -23,6 +23,8 @@ test('all three copies cost their material price, even the initial buyable in a 
         if (id === 'jars') p.civ.equipment['water-storage'] = 3;
         if (id === 'copperPots') p.civ.equipment.clayPots = 3;
         if (id === 'copperPipes') p.civ.equipment.pipes = 3;
+        if (id === 'copperFoodVessels') p.civ.equipment.foodBaskets = p.civ.equipment.foodJars = 3;
+        if (id === 'copperWaterVessels') p.civ.equipment['water-storage'] = p.civ.equipment.jars = 3;
         for (let copy = 1; copy <= 3; copy++) {
             p.civ.fire = 10;
             const firePrice = price >= 2 ? price : 0;

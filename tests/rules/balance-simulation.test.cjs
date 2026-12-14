@@ -6,6 +6,41 @@ const {simulate}=require('../../scripts/balance/simulate.cjs');
 const {compareReference}=require('../../scripts/balance/report.cjs');
 const {createRuntime}=require('../support/game-runtime.cjs');
 
+test('active and regular policies finish both Copper storage stacks with fixed and rough parity', t => {
+ const {createCopperStoragePolicy}=require('../../scripts/balance/policy.cjs');
+ const {roughSchedule}=require('../../scripts/balance/rough.cjs');
+ const seed=createBalanceEngine();t.after(seed.dispose);
+ const p=seed.player,D=p.points.constructor;
+ // Constructed Copper-working checkpoint, with one Clay copy still due in each stack.
+ p.organization.points=new D(10);p.points=new D(12);
+ p.food.points=p.water.points=new D(1000);p.craft.points=new D(10);
+ for (const id of ['crafting','clay','copper']) p.civ.improvements[id]=true;
+ Object.assign(p.civ.equipment,{foodBaskets:3,'water-storage':3,foodJars:2,jars:2,roofs:3,bricks:3});
+ p.shelter.homes=9;p.shelter.points=new D(45);p.civ.fire=28;p.civ.fireTenders=3;
+ const start=seed.exportPlayer();
+ for (const cadence of [5,20]) {
+  const completion=[];
+  for (const mode of ['fixed','rough']) {
+   const engine=createBalanceEngine(start);t.after(engine.dispose);
+   const policy=createCopperStoragePolicy(engine);
+   const complete=()=>engine.player.civ.equipment.copperFoodVessels===1&&engine.player.civ.equipment.copperWaterVessels===1;
+   let time=0;
+   while (time<360&&!complete()) {
+    if (time%cadence===0) policy.act();
+    const scheduled=mode==='fixed'?1:roughSchedule(engine,{decisionSeconds:cadence},null,cadence).stepSeconds;
+    const step=Math.min(scheduled,cadence-time%cadence,360-time);
+    engine.advance(step);time+=step;
+   }
+   assert.ok(complete(),'Both Copper storage purchases complete within the bounded section');
+   assert.deepEqual(engine.session.modRules.civilization.supply().storage,{food:580,water:290});
+   assert.equal(engine.player.craft.points.toNumber(),0);
+   completion.push(time);
+  }
+  assert.ok(Math.abs(completion[0]-completion[1])<=cadence);
+  console.log(`Copper storage at a ${cadence}s decision cadence: fixed ${completion[0]}s / rough ${completion[1]}s.`);
+ }
+});
+
 test('three funded equipment slots support a legal 19-to-20 Organization prestige', t => {
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
