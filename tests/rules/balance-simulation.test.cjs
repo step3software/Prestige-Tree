@@ -541,7 +541,8 @@ test('legal active and regular settlements can develop gathering, hunting and fa
   assert.ok(builds.every(id=>level(id)>initial[id]));
   assert.ok(p.points.gte(8),'Supplies sustain the settlement through the investment');
   assert.ok(economy.actionDefinition('gather').duration>=12);
-  assert.equal(economy.actionDefinition('hunt').workers,5);
+  assert.equal(p.civ.equipment.hunting,3+p.civ.trade.active.slots,'the policy fills the spear tier before knives');
+  assert.equal(economy.actionDefinition('hunt').workers,3,'completed spears reduce the five-person bigger-game crew');
   assert.equal(economy.actionDefinition('fish'),null);
   console.log(strategy+' legal Food route scenario: entered '+enteredAt+'s; all three completed by '+(time+cadence)+'s (synthetic, no pacing target).');
  }

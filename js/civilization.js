@@ -111,10 +111,11 @@ function createCivilizationRules({ saveState }) {
         {name: "Food storage", tiers: ["foodBaskets", "foodJars", "copperFoodVessels"]},
         {name: "Water containers", tiers: ["water-storage", "jars", "copperWaterVessels"]},
         {name: "Cooking vessels", tiers: ["clayPots", "copperPots"]},
-        ...["bellows", "hunting", "digging", "pipes", "copperAxes", "butchery", "sickles"].map(id => ({
-            name: id === "pipes" ? "Pipes" : improvementDefinitions[id].name,
-            tiers: id === "pipes" ? ["pipes", "copperPipes"] : [id],
-        })),
+        {name: "Hunting tools", tiers: ["hunting", "butchery"]},
+        {name: improvementDefinitions.bellows.name, tiers: ["bellows"]},
+        {name: "Harvesting tools", tiers: ["digging", "sickles"]},
+        {name: "Pipes", tiers: ["pipes", "copperPipes"]},
+        {name: improvementDefinitions.copperAxes.name, tiers: ["copperAxes"]},
     ];
     const owns = id => equipmentIds.includes(id) ? equipmentLevel(id) > 0 : player().civ.improvements[id];
     // Every copy uses its material price, including the first tier in a family.

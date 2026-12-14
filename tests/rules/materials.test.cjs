@@ -17,7 +17,7 @@ test('material unlocks cost 10/20/30 and reveal equipment in resource tabs witho
   if(id!=='crafting'){p.civ.fire=cost-0.01;const insufficient=JSON.stringify(p);assert.equal(e.buyUpgrade(id),false);assert.equal(JSON.stringify(p),insufficient);p.civ.fire=cost;}
   assert.equal(e.buyUpgrade(id),true);assert.equal(p.civ.fire,0);assert.equal(p.craft.points.toNumber(),0);assert.equal(e.buyUpgrade(id),false);
  }
- assert.equal(e.equipmentProjects().length,10);assert.deepEqual(e.projects("craft"),[]);assert.equal(p.civ.equipment.hunting,0);
+ assert.equal(e.equipmentProjects().length,8);assert.deepEqual(e.projects("craft"),[]);assert.equal(p.civ.equipment.hunting,0);
 });
 test('historical malformed discovery flags reject before migration and preserve the live settlement',t=>{
  const g=game(t),{engine}=g;funded(g);const encoded=engine.exportPlayer();

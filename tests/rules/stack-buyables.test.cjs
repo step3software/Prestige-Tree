@@ -33,16 +33,21 @@ test('housing builds three of each future-only tier for 53 capacity and nine Cra
     p.points=new D(53);assert.equal(e.prestigeGain('craft'),27);assert.equal(e.startProject('shelter-home'),false);
     assert.equal(e.projects('shelter')[0].requirement,'All tiers complete.');g.engine.exportPlayer();
 });
-test('materials reveal eleven resource stacks and copies use their material prices with exact three-copy caps',t=>{
+test('materials reveal nine resource stacks and copies use their material prices with exact three-copy caps',t=>{
     const g=game(t);fund(g);const {e,p}=g;
     for(const material of ['crafting','clay','copper']){p.civ.fire={crafting:0,clay:20,copper:30}[material];assert.equal(e.buyUpgrade(material),true);}p.civ.fire=10;
-    assert.equal(e.equipmentProjects().length,11);assert.equal(e.projects('craft').length,0);
+    assert.equal(e.equipmentProjects().length,9);assert.equal(e.projects('craft').length,0);
     assert.equal(e.projects('water').length,2);assert.equal(e.projects('shelter').length,3);assert.equal(e.projects('fire').length,2);
     for(const id of ['hunting','digging','pipes','copperAxes','butchery']){
         const craft=p.craft.points.toNumber(),fire=10;
         for(let i=0;i<3;i++)finish(g,id);
         assert.equal(p.craft.points.toNumber(),craft-3*({hunting:1,digging:1,pipes:2,copperAxes:3,butchery:3}[id]),id);assert.ok(p.civ.fire<fire&&p.civ.fire>=0,id+" pays natural burnout during construction");assert.equal(e.startProject(id),false,id);
     }
+    assert.equal(e.startProject('sickles'),false);
+    p.civ.improvements.farming=true;
+    const gather=e.actionDefinition('gather').reward;
+    finish(g,'sickles');
+    assert.equal(e.actionDefinition('gather').reward,gather);
     assert.equal(e.startProject('roofs'),false);assert.equal(e.startProject('bricks'),false);g.engine.exportPlayer();
 });
 test('water stack keeps three baskets and then adds three jars without upgrading the earlier carrying or storage',t=>{
@@ -118,4 +123,25 @@ test('old housing conversion rejects excess original Fire before additional conv
     raw.civ.fire=17; // Three original huts allowed 16, even though conversion creates four huts.
     const original=JSON.stringify(raw);assert.equal(g.engine.session.loadPlayer(raw).ok,false);
     assert.equal(JSON.stringify(raw),original);assert.equal(g.engine.exportPlayer(),before);
+});
+
+test('knives require a full spear tier and Copper working, while owned knives survive a larger cap', t => {
+    const g = game(t);
+    fund(g);
+    const {p, e} = g;
+    p.civ.improvements.crafting = true;
+    for (let i = 0; i < 3; i++) finish(g, 'hunting');
+    assert.equal(e.startProject('butchery'), false);
+    p.civ.improvements.copper = true;
+    const hunt = e.actionDefinition('hunt');
+    finish(g, 'butchery');
+    p.civ.trade.unlocks.slots = true;
+    p.civ.trade.runs = 1;
+    p.civ.trade.active.slots = 1;
+    const loaded = game(t, g.engine.exportPlayer());
+    assert.equal(loaded.e.actionDefinition('hunt').reward, hunt.reward * 1.5);
+    assert.equal(loaded.e.startProject('butchery'), false);
+    finish(loaded, 'hunting');
+    finish(loaded, 'butchery');
+    assert.equal(loaded.p.civ.equipment.butchery, 2);
 });

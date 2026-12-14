@@ -104,7 +104,7 @@ for (const width of [1280, 320]) test(`pipe tiers add flow and retain one purcha
 test('Craft sells materials while Water equipment repeats and resets its displayed price through reload',async({page})=>{
  const errors=[];page.on('pageerror',error=>errors.push(error.message));await settlement(page);
  await page.getByTestId('material-crafting').locator('.material-unlock').press('Enter');
- await expect(page.getByTestId('material-rows').getByRole('button')).toHaveCount(3);
+ await expect(page.getByTestId('material-rows').getByRole('button')).toHaveCount(4);
  await expect(page.getByTestId('craft-buyables')).toHaveCount(0);
  await node(page,'Water').click();const baskets=page.getByTestId('water-buyables').getByRole('button',{name:/^Tightly woven baskets/});
  await expect(baskets).toContainText('1 Craft');await baskets.press('Enter');await expect(baskets).toBeDisabled();
@@ -122,13 +122,35 @@ test('Craft sells materials while Water equipment repeats and resets its display
 test('equipment families stay as resource stacks and material knowledge never upgrades existing copies',async({page})=>{
  const errors=[];page.on('pageerror',error=>errors.push(error.message));await settlement(page);
  for(const id of ['crafting','clay','copper'])await learnMaterial(page,id);
- await expect(page.getByTestId('material-rows').getByRole('button')).toHaveCount(3);await expect(page.locator('.material-items')).toHaveCount(0);
- const groups={Food:['Woven food baskets','Wooden spears','Digging sticks','Copper knives'],Water:['Tightly woven baskets','Fired-clay pipes'],Shelter:['Build a new hut','Copper axes']};
+ await expect(page.getByTestId('material-rows').getByRole('button')).toHaveCount(4);await expect(page.locator('.material-items')).toHaveCount(0);
+ const groups={Food:['Woven food baskets','Wooden spears','Digging sticks'],Water:['Tightly woven baskets','Fired-clay pipes'],Shelter:['Build a new hut','Copper axes']};
  for(const [tab,names] of Object.entries(groups)){
   await node(page,tab).click();const panel=page.getByTestId(tab.toLowerCase()+'-buyables');
   for(const name of names){const button=panel.getByRole('button',{name:new RegExp('^'+name)});await expect(button).toBeVisible();if(name.startsWith('Copper'))await expect(button).toContainText('3 Craft');if(name==='Fired-clay pipes')await expect(button).toContainText('2 Craft');}
   for(const width of [1280,390]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:'test-results/equipment-'+tab+'-'+width+'.png',fullPage:true});}
  }
+ await node(page,'Food').click();
+ const spears=page.getByTestId('buyable-hunting'),knives=page.getByTestId('buyable-butchery');
+ await expect(knives).toHaveCount(0);
+ for(let i=0;i<3;i++){
+  await spears.press('Enter');
+  await page.evaluate(()=>gameUI.session.advance(12));
+ }
+ await expect(spears).toHaveCount(0);
+ await expect(knives).toContainText('Wooden spears: 3/3');
+ await expect(knives).toContainText('3 Craft');
+ await expect(knives).toContainText('3 Fire');
+ const sticks=page.getByTestId('buyable-digging'),sickles=page.getByTestId('buyable-sickles');
+ await page.evaluate(()=>{gameUI.session.saveState.player.civ.improvements.farming=true;});
+ for(let i=0;i<3;i++){
+  await expect(sickles).toHaveCount(0);
+  await sticks.press('Enter');
+  await page.evaluate(()=>gameUI.session.advance(12));
+ }
+ await expect(sticks).toHaveCount(0);
+ await expect(sickles).toContainText('Digging sticks: 3/3');
+ await expect(sickles).toContainText('3 Craft');
+ await expect(sickles).toContainText('3 Fire');
  await node(page,'Energy').click();const vessels=page.getByTestId('cooking-vessels');await expect(vessels.getByRole('button')).toHaveCount(2);
  const clay=page.getByTestId('buyable-clayPots');await expect(clay).toBeEnabled();await expect(clay).toContainText('2 Craft');
  for(let i=0;i<3;i++){await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=10;});await clay.press('Enter');await page.evaluate(()=>gameUI.session.advance(30));}
