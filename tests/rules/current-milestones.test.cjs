@@ -9,7 +9,7 @@ test('every Organization milestone uses current held currency, independently of 
     const {engine,p,e,D} = game(t);
     for (let held=0; held<=21; held++) {
         p.organization.points = new D(held); p.organization.best = new D(100); p.organization.total = new D(1000);
-        const expected = [...Array.from({length:10},(_,i)=>held>=i+1), held>=20];
+        const expected = [...Array.from({length:10},(_,i)=>held>=i+1), held>=15, held>=20];
         assert.deepEqual(e.organizationMilestones().map(m=>m.earned),expected);
         assert.equal(e.councilAvailable(),held>=9);
         assert.equal(e.resourceAvailable('money'),held>=10);
@@ -58,7 +58,7 @@ test('paid work survives a falling threshold while lower staffing and queues per
 test('automatic benefits, Fire, orders and prospective hut retention follow current Organization', t => {
     const {engine,p,e,D}=game(t);
     p.organization.points=new D(2);p.organization.best=p.organization.total=new D(10);
-    p.civ.improvements.joinery=true;p.civ.improvements.crafting=true;
+    p.civ.improvements.dryStone=true;p.civ.improvements.crafting=true;
     p.civ.equipment.jars=1;p.civ.improvements.clay=true;
     p.shelter.homes=4;p.shelter.points=new D(16);
     p.points=new D(16);

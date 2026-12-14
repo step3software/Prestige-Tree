@@ -28,18 +28,18 @@ function finish(g,id) {
 }
 test('material knowledge stays on Craft and resource tabs consolidate equipment into ten stacks',t=>{
     const g=game(t);fund(g);
-    assert.deepEqual(g.e.materialRows().map(row=>row.id),['crafting','clay','copper']);
-    assert.equal(g.e.equipmentProjects().length,10);assert.deepEqual(g.e.projects('craft'),[]);
+    assert.deepEqual(g.e.materialRows().map(row=>row.id),['crafting','clay','copper','masonry']);
+    assert.equal(g.e.equipmentProjects().length,11);assert.deepEqual(g.e.projects('craft'),[]);
     assert.deepEqual(g.e.projects('water').map(item=>item.id),['water-storage','pipes']);
     assert.deepEqual(g.e.projects('fire').map(item=>item.id),['clayPots','bellows']);
-    assert.deepEqual(g.e.projects('shelter').map(item=>item.id),['shelter-home','copperAxes']);
+    assert.deepEqual(g.e.projects('shelter').map(item=>item.id),['shelter-home','longhouse','copperAxes']);
 });
 
 test('both prestiges reset every equipment cost even at milestone ten, then survive reload',t=>{
     for (const prestige of ['craft','organization']) {
         const g=game(t); fund(g);
         for (const id of equipment) g.p.civ.equipment[id]=3;
-        g.p.civ.improvements.joinery=true;g.p.shelter.homes=9;g.p.shelter.points=new g.D(45);g.p.points=new g.D(48);
+        g.p.civ.improvements.dryStone=true;g.p.shelter.homes=9;g.p.shelter.points=new g.D(45);g.p.points=new g.D(48);
         const plan=g.e.prestigePreview(prestige);
         assert.ok(equipment.filter(id=>!['roofs','bricks'].includes(id)).every(id=>plan.resetBuyables.includes(id)),prestige);
         assert.ok(equipment.every(id=>!plan.kept[id]),prestige);
@@ -47,7 +47,7 @@ test('both prestiges reset every equipment cost even at milestone ten, then surv
         assert.equal(g.p.shelter.homes,5);assert.equal(g.p.shelter.points.toNumber(),22);
         assert.ok(equipment.filter(id=>!['roofs','bricks'].includes(id)).every(id=>g.p.civ.equipment[id]===0));
         const loaded=game(t,g.engine.exportPlayer());
-        assert.deepEqual(loaded.e.equipmentProjects(true).map(item=>item.craftCost),[1,1,2,1,1,1,2,3,3,3]);
+        assert.deepEqual(loaded.e.equipmentProjects(true).map(item=>item.craftCost),[4,1,1,2,1,1,1,2,3,3,3]);
         assert.ok(['crafting','clay','copper'].every(id=>loaded.p.civ.improvements[id]));
         finish(loaded,'water-storage');assert.equal(loaded.p.civ.equipment['water-storage'],1);
     }

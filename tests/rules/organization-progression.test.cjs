@@ -20,7 +20,7 @@ const get=(p,id)=>{
 
 test('Organization retains automation while materials own the moved equipment upgrades',t=>{
  const {p,e}=game(t);rich(p);
- assert.deepEqual(e.organizationMilestones().slice(0,2).map(row=>row.upgrades),[['wattleDaub','dryStone','joinery'],[]]);
+ assert.deepEqual(e.organizationMilestones().slice(0,2).map(row=>row.upgrades),[['wattleDaub','dryStone'],[]]);
  assert.deepEqual(e.organizationMilestones()[3].benefits,['preparedMaterials','workRosters']);
  p.organization.total=new Decimal(3);
  assert.equal(e.summary().rostersAvailable,true);assert.equal(e.setRouteLevel('gather',0),true);
@@ -30,7 +30,7 @@ test('Organization retains automation while materials own the moved equipment up
 test('every later upgrade rejects affordable purchases before its milestone is first reached',t=>{
     const {p,e}=game(t);rich(p);
     const milestones=e.organizationMilestones();
-    assert.deepEqual(milestones.map(row=>row.requirement),[1,2,3,4,5,6,7,8,9,10,20]);
+    assert.deepEqual(milestones.map(row=>row.requirement),[1,2,3,4,5,6,7,8,9,10,15,20]);
     for(const milestone of milestones){
         for(const id of milestone.upgrades){
             const {p,e}=game(t);rich(p);

@@ -80,7 +80,7 @@ test('Work rosters does not carry queues across resets and invalid staffing load
 });
 
 test('irrigation affects Farming only',t=>{
- const {p,e,D}=game(t);stage(p,D,9);p.civ.improvements.farming=true;
+ const {p,e,D}=game(t);stage(p,D,15);p.organization.points=new D(15);p.civ.improvements.farming=true;
  const before=Object.fromEntries(['gather','hunt','farm'].map(id=>[id,e.actionDefinition(id).reward]));
  assert.equal(e.irrigate(),true);
  for(const id of ['gather','hunt'])assert.equal(e.actionDefinition(id).reward,before[id]);

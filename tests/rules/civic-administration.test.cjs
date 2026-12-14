@@ -23,9 +23,9 @@ test('Civic administration keeps current thresholds and applies one prospective 
     for(const [population,gain] of [[39,0],[40,1],[43,1],[44,2],[48,3]]){p.points=new D(population);assert.equal(r.prestigeGain('organization'),gain);assert.equal(r.prestigePreview('organization').gain,gain);}
     p.organization.points=new D(3);p.points=new D(36);p.shelter.homes=6;p.shelter.points=new D(27);p.civ.equipment.roofs=3;
     p.civ.improvements.joinery=p.civ.improvements.dryStone=p.civ.improvements.crafting=true;
-    const plan=r.prestigePreview('organization');assert.equal(plan.gain,7);assert.equal(plan.retainedHuts,6);
+    const plan=r.prestigePreview('organization');assert.equal(plan.gain,7);assert.equal(plan.retainedHuts,5);
     assert.equal(r.prestige('organization'),true);assert.equal(p.organization.points.toNumber(),10);assert.equal(p.points.toNumber(),5);
-    assert.equal(p.shelter.homes,6);assert.equal(r.organizationPopulationRequirement(),40);
+    assert.equal(p.shelter.homes,5);assert.equal(r.organizationPopulationRequirement(),40);
     assert.ok(r.organizationMilestones().filter(row=>row.requirement<=10).every(row=>row.earned));assert.equal(r.summary().councilWorkerCap,2);
     assert.equal(r.node('money').runAvailable,true);assert.equal(r.node('freeTime').runAvailable,true);
     const loaded=game(t,engine.exportPlayer());assert.equal(loaded.p.civ.trade.upgrades['civic-administration'],true);

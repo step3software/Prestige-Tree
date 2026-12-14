@@ -11,19 +11,19 @@ function game(t, save, mode = 'prod') {
 test('Shelter order, exact prices, Fire unlock and atomic rejected purchases', t => {
     const {p,D,e} = game(t);
     p.organization.points = new D(1); p.craft.points = new D(20);
-    assert.deepEqual(e.upgrades('shelter').map(u => u.id), ['wattleDaub','dryStone','joinery']);
+    assert.deepEqual(e.upgrades('shelter').map(u => u.id), ['wattleDaub','dryStone']);
     assert.equal(e.buyUpgrade('chimneys'), false);
     p.organization.points = new D(3);
     const upgrades = e.upgrades('shelter');
-    assert.deepEqual(upgrades.map(u => u.id), ['wattleDaub','dryStone','chimneys','joinery']);
-    assert.deepEqual(upgrades.map(u => u.costText), ['1 Craft','2 Craft','3 Craft · 1 Fire','3 Craft · 1 Organization']);
+    assert.deepEqual(upgrades.map(u => u.id), ['wattleDaub','dryStone','chimneys']);
+    assert.deepEqual(upgrades.map(u => u.costText), ['1 Craft','2 Craft','3 Craft · 1 Fire']);
     assert.equal(e.buyUpgrade('relief'), false);
     assert.equal(e.buyUpgrade('wattleDaub'), true); assert.equal(p.craft.points.toNumber(), 19);
     assert.equal(e.buyUpgrade('dryStone'), true); assert.equal(p.craft.points.toNumber(), 17);
     p.craft.points = new D(2.99);
     assert.equal(e.buyUpgrade('joinery'), false); assert.equal(p.organization.points.toNumber(), 3);
-    p.craft.points = new D(3);
-    assert.equal(e.buyUpgrade('joinery'), true); assert.equal(p.organization.points.toNumber(), 2);
+    p.craft.points = new D(3); p.organization.points = new D(8);
+    assert.equal(e.buyUpgrade('joinery'), true); assert.equal(p.organization.points.toNumber(), 7);
     assert.equal(p.craft.points.toNumber(), 0);
     p.organization.points = new D(3); p.craft.points = new D(3); p.civ.fire = 0.99;
     assert.equal(e.buyUpgrade('chimneys'), false); assert.equal(p.craft.points.toNumber(), 3);
@@ -50,7 +50,7 @@ test('Wattle and daub reduces base hut work before scaling and never reprices pa
     }
 });
 
-test('Dry stone and Timber allowances add after supply retention and use prospective Organization', t => {
+test('Dry stone hut retention adds after supply retention and use prospective Organization', t => {
     for (const id of ['craft','organization']) for (const org of [0,1,2,3,4,5,7,8,12,18]) for (const stone of [false,true]) for (const timber of [false,true]) {
         const {engine,p,D,e} = game(t);
         p.organization.points = new D(org); p.organization.total = new D(100);
@@ -61,7 +61,7 @@ test('Dry stone and Timber allowances add after supply retention and use prospec
         p.civ.improvements.crafting = p.civ.improvements.clay = true;
         p.points = new D(id==='organization' ? e.organizationPopulationRequirement() : 12);
         const held=org+(id==='organization'?1:0);
-        const kept=Math.min(18,3+(stone?Math.floor(held/4):0)+(timber?Math.floor(held/2):0));
+        const kept=Math.min(18,3+(stone?Math.floor(held/2):0));
         assert.equal(e.prestigePreview(id).retainedHuts,kept);
         assert.equal(e.prestige(id),true); assert.equal(p.shelter.homes,kept);
         const loaded=game(t,engine.exportPlayer());assert.equal(loaded.p.shelter.homes,kept);

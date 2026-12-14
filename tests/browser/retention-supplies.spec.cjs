@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
-for(const width of [1280,390,320])test(`retention supply adds to Timber frames on both lower prestiges at ${width}px`,async({page})=>{
+for(const width of [1280,390,320])test(`retention supply adds to Dry stone walls on both lower prestiges at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});await installPausedClock(page);
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
@@ -24,8 +24,8 @@ for(const width of [1280,390,320])test(`retention supply adds to Timber frames o
  page.once('dialog',d=>d.accept());await fund.press('Enter');await expect(page.getByTestId('active-supplies')).toContainText('Keep 2 of each buyable');
  for(const prestige of ['Craft','Organization']) {
   await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=new Decimal(3);p.points=new Decimal(60);p.food.points=p.water.points=new Decimal(1000);
-   for(const id of ['crafting','clay','copper','farming','joinery'])p.civ.improvements[id]=true;
-   for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=3;
+   for(const id of ['crafting','clay','copper','farming','dryStone'])p.civ.improvements[id]=true;
+   for(const id of Object.keys(p.civ.equipment).filter(id=>!["longhouse","roundhouse","domus"].includes(id)))p.civ.equipment[id]=3;
    p.shelter.homes=9;p.shelter.points=new Decimal(45);p.food.routes.gather=p.food.routes.hunt=3;
   });
   await page.getByRole('button',{name:new RegExp('^'+prestige+',')}).click();

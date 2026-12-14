@@ -9,17 +9,17 @@ async function open(page,established=true){
 }
 const node=(page,name)=>page.getByRole('button',{name:new RegExp('^'+name+',')});
 
-test('Timber frames previews exact retained huts and cancel, confirm and reload agree',async({page})=>{
+test('Dry stone walls previews exact retained huts and cancel, confirm and reload agree',async({page})=>{
  const errors=await open(page,false);
  await page.evaluate(()=>{
   const p=gameUI.session.saveState.player;
-  p.points=new Decimal(52);p.organization.points=new Decimal(12);p.organization.best=new Decimal(100);p.organization.total=new Decimal(100);
-  p.shelter.homes=9;p.civ.equipment.roofs=3;p.civ.equipment.bricks=3;p.shelter.points=new Decimal(45);p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.craft.points=new Decimal(3);
+  p.points=new Decimal(52);p.organization.points=new Decimal(11);p.organization.best=new Decimal(100);p.organization.total=new Decimal(100);
+  p.shelter.homes=9;p.civ.equipment.roofs=3;p.civ.equipment.bricks=3;p.shelter.points=new Decimal(45);p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.craft.points=new Decimal(2);
  });
  await node(page,'Shelter').click();
- const timber=page.getByRole('button',{name:/^Timber frames/});
- await expect(timber).toContainText('Keep +1 hut per 2 Organization');
- await expect(timber).toContainText('3 Craft · 1 Organization');
+ const timber=page.getByRole('button',{name:/^Dry stone walls/});
+ await expect(timber).toContainText('Keep 1 hut per 2 Organization');
+ await expect(timber).toContainText('2 Craft');
  await timber.focus();await page.keyboard.press('Enter');
  await expect(timber).toBeDisabled();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.craft.points.toNumber())).toBe(0);
@@ -27,7 +27,7 @@ test('Timber frames previews exact retained huts and cancel, confirm and reload 
  await expect(page.getByText('11 Organization held',{exact:true})).toBeVisible();
  await expect(page.getByText(/Coordination/)).toHaveCount(0);
  await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('6 built huts (27 housing)');
- await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('3 built huts; housing capacity becomes 27');
+ await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('housing capacity becomes 27');
  page.once('dialog',async dialog=>{
   expect(dialog.message()).toContain('6 built huts (27 housing)');
   await dialog.dismiss();
@@ -46,7 +46,7 @@ test('Timber frames previews exact retained huts and cancel, confirm and reload 
 
 test('buyables require Organization while upgrades spend it and current milestones update through reload',async({page})=>{
  const errors=await open(page,false);
- await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(50);p.organization.best=new Decimal(7);p.organization.points=new Decimal(7);p.points=new Decimal(20);p.shelter.homes=3;p.shelter.points=new Decimal(12);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(3);});
+ await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(50);p.organization.best=new Decimal(7);p.organization.points=new Decimal(7);p.points=new Decimal(20);p.shelter.homes=3;p.shelter.points=new Decimal(12);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(2);});
  await node(page,'Food').click();
  const explore=page.getByRole('button',{name:/^Explore farther afield/});
  const farming=page.getByRole('button',{name:/^Cultivated fields/});

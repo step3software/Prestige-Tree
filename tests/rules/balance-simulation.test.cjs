@@ -308,12 +308,12 @@ test('Cooking and burnout section agrees across active/regular checks, rough/fix
  for(const result of outcomes)assert.equal(result,outcomes[0]);
 });
 
-test('Timber frames rebuilds below and above Organization ten on active/regular checks with fixed-step parity',t=>{
+test('Dry stone walls rebuilds below and above Organization ten on active/regular checks with fixed-step parity',t=>{
  // Synthetic starts skip the prefix: Organization 3/five basic huts and
  // Organization 12/nine huts (three of each tier). No accepted pacing target.
  for(const scenario of [
   {organization:3,homes:5,roofs:0,bricks:0,housing:20,retained:1,rebuiltHousing:8},
-  {organization:12,homes:9,roofs:3,bricks:3,housing:45,retained:5,rebuiltHousing:27},
+  {organization:12,homes:9,roofs:3,bricks:3,housing:45,retained:6,rebuiltHousing:33},
  ]){
   const seed=createBalanceEngine();t.after(seed.dispose);
   const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
@@ -322,7 +322,7 @@ test('Timber frames rebuilds below and above Organization ten on active/regular 
   p.civ.improvements.clay=scenario.bricks>0;
   p.shelter.homes=scenario.homes;p.civ.equipment.roofs=scenario.roofs;p.civ.equipment.bricks=scenario.bricks;
   p.shelter.points=new D(scenario.housing);p.points=new D(12);
-  assert.equal(e.buyUpgrade('joinery'),true);
+  assert.equal(e.buyUpgrade('dryStone'),true);
   const start=seed.exportPlayer();
   for(const [profile,cadence] of [['active',5],['regular',20]]){
    const outcomes=[];
@@ -343,7 +343,7 @@ test('Timber frames rebuilds below and above Organization ten on active/regular 
     outcomes.push([elapsed,engine.exportPlayer()]);engine.assertIsolated();
    }
    assert.deepEqual(outcomes[0],outcomes[1]);
-   console.log(profile+' Timber frames at '+scenario.organization+' Organization: keep '+scenario.retained+'/'+scenario.homes+' huts, rebuild in '+outcomes[0][0]+'s; 1s/5s identical (synthetic).');
+   console.log(profile+' Dry stone walls at '+scenario.organization+' Organization: keep '+scenario.retained+'/'+scenario.homes+' huts, rebuild in '+outcomes[0][0]+'s; 1s/5s identical (synthetic).');
   }
  }
 });
@@ -573,7 +573,7 @@ test('both active branch orders and adaptive regular play rebuild housing and re
   const run=simulate({strategy,horizonSeconds:14400,wallBudgetSeconds:45});
   assert.equal(run.status,'endgame',strategy);
   const checkpoint=createBalanceEngine(run.checkpoint);t.after(checkpoint.dispose);
-  assert.equal(checkpoint.player.civ.improvements.joinery,true,'Legal play buys Timber frames');
+  assert.equal(checkpoint.player.civ.improvements.dryStone,true,'Legal play buys Dry stone walls');
   assert.ok(checkpoint.player.civ.equipment.bricks>=1,'Legal play rebuilds a brick hut after prestige');
   assert.equal(run.sections.find(row=>row.id==='endgame').status,'reached');
   assert.ok(run.actions.prestige>=2&&run.actions.construction>=3);

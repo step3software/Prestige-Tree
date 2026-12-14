@@ -88,10 +88,10 @@ test('three Water purchases add storage each time and only the first of each fam
     expect(errors).toEqual([]);
 });
 
-test('milestone ordering and the Timber preview show the revised gates and one hut per two current Organization', async ({page}) => {
+test('milestone ordering and the Dry stone preview show the revised gates and one hut per two current Organization', async ({page}) => {
     const errors = await open(page);
     await resource(page, 'Organization').click();
-    for (const row of ['4 Organization · Overseers', '5 Organization · Gravity-fed spring', '6 Organization · Farming', '7 Organization · Abundance', '8 Organization · Irrigation', '9 Organization · Council of Elders', '10 Organization · Money and Time']) {
+    for (const row of ['4 Organization · Overseers', '5 Organization · Gravity-fed spring', '6 Organization · Farming', '7 Organization · Abundance', '8 Organization · Houses', '9 Organization · Council of Elders', '10 Organization · Money and Time', '15 Organization · Irrigation']) {
         await expect(page.locator('.organization-milestones')).toContainText(row);
     }
     await page.evaluate(() => {
@@ -100,7 +100,7 @@ test('milestone ordering and the Timber preview show the revised gates and one h
         p.craft.points = new Decimal(3); p.points = new Decimal(12); p.shelter.homes = 5; p.shelter.points = new Decimal(20);
     });
     await resource(page, 'Shelter').click();
-    const timber = page.getByRole('button', {name: /^Timber frames/});
+    const timber = page.getByRole('button', {name: /^Dry stone walls/});
     await expect(timber).toContainText('per 2 Organization'); await timber.click();
     await resource(page, 'Craft').click(); await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('1 built huts');
     page.once('dialog', dialog => dialog.accept());

@@ -102,7 +102,7 @@ test('overseer repeats staffed Food and farming while purchases needing later re
 });
 
 test('reservoir release protects household reserves and boosts Farming only',t=>{
- const r=game(t);prepared(r);r.run('p.civ.improvements.farming=true;p.water.points=new Decimal(20)');
+ const r=game(t);prepared(r);r.run('p.organization.points=new Decimal(15);p.civ.improvements.farming=true;p.water.points=new Decimal(20)');
  assert.equal(r.run('e.irrigate()'),false);r.run('p.water.points=new Decimal(50);var before=e.actionDefinition("gather").reward;var crop=e.actionDefinition("farm").reward');
  assert.equal(r.run('e.irrigate()'),true);assert.equal(r.run('e.actionDefinition("gather").reward'),r.run('before'));
  assert.equal(r.run('e.actionDefinition("farm").reward'),r.run('crop*1.35'));
@@ -119,7 +119,7 @@ test('Shelter buyables add housing and retired domestic improvements cannot rese
     assert.equal(r.run('e.supply().availableWorkers'),r.run('p.points.toNumber()'));
     assert.equal(r.run('e.startProject("shelter-comfort")'),false);
     assert.deepEqual(read(r,'e.projects("shelter").map(project=>project.id)'),['shelter-home']);
-    r.run('p.organization.total=new Decimal(3);p.organization.points=new Decimal(3);p.craft.points=new Decimal(2);p.food.points=new Decimal(25);p.civ.improvements.joinery=true;p.shelter.points=new Decimal(p.shelter.homes*4)');
+    r.run('p.organization.total=new Decimal(3);p.organization.points=new Decimal(3);p.craft.points=new Decimal(2);p.food.points=new Decimal(25);p.civ.improvements.dryStone=true;p.shelter.points=new Decimal(p.shelter.homes*4)');
     assert.equal(r.run('p.shelter.points.toNumber()'),4);
 });
 

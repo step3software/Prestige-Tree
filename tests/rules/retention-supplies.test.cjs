@@ -16,8 +16,8 @@ function funded(t,level) {
 function built(g,{organization=1,timber=false}={}) {
  const {p,D}=g;p.organization.points=new D(organization);p.points=new D(60);
  for(const id of ['crafting','clay','copper','farming'])p.civ.improvements[id]=true;
- p.civ.improvements.joinery=timber;
- for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=3;
+ p.civ.improvements.dryStone=timber;
+ for(const id of Object.keys(p.civ.equipment).filter(id=>!["longhouse","roundhouse","domus"].includes(id)))p.civ.equipment[id]=3;
  p.shelter.homes=9;p.shelter.points=new D(45);p.food.routes.gather=p.food.routes.hunt=3;
  p.food.points=p.water.points=new D(1000);
 }
@@ -43,7 +43,7 @@ test('each active retention level keeps up to X completed copies of every tier a
   const owned=level===5?6:3;
   if(owned===6) {
    p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=5;
-   for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=owned;
+   for(const id of Object.keys(p.civ.equipment).filter(id=>!["longhouse","roundhouse","domus"].includes(id)))p.civ.equipment[id]=owned;
    p.shelter.homes=3*owned;p.shelter.points=new D(15*owned);p.food.routes.gather=p.food.routes.hunt=owned;
   }
   const expected=Math.min(level,owned),before=engine.exportPlayer();
@@ -51,14 +51,14 @@ test('each active retention level keeps up to X completed copies of every tier a
   assert.equal(plan.retainedHuts,3*expected);assert.equal(plan.retainedEquipment.roofs,expected);assert.equal(plan.retainedEquipment.bricks,expected);
   assert.ok(plan.keepText.includes('up to '+level+' of each buyable'));
   assert.equal(e.prestige(prestige),true);
-  for(const [id,count] of Object.entries(p.civ.equipment))assert.equal(count,expected,id);
+  for(const [id,count] of Object.entries(p.civ.equipment))assert.equal(count,["longhouse","roundhouse","domus"].includes(id)?0:expected,id);
   assert.equal(p.food.routes.gather,expected);assert.equal(p.food.routes.hunt,expected);
   assert.equal(p.shelter.homes,3*expected);assert.equal(p.shelter.points.toNumber(),15*expected);
   assert.equal(p.civ.trade.active.retention,level);assert.equal(p.civ.trade.unlocks.retention,true);
   const saved=engine.exportPlayer(),loaded=game(t,saved);assert.equal(loaded.engine.exportPlayer(),saved);
  }
 });
-test('Timber frames adds its prospective Organization allowance after per-tier retention, capped by real huts',t=>{
+test('Dry stone walls adds its prospective Organization allowance after per-tier retention, capped by real huts',t=>{
  for(const prestige of ['craft','organization'])for(const level of [1,2,5]) {
   const g=funded(t,level),{p,e}=g;built(g,{organization:7,timber:true});
   const supplyHuts=3*Math.min(level,3),timber=Math.floor((7+(prestige==='organization'?1:0))/2);

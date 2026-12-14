@@ -33,11 +33,11 @@ test('housing builds three of each future-only tier for 53 capacity and nine Cra
     p.points=new D(53);assert.equal(e.prestigeGain('craft'),27);assert.equal(e.startProject('shelter-home'),false);
     assert.equal(e.projects('shelter')[0].requirement,'All tiers complete.');g.engine.exportPlayer();
 });
-test('materials reveal ten resource stacks and copies use their material prices with exact three-copy caps',t=>{
+test('materials reveal eleven resource stacks and copies use their material prices with exact three-copy caps',t=>{
     const g=game(t);fund(g);const {e,p}=g;
     for(const material of ['crafting','clay','copper']){p.civ.fire={crafting:0,clay:20,copper:30}[material];assert.equal(e.buyUpgrade(material),true);}p.civ.fire=10;
-    assert.equal(e.equipmentProjects().length,10);assert.equal(e.projects('craft').length,0);
-    assert.equal(e.projects('water').length,2);assert.equal(e.projects('shelter').length,2);assert.equal(e.projects('fire').length,2);
+    assert.equal(e.equipmentProjects().length,11);assert.equal(e.projects('craft').length,0);
+    assert.equal(e.projects('water').length,2);assert.equal(e.projects('shelter').length,3);assert.equal(e.projects('fire').length,2);
     for(const id of ['hunting','digging','pipes','copperAxes','butchery']){
         const craft=p.craft.points.toNumber(),fire=10;
         for(let i=0;i<3;i++)finish(g,id);
@@ -79,7 +79,7 @@ test('prestige resets ordinary stack slots and retains material prices while ret
     for(const prestige of ['craft','organization']){
         const g=game(t);fund(g);const {p,e,D}=g;
         for(const material of ['crafting','clay','copper']){p.civ.fire={crafting:0,clay:20,copper:30}[material];assert.equal(e.buyUpgrade(material),true);}
-        p.civ.improvements.joinery=true;
+        p.civ.improvements.dryStone=true;
         p.shelter.homes=9;p.civ.equipment.roofs=3;p.civ.equipment.bricks=3;p.shelter.points=new D(45);
         p.civ.equipment['water-storage']=3;p.civ.equipment.jars=3;p.points=new D(53);
         assert.equal(e.prestige(prestige),true);assert.equal(p.shelter.points.toNumber(),22);
@@ -88,9 +88,9 @@ test('prestige resets ordinary stack slots and retains material prices while ret
         assert.equal(p.civ.equipment.jars,0);const loaded=game(t,g.engine.exportPlayer());assert.equal(loaded.e.projects('water')[0].craftCost,1);
     }
 });
-test('Timber frames retains oldest housing tiers and preview matches the resulting capacity',t=>{
+test('Dry stone walls retains oldest hut tiers and preview matches the resulting capacity',t=>{
     const g=game(t);fund(g);const {p,e,D}=g;p.organization.best=new D(5);p.organization.points=new D(5);
-    p.civ.improvements.joinery=true;p.civ.improvements.crafting=true;p.civ.improvements.clay=true;
+    p.civ.improvements.dryStone=true;p.civ.improvements.crafting=true;p.civ.improvements.clay=true;
     p.shelter.homes=9;p.civ.equipment.roofs=3;p.civ.equipment.bricks=3;p.shelter.points=new D(45);
     assert.match(e.prestigePreview('craft').keepText,/2 built huts \(8 housing\)/);
     e.prestige('craft');assert.equal(p.shelter.homes,2);assert.equal(p.civ.equipment.roofs,0);assert.equal(p.civ.equipment.bricks,0);
