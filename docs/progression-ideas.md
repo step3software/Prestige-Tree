@@ -8,14 +8,21 @@ that school. The first costs **$100**, the second **$10,000**, and each followin
 classroom costs 100 times the previous price. Each room has space for **one
 teacher and five students**.
 
-Start a class to pay **$1,000 per teacher** and **1,000 Time per student** up
+Use the shared teacher (0–1) and student (0–5) checkbox controls per room, then
+**Start semester** beneath the two-column classroom grid to start every selected
+idle class in this school. A room with either selection at zero is excluded;
+already-running classes continue unchanged. The command validates the total
+Money, Time, and free workers before charging or starting any room.
+
+Classes pay **$1,000 per teacher** and **1,000 Time per student** up
 front. A full class costs **$1,000 and 5,000 Time** and reserves six workers from
-the shared labor pool for **60 game seconds**. A completed class pays **5 Study**
-in its subject, one per student, and releases its workers. Idle rooms leave
-workers available. Each room displays its own quote or countdown. School staff
+the shared labor pool for **60 game seconds**. A completed class pays **one Study per selected student**
+in its subject (five for a full class), and releases its workers. A partial class reserves one teacher plus its selected students. Idle rooms leave
+workers available. Selections are temporary UI choices; paid class snapshots and
+their worker reservations survive saving and loading. Each room displays its own quote or countdown. School staff
 generate no free-worker Time during the class.
 
-The shared **Tier 4 prestige** converts banked Study from all three schools to
+The centered square **Tier 4 prestige** button at the top of each school panel converts banked Study from all three schools to
 matching Mathematical, Written, or Scientific Knowledge at an initial **1:1**
 rate. The confirmation previews the gains and reset. Prestige clears all progress
 through Money and Time, including currency, upgrades, supplies, Festival bonuses,

@@ -9,7 +9,7 @@ for (const width of [1280, 320]) {
             const session = gameUI.session, p = session.saveState.player;
             session.runtimeServices.gameRuntime.stop();
             p.organization.points = new Decimal(19);
-            p.money.points = new Decimal(21100);
+            p.money.points = new Decimal(22100);
             p.freeTime.points = new Decimal(5000);
             p.points = new Decimal(12);
             p.food.points = p.water.points = new Decimal(100);
@@ -29,20 +29,31 @@ for (const width of [1280, 320]) {
         const first = panel.getByRole('article', {name: 'Classroom 1'});
         const second = panel.getByRole('article', {name: 'Classroom 2'});
         await expect(first).toContainText('$1,000 · 5,000 Time');
-        const start = first.getByRole('button', {name: 'Start class'});
-        await expect(start).toBeInViewport();
-        const secondBounds = await second.boundingBox();
+        await first.getByRole('checkbox', {name: 'Students: set 3', exact: true}).press('Space');
+        await second.getByRole('checkbox', {name: 'Students: set 2', exact: true}).press('Space');
+        await expect(first).toContainText('$1,000 · 3,000 Time');
+        await expect(second).toContainText('$1,000 · 2,000 Time');
+        const start = panel.getByRole('button', {name: 'Start semester', exact: true});
+        await expect(start).toBeEnabled();
+        const secondBounds = await second.evaluate(el => ({top: el.getBoundingClientRect().top + scrollY, width: el.offsetWidth, height: el.offsetHeight}));
         await start.press('Enter');
-        await expect(first.getByRole('button', {name: '60s left'})).toBeDisabled();
-        await expect(second.getByRole('button', {name: 'Start class'})).toBeDisabled();
-        expect(await second.boundingBox()).toEqual(secondBounds);
+        await expect(first.getByRole('status')).toHaveText('60s left');
+        await expect(second.getByRole('status')).toHaveText('60s left');
+        await expect(start).toBeDisabled();
+        for (const checkbox of await first.getByRole('checkbox').all()) await expect(checkbox).toBeDisabled();
+        expect(await second.evaluate(el => ({top: el.getBoundingClientRect().top + scrollY, width: el.offsetWidth, height: el.offsetHeight}))).toEqual(secondBounds);
         await page.evaluate(() => gameUI.session.advance(59));
-        await expect(first.getByRole('button', {name: '1s left'})).toBeDisabled();
+        await expect(first.getByRole('status')).toHaveText('1s left');
         await expect(panel.getByText('0 Mathematical Study', {exact: true})).toBeVisible();
         await page.evaluate(() => gameUI.session.advance(1));
         await expect(panel.getByText('5 Mathematical Study', {exact: true})).toBeVisible();
 
-        const prestige = panel.getByRole('button', {name: 'Tier 4 prestige · Convert Study'});
+        const prestige = panel.getByRole('button', {name: 'Tier 4 prestige Convert Study'});
+        const prestigeBounds = await prestige.boundingBox();
+        const gridBounds = await panel.locator('.classroom-grid').boundingBox();
+        expect(prestigeBounds.width).toBe(prestigeBounds.height);
+        expect(prestigeBounds.y + prestigeBounds.height).toBeLessThan(gridBounds.y);
+        expect(Math.abs(prestigeBounds.x + prestigeBounds.width / 2 - gridBounds.x - gridBounds.width / 2)).toBeLessThan(1);
         page.once('dialog', async dialog => {
             expect(dialog.message()).toContain('5 Mathematical Study → 5 Mathematical Knowledge');
             expect(dialog.message()).toContain('Clear all Money and Time progress');
@@ -64,3 +75,36 @@ for (const width of [1280, 320]) {
         await expect(panel.getByText('5 Mathematical Knowledge', {exact: true})).toBeVisible();
     });
 }
+
+test('semester shortage keeps controls stable and changing selection recovers without a partial start', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 900});
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(() => {
+        const s = gameUI.session, p = s.saveState.player, rules = s.modRules.civilization;
+        s.runtimeServices.gameRuntime.stop();
+        p.organization.points = new Decimal(20);
+        p.money.points = new Decimal(50000);
+        p.freeTime.points = new Decimal(5000);
+        p.points = new Decimal(12);
+        rules.foundSchool('writing');
+        rules.buildClassroom('writing');
+        rules.buildClassroom('writing');
+        p.money.points = new Decimal(1000);
+    });
+    await page.getByRole('button', {name: 'Writing', exact: true}).click();
+    const panel = page.locator('#resource-panel'), start = panel.getByRole('button', {name: 'Start semester'});
+    await expect(start).toBeDisabled();
+    await expect(panel.locator('.school-feedback')).toContainText('Needs 2000 Money and 10000 Time');
+    const buttonBounds = await start.boundingBox();
+    await panel.getByRole('article', {name: 'Classroom 2'}).getByRole('checkbox', {name: 'Teachers: set 1'}).uncheck();
+    await expect(start).toBeEnabled();
+    expect(await start.boundingBox()).toEqual(buttonBounds);
+    await start.click();
+    await expect(panel.getByRole('article', {name: 'Classroom 1'}).getByRole('status')).toHaveText('60s left');
+    await expect(panel.getByRole('article', {name: 'Classroom 2'}).getByRole('status')).toHaveText('Not selected');
+    await page.evaluate(() => gameUI.commands.save());
+    await page.reload();
+    await expect(panel.getByRole('article', {name: 'Classroom 1'}).getByRole('checkbox', {name: 'Students: set 5'})).toBeDisabled();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

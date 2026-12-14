@@ -11,7 +11,6 @@ function createCivilizationRules({ saveState }) {
     };
     const schoolIds = Object.keys(schools);
     const classRules = Object.freeze({teachers: 1, students: 5, moneyPerTeacher: 1000, timePerStudent: 1000, seconds: 60, studyPerStudent: 1});
-    const classCrewSize = classRules.teachers + classRules.students;
     const classStudy = classRules.students * classRules.studyPerStudent;
     const maximumClassrooms = 154; // The last finite price in the 100× sequence.
     const descriptions = {
@@ -440,17 +439,23 @@ function createCivilizationRules({ saveState }) {
     }
     function idleClassroom() { return {remaining: 0, study: 0}; }
     function classroomCost(count) { return count < maximumClassrooms ? 100 ** (count + 1) : null; }
-    function classCost() {
-        return {money: classRules.teachers * classRules.moneyPerTeacher, time: classRules.students * classRules.timePerStudent};
+    function classQuote(teachers, students) {
+        const valid = Number.isInteger(teachers) && teachers >= 0 && teachers <= classRules.teachers &&
+            Number.isInteger(students) && students >= 0 && students <= classRules.students;
+        return {valid, money: valid ? teachers * classRules.moneyPerTeacher : 0,
+            time: valid ? students * classRules.timePerStudent : 0,
+            workers: valid ? teachers + students : 0, study: valid ? students * classRules.studyPerStudent : 0,
+            seconds: classRules.seconds};
     }
-    function classStartProblem(school) {
+    function classCost() { return classQuote(classRules.teachers, classRules.students); }
+    function classWorkers(room) { return classRules.teachers + room.study / classRules.studyPerStudent; }
+    function classStartProblem(school, cost = classCost(), workers = classRules.teachers + classRules.students, study = classStudy) {
         if (!schoolTierAvailable()) return "Reach Organization milestone 20.";
         if (!school.founded) return "Found this school.";
-        if (!Number.isSafeInteger(school.study + pendingSchoolStudy(school) + classStudy)) return "Convert Study with a School prestige.";
-        const cost = classCost();
+        if (!Number.isSafeInteger(school.study + pendingSchoolStudy(school) + study)) return "Convert Study with a School prestige.";
         const p = player();
         if (p.money.points.lt(cost.money) || p.freeTime.points.lt(cost.time)) return "Needs " + cost.money + " Money and " + cost.time + " Time.";
-        if (occupiedWorkers().availableWorkers < classCrewSize) return "Needs " + classCrewSize + " free workers.";
+        if (occupiedWorkers().availableWorkers < workers) return "Needs " + workers + " free workers.";
         return "";
     }
     function pendingSchoolStudy(school) {
@@ -493,17 +498,43 @@ function createCivilizationRules({ saveState }) {
         classrooms[count + 1] = idleClassroom();
         return true;
     }
-    function startClass(id, roomId) {
-        if (!Object.hasOwn(schools, id) || typeof roomId !== "string") return false;
+    /** Quote the whole semester before charging or reserving any classroom crew. */
+    function semesterPreview(id, selections) {
+        const classes = [], seen = new Set();
+        const cost = {money: 0, time: 0};
+        let workers = 0, study = 0;
+        const school = Object.hasOwn(schools, id) ? player().civ.school[id] : null;
+        let valid = !!school && Array.isArray(selections) && selections.length <= maximumClassrooms;
+        if (valid) for (const selection of selections) {
+            if (!selection || typeof selection.id !== "string" || seen.has(selection.id) ||
+                !Object.hasOwn(school.classrooms, selection.id)) { valid = false; break; }
+            seen.add(selection.id);
+            const quote = classQuote(selection.teachers, selection.students);
+            if (!quote.valid) { valid = false; break; }
+            if (school.classrooms[selection.id].remaining || !selection.teachers || !selection.students) continue;
+            classes.push({id: selection.id, ...quote});
+            cost.money += quote.money;
+            cost.time += quote.time;
+            workers += quote.workers;
+            study += quote.study;
+        }
+        let problem = valid ? classStartProblem(school, cost, workers, study) : "Invalid classroom selection.";
+        if (valid && !problem && !classes.length) problem = "Select a teacher and students.";
+        return {classes, cost, workers, study, problem, canStart: valid && !problem};
+    }
+    function startSemester(id, selections) {
+        const plan = semesterPreview(id, selections);
+        if (!plan.canStart) return false;
         const p = player(), school = p.civ.school[id];
-        if (!Object.hasOwn(school.classrooms, roomId) || school.classrooms[roomId].remaining || classStartProblem(school)) return false;
-        const cost = classCost();
-        p.money.points = p.money.points.sub(cost.money);
-        p.freeTime.points = p.freeTime.points.sub(cost.time);
+        p.money.points = p.money.points.sub(plan.cost.money);
+        p.freeTime.points = p.freeTime.points.sub(plan.cost.time);
         // Spend older banked Time first and keep Festival eligibility within held Time.
         p.civ.festival.earned = Math.min(p.civ.festival.earned, amount("freeTime"));
-        school.classrooms[roomId] = {remaining: classRules.seconds, study: classStudy};
+        for (const room of plan.classes) school.classrooms[room.id] = {remaining: room.seconds, study: room.study};
         return true;
+    }
+    function startClass(id, roomId) {
+        return startSemester(id, [{id: roomId, teachers: classRules.teachers, students: classRules.students}]);
     }
     function activeClasses(p) {
         const active = [];
@@ -919,7 +950,7 @@ function createCivilizationRules({ saveState }) {
         const fireTenders = activeFireTenders(p);
         const cooks = activeCooks(p);
         const merchants = p.civ.trade.caravan.workers;
-        const schoolWorkers = activeClasses(p).length * classCrewSize;
+        const schoolWorkers = activeClasses(p).reduce((total, room) => total + classWorkers(room), 0);
         const otherWorkers = workers.food + workers.water + projectWorkers + foremanWorkers + fireTenders + cooks + merchants + schoolWorkers;
         const councilWorkers = councilAvailable(p) ? Math.min(p.civ.councilScale, councilWorkerCap(p)) : 0;
         const laborUsed = otherWorkers + councilWorkers;
@@ -2250,7 +2281,7 @@ function createCivilizationRules({ saveState }) {
             for (const [index, [id, room]] of rooms.entries()) {
                 if (id !== String(index + 1) || !room || typeof room !== "object" || Array.isArray(room) ||
                     Object.keys(room).sort().join() !== "remaining,study" || !count(room.remaining) || room.remaining > classRules.seconds ||
-                    !count(room.study) || Boolean(room.study) !== Boolean(room.remaining)) throw new Error("Invalid classroom record");
+                    !count(room.study) || room.study > classStudy || Boolean(room.study) !== Boolean(room.remaining)) throw new Error("Invalid classroom record");
             }
             if (!count(school.study + pendingSchoolStudy(school))) throw new Error("Invalid pending Study");
         }
@@ -2291,7 +2322,7 @@ function createCivilizationRules({ saveState }) {
         if (Object.keys(civ.actions).sort().join() !== "farm,gather,hunt,water") throw new Error("Invalid action types");
         if (!count(civ.shortage.losses) || !finite(civ.shortage.elapsed) || civ.shortage.elapsed > 20) throw new Error("Invalid shortage countdown");
         let crews = activeFireTenders(data) + activeCooks(data) + civ.trade.caravan.workers +
-            activeClasses(data).length * classCrewSize + (civ.project ? civ.projectWorkers : 0);
+            activeClasses(data).reduce((total, room) => total + classWorkers(room), 0) + (civ.project ? civ.projectWorkers : 0);
         // Saved crews may predate spear reductions; validate against the unreduced route ceiling.
         for (const [id, state] of Object.entries(civ.actions)) {
             if (![state.remaining, state.duration, state.reward].every(finite) || Object.hasOwn(state, "cookingBonus") || !count(state.workers) || !count(state.completed) ||
@@ -2310,6 +2341,6 @@ function createCivilizationRules({ saveState }) {
     return {startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setProjectWorkers, queueProject, removeQueuedProject, advance, shortageStatus,
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
-        schools, foundSchool, buildClassroom, startClass, schoolPrestigePreview, prestigeSchools,
+        schools, foundSchool, buildClassroom, classQuote, semesterPreview, startSemester, startClass, schoolPrestigePreview, prestigeSchools,
         prestige, prestigeGain, prestigeRequirements, prestigePreview, organizationMilestones, organizationPopulationRequirement, investments, canInvest, invest, migrateData, validateData};
 }

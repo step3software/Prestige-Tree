@@ -45,9 +45,15 @@ permissions, timeout and failure artifacts remain unchanged.
 
 From the README School link, follow `organizationRewards` and `schoolNode()` in
 `js/civilization.js` to the Math, Writing, and Science panels. The rules own the
-quotes for `foundSchool()`, `buildClassroom()`, and `startClass()`.
+quotes for `foundSchool()`, `buildClassroom()`, `classQuote()`, `semesterPreview()`, and
+`startSemester()`. The semester quote checks all selected idle rooms before any
+charge or reservation. `startClass()` is the single-room command used by the
+existing balance policy and delegates to the same semester transaction.
 `player.civ.school` owns the paid rooms, live timers, Study, and Knowledge.
-`occupiedWorkers()` and `releaseUnavailableWorkers()` keep classroom crews in
+`js/components.js` owns temporary per-school/room checkbox selections;
+`index.html` renders the two-column cards, one semester action and top square
+prestige button. `civ.css` keeps wrapped shared selections right aligned.
+`occupiedWorkers()` and `releaseUnavailableWorkers()` keep the paid classroom crews in
 the shared labor budget. `advanceClasses()` settles runs through the existing
 economy step. `schoolPrestigePreview()` and `prestigeSchools()` use the same
 conversion and reset. Run `node --test tests/rules/school.test.cjs` for payment,

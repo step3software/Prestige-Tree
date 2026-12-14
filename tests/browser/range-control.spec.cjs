@@ -78,6 +78,37 @@ test('shared range fills checkboxes, preserves bounds and switches at eight with
     expect(errors).toEqual([]);
 });
 
+test('wrapped checkbox groups and native sliders stay at the trailing edge', async ({page}) => {
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(() => {
+        gameUI.session.runtimeServices.gameRuntime.stop();
+        const host = document.createElement('div');
+        host.style.width = '200px';
+        document.querySelector('main').append(host);
+        window.wrapExample = Vue.reactive({max: 5});
+        Vue.createApp({components: {'range-control': createRangeControl()}, data: () => ({example: window.wrapExample}),
+            template: `<range-control id="wrap-example" label="Student selection" :value="3" :max="example.max"></range-control>`}).mount(host);
+    });
+    const control = page.locator('#wrap-example'), label = control.locator('.range-label');
+    for (const maximum of [5, 7, 8]) {
+        await page.evaluate(maximum => window.wrapExample.max = maximum, maximum);
+        const selection = maximum <= 7 ? control.locator('.range-steps') : control.getByRole('slider');
+        await expect(selection).toBeVisible();
+        const bounds = await selection.boundingBox(), parent = await control.boundingBox(), labelBounds = await label.boundingBox();
+        expect(bounds.y).toBeGreaterThan(labelBounds.y);
+        expect(Math.abs(bounds.x + bounds.width - parent.x - parent.width)).toBeLessThan(1);
+    }
+    await page.evaluate(() => {
+        window.wrapExample.max = 7;
+        document.querySelector('#wrap-example').parentElement.style.width = '120px';
+    });
+    const last = control.locator('.range-step').last();
+    await expect(last).toBeVisible();
+    const lastBounds = await last.boundingBox(), bounds = await control.boundingBox();
+    expect(Math.abs(lastBounds.x + lastBounds.width - bounds.x - bounds.width)).toBeLessThan(1);
+});
+
 test('dragging previews costs, active jobs and staffing without committing until release',async({page})=>{
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();

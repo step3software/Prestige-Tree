@@ -881,3 +881,35 @@ test('staffed trade earns the depot unlock and funds a next-run cap with step an
  }
  assert.deepEqual(outcomes[0],outcomes[1]);console.log('Constructed depot trade: unlock '+outcomes[0].unlock+'s, three depots funded '+outcomes[0].elapsed+'s; exact 1s/5s + reload parity.');
 });
+
+test('partial-class semester pays the same Study at active and regular decision cadences', t => {
+ const {roughSchedule}=require('../../scripts/balance/rough.cjs');
+ const seed=createBalanceEngine(); t.after(seed.dispose);
+ const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
+ // Constructed School entry isolates the semester: prior currency earning is skipped.
+ p.organization.points=new D(20);p.points=new D(7);
+ p.food.points=p.water.points=new D(100);
+ p.money.points=new D(22100);p.freeTime.points=new D(5000);
+ e.foundSchool('math');e.buildClassroom('math');e.buildClassroom('math');
+ const start=seed.exportPlayer();
+ for (const cadence of [5,20]) {
+  const completion=[];
+  for (const mode of ['fixed','rough']) {
+   const engine=createBalanceEngine(start);t.after(engine.dispose);
+   const rules=engine.session.modRules.civilization;
+   assert.equal(rules.startSemester('math',[{id:'1',teachers:1,students:3},{id:'2',teachers:1,students:2}]),true);
+   let time=0;
+   while(time<60) {
+    const step=mode==='fixed'?1:Math.min(roughSchedule(engine,{decisionSeconds:cadence},null,cadence).stepSeconds,cadence-time%cadence,60-time);
+    engine.advance(step);time+=step;
+    if(time<60)assert.equal(engine.player.civ.school.math.study,0);
+   }
+   assert.equal(engine.player.civ.school.math.study,5);
+   assert.equal(engine.player.money.points.toNumber(),0);
+   assert.equal(engine.player.freeTime.points.toNumber(),0);
+   assert.equal(rules.supply().availableWorkers,7);
+   completion.push(time);
+  }
+  assert.deepEqual(completion,[60,60]);
+ }
+});

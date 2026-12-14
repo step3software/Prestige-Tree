@@ -401,7 +401,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let app;
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", supplyQuantities: {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0}});
+    const ui = effects.observe({settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, supplyQuantities: {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0}});
     const slider = effects.observe({draft: null});
     function previewRange(id, value) {
         if (value === null) {
@@ -419,6 +419,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         'repeat-huts': (rules, value) => rules.setHutRepeat(value),
     };
     function bind() {
+        if (binding.player !== saveState.player) ui.classroomSelections = {};
         binding.player = saveState.player;
         binding.allSaves = saveState.allSaves;
         binding.tmp = derivedState.tmp;
@@ -484,6 +485,18 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         civ() { return this.selectionPreview?.summary ?? (binding.player && modRules.civilization.summary()); },
         selected() { return this.selectionPreview?.summary.nodes.find(node => node.id === binding.player.tab) ?? modRules.civilization.node(binding.player.tab); },
         schoolPrestige() { return modRules.civilization.schoolPrestigePreview(); },
+        schoolClassrooms() {
+            if (!this.selected.school) return [];
+            return this.selected.classrooms.map(room => {
+                const selection = room.remaining ? {teachers: 1, students: room.study} :
+                    ui.classroomSelections[this.selected.id + ':' + room.id] ?? {teachers: 1, students: 5};
+                return {...room, ...selection, quote: modRules.civilization.classQuote(selection.teachers, selection.students)};
+            });
+        },
+        schoolSemester() {
+            return modRules.civilization.semesterPreview(this.selected.id,
+                this.schoolClassrooms.map(({id, teachers, students}) => ({id, teachers, students})));
+        },
         upgradeGroups() {
             const upgrades = this.selected.upgrades;
             if (this.selected.id !== 'money') return [{title: 'Upgrades', upgrades}];
@@ -595,7 +608,19 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         invest(id) { return actionable(() => modRules.civilization.invest(id)); },
         foundSchool(id) { return actionable(() => modRules.civilization.foundSchool(id)); },
         buildClassroom(id) { return actionable(() => modRules.civilization.buildClassroom(id)); },
-        startClass(id, roomId) { return actionable(() => modRules.civilization.startClass(id, roomId)); },
+        setClassStaff(roomId, kind, value) {
+            if (this.frozen || !['teachers', 'students'].includes(kind)) return false;
+            const room = this.schoolClassrooms.find(room => room.id === roomId);
+            if (!room || room.remaining) return false;
+            const selection = {teachers: room.teachers, students: room.students, [kind]: value};
+            if (!modRules.civilization.classQuote(selection.teachers, selection.students).valid) return false;
+            ui.classroomSelections[this.selected.id + ':' + roomId] = selection;
+            return true;
+        },
+        startSemester() {
+            const selections = this.schoolClassrooms.map(({id, teachers, students}) => ({id, teachers, students}));
+            return actionable(() => modRules.civilization.startSemester(this.selected.id, selections));
+        },
         prestigeSchools() {
             const rules = modRules.civilization, plan = rules.schoolPrestigePreview();
             if (gameRules.tickFaulted || !plan.canPrestige) return false;

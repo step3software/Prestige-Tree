@@ -1,7 +1,8 @@
 # Classroom layout mockup
 
 Run `npm ci` in the checkout, then open `index.html` for one and three built classrooms, or add `?state=one` / `?state=three`.
-This standalone preview changes no game files or saves. Teachers and Students use the actual `createRangeControl()` component from
+This standalone preview does not read game saves. The implemented game UI follows
+this design; see implementation-evidence.json for its scope and checks. Teachers and Students use the actual `createRangeControl()` component from
 `js/components.js` and its unmodified checkbox styling from `civ.css`. One Start semester button beneath each grid starts all selected idle classes.
 Each running card retains its own countdown. A zero teacher or student selection
 leaves that classroom out; an already-running classroom continues unchanged. Build and prestige
@@ -13,8 +14,7 @@ readable. The three-room state includes an idle partial selection and an active
 countdown. Prices use PR 33's existing 100× classroom progression.
 
 The proposed partial-student selection illustrates the requested sliders; PR 33
-currently launches a fixed one-teacher, five-student class. This mockup does not
-adopt new game rules. Its illustrative quote uses the documented per-person prices
+currently launches a fixed one-teacher, five-student class. The implemented game now uses these selections for atomic semester starts. Its illustrative quote uses the documented per-person prices
 and 60-second duration.
 
 The existing staff, quote, semester/countdown, and build rows are reused. No help
@@ -24,13 +24,13 @@ The scenario captions exist only in this comparison artifact.
 
 Source: PR 33, `docs/later-tier-ideas` at
 `b0f2e8f5db745a780311f2b4cf2687e055d7e09c`. Shared standards and local instruction
-hashes are recorded in `standards.json`. Scope is mockups only; merge and deployment
-remain separate.
+hashes are recorded in `standards.json`. The follow-up implementation is authorized by the owner request in this chat;
+merge and deployment remain separate.
 
 Validation: headless Chromium at 492/390/320px passed two-column layout, square
 cards at 492px, no horizontal overflow, keyboard checkbox/quote updates, stable
 Start semester button bounds, disabled running controls, and no page errors.
-Screenshots: comparison.png, one.png, three.png. Production files are unchanged.
+Screenshots: comparison.png, one.png, three.png. The implementation updates the owning game UI and classroom commands.
 
 The teacher maximum is 1 and student maximum is 5. The shared component selects
 checkbox mode automatically; checked indicators fill cumulatively. No range inputs

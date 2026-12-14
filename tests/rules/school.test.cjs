@@ -193,3 +193,62 @@ test('earlier School of Math ownership migrates without giving access below Orga
         assert.equal(loaded.p.civ.school.math.knowledge, 0);
     }
 });
+
+test('semester starts selected partial classes atomically and preserves paid crews through save/load', t => {
+    const {engine, p, D, rules} = fund(t, 7);
+    rules.foundSchool('math');
+    rules.buildClassroom('math');
+    rules.buildClassroom('math');
+    const selections = [{id: '1', teachers: 1, students: 3}, {id: '2', teachers: 1, students: 2}];
+    p.money.points = new D(2000);
+    p.freeTime.points = new D(4999);
+    const unchanged = engine.exportPlayer();
+    assert.equal(rules.startSemester('math', selections), false);
+    assert.equal(engine.exportPlayer(), unchanged, 'insufficient total Time starts no rooms and charges nothing');
+    p.freeTime.points = new D(5000);
+    p.points = new D(6);
+    const understaffed = engine.exportPlayer();
+    assert.equal(rules.startSemester('math', selections), false);
+    assert.equal(engine.exportPlayer(), understaffed, 'insufficient total workers starts no rooms');
+    p.points = new D(7);
+    assert.equal(rules.semesterPreview('math', selections).workers, 7);
+    assert.equal(rules.startSemester('math', selections), true);
+    assert.equal(p.money.points.toNumber(), 0);
+    assert.equal(p.freeTime.points.toNumber(), 0);
+    assert.equal(rules.supply().availableWorkers, 0);
+    selections[0].students = 5;
+    const loaded = game(t, engine.exportPlayer());
+    assert.equal(loaded.rules.supply().availableWorkers, 0);
+    engine.advance(60);
+    loaded.engine.advance(60);
+    assert.equal(engine.exportPlayer(), loaded.engine.exportPlayer());
+    assert.equal(p.civ.school.math.study, 5);
+    assert.equal(rules.supply().availableWorkers, 7);
+});
+
+test('semester skips unselected and running rooms and rejects malformed or duplicate selections', t => {
+    const {engine, p, D, rules} = fund(t, 12);
+    rules.foundSchool('math');
+    rules.buildClassroom('math');
+    rules.buildClassroom('math');
+    const selections = [{id: '1', teachers: 0, students: 5}, {id: '2', teachers: 1, students: 2}];
+    assert.equal(rules.startSemester('math', selections), true);
+    assert.equal(p.civ.school.math.classrooms['1'].remaining, 0);
+    engine.advance(10);
+    selections[0].teachers = 1;
+    const money = p.money.points.toNumber(), time = p.freeTime.points.toNumber();
+    assert.equal(rules.startSemester('math', selections), true);
+    assert.equal(p.civ.school.math.classrooms['2'].remaining, 50);
+    assert.equal(p.money.points.toNumber(), money - 1000);
+    assert.equal(p.freeTime.points.toNumber(), time - 5000);
+    const unchanged = engine.exportPlayer();
+    for (const selection of [null, {}, [{id: 'missing', teachers: 1, students: 5}],
+        [{id: '1', teachers: 1, students: 6}], [{id: '1', teachers: 2, students: 2}],
+        [{id: '1', teachers: 1, students: 1.5}], [selections[0], selections[0]]]) {
+        assert.equal(rules.startSemester('math', selection), false);
+        assert.equal(engine.exportPlayer(), unchanged);
+    }
+    assert.equal(rules.startSemester('unknown', selections), false);
+    p.organization.points = new D(19);
+    assert.equal(rules.startSemester('math', selections), false);
+});
