@@ -39,3 +39,6 @@ are rendered in these mockups. Vue loads from the locked local npm installation.
 The semester action reuses the action area beneath the grid, replacing per-card
 launch buttons. Card footers show Study or their individual countdown. No extra
 instruction row is needed; zero staffing displays Not selected in that footer.
+
+Tier 4 prestige is a centered 140px square above the balances and classroom grid.
+Start semester remains the single class-start action below the grid.
