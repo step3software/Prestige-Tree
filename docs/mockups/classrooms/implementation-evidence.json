@@ -44,11 +44,14 @@
     "syntax": "passed",
     "static": "passed",
     "static_sensitivity": "passed",
-    "full_rules_and_balance": "running at publication; final result recorded in PR"
+    "full_rules_and_balance": "391 passed",
+    "gameplay_sensitivity": "passed: both real lower/higher prestige mutations detected"
   },
   "rendered_evidence": {
     "files": "implemented-{1,3}-{1280,492,390,320}.png",
     "fixture": "Constructed Organization-20 settlement with funded classrooms; fixture grants prior currency and population to isolate UI, not prefix reachability.",
     "narrow_layout": "280px minimum card height below 420px prevents wrapped controls or titles escaping their cards; two columns retained."
-  }
+  },
+  "published_code_revision": "1dbaa4c057738ca8cc1ac53d63e69357c2a99198",
+  "game_regressions_run": "https://github.com/step3software/Prestige-Tree/actions/runs/49207949607"
 }
