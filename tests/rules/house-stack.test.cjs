@@ -66,3 +66,32 @@ test('Dry stone walls protects huts and Timber frames independently protects Hou
     assert.equal(p.civ.equipment.longhouse, 2);
     assert.equal(p.shelter.points.toNumber(), 24);
 });
+
+test('Roundhouse and Domus require completed earlier tiers and their own materials', t => {
+    const game = createBalanceEngine();
+    t.after(game.dispose);
+    const p = game.player;
+    const e = game.session.modRules.civilization;
+    const D = p.points.constructor;
+    p.organization.points = p.organization.best = new D(12);
+    p.craft.points = new D(40);
+    p.civ.improvements.crafting = p.civ.improvements.copper = true;
+    assert.equal(e.startProject('roundhouse'), false);
+    p.civ.equipment.longhouse = 3;
+    p.shelter.points = new D(24);
+    assert.equal(e.startProject('roundhouse'), true);
+    assert.equal(p.organization.points.toNumber(), 10);
+    assert.equal(p.craft.points.toNumber(), 34);
+    e.cancelProject();
+    p.civ.equipment.roundhouse = 3;
+    p.shelter.points = new D(54);
+    assert.equal(e.startProject('domus'), false);
+    p.civ.improvements.masonry = true;
+    assert.equal(e.startProject('domus'), true);
+    assert.equal(p.organization.points.toNumber(), 7);
+    assert.equal(p.craft.points.toNumber(), 26);
+    p.food.points = p.water.points = new D(100);
+    game.advance(100);
+    assert.equal(p.civ.equipment.domus, 1);
+    assert.equal(p.shelter.points.toNumber(), 66);
+});
