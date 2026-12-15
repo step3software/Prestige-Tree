@@ -350,3 +350,13 @@ and preserves existing surplus. `trackerFacts()` reports these actual passive
 rates; spoilage, seepage and burnout remain active. `storage-overflow.test.cjs`
 and `storage-overflow.spec.cjs` cover action caps, continuing passive production,
 Fire overflow, save/reload and timing parity.
+
+Persistent construction (1.09): `projectWorkers` remains assigned and reserved
+when Worker crews is owned, even without `civ.project`. `setProjectWorkers()`
+works while idle; only explicit reassignment, workforce loss or the existing
+prestige reset releases the crew. `buyProject()` owns start-or-queue card behavior;
+`projectViews()` exposes `canBuild`/`willQueue`, while `startProject()` and
+`queueProject()` remain explicit commands. The existing FIFO keeps its five
+unpaid pending entries and pays only at job start. Targeted checks:
+`node --test tests/rules/communal-work.test.cjs tests/rules/work-orders.test.cjs`
+and `npx playwright test tests/browser/persistent-construction.spec.cjs`.

@@ -103,3 +103,73 @@ test('general Work speed applies to tools while construction modifiers apply onl
         rules.cancelProject();
     }
 });
+
+test('assigned builders stay reserved while idle, through queued jobs, completion, cancellation and reload', t => {
+    const {game, p, D, rules} = setup(t);
+    p.points = new D(3);p.organization.points = new D(16);
+    p.food.points = p.water.points = new D(100);
+    rules.buyUpgrade('builderCrews');rules.buyUpgrade('workQueue');
+    assert.equal(rules.setProjectWorkers(3), true);
+    assert.equal(rules.supply().availableWorkers, 0);
+    assert.equal(rules.dispatch('water'), false, 'Idle assigned builders are not free for other jobs');
+    assert.equal(rules.canStartProject('shelter-home'), true, 'The job reuses its already-reserved crew');
+    assert.equal(rules.buyProject('shelter-home'), true);
+    assert.equal(p.civ.projectWorkers, 3);
+    const card = rules.node('shelter').projects.find(project => project.id === 'shelter-home');
+    assert.equal(card.canStart, false);assert.equal(card.canBuild, true);assert.equal(card.willQueue, true);
+    assert.equal(rules.buyProject('shelter-home'), true);
+    assert.deepEqual([...p.civ.projectQueue], ['shelter-home']);
+    for (let second = 0; second < 30; second++) {
+        game.advance(1);
+        assert.equal(p.civ.projectWorkers, 3);
+        assert.equal(rules.supply().availableWorkers, p.points.toNumber() - 3);
+    }
+    assert.equal(p.shelter.homes, 2);assert.equal(p.civ.project, '');
+    const loaded = setup(t, game.exportPlayer());
+    assert.equal(loaded.p.civ.projectWorkers, 3);
+    assert.equal(loaded.rules.supply().availableWorkers, loaded.p.points.toNumber() - 3);
+    assert.equal(loaded.rules.startProject('shelter-home'), true);
+    loaded.rules.cancelProject();
+    assert.equal(loaded.p.civ.projectWorkers, 3);
+    assert.equal(loaded.rules.setProjectWorkers(0), true);
+    assert.equal(loaded.rules.supply().availableWorkers, loaded.p.points.toNumber());
+});
+
+test('main buyable queue stays FIFO, does not pay early, and waits with zero assigned builders', t => {
+    const {game, p, D, rules} = setup(t);
+    p.organization.points = new D(16);p.civ.improvements.crafting = true;
+    rules.buyUpgrade('builderCrews');rules.buyUpgrade('workQueue');rules.setProjectWorkers(0);
+    for (const invalid of [null, 1, {}, 'missing']) assert.equal(rules.buyProject(invalid), false);
+    assert.equal(rules.buyProject('hunting'), true);
+    assert.equal(rules.buyProject('digging'), true);
+    assert.equal(p.craft.points.toNumber(), 0);
+    game.advance(1);assert.equal(p.civ.project, '');
+    p.craft.points = new D(2);game.advance(1);assert.equal(p.civ.project, '', 'Zero workers keeps the queue waiting');
+    rules.setProjectWorkers(2);game.advance(1);
+    assert.equal(p.civ.project, 'hunting');assert.equal(p.craft.points.toNumber(), 1);
+    assert.equal(p.civ.projectWorkers, 2);
+    game.advance(20);
+    assert.equal(p.civ.equipment.hunting, 1);assert.equal(p.civ.equipment.digging, 1);
+    assert.equal(p.craft.points.toNumber(), 0);assert.equal(p.civ.projectWorkers, 2);
+});
+
+test('1.08 idle placeholders migrate without stealing workers from paid jobs; active construction crews survive', t => {
+    const {game, p, D, rules} = setup(t);
+    p.points = new D(1);p.civ.improvements.builderCrews = true;p.civ.projectWorkers = 0;
+    rules.dispatch('water');
+    const raw = JSON.parse(atob(game.exportPlayer()));raw.version = '1.08';raw.civ.projectWorkers = 1;
+    const loaded = setup(t, btoa(JSON.stringify(raw)));
+    assert.equal(loaded.p.civ.projectWorkers, 0);
+    assert.equal(loaded.p.civ.actions.water.workers, 1);
+    assert.equal(loaded.p.civ.actions.water.remaining, 10);
+    assert.equal(loaded.rules.supply().availableWorkers, 0);
+
+    const active = setup(t);active.p.points = new active.D(3);active.p.organization.points = new active.D(16);
+    active.p.civ.improvements.builderCrews = true;active.p.civ.projectWorkers = 3;
+    active.rules.startProject('shelter-home');
+    const paid = JSON.parse(atob(active.game.exportPlayer()));paid.version = '1.08';
+    const restored = setup(t, btoa(JSON.stringify(paid)));
+    assert.equal(restored.p.civ.projectWorkers, 3);
+    assert.equal(restored.p.civ.projectRequiredWork, active.p.civ.projectRequiredWork);
+    restored.game.advance(10);assert.equal(restored.p.civ.projectWorkers, 3);
+});

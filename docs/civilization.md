@@ -180,7 +180,7 @@ There are no building slots and no Shelter milestone track.
 
 There is no domestic work or household labor reservation. Every person can join a crew or build. The ledger counts active crews, the shared Food Overseer, the hut foreman, Fire tenders, Cooks, staffed Council workers and each worker assigned to a buyable once. Only whole available workers can join a crew.
 
-One construction job runs at a time for new queued work. Buyables start with one worker unless an existing multi-hut job has its own paid Work snapshot. Population loss can pause work without losing progress; choose Resume when enough workers are available. Organization and Work songs affect Work across buyables. Copper axes, Construction tools and the Spring rain penalty apply to Housing work. Canceling releases workers and clears progress; spent Organization, Craft and Fire are not refunded. Canceling current construction does not consume another queued repeat; set the repeat selection to zero to stop further automatic starts.
+One construction job runs at a time for new queued work. Without Worker crews, buyables start with one worker unless an existing multi-hut job has its own paid Work snapshot. With Worker crews, the selected 0–5 construction workers remain reserved while idle and between jobs; starting, completing or canceling a job does not reset that assignment. Set zero to release them. The selector remains available without an active job. Population loss can pause work without losing progress; choose Resume when enough workers are available. Organization and Work songs affect Work across buyables. Copper axes, Construction tools and the Spring rain penalty apply to Housing work. Canceling clears paid progress; assigned upgraded builders remain reserved, and spent Organization, Craft and Fire are not refunded. Canceling current construction does not consume another queued repeat; set the repeat selection to zero to stop further automatic starts.
 
 ## Prestige and later resources
 
@@ -374,3 +374,17 @@ Basic crafting unlocks Leather bellows in Energy Buyables. Each completed copy c
 All housing comes from completed huts; the five founding people stay even when no housing remains after prestige. Growth waits for enough purchased housing. Festival's effective multiplier, including Spring, appears in Growth help even while growth is paused. Abundance independently caps at 4×; final growth may exceed that through other multipliers.
 
 The shared job row puts white queue controls before its job-specific controls: Caravan queue before yellow Merchants, and Expedition queue before green applied buyable levels. Expedition green is the Food node color. Water shares the row but has only its collector selection, without a repeat queue. Controls stay checkbox-based through seven choices and become sliders at eight; changing a selection affects the next trip, with Current > Next shown for changed active quotes.
+
+Work queue holds up to five unpaid pending buyables, with one active construction
+job at a time. Clicking a buyable starts it immediately when possible; while
+busy, waiting for resources, or with an existing queue, the card queues it
+instead and labels that action Queue. Jobs start FIFO and pay only when they
+start. A blocked first job waits rather than being skipped. A zero-worker crew
+also waits. Full queues, unavailable buyables and fully reserved copy limits
+still disable additional queueing. Current active copies count against limits.
+
+Save 1.09 retains idle construction assignments. Earlier idle values of one were
+placeholders and become zero for Worker crews owners, so loading an old save
+does not take a worker away from an existing paid trip. Active construction crews
+and their paid progress are preserved. Prestiges retain their existing reset
+boundary; a construction reset releases upgraded builders to zero.

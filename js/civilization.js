@@ -103,8 +103,8 @@ function createCivilizationRules({ saveState }) {
         chimneys: {effect: "Growth +20% × √huts", resource: "shelter", name: "Chimneys", description: "Vent hearth smoke outside. Growth is multiplied by 1 + 0.2 × √completed huts. Stacks with Abundance and Festivals; supplies and housing still limit growth. Unlocks with Fire.", costs: {craft: 3, fire: 1}},
         bellows: {effect: "Fire per tender +25% per level", resource: "fire", name: "Leather bellows", description: "Feed the flames with a steady draft.", costs: {craft: 1}},
         workSongs: {effect: "Work speed +25%", resource: "shelter", name: "Work songs", description: "Each worker contributes 25% more Work per second to any buyable.", costs: {organization: 2}},
-        builderCrews: {effect: "Assign up to 5 workers", resource: "shelter", name: "Worker crews", description: "Assign available workers to an active buyable. Each worker contributes Work every second. Zero pauses work.", costs: {organization: 1}},
-        workQueue: {effect: "Queue up to 5 buyables", resource: "shelter", name: "Work queue", description: "Queue construction in order and pay when each project starts.", costs: {organization: 3}},
+        builderCrews: {effect: "Assign up to 5 workers", resource: "shelter", name: "Worker crews", description: "Assign up to five construction workers. They stay reserved between jobs and while idle. Each contributes Work every second; zero releases the crew and pauses active work.", costs: {organization: 1}},
+        workQueue: {effect: "Queue up to 5 buyables", resource: "shelter", name: "Work queue", description: "Queue up to five unpaid buyables while work is busy. Jobs start in order and pay only when each project starts.", costs: {organization: 3}},
         builderTools: {effect: "Construction speed 2×", resource: "shelter", name: "Construction tools", description: "Double construction speed for Huts and Houses.", costs: {craft: 3}},
     };
     const equipmentIds = ["roofs", "hunting", "water-storage", "digging", "jars", "bricks", "clayPots", "pipes", "copperPipes", "copperAxes", "butchery", "copperPots", "sickles", "foodBaskets", "foodJars", "bellows", ...copperStorageIds, ...houseIds];
@@ -827,7 +827,7 @@ function createCivilizationRules({ saveState }) {
         // Fire, construction, Food, Water. Keep the closest Food return.
         c.cooks = Math.max(0, c.cooks - deficit());
         c.fireTenders = Math.max(0, c.fireTenders - deficit());
-        const paused = !!(deficit() && c.project && c.projectWorkers);
+        const paused = !!(deficit() && (c.project || c.improvements.builderCrews) && c.projectWorkers);
         if (paused) c.projectWorkers = 0;
         const food = ["gather", "hunt", "farm"].sort((a,b) => c.actions[b].remaining - c.actions[a].remaining);
         for (const id of [...food, "water"]) {
@@ -864,7 +864,7 @@ function createCivilizationRules({ saveState }) {
     }
     function setProjectWorkers(workers) {
         const p = player();
-        if (!owns("builderCrews") || !p.civ.project || !Number.isInteger(workers) ||
+        if (!owns("builderCrews") || !Number.isInteger(workers) ||
             workers < 0 || workers > constructionLimit || workers > p.civ.projectWorkers + occupiedWorkers().availableWorkers) return false;
         p.civ.projectWorkers = workers;
         return true;
@@ -945,7 +945,7 @@ function createCivilizationRules({ saveState }) {
         for (const [id, action] of Object.entries(p.civ.actions)) {
             if (action.remaining > 0) workers[actionBase[id].resource] += action.workers;
         }
-        const projectWorkers = p.civ.project ? p.civ.projectWorkers : 0;
+        const projectWorkers = p.civ.project || p.civ.improvements.builderCrews ? p.civ.projectWorkers : 0;
         const fireTenders = activeFireTenders(p);
         const cooks = activeCooks(p);
         const merchants = p.civ.trade.caravan.workers;
@@ -1215,7 +1215,11 @@ function createCivilizationRules({ saveState }) {
                     visible = housingProject(builtTier);
                 } else if (!["gather-tools", "hunt-tools"].includes(project.id)) return [];
             }
-            return [{...visible, maxLevel: equipmentCap(), canStart: visible.available !== false && canStartProject(visible.id), canQueue: canQueueProject(visible)}];
+            const canStart = visible.available !== false && canStartProject(visible.id);
+            const canQueue = canQueueProject(visible);
+            const willQueue = owns("workQueue") && (!!player().civ.project || player().civ.projectQueue.length > 0 || !canStart);
+            return [{...visible, maxLevel: equipmentCap(), canStart, canQueue, willQueue,
+                canBuild: willQueue ? canQueue : canStart}];
         });
     }
     function projectResource(id, project) {
@@ -1237,6 +1241,12 @@ function createCivilizationRules({ saveState }) {
         player().civ.projectQueue.push(id);
         return true;
     }
+    /** A card starts immediately when possible, otherwise appends to the unpaid FIFO queue. */
+    function buyProject(id) {
+        if (typeof id !== "string" || !Object.hasOwn(buyableNames, id) || ["roofs", "bricks"].includes(id)) return false;
+        if (owns("workQueue") && (player().civ.project || player().civ.projectQueue.length || !canStartProject(id))) return queueProject(id);
+        return startProject(id);
+    }
     function removeQueuedProject(index) {
         const queue = player().civ.projectQueue;
         if (!Number.isInteger(index) || index < 0 || index >= queue.length) return false;
@@ -1246,7 +1256,7 @@ function createCivilizationRules({ saveState }) {
     function canStartProject(id) {
         if (["roofs", "bricks"].includes(id)) return false;
         const project = projectDefinition(id);
-        return !!project && projects(projectResource(id, project)).some(item => item.id === id) && !player().civ.project && occupiedWorkers().availableWorkers >= 1 &&
+        return !!project && projects(projectResource(id, project)).some(item => item.id === id) && !player().civ.project && (owns("builderCrews") ? player().civ.projectWorkers > 0 : occupiedWorkers().availableWorkers >= 1) &&
             (project.available === undefined || project.available) &&
             Number.isFinite(project.organizationRequired || 0) && amount("organization") >= (project.organizationRequired || 0) &&
             Number.isFinite(project.work) && Number.isFinite(project.craftCost || 0) && Number.isFinite(project.fireCost || 0) &&
@@ -1258,7 +1268,7 @@ function createCivilizationRules({ saveState }) {
             (requestedJobs > 1 && (id !== "shelter-home" || !hutOrdersAvailable())) || !canStartProject(id)) return false;
         if (supervised && (id !== "shelter-home" || !hutOrdersAvailable() || !p.civ.hutRepeat)) return false;
         const project = projectDefinition(id);
-        const jobs = Math.min(requestedJobs, occupiedWorkers().availableWorkers, project.remaining ?? 1);
+        const jobs = Math.min(requestedJobs, owns("builderCrews") ? constructionLimit : occupiedWorkers().availableWorkers, project.remaining ?? 1);
         if (p.craft.points.lt((project.craftCost || 0) * jobs) || p.civ.fire < (project.fireCost || 0) * jobs) return false;
         if (project.fireCost) p.civ.fire -= project.fireCost * jobs;
         if (project.craftCost) p.craft.points = p.craft.points.sub(project.craftCost * jobs);
@@ -1276,8 +1286,8 @@ function createCivilizationRules({ saveState }) {
         if (p.civ.preparedHut) p.civ.projectRequiredWork *= 0.75;
         p.civ.projectWork = 0;
         p.civ.projectJobs = jobs;
-        p.civ.projectWorkers = jobs;
-        p.civ.message = project.name + " started. " + jobs + (jobs === 1 ? " worker assigned." : " workers assigned.") + (project.craftCost ? " Spent " + project.craftCost + " Craft; canceling will not refund it." : "") + (project.fireCost ? " Spent " + project.fireCost + " Fire; canceling will not refund it." : "");
+        if (!owns("builderCrews")) p.civ.projectWorkers = jobs;
+        p.civ.message = project.name + " started. " + p.civ.projectWorkers + (p.civ.projectWorkers === 1 ? " worker assigned." : " workers assigned.") + (project.craftCost ? " Spent " + project.craftCost + " Craft; canceling will not refund it." : "") + (project.fireCost ? " Spent " + project.fireCost + " Fire; canceling will not refund it." : "");
         return true;
     }
     function cancelProject() {
@@ -1286,9 +1296,9 @@ function createCivilizationRules({ saveState }) {
         player().civ.projectRequiredWork = 0;
         player().civ.preparedHut = false;
         player().civ.projectWork = 0;
-        player().civ.projectWorkers = 1;
+        if (!owns("builderCrews")) player().civ.projectWorkers = 1;
         player().civ.projectJobs = 1;
-        player().civ.message = "Project canceled. Workers released; spent resources are not refunded.";
+        player().civ.message = "Project canceled. " + (owns("builderCrews") ? "Crew stays assigned; " : "Workers released; ") + "spent resources are not refunded.";
     }
     function completeProject(id) {
         const name = projectDefinition(id).name, [resource, kind] = id.split("-");
@@ -1306,9 +1316,9 @@ function createCivilizationRules({ saveState }) {
         player().civ.projectRequiredWork = 0;
         player().civ.preparedHut = false;
         player().civ.projectWork = 0;
-        player().civ.projectWorkers = 1;
+        if (!owns("builderCrews")) player().civ.projectWorkers = 1;
         player().civ.projectJobs = 1;
-        player().civ.message = name + " completed. Workers available.";
+        player().civ.message = name + (owns("builderCrews") ? " completed. Crew stays assigned." : " completed. Workers available.");
     }
     const costAmount = resource => resource === "fire" ? player().civ.fire : amount(resource);
     function spendCost(resource, cost) {
@@ -1384,6 +1394,10 @@ function createCivilizationRules({ saveState }) {
         syncTierThreeAccess(player());
         trimStaffing(player());
         player().civ.improvements[id] = true;
+        if (id === "builderCrews" && !player().civ.project) {
+            player().civ.projectWorkers = 0;
+            if (occupiedWorkers().availableWorkers > 0) player().civ.projectWorkers = 1;
+        }
         if (["joinery", "roofs", "bricks"].includes(id)) updateHousing();
         player().civ.message = upgrade.name + " purchased. Existing equipment counts and paid work were kept.";
         return true;
@@ -1606,7 +1620,7 @@ function createCivilizationRules({ saveState }) {
         p.civ.equipment.roofs = plan.retainedEquipment.roofs;
         p.civ.equipment.bricks = plan.retainedEquipment.bricks;
         updateHousing();
-        if (plan.resetConstruction) { p.civ.preparedHut = false; p.civ.project = ""; p.civ.projectTier = ""; p.civ.projectRequiredWork = 0; p.civ.projectWork = 0; p.civ.projectWorkers = 1; p.civ.projectJobs = 1; }
+        if (plan.resetConstruction) { p.civ.preparedHut = false; p.civ.project = ""; p.civ.projectTier = ""; p.civ.projectRequiredWork = 0; p.civ.projectWork = 0; p.civ.projectWorkers = owns("builderCrews") ? 0 : 1; p.civ.projectJobs = 1; }
         for (const action of plan.recalledActions) clearTrip(p.civ.actions[action]);
         p.points = new Decimal(startingSettlement.population);
         player().food.points = new Decimal(plan.startingSettlement.food);
@@ -1714,7 +1728,7 @@ function createCivilizationRules({ saveState }) {
         const p = player(), s = supply(), project = projectDefinition(p.civ.project);
         const next = s.bottleneck.startsWith("Water") ? "water" : s.bottleneck.startsWith("Food") || s.bottleneck === "Production" ? "food" : "shelter";
         return {...s, tracker: trackerFacts(s), trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, activeText: supplyManifestText(p.civ.trade.active), pendingText: supplyManifestText(p.civ.trade.pending), supplies: Object.keys(supplyDefinitions).filter(supplyUnlocked).map(id => supplyPurchase(id, 0)), speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), councilWorkerCap: councilWorkerCap(), councilMultiplier: workerMultiplier(councilAvailable() && p.civ.councilScale <= councilWorkerCap() ? p.civ.councilScale : 0), workerLimit: workerLimit(), cookingVessels: projectViews("fire"), fireUpgrades: upgrades("fire"), materialRows: materialRows(), shortage: shortageStatus(), irrigation: p.civ.irrigation, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: resourceMilestoneAvailable("organization", 15) && owns("farming"), housing: housing(), growth: p.civ.growth, nodes: visibleNodes(),
-            construction: {crewAvailable: owns("builderCrews"), queueAvailable: owns("workQueue"), workerLimit: Math.min(constructionLimit, s.availableWorkers + s.projectWorkers), queueLimit: constructionLimit, queue: p.civ.projectQueue.map(id => buyableNames[id])},
+            construction: {crewAvailable: owns("builderCrews"), queueAvailable: owns("workQueue"), workerLimit: constructionLimit, queueLimit: constructionLimit, queue: p.civ.projectQueue.map(id => buyableNames[id])},
             project: project ? {...project, jobs: p.civ.projectJobs, workers: p.civ.projectWorkers, paused: p.civ.projectWorkers === 0, progress: Math.min(1, p.civ.projectWork / project.work)} : null,
             next, advice: s.growing ? "Your supplies and housing support another person." :
                 s.bottleneck.includes("reserves") ? "Restore supplies before the shortage countdown runs out." :
@@ -2173,6 +2187,12 @@ function createCivilizationRules({ saveState }) {
             if (!new Decimal(data.shelter.points).eq(capacity + 8)) throw new Error("Invalid historical housing capacity");
             data.shelter.points = String(capacity);
         }
+        // Before 1.09 the idle value of one was a placeholder, not a labor assignment.
+        // Preserve every active paid crew; old idle upgraded builders start unassigned.
+        if (Number(data.version || 0) < 1.09 && data.civ?.improvements?.builderCrews === true && !data.civ.project) {
+            if (data.civ.projectWorkers !== undefined && data.civ.projectWorkers !== 1) throw new Error("Invalid historical idle construction crew");
+            data.civ.projectWorkers = 0;
+        }
         if (!data.civ || Number(data.version || 0) >= 0.96) return;
         const civ = data.civ;
         for (const [id, state] of Object.entries(civ.actions || {})) {
@@ -2314,7 +2334,7 @@ function createCivilizationRules({ saveState }) {
         if (!["balanced", "food"].includes(civ.priority) ||
             (civ.project !== "" && !projectIds.includes(civ.project)) ||
             !finite(civ.projectWork) || !count(civ.projectJobs) || civ.projectJobs < 1 || civ.projectJobs > 5 ||
-            (imp.builderCrews ? !count(civ.projectWorkers) || civ.projectWorkers > constructionLimit : ![0, civ.projectJobs].includes(civ.projectWorkers)) || (!civ.project && (civ.projectWorkers !== 1 || civ.projectJobs !== 1)) ||
+            (imp.builderCrews ? !count(civ.projectWorkers) || civ.projectWorkers > constructionLimit : ![0, civ.projectJobs].includes(civ.projectWorkers)) || (!civ.project && (civ.projectJobs !== 1 || (!imp.builderCrews && civ.projectWorkers !== 1))) ||
             (civ.project !== "shelter-home" && civ.projectJobs !== 1) ||
             !count(civ.hutRepeat) || civ.hutRepeat > 5 * civ.overseers.huts || !finite(civ.growth) || civ.growth >= 1 ||
             !finite(civ.tickRemainder) || civ.tickRemainder >= 1 + 1e-8 || !finite(civ.irrigation) || civ.irrigation > 45) throw new Error("Invalid civilization progress");
@@ -2322,7 +2342,7 @@ function createCivilizationRules({ saveState }) {
         if (Object.keys(civ.actions).sort().join() !== "farm,gather,hunt,water") throw new Error("Invalid action types");
         if (!count(civ.shortage.losses) || !finite(civ.shortage.elapsed) || civ.shortage.elapsed > 20) throw new Error("Invalid shortage countdown");
         let crews = activeFireTenders(data) + activeCooks(data) + civ.trade.caravan.workers +
-            activeClasses(data).reduce((total, room) => total + classWorkers(room), 0) + (civ.project ? civ.projectWorkers : 0);
+            activeClasses(data).reduce((total, room) => total + classWorkers(room), 0) + (civ.project || imp.builderCrews ? civ.projectWorkers : 0);
         // Saved crews may predate spear reductions; validate against the unreduced route ceiling.
         for (const [id, state] of Object.entries(civ.actions)) {
             if (![state.remaining, state.duration, state.reward].every(finite) || Object.hasOwn(state, "cookingBonus") || !count(state.workers) || !count(state.completed) ||
@@ -2338,7 +2358,7 @@ function createCivilizationRules({ saveState }) {
         if (crews > data.points.toNumber() + 1e-9) throw new Error("Overcommitted workers");
         releaseUnavailableWorkers(data);
     }
-    return {startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setProjectWorkers, queueProject, removeQueuedProject, advance, shortageStatus,
+    return {startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setProjectWorkers, buyProject, queueProject, removeQueuedProject, advance, shortageStatus,
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
         schools, foundSchool, buildClassroom, classQuote, semesterPreview, startSemester, startClass, schoolPrestigePreview, prestigeSchools,

@@ -201,7 +201,7 @@ function hutRows(view) {
         workSpeedRows(s, factor);
     }
     if (hut) note(hut.description);
-    note('One active buyable at a time. Payments are made at start and are lost on cancellation.');
+    note('One active buyable at a time. Work queue lets the card queue unpaid jobs while busy; they pay at start. Assigned builders stay reserved between jobs. Cancellation loses paid resources.');
     return rows;
 }
 
@@ -575,7 +575,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             });
         },
 
-        build(id) { return actionable(() => modRules.civilization.startProject(id)); },
+        build(id) { return actionable(() => modRules.civilization.buyProject(id)); },
         setProjectWorkers(workers) { return actionable(() => modRules.civilization.setProjectWorkers(workers)); },
         queueProject(id) { return actionable(() => modRules.civilization.queueProject(id)); },
         removeQueuedProject(index) { return actionable(() => modRules.civilization.removeQueuedProject(index)); },
