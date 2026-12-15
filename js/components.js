@@ -491,6 +491,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         staffing() { return this.selectionPreview?.civ ?? this.player.civ; },
         civ() { return this.selectionPreview?.summary ?? (binding.player && modRules.civilization.summary()); },
         selected() { return this.selectionPreview?.summary.nodes.find(node => node.id === binding.player.tab) ?? modRules.civilization.node(binding.player.tab); },
+        tradition() { return modRules.civilization.keepsOrganizationMilestones(); },
         writing() { return modRules.civilization.writingView(ui.scrollSelection); },
         math() { return modRules.civilization.mathView(); },
         discoveries() { return modRules.civilization.scienceView(); },
@@ -682,7 +683,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
         startFestivalChallenge(id) {
             if (gameRules.tickFaulted) return false;
-            if (!effects.confirm('Start or retry ' + id + '? All current Time and every lower-layer upgrade, milestone, equipment, hut and unfinished job are lost. Population returns to 5, Food/Water to 10 and housing to 0. Keep the previous Festival bonus and the other branch; recall caravans without payout.')) return false;
+            if (!effects.confirm('Start or retry ' + id + '? All current Time and every lower-layer upgrade, ' + (this.tradition ? '' : 'milestone, ') + 'equipment, hut and unfinished job are lost.' + (this.tradition ? ' Tradition keeps Organization milestones.' : '') + ' Population returns to 5, Food/Water to 10 and housing to 0. Keep the previous Festival bonus and the other branch; recall caravans without payout.')) return false;
             return actionable(() => modRules.civilization.startFestivalChallenge(id));
         },
         prestige(id) {

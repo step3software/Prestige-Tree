@@ -188,3 +188,83 @@ test('Math gates, conservation upkeep and housing-only speed stack with scroll e
     close(r.summary().tracker.buildingRate,work*1.1);
     assert.equal(math.knowledge,30);
 });
+
+test('Tradition pairs with each other component, costs one slot and preserves the six original pairs',t=>{
+    const {rules:r,writing}=game(t);
+    writing.knowledge=200;
+    for (let a=0;a<5;a++) for(let b=a+1;b<5;b++){
+        const id=String(a)+b;
+        const draft=r.writingView(String(b)+a).draft;
+        assert.equal(draft.id,id);
+        assert.equal(draft.effects.length,2);
+        assert.ok(r.composeScroll(id));
+        assert.ok(r.equipScroll(id));
+        assert.equal(r.keepsOrganizationMilestones(),b===4);
+    }
+    assert.equal(writing.knowledge,0);
+    assert.equal(r.writingView().library.length,10);
+});
+
+test('Tradition preserves unlocks through every prestige, challenge entry and reload without granting currency',t=>{
+    const {rules:r,p,D,engine,writing}=game(t);
+    assert.ok(r.composeScroll('04'));
+    assert.ok(r.composeScroll('23'));
+    assert.ok(r.equipScroll('04'));
+    function check(){
+        assert.equal(r.organizationMilestones().length,12);
+        assert.ok(r.organizationMilestones().every(item=>item.earned));
+        for(const id of ['money','freeTime','fire','writing','math','science'])assert.ok(r.resourceAvailable(id),id);
+        assert.ok(r.summary().rostersAvailable);
+        assert.ok(r.councilAvailable());
+    }
+    assert.ok(r.prestige('craft'));
+    check();
+    p.points=new D(80);
+    assert.ok(r.prestige('organization'));
+    check();
+    p.money.points=new D(1000);
+    p.food.points=new D(100);
+    assert.ok(r.prestige('money',{food:1}));
+    check();
+    p.freeTime.points=new D(5);
+    assert.ok(r.prestige('freeTime'));
+    check();
+    assert.ok(r.startFestivalChallenge('spring'));
+    check();
+    writing.study=1;
+    assert.ok(r.prestigeSchools());
+    check();
+    assert.ok(p.organization.points.eq(0));
+    assert.ok(p.organization.best.eq(0));
+    assert.equal(r.summary().councilWorkerCap,0);
+    assert.equal(r.buyUpgrade('builderCrews'),false);
+    assert.equal(r.organizationPopulationRequirement(),0);
+    assert.ok(r.setFireTenders(1));
+    const loaded=game(t,engine.exportPlayer());
+    assert.ok(loaded.rules.organizationMilestones().every(item=>item.earned));
+    assert.ok(r.equipScroll('23'));
+    assert.equal(p.civ.fireTenders,0);
+    assert.ok(r.organizationMilestones().every(item=>!item.earned));
+    assert.equal(r.resourceAvailable('money'),false);
+    assert.equal(p.freeTime.unlocked,false);
+    assert.ok(r.equipScroll('04'));
+    check();
+    assert.ok(r.equipScroll(''));
+    assert.equal(r.resourceAvailable('writing'),false);
+});
+
+test('a paid caravan survives removing Tradition after School prestige',t=>{
+    const {rules:r,writing,engine,p,D}=game(t);
+    assert.ok(r.composeScroll('14'));
+    assert.ok(r.equipScroll('14'));
+    writing.study=1;
+    assert.ok(r.prestigeSchools());
+    p.food.points=new D(150);
+    assert.ok(r.sendCaravan());
+    assert.ok(r.equipScroll(''));
+    const loaded=game(t,engine.exportPlayer());
+    assert.equal(loaded.rules.resourceAvailable('money'),false);
+    loaded.engine.advance(30);
+    assert.ok(loaded.p.money.points.gt(0));
+    assert.equal(loaded.rules.sendCaravan(),false);
+});

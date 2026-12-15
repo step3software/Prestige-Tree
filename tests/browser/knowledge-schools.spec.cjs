@@ -60,3 +60,43 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
     await choose('Writing');
     await expect(page.getByRole('button',{name:'Unequip Recipe for Roast Lamb'})).toBeVisible();
 });
+
+test('Tradition occupies one of two scroll choices and only works while equipped',async({page})=>{
+    await page.setViewportSize({width:320,height:850});
+    await installPausedClock(page);
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player;
+        s.runtimeServices.gameRuntime.stop();
+        p.organization.points=new Decimal(20);
+        p.money.points=new Decimal(10000);
+        s.modRules.civilization.foundSchool('writing');
+        Object.assign(p.civ.school.writing,{knowledge:20,study:1});
+    });
+    const choose=name=>page.getByRole('button',{name,exact:true}).click();
+    await choose('Writing');
+    await page.locator('#scroll-1 input').click();
+    await page.locator('#scroll-4 input').click();
+    const compose=page.locator('.composer .project-button');
+    await expect(compose).toContainText('Oath of the Elders');
+    await expect(compose).toContainText('Keep Organization milestones on all prestiges');
+    expect(await compose.evaluate(b=>b.scrollHeight<=b.clientHeight)).toBe(true);
+    await compose.click();
+    await choose('Equip Oath of the Elders');
+    page.once('dialog',async dialog=>{
+        expect(dialog.message()).toContain('Tradition keeps Organization milestones');
+        await dialog.accept();
+    });
+    await choose('Tier 4 prestige Convert Study');
+    await page.evaluate(()=>gameUI.commands.save());
+    await page.reload();
+    await expect(page.getByRole('button',{name:'Unequip Oath of the Elders'})).toBeVisible();
+    await page.getByRole('button',{name:/^Organization,/}).click();
+    await expect(page.locator('.organization-milestones h3')).toContainText('0 Organization held · Tradition active');
+    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(12);
+    await choose('Writing');
+    await choose('Unequip Oath of the Elders');
+    await page.getByRole('button',{name:/^Organization,/}).click();
+    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(0);
+});

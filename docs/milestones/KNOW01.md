@@ -15,7 +15,7 @@ Live panels at 492 px with a sample classroom and seeded progress —
 ## Owner direction and current behavior
 
 The owner chose reusable lemmas leading to proofs and craftable, equippable books.
-Writing starts with four components with individual effects. Combine two for
+Writing starts with five components with individual effects. Combine two for
 **20 Written Knowledge** and equip the scroll to activate both benefits.
 Science reveals milestones at a Knowledge threshold and checks held amounts
 without spending them. The owner suggested 50 Fire and 1,000 Water.
@@ -50,7 +50,7 @@ panel as the next conversion's input.
 
 Include one small playable catalog per branch, explicit prices/prerequisites,
 canonical saved ownership, recoverable attempts, compact UI and proportionate
-balance coverage. Start with six pairings, two proofs sharing a lemma and three
+balance coverage. Start with ten pairings, two proofs sharing a lemma and three
 discoveries. Validate a legal route to each target before shipping.
 
 Exclude new paper/ink/printing currencies, a second construction queue, arbitrary
@@ -61,7 +61,7 @@ fixes as new Knowledge rewards.
 
 ## Writing — compose, collect and equip
 
-Start with all four components. Each is a reusable idea. Select any two distinct
+Start with all five components. Each is a reusable idea. Select any two distinct
 ideas in either order. Preview the exact title, both bonuses and cost together.
 Composing deducts 20 Written Knowledge once and shelves the scroll **unequipped**.
 The player can inspect an owned pair without paying again.
@@ -72,6 +72,7 @@ The player can inspect an owned pair without paying again.
 | Sun | +15% Fire tending | Tender output before burnout |
 | Recipe | −15% cooking fuel | Fire consumed by active cooking |
 | Lamb | −10% Food upkeep | Population consumption after cooking |
+| Tradition | Keep Organization milestones | All prestiges while equipped |
 
 | Pair | Scroll |
 | --- | --- |
@@ -81,6 +82,16 @@ The player can inspect an owned pair without paying again.
 | Passion + Lamb | The Shepherd’s Love Song |
 | Sun + Recipe | The Sundial Cookbook |
 | Sun + Lamb | The Lamb of Dawn |
+| Passion + Tradition | Oath of the Elders |
+| Sun + Tradition | Rites of Sunrise |
+| Recipe + Tradition | Family Recipes |
+| Lamb + Tradition | The First Flock |
+
+While a scroll containing **Tradition** is equipped, all Organization milestones
+through 20 stay active across every prestige and Festival challenge start.
+Writing required milestone 20 to found. Equipping restores those unlocks immediately.
+Removing Tradition returns to held-balance gates and releases unsupported staffing.
+Organization itself, Council capacity, payment checks and scaling follow ordinary rules.
 
 One slot makes the library a choice. Equip *Recipe for Roast Lamb* while growing
 the population. Swap to *Passionate Entreaty to the Sun* to rebuild and reach
@@ -90,11 +101,11 @@ production or change paid costs. Reject unknown, duplicate or unaffordable pairs
 atomically. Save a sorted pair ID per scroll and validate the equipped ID against
 ownership. Derive modifiers from the active ID on every rate calculation.
 
-**Later books.** After collecting all six (120 Knowledge total), unlock binding.
+**Later books.** After collecting all ten (200 Knowledge total), unlock binding.
 Select three distinct ideas to bind a book with three effects in the same slot.
 Require all three corresponding scrolls as references and keep them on the shelf.
 For example, Passion, Sun and Recipe become *The Hearthkeeper’s Almanac*.
-Four possible books give the library a second goal without adding inventory
+Ten possible books give the library a second goal without adding inventory
 management. Binding price and availability are outside the first release.
 
 ## Math — lemmas lead to proofs
@@ -207,7 +218,7 @@ review, not a claim of a live Mario playthrough or a pacing evaluation.
 | --- | --- | --- |
 | 0 — requested node fix | Show each school's Knowledge on its node; keep panel Study unchanged | `index.html`; targeted three-school display/conversion/reload journey |
 | 1 — first Knowledge catalog | Define stable book/proof/discovery IDs and one authoritative effect model | `js/civilization.js`, current save codec, `docs/progression-ideas.md`; rule/save tests |
-| 2 — Writing and Science | Implement six scrolls and three discoveries with clear ownership, costs and reveal/earn states | Same rules owner; `js/components.js`, `index.html`, `civ.css`; resource boundary and atomic purchase tests |
+| 2 — Writing and Science | Implement ten scrolls and three discoveries with clear ownership, costs and reveal/earn states | Same rules owner; `js/components.js`, `index.html`, `civ.css`; resource boundary and atomic purchase tests |
 | 3 — Math proofs | Implement three lemmas and two proofs with shared Supply | Rules-owned run/attempt state; complete/fail/retry/reset/offline/reload checks |
 | 4 — balance and finish | Run legal seeded entry scenarios and a compact end-to-end Knowledge loop | `scripts/balance/` and focused balance/browser tests; keep CI paused until owner changes that instruction |
 
@@ -226,7 +237,7 @@ classes. A next-class cost discount does not reprice classes already paid for.
 ## Acceptance and verification
 
 - **KNOW01-AC01:** Math/Writing/Science node amounts are their matching Knowledge balances before/after conversion and reload; school panels still show Study and Knowledge separately.
-- **KNOW01-AC02:** Four reusable components form six distinct pairs. Compose charges 20 Written Knowledge once per new pair. Invalid, reversed duplicate and unaffordable purchases leave state unchanged.
+- **KNOW01-AC02:** Five reusable components form ten distinct pairs. Compose charges 20 Written Knowledge once per new pair. Invalid, reversed duplicate and unaffordable purchases leave state unchanged.
 - **KNOW01-AC03:** A crafted scroll stays in the library. Only equipped effects apply. Swapping removes both old effects and preserves progress already earned.
 - **KNOW01-AC04:** Science reveal depends on its Knowledge requirement; below that threshold it is hidden, and above it all other requirements and progress are visible.
 - **KNOW01-AC05:** Each Science milestone earns only when Knowledge and all extra conditions coexist; neither Knowledge nor required resources are consumed, and awards occur once outside rendering.

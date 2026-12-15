@@ -147,7 +147,6 @@ function createCivilizationRules({ saveState }) {
         copperWaterVessels: "Copper vessels (Water)",
     };
     // This progression table owns unlock gates and specific retention.
-    // Resource milestones always compare the current held balance.
     const organizationRewards = [
         {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["wattleDaub", "dryStone"], retains: "", reward: "Build basic huts. Unlock Wattle and daub (1 Craft): base hut work −20%; Dry stone walls (2 Craft): keep 1 hut per 2 Organization; Crafting unlocks material improvements."},
         {id: "hunting", requirement: 2, name: "Hunting", upgrades: [], retains: "", reward: "Unlock Hunt, Explore farther afield and Hunt bigger game. Each new route level requires 2 + its current level in held Organization, without spending it."},
@@ -162,9 +161,14 @@ function createCivilizationRules({ saveState }) {
         {id: "farming-irrigation", requirement: 15, name: "Irrigation", upgrades: ["sluice"], retains: "", reward: "Irrigate Farming cycles."},
         {id: "schools", requirement: 20, name: "Schools", upgrades: [], retains: "", reward: "Unlock Math, Writing and Science."},
     ];
-    /** One current-balance rule for resource milestones, including reset previews. */
+    // Founding Writing already required milestone 20. Tradition keeps those gates
+    // active, without changing currency, scaling, prices or future milestones.
+    function keepsOrganizationMilestones(data = player()) {
+        return data.civ.school.writing.equipped.includes("4");
+    }
     function resourceMilestoneAvailable(resource, requirement, data = player(), held = data[resource].points.toNumber()) {
-        return held >= requirement;
+        return held >= requirement ||
+            (resource === "organization" && requirement <= 20 && keepsOrganizationMilestones(data));
     }
     function milestoneBenefitAvailable(id, data = player()) {
         return organizationRewards.some(reward => reward.benefits?.includes(id) && resourceMilestoneAvailable("organization", reward.requirement, data));
@@ -440,11 +444,14 @@ function createCivilizationRules({ saveState }) {
         {name: "Sun", effect: "+15% Fire tending"},
         {name: "Recipe", effect: "−15% cooking fuel"},
         {name: "Lamb", effect: "−10% Food upkeep"},
+        {name: "Tradition", effect: "Keep Organization milestones on all prestiges"},
     ];
     const scrolls = {
         "01": "Passionate Entreaty to the Sun", "02": "A Feast for Two",
         "03": "The Shepherd’s Love Song", "12": "The Sundial Cookbook",
         "13": "The Lamb of Dawn", "23": "Recipe for Roast Lamb",
+        "04": "Oath of the Elders", "14": "Rites of Sunrise",
+        "24": "Family Recipes", "34": "The First Flock",
     };
     const scrollCost = 20;
     // The two digits in the stable scroll ID are indices into the component list.
@@ -508,7 +515,12 @@ function createCivilizationRules({ saveState }) {
         const writing = player().civ.school.writing;
         if (typeof id !== "string" || id === writing.equipped ||
             (id !== "" && (!Object.hasOwn(scrolls, id) || !writing.library[id]))) return false;
+        const retained = keepsOrganizationMilestones();
         writing.equipped = id;
+        if (retained !== keepsOrganizationMilestones()) {
+            syncTierThreeAccess(player());
+            trimStaffing(player());
+        }
         return true;
     }
     function nextProof(math) { return proofs.find(proof => !math.proven[proof.id]); }
@@ -747,7 +759,7 @@ function createCivilizationRules({ saveState }) {
             conversions.every(({id, gain}) => Number.isSafeInteger(p.civ.school[id].knowledge + gain));
         return {canPrestige, conversions,
             resetText: "Restart Population, Food, Water, Shelter, Craft and Organization. Clear all Money and Time progress, including supplies, upgrades, Festival bonuses and challenge rewards. End running classes.",
-            keepText: "Keep founded schools, classrooms and Knowledge."};
+            keepText: "Keep founded schools, classrooms and Knowledge." + (keepsOrganizationMilestones() ? " Tradition keeps Organization milestones." : "")};
     }
     function prestigeSchools() {
         const plan = schoolPrestigePreview();
@@ -790,12 +802,14 @@ function createCivilizationRules({ saveState }) {
             Object.entries(resourceCosts).every(([resource, cost]) => p[resource].points.gte(cost));
         const canPrestige = isMoney ? canFund : festival.canHold;
         const start = settlementStart(isMoney ? incoming : p.civ.trade.active);
+        const tradition = keepsOrganizationMilestones(p);
         return {gain: canPrestige ? 1 : 0, canPrestige, title: isMoney ? "Fund expedition" : "Hold festival", spent: amount(id),
             incoming: isMoney ? incoming : festival.bonus, incomingText: supplyManifestText(incoming), resourceCosts, startingSettlement: start, price: isMoney ? price : 0, festival,
-            resetText: "all lower-layer progress: Population to 5, Food to " + start.food + ", Water to " + start.water + ", housing to 0; Craft/Organization amounts, best/total, upgrades, materials, milestones, equipment, huts, construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart" +
+            resetText: "all lower-layer progress: Population to 5, Food to " + start.food + ", Water to " + start.water + ", housing to 0; Craft/Organization amounts, best/total, upgrades, materials, " + (tradition ? "" : "milestones, ") + "equipment, huts, construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart" +
                 (activeClasses(p).length ? "; running classes end without Study" : ""),
             keepText: "supply unlocks, active supplies, the other branch's currency and active bonus, completed challenge levels" +
-                (schoolIds.some(id => p.civ.school[id].founded) ? ", founded schools, classrooms, Study and Knowledge" : "") + "; re-earn Organization milestone 10 for Money and Time actions"};
+                (schoolIds.some(id => p.civ.school[id].founded) ? ", founded schools, classrooms, Study and Knowledge" : "") +
+                (tradition ? ", Organization milestones while Tradition is equipped" : "; re-earn Organization milestone 10 for Money and Time actions")};
     }
     function resetLowerLayers({clearMoneyTime = false} = {}) {
         const p = player(), fresh = defaults();
@@ -1790,6 +1804,7 @@ function createCivilizationRules({ saveState }) {
         if (activeClasses(p).length) reset.push("running classes end without Study");
         if (recalledActions.length) reset.push(recalledActions.map(action => actionNames[action]).join(", ") + " trips return without yield");
         const keep = ["material knowledge and permanent upgrades", "Craft, Organization and later resources"];
+        if (keepsOrganizationMilestones()) keep.push("Organization milestones while Tradition is equipped");
         if (retainedHuts > 0) keep.push(retainedHuts + " built huts (" + housingCapacity(retainedHuts, {...retainedEquipment, longhouse: 0, roundhouse: 0, domus: 0}) + " housing)");
         if (retentionLevel) keep.push("retention supplies: up to " + retentionLevel + " of each buyable tier and route" + (owns("dryStone") || owns("joinery") ? ", plus Shelter upgrades" : ""));
         // The supply floor already describes ordinary retained copies. Only
@@ -1832,7 +1847,8 @@ function createCivilizationRules({ saveState }) {
         player().civ.growth = 0;
         p.civ.irrigation = 0;
         awardDiscoveries(p);
-        player().civ.message = names[id] + " increased by " + gain + ". " + (p.civ.trade.active.retention ? "Buyable retention applied. " : plan.resetBuyables.length ? "Unprotected buyables reset. " : "All buyables retained. ") + "Milestones and the next Population requirement use current held Organization.";
+        player().civ.message = names[id] + " increased by " + gain + ". " + (p.civ.trade.active.retention ? "Buyable retention applied. " : plan.resetBuyables.length ? "Unprotected buyables reset. " : "All buyables retained. ") +
+            (keepsOrganizationMilestones() ? "Tradition keeps Organization milestones." : "Milestones and the next Population requirement use current held Organization.");
         return true;
     }
     function investments(id) {
@@ -1865,7 +1881,7 @@ function createCivilizationRules({ saveState }) {
     function resourceVisible(id, data = player()) {
         // Retained contracts stay inspectable without granting another run.
         if (resourceAvailable(id, data) || retainedRunEffects(id, data)) return true;
-        if (id === "money") return data.civ.trade.runs > 0 || data.money.points.gt(0) || Object.values(data.civ.trade.pending).some(level => level > 0);
+        if (id === "money") return data.civ.trade.caravan.remaining > 0 || data.civ.trade.runs > 0 || data.money.points.gt(0) || Object.values(data.civ.trade.pending).some(level => level > 0);
         if (id === "freeTime") return data.civ.festival.runs > 0 || data.freeTime.points.gt(0);
         if (Object.hasOwn(schools, id)) return data.civ.school[id].founded;
         return false;
@@ -2434,7 +2450,9 @@ function createCivilizationRules({ saveState }) {
         const baseSeconds = trade.upgrades["mapped-trade-routes"] ? 24 : 30;
         // Old paid contracts and pre-upgrade snapshots keep their original terms.
         const minimumDuration = Math.min(15, baseSeconds * trip.workers / (1 + 0.25 * Math.max(10, trade.active.speed)));
-        const retainedCaravanAccess = resourceAvailable("money", data) || data.organization.best.gte(10) || trade.runs > 0;
+        // The player may have unequipped Tradition after paying for this trip.
+        const ownsTradition = Object.keys(scrolls).some(id => id.includes("4") && civ.school.writing.library[id]);
+        const retainedCaravanAccess = resourceAvailable("money", data) || data.organization.best.gte(10) || trade.runs > 0 || ownsTradition;
         if (Object.keys(trip).sort().join() !== "duration,remaining,reward,workers" || ![trip.duration, trip.remaining, trip.reward].every(finite) ||
             !count(trip.workers) || trip.remaining > trip.duration ||
             (trip.remaining > 0 ? !retainedCaravanAccess || trip.workers < 1 || !validReward || trip.duration < minimumDuration - 1e-9 || trip.duration > 60 * trip.workers : trip.duration || trip.workers || trip.reward)) throw new Error("Invalid caravan contract");
@@ -2560,7 +2578,7 @@ function createCivilizationRules({ saveState }) {
     return {startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setProjectWorkers, buyProject, queueProject, removeQueuedProject, advance, shortageStatus,
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
-        writingView, composeScroll, equipScroll, mathView, startLemma, cancelLemma, completeProof, scienceView,
+        keepsOrganizationMilestones, writingView, composeScroll, equipScroll, mathView, startLemma, cancelLemma, completeProof, scienceView,
         schools, foundSchool, buildClassroom, classQuote, semesterPreview, startSemester, startClass, schoolPrestigePreview, prestigeSchools,
         prestige, prestigeGain, prestigeRequirements, prestigePreview, organizationMilestones, organizationPopulationRequirement, investments, canInvest, invest, migrateData, validateData};
 }

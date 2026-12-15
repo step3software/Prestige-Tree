@@ -19,7 +19,7 @@
   },
   "acceptance_criteria": [
     "KNOW01-AC01: Math/Writing/Science node amounts are their matching Knowledge balances before/after conversion and reload; school panels still show Study and Knowledge separately.",
-    "KNOW01-AC02: Four reusable components form six distinct pairs. Compose charges 20 Written Knowledge once per new pair. Invalid, reversed duplicate and unaffordable purchases leave state unchanged.",
+    "KNOW01-AC02: Five reusable components form ten distinct pairs. Compose charges 20 Written Knowledge once per new pair. Invalid, reversed duplicate and unaffordable purchases leave state unchanged.",
     "KNOW01-AC03: A crafted scroll stays in the library. Only equipped effects apply. Swapping removes both old effects and preserves progress already earned.",
     "KNOW01-AC04: Science reveal depends on its Knowledge requirement; below that threshold it is hidden, and above it all other requirements and progress are visible.",
     "KNOW01-AC05: Each Science milestone earns only when Knowledge and all extra conditions coexist; neither Knowledge nor required resources are consumed, and awards occur once outside rendering.",
@@ -83,6 +83,13 @@
       "answer": "Four components with effects. Compose two for 20 Written Knowledge. Equip the scroll to activate its benefits.",
       "decided_by": "user",
       "evidence_reference": "Owner follow-up requesting all three subject mockups in this chat"
+    },
+    {
+      "id": "OWNER-TRADITION",
+      "question": "How should Organization milestone retention work?",
+      "answer": "One selectable scroll component keeps Organization milestones on all prestiges while equipped.",
+      "decided_by": "user",
+      "evidence_reference": "Owner clarification that retention is one more effect to put on a scroll"
     }
   ],
   "dependencies": [
@@ -106,7 +113,7 @@
     "mockups": "Standalone previews only"
   },
   "proposal_summary": {
-    "writing": "Six unique scrolls with one active slot. Later bind three-component books.",
+    "writing": "Ten unique scrolls with one active slot. Later bind three-component books.",
     "math": "Construction and Supply establish Sufficiency. Reuse Supply with Reserves for Conservation.",
     "science": "Reveal at 10, 20 and 40 Scientific Knowledge. Check Fire, Water and finally both together without spending."
   },

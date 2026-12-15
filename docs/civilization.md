@@ -211,7 +211,13 @@ New games can view the three material unlocks in Craft. Material spending owns e
 
 Equipment never inherits retention from a resource layer. Its canonical levels own both effects and costs and reset together.
 
-Council, all other resource milestones and specific buyable retention use current held Organization. Newly earned unlocks and specific retention apply immediately on that Organization prestige. Both Craft and Organization use the same retention rules. The UI preview and native confirmation share the command's prospective reset plan.
+While a scroll containing **Tradition** is equipped, all Organization milestones
+through 20 stay active across every prestige and Festival challenge start.
+Writing required milestone 20 to found. Equipping restores those unlocks immediately.
+Removing Tradition returns to held-balance gates and releases unsupported staffing.
+Organization itself, Council capacity, payment checks and scaling follow ordinary rules.
+
+Without Tradition, Council, all other resource milestones and specific buyable retention use current held Organization. Newly earned unlocks and specific retention apply immediately on that Organization prestige. Both Craft and Organization use the same retention rules. The UI preview and native confirmation share the command's prospective reset plan.
 
 On Craft and Organization resets, X active retention levels first protect up to X copies of every hut and House tier. Dry stone walls then keeps up to floor(held Organization / 2) additional huts. Timber frames independently keeps up to the same number of additional Houses. Both allowances include Organization earned by that reset and keep earlier tiers first. Unfinished housing construction resets. Every retained building contributes its own capacity and Population independently returns to 5. Other milestone-protected construction retains its paid progress. Trips losing equipment/route modifiers return without yield; retained jobs must fit the five-person founder budget. Preview and confirmation share the exact outcome with the reset command.
 

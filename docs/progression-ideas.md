@@ -43,13 +43,19 @@ remain separate from the current founding prices.
 Founded schools keep their Knowledge panels available during rebuilding.
 School nodes show Knowledge and classroom panels also show unconverted Study.
 
-- **Writing** combines two of four reusable components for 20 Written Knowledge.
-  Equip one of six scrolls at a time. Swapping is free and changes future rates.
+- **Writing** combines two of five reusable components for 20 Written Knowledge.
+  Equip one of ten scrolls at a time. Swapping is free and changes future rates.
 - **Math** checks 10 or 30 Mathematical Knowledge. Start one lemma at a time.
   Construction and Supply prove Sufficiency. Reuse Supply with Reserves to
   prove Conservation. Complete each proof manually.
 - **Science** reveals discoveries at 10, 20 and 40 Scientific Knowledge.
   Hold 50 Fire, 1,000 Water, or both together respectively. Nothing is spent.
+
+While a scroll containing **Tradition** is equipped, all Organization milestones
+through 20 stay active across every prestige and Festival challenge start.
+Writing required milestone 20 to found. Equipping restores those unlocks immediately.
+Removing Tradition returns to held-balance gates and releases unsupported staffing.
+Organization itself, Council capacity, payment checks and scaling follow ordinary rules.
 
 Prestige ends active attempts. It keeps scrolls, the equipped selection, established
 lemmas, completed proofs and discoveries. See [KNOW01](milestones/KNOW01.md)

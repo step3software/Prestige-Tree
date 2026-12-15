@@ -72,9 +72,11 @@ function milestone(title,description,done){
 }
 const components=[
  ['Passion','+10% Work rate'],['Sun','+15% Fire tending'],
- ['Recipe','−15% cooking fuel'],['Lamb','−10% Food upkeep']
+ ['Recipe','−15% cooking fuel'],['Lamb','−10% Food upkeep'],
+ ['Tradition','Keep Organization milestones on all prestiges']
 ]
-const titles={'01':'Passionate Entreaty to the Sun','02':'A Feast for Two','03':'The Shepherd’s Love Song','12':'The Sundial Cookbook','13':'The Lamb of Dawn','23':'Recipe for Roast Lamb'}
+const titles={'01':'Passionate Entreaty to the Sun','02':'A Feast for Two','03':'The Shepherd’s Love Song','12':'The Sundial Cookbook','13':'The Lamb of Dawn','23':'Recipe for Roast Lamb',
+ '04':'Oath of the Elders','14':'Rites of Sunrise','24':'Family Recipes','34':'The First Flock'}
 let order='01',pair='01',written=40,equipped='23'
 const shelf=['23']
 function effects(id){return [...id].map(i=>components[i][1]).join(' · ')}
@@ -118,7 +120,7 @@ function drawWriting(){
     <span class="project-cost">${action}</span>
    </button>
   </div>
-  ${heading('Library',shelf.length+'/6 scrolls · '+(equipped?1:0)+'/1 equipped')}
+  ${heading('Library',shelf.length+'/'+Object.keys(titles).length+' scrolls · '+(equipped?1:0)+'/1 equipped')}
   ${books}
   ${demo(writing,'<button class="reset primary" onclick="written+=20;drawWriting()">+20 Written Knowledge</button>')}`)
 }
