@@ -171,7 +171,7 @@ function jobRows(view, job, problem) {
         factor('Education · trip yield', s.tracker.knowledge);
         const challenge = state.festival.challenge, season = s.festival.effects;
         factor(challenge.charAt(0).toUpperCase() + challenge.slice(1) + ' challenge · output', food ? season.foodProduction : season.waterProduction);
-        note('Paid in full on return, even above capacity.');
+        note('Returns fill available storage; excess yield is lost.');
     }
     workSpeedRows(s, factor);
     return rows;
@@ -234,7 +234,6 @@ function trackerRows(view, id) {
         if (food ? owns.hearth : owns.gravity) {
             gain(passiveName, flow.passive);
             factor('Challenge · output', food ? season.foodProduction : season.waterProduction);
-            if (flow.suppressed > 1e-8) line(flow.room <= 0 ? 'Full · paused' : 'Storage limit · unused', n(flow.suppressed) + '/min');
             if (food) {
                 line('Groups of 10 people', n(Math.floor(s.population / 10)));
                 line('Each group at full Fire', '4/min');
@@ -499,6 +498,13 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
         upgradeGroups() {
             const upgrades = this.selected.upgrades;
+            if (this.selected.id === 'shelter') {
+                const workIds = new Set(['workSongs', 'builderCrews', 'workQueue']);
+                return [
+                    {title: 'Shelter upgrades', upgrades: upgrades.filter(upgrade => !workIds.has(upgrade.id))},
+                    {title: 'Work upgrades', upgrades: upgrades.filter(upgrade => workIds.has(upgrade.id))},
+                ];
+            }
             if (this.selected.id !== 'money') return [{title: 'Upgrades', upgrades}];
             return [
                 {title: 'Trade upgrades', upgrades: upgrades.filter(upgrade => !upgrade.administrative && !Object.hasOwn(upgrade, 'supply'))},

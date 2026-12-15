@@ -58,7 +58,7 @@ test('stored Water above the revised capacity survives load and is consumed norm
     loaded.advance(1);assert.ok(loaded.player.water.points.gt(149));assert.ok(loaded.player.water.points.lt(150));
 });
 
-test('one to five collectors each deliver a full load in ten seconds with exact shared labor',t=>{
+test('one to five collectors keep quoted loads and store only available capacity with exact shared labor',t=>{
     for (const workers of [1,2,3,4,5]) {
         const {engine,p,e,D}=game(t);
         p.points=new D(8);p.food.points=new D(50);p.water.points=new D(0);
@@ -72,7 +72,7 @@ test('one to five collectors each deliver a full load in ten seconds with exact 
         engine.advance(1);assert.equal(p.civ.actions.water.completed,1);
         assert.equal(e.supply().workers.water,0);
         assert.ok(p.water.points.toNumber()>Math.min(110,34*workers)-1);
-        assert.ok(p.water.points.toNumber()>34*workers-2,'The entire load arrives, with only current spoilage/upkeep deducted');
+        assert.ok(p.water.points.toNumber()<=Math.min(110,34*workers),'The credited return never exceeds available capacity');
     }
 });
 

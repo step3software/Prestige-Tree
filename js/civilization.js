@@ -745,7 +745,7 @@ function createCivilizationRules({ saveState }) {
         const p = player(), minutes = seconds / 60;
         const available = Math.max(0, p.civ.fire + (status.gain - status.burnout) * minutes);
         const consumed = Math.min(available, status.consumption * minutes);
-        p.civ.fire = Math.min(status.maximum, available - consumed);
+        p.civ.fire = available - consumed;
     }
     function hearthBenefits() {
         const groups = owns("hearth") ? Math.floor(player().points.toNumber() / 10) : 0;
@@ -757,7 +757,6 @@ function createCivilizationRules({ saveState }) {
     const storageCapacity = () => ({food: (storageBase.food + containerStorage("foodBaskets") + containerStorage("foodJars") +
         containerStorage("copperFoodVessels") + hearthBenefits().foodStorage) * seasonalEffects().foodStorage,
         water: storageBase.water + containerStorage("water-storage") + containerStorage("jars") + containerStorage("copperWaterVessels")});
-    const passiveCredit = (rate, room, minutes) => Math.min(rate * minutes, Math.max(0, room));
     function missingSurvivalSupplies(data) {
         return ["food", "water"].filter(id => data[id].points.lte(0));
     }
@@ -1410,10 +1409,11 @@ function createCivilizationRules({ saveState }) {
             state.remaining = Math.max(0, state.remaining - seconds);
             if (state.remaining > 0) continue;
             const resource = actionBase[id].resource;
-            addResource(resource, state.reward);
+            const room = Math.max(0, storageCapacity()[resource] - amount(resource));
+            addResource(resource, Math.min(state.reward, room));
             state.completed += state.jobs;
             Object.assign(state, {duration: 0, workers: 0, reward: 0, jobs: 0});
-            p.civ.message = actionNames[id] + " completed. Crew returned; full yield stored.";
+            p.civ.message = actionNames[id] + " completed. Crew returned; yield stored within capacity.";
         }
     }
     function automaticOrders() {
@@ -1474,7 +1474,7 @@ function createCivilizationRules({ saveState }) {
         const before = supply(), minutes = seconds / 60;
         for (const id of ["food", "water"]) {
             const passive = before.passiveProduction[id];
-            if (passive) addResource(id, passiveCredit(passive, before.storage[id] - amount(id), minutes));
+            if (passive) addResource(id, passive * minutes);
             const consumption = id === "food" ? fire.foodDemand : before.consumption.water;
             p[id].points = p[id].points.sub((consumption + before.spoilage[id]) * minutes).max(0);
         }
@@ -1696,15 +1696,15 @@ function createCivilizationRules({ saveState }) {
         const flows = {};
         for (const id of ["food", "water"]) {
             const room = s.storage[id] - amount(id);
-            const passive = passiveCredit(s.passiveProduction[id], room, 1 / 60) * 60;
+            const passive = s.passiveProduction[id];
             const net = Math.max(-amount(id) * 60, passive - s.consumption[id] - s.spoilage[id]);
-            flows[id] = {room, passive, net, suppressed: Math.max(0, s.passiveProduction[id] - passive)};
+            flows[id] = {room, passive, net};
         }
         return {flows, storageBase, containers: Object.fromEntries(Object.keys(containerCapacity).map(id => [id, containerStorage(id)])),
             start: settlementStart(), knowledge: knowledgeEffect(), cookingBonus: cookingBonusFactor(),
             growthRate: s.growing ? growthRate(s) : 0, buildingRate: buildingRate(p), basic: basicHuts(p.shelter.homes, p.civ.equipment),
             organizationRequired: organizationPopulationRequirement(),
-            fireNet: Math.min(s.fire.net, (s.fire.maximum - s.fire.current) * 60),
+            fireNet: s.fire.net,
             prepared: milestoneBenefitAvailable("preparedMaterials")};
     }
     function visibleNodes() {
@@ -2260,7 +2260,7 @@ function createCivilizationRules({ saveState }) {
             if (row.items.some(id => civ.equipment[id] > 0) && !imp[row.id]) throw new Error("Equipment material is locked");
             if (row.items.includes(civ.project) && !imp[row.id]) throw new Error("Construction material is locked");
         }
-        if (!finite(civ.fire) || civ.fire > 10 + 2 * data.shelter.homes || !count(civ.fireTenders) || civ.fireTenders > Math.floor(5 * workerMultiplier(civ.councilScale)) ||
+        if (!finite(civ.fire) || !Number.isFinite(civ.fire * civ.fire) || !count(civ.fireTenders) || civ.fireTenders > Math.floor(5 * workerMultiplier(civ.councilScale)) ||
             !count(civ.cooks) || civ.cooks > Math.floor(5 * workerMultiplier(civ.councilScale)) || Object.hasOwn(civ, "cookingLevel")) throw new Error("Invalid Fire state");
         if (Number(data.version) < 0.6) {
             // Preserve earned balances and retired improvement counts while

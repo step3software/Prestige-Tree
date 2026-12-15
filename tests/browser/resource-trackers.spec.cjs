@@ -33,8 +33,9 @@ for (const width of [1280,320]) test('tracker details show effective flows and s
         }
         await inspect('Food','Autumn Festival');
         await expect(tracker.locator('.storage-line')).toContainText('432 / 432');
-        await expect(tip).toContainText('Full · paused');
-        await expect(tip).toContainText('Net change −12.5/min');
+        await expect(tip).not.toContainText('Full · paused');
+        await expect(tip).toContainText('Automated production +4/min');
+        await expect(tip).toContainText('Net change −8.5/min');
         await expect(tip).toContainText('Starting Food 10');
         await page.evaluate(()=>{const s=gameUI.session;s.saveState.player.food.points=new Decimal(400);s.modRules.civilization.dispatch('gather');});
         await expect(tip).toContainText('Automated production +4/min');

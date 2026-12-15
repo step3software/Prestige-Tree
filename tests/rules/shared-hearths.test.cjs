@@ -24,10 +24,10 @@ test('spending Fire reduces hearth income immediately while its storage stays',t
  p.civ.fire=0;near(e.supply().passiveProduction.food,0);assert.equal(e.supply().storage.food,200);
 });
 
-test('hearths deliver real Food, cap at storage and stay outside Cooking',t=>{
+test('hearths deliver real Food above storage and stay outside Cooking',t=>{
  const {engine,p,e}=game(t);p.points=new Decimal(10);p.civ.improvements.hearth=true;p.civ.fire=10;p.food.points=new Decimal(40);p.water.points=new Decimal(50);
  engine.advance(60);const earned=p.food.total.toNumber()-10;assert.ok(earned>3&&earned<4);near(p.food.points.toNumber(),30+earned);
- p.food.points=new Decimal(150);const total=p.food.total.toNumber();engine.advance(1);near(p.food.points.toNumber(),150-10/60);near(p.food.total.toNumber(),total);
+ p.food.points=new Decimal(150);const total=p.food.total.toNumber();engine.advance(1);const gain=p.food.total.toNumber()-total;assert.ok(gain>0);near(p.food.points.toNumber(),150+gain-10/60);
  p.food.points=new Decimal(10);e.setCooks(5);e.dispatch('gather');
  assert.ok(e.supply().production.food>36&&e.supply().production.food<40);engine.advance(10);
  assert.equal(p.civ.actions.gather.completed,1);assert.ok(e.supply().passiveProduction.food>0&&e.supply().passiveProduction.food<4);

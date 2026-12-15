@@ -24,14 +24,14 @@ test('tending uses shared whole workers, accepts zero and preserves hut-based Fi
  assert.equal(e.setFireTenders(0),true);assert.equal(e.supply().availableWorkers,5);assert.equal(p.civ.fire,7);assert.equal(e.fireStatus().maximum,14);
 });
 
-test('empty, half and full Fire use the proposed gain formula and never exceed capacity',t=>{
+test('empty, half and full Fire use the gain formula and tending can exceed capacity',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);
  for(const workers of [1,2,3,5])for(const fill of [0,.5,1]){
   assert.equal(e.setFireTenders(workers),true);p.civ.fire=10*fill;
   near(e.fireStatus().gain,workers*(.5+1.5*fill*fill));
  }
  p.civ.fire=0;e.setFireTenders(3);engine.advance(1);near(p.civ.fire,.025);
- p.civ.fire=10;engine.advance(1);assert.equal(p.civ.fire,10);
+ p.civ.fire=10;engine.advance(1);near(p.civ.fire,10+(6-100/60)/60);
 });
 
 test('both prestiges clear Fire and tenders, retaining upgrades and safe accumulated active Food',t=>{
@@ -65,7 +65,7 @@ test('actual PR12 codec export migrates once without retroactive fuel charges or
 test('invalid Fire and cooked snapshots reject without changing live state; chunks and reloads stay identical',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);p.points=new D(12);p.shelter.homes=1;p.shelter.points=new D(4);p.civ.fire=1;e.setFireTenders(2);e.setCooks(5);e.dispatch('gather');engine.advance(2.25);
  const encoded=engine.exportPlayer();
- for(const change of [x=>x.civ.fire=-1,x=>x.civ.fire=13,x=>x.civ.fireTenders=6,x=>x.civ.fireTenders=2.5,x=>x.civ.cooks=6,x=>x.civ.actions.water.cookingBonus=1,x=>x.civ.actions.gather.cookingBonus=25,x=>x.points='2']){
+ for(const change of [x=>x.civ.fire=-1,x=>x.civ.fire=1e200,x=>x.civ.fireTenders=6,x=>x.civ.fireTenders=2.5,x=>x.civ.cooks=6,x=>x.civ.actions.water.cookingBonus=1,x=>x.civ.actions.gather.cookingBonus=25,x=>x.points='2']){
   const raw=JSON.parse(atob(encoded));change(raw);assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(raw))).ok,false);assert.equal(engine.exportPlayer(),encoded);
  }
  const one=game(t,encoded),chunks=game(t,encoded);one.engine.advance(70.75);
@@ -80,7 +80,7 @@ test('two huts and three tenders fill Fire and buy hearths under quadratic burno
   while(elapsed<600){
    engine.advance(1);elapsed++;
    if(spend)for(const id of ['hearth']){if(!p.civ.improvements[id]){e.buyUpgrade(id);break;}}
-   if(spend?p.civ.improvements.hearth:p.civ.fire===14)break;
+   if(spend?p.civ.improvements.hearth:p.civ.fire>=14)break;
   }
   assert.ok(spend?elapsed>0&&elapsed<338:elapsed>341&&elapsed<600);
   console.log(`Synthetic two-hut/three-tender ${spend?'Shared hearths purchase':'full Fire'}: ${elapsed}s; 1× Cooking, one-second simulation.`);

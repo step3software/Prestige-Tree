@@ -23,7 +23,7 @@ test('automatic expeditions require room for the entire current return and keep 
     p.food.points=new D(cap-reward);engine.advance(1);
     assert.ok(p.civ.actions.gather.remaining>0);assert.equal(p.civ.actions.gather.repeat,0);
 });
-test('returning expeditions deliver their full paid yield even when storage fills while away',t=>{
+test('returning actions only fill available space and preserve existing passive overflow',t=>{
     for(const id of ['gather','hunt','water']){
         const {engine,p,e,D}=game(t),resource=e.actionDefinition(id).resource;
         if(id==='water')e.setWaterWorkers(5);
@@ -31,8 +31,9 @@ test('returning expeditions deliver their full paid yield even when storage fill
         engine.advance(Math.ceil(state.duration)-1);
         const cap=e.supply().storage[resource];p[resource].points=new D(cap+20);
         const total=p[resource].total.toNumber();engine.advance(1);
-        assert.equal(state.remaining,0);assert.equal(p[resource].total.toNumber()-total,reward);
-        assert.ok(p[resource].points.gt(cap+20),'Overflow is retained, then ordinary upkeep/spoilage applies');
+        assert.equal(state.remaining,0);assert.equal(p[resource].total.toNumber()-total,0);
+        assert.ok(p[resource].points.gt(cap),'Existing overflow is preserved apart from ordinary upkeep/spoilage');
+        assert.ok(p[resource].points.lt(cap+20),'The action adds nothing while storage is above capacity');
     }
 });
 test('spoilage equals current overflow per minute, stacks with upkeep, and falls with the excess',t=>{
@@ -50,6 +51,7 @@ test('spoilage equals current overflow per minute, stacks with upkeep, and falls
 });
 test('overflow and paid returns survive reload with exact fractional and offline step parity',t=>{
     const {engine,p,e,D}=game(t);e.setWaterWorkers(5);e.dispatch('water');p.food.points=new D(150);
+    p.civ.improvements.gravity=p.civ.improvements.crafting=p.civ.improvements.clay=true;p.civ.equipment.pipes=3;
     const start=engine.exportPlayer(),outcomes=[];
     for(const step of [0.5,1,5]){
         let run=createBalanceEngine(start);t.after(()=>run.dispose());
@@ -60,4 +62,36 @@ test('overflow and paid returns survive reload with exact fractional and offline
         outcomes.push(run.exportPlayer());
     }
     assert.equal(outcomes[0],outcomes[1]);assert.equal(outcomes[1],outcomes[2]);
+});
+
+test('pipes, hearths and Fire tending continue above capacity and retain their overflow through reload',t=>{
+    const {engine,p,e,D}=game(t);
+    p.points=new D(20);p.civ.improvements.gravity=p.civ.improvements.hearth=true;
+    p.civ.improvements.crafting=p.civ.improvements.clay=true;p.civ.equipment.pipes=3;
+    p.civ.fire=10;e.setFireTenders(1);
+    const cap=e.supply().storage;
+    p.food.points=new D(cap.food+10);p.water.points=new D(cap.water+10);
+    const totals={food:p.food.total.toNumber(),water:p.water.total.toNumber()};
+    const flow=e.summary().tracker.flows.water;
+    assert.equal(flow.passive,e.supply().passiveProduction.water);
+    assert.equal(flow.net,flow.passive-e.supply().consumption.water-10);
+    engine.advance(1);
+    assert.ok(p.civ.fire>10,'Continuous tending can cross the displayed Fire capacity');
+    for(const id of ['food','water']) {
+        assert.ok(p[id].points.gt(cap[id]));
+        assert.ok(p[id].total.toNumber()>totals[id],'Passive production is credited above capacity');
+    }
+    const loaded=game(t,engine.exportPlayer());
+    assert.equal(loaded.p.civ.fire,p.civ.fire);
+    engine.advance(30);loaded.engine.advance(30);
+    assert.equal(engine.exportPlayer(),loaded.engine.exportPlayer());
+});
+
+test('an action return near capacity stores only the available space',t=>{
+    const {engine,p,e,D}=game(t);p.water.points=new D(1);e.dispatch('water');
+    const state=p.civ.actions.water;engine.advance(Math.ceil(state.duration)-1);
+    p.water.points=new D(49);const total=p.water.total.toNumber();
+    engine.advance(1);
+    assert.equal(p.water.total.toNumber()-total,1);
+    assert.ok(p.water.points.lte(50));
 });

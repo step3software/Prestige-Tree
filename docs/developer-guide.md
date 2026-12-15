@@ -52,7 +52,12 @@ existing balance policy and delegates to the same semester transaction.
 `player.civ.school` owns the paid rooms, live timers, Study, and Knowledge.
 `js/components.js` owns temporary per-school/room checkbox selections;
 `index.html` renders the two-column cards, one semester action and top square
-prestige button. `civ.css` keeps wrapped shared selections right aligned.
+prestige button. Active cards fill upward in gray from the canonical remaining
+time, with an accessible vertical progress bar and no extra text row. `civ.css`
+owns the shared 140px centered square resource prestige action and keeps wrapped
+shared selections right aligned. The `upgradeGroups` view groups Work songs,
+Worker crews and Work queue under Work upgrades in Shelter;
+other Shelter improvements stay under Shelter upgrades.
 `occupiedWorkers()` and `releaseUnavailableWorkers()` keep the paid classroom crews in
 the shared labor budget. `advanceClasses()` settles runs through the existing
 economy step. `schoolPrestigePreview()` and `prestigeSchools()` use the same
@@ -337,3 +342,11 @@ Civil administration and Supply depots (1.07): `tradeUpgradeDefinitions` owns th
 For bellows and purchased-only housing (1.08): `equipmentIds`, `equipmentStacks`, `materialDefinitions` and `equipmentProject()` register bellows in the ordinary Basic crafting path; `fireStatus()` applies its additive multiplier only to gross tender generation. `startingSettlement.shelter`, the resource defaults, `housingCapacity()` and reset previews use zero base housing. `growthSettings` gives each Abundance curve a maximum +1. Existing `growthHelp` displays the effective Festival multiplier. Tests: `tests/rules/bellows-shelter-growth.test.cjs`, `abundance-growth.test.cjs` and `tests/browser/bellows-shelter-growth.spec.cjs`. The owner waived additional older-save compatibility work; existing ingress normalization remains bounded and current saves must round-trip.
 
 `createJobRow()` owns queue-first DOM/keyboard order and white queue color before the caller's controls slot. Expedition level controls bind to the selected Food node color; Merchants retains its yellow color. Water has no repeat queue. Verify all consumers and checkbox/slider boundaries with `tests/browser/shared-jobs.spec.cjs`. Civil administration's description is “Gain the maximum available Organization on each prestige.” Its 500 Money price and canonical bulk-gain formula are unchanged.
+
+Passive storage: `step()` credits spring/pipes and hearth production without a
+storage clamp. `advanceFire()` likewise keeps continuous tender output above
+displayed capacity. `advanceActions()` only credits open Food/Water storage space
+and preserves existing surplus. `trackerFacts()` reports these actual passive
+rates; spoilage, seepage and burnout remain active. `storage-overflow.test.cjs`
+and `storage-overflow.spec.cjs` cover action caps, continuing passive production,
+Fire overflow, save/reload and timing parity.

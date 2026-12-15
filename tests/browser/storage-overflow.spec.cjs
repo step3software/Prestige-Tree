@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
-for(const width of [1280,320])test(`overflow delivery, spoilage ledger and queued storage guards at ${width}px`,async({page})=>{
+for(const width of [1280,320])test(`capped action delivery, passive overflow, spoilage ledger and queued storage guards at ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:900});await installPausedClock(page);await page.goto('/');
     await expect(page.getByTestId('population')).toBeVisible();
     await page.evaluate(()=>{
@@ -11,12 +11,19 @@ for(const width of [1280,320])test(`overflow delivery, spoilage ledger and queue
     await page.getByRole('button',{name:/^Water,/}).click();
     const collect=page.getByRole('button',{name:'Collect water',exact:true});await expect(collect).toBeEnabled();await collect.click();
     await page.evaluate(()=>gameUI.session.advance(10));
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.water.points.toNumber())).toBeLessThanOrEqual(50);
+    await page.evaluate(()=>{
+        const p=gameUI.session.saveState.player;
+        p.civ.improvements.gravity=p.civ.improvements.crafting=p.civ.improvements.clay=true;
+        p.civ.equipment.pipes=3;p.water.points=new Decimal(75);
+    });
     await expect(page.locator('.storage-line')).toContainText('/ 50');
     const tracker=page.getByTestId('resource-tracker'),tip=tracker.getByRole('tooltip');
     await tracker.focus();await expect(tip).toContainText('Seepage');await expect(collect).toBeDisabled();
     await expect(tip).toContainText('Excess is lost per minute');
     const before=await page.evaluate(()=>gameUI.session.modRules.civilization.supply().spoilage.water);
-    expect(before).toBeGreaterThan(50);
+    expect(before).toBe(25);
+    expect(await page.evaluate(()=>gameUI.session.modRules.civilization.summary().tracker.flows.water.passive)).toBeGreaterThan(15);
     await page.evaluate(()=>gameUI.commands.save());await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
     await tracker.focus();await expect(tip).toContainText('Seepage');await expect(collect).toBeDisabled();
     await page.evaluate(()=>gameUI.session.advance(10));
