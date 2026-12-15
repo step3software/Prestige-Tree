@@ -17,10 +17,11 @@ Writing starts with four components with individual effects. Combine two for
 Science reveals milestones at a Knowledge threshold and checks held amounts
 without spending them. The owner suggested 50 Fire and 1,000 Water.
 
-[Open the standalone prototype locally](../mockups/knowledge/index.html) or see
-the [three panels together](../mockups/knowledge/schools.png). Download the HTML
-to run it from GitHub. Each panel represents the subject area below its school's
-existing controls. Demo buttons simulate game events. Reload to restore the sample.
+[Open the prototype from the checkout](../mockups/knowledge/index.html) or see
+the [three panels together](../mockups/knowledge/schools.png). The comparison uses the game's style.css, interface.css and civ.css directly.
+Keep the HTML in the checkout. Each preview includes the school header and
+balances and omits the classroom grid for space. Expand Demo controls to simulate
+events. Reload to restore the sample.
 No live saves, timers or game economy are connected.
 
 ![Writing, Math and Science mockups](../mockups/knowledge/schools.png)
