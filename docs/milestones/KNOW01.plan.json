@@ -1,11 +1,11 @@
 {
   "milestone_id": "step3software/Prestige-Tree#KNOW01",
   "status": "draft; unresolved owner design choices",
-  "objective": "Give school Knowledge distinct uses through a book library, proof-themed Math progression and Knowledge-revealed Science milestones with non-spending resource requirements.",
+  "objective": "Compose and equip scrolls, establish reusable lemmas for proofs and reveal Science discoveries with non-spending resource checks.",
   "scope": {
     "include": [
       "Requested Knowledge node display correction",
-      "Owner-reviewable Writing library and Math format proposals",
+      "Standalone interactive previews of all three subjects and their proposed progression",
       "Science reveal/earn contract using held resources without spending",
       "Initial bounded catalog, source-based goal feasibility and implementation/verification sequence"
     ],
@@ -18,12 +18,12 @@
   },
   "acceptance_criteria": [
     "KNOW01-AC01: Math/Writing/Science node amounts are their matching Knowledge balances before/after conversion and reload; school panels still show Study and Knowledge separately.",
-    "KNOW01-AC02: A Writing purchase quotes Written Knowledge and its exact effect; locked/unaffordable/repeated requests make no changes, and a valid purchase spends once and adds one named volume.",
-    "KNOW01-AC03: Published books remain inspectable as a library; series prerequisites and any collection effect use canonical ownership and do not duplicate a full owned-card grid.",
+    "KNOW01-AC02: Four reusable components form six distinct pairs. Compose charges 20 Written Knowledge once per new pair. Invalid, reversed duplicate and unaffordable purchases leave state unchanged.",
+    "KNOW01-AC03: A crafted scroll stays in the library. Only equipped effects apply. Swapping removes both old effects and preserves progress already earned.",
     "KNOW01-AC04: Science reveal depends on its Knowledge requirement; below that threshold it is hidden, and above it all other requirements and progress are visible.",
     "KNOW01-AC05: Each Science milestone earns only when Knowledge and all extra conditions coexist; neither Knowledge nor required resources are consumed, and awards occur once outside rendering.",
-    "KNOW01-AC06: The chosen Math format has explicit entry, progress, constraint, success, failure, retry and reset semantics. The other format is not implemented incidentally.",
-    "KNOW01-AC07: If portfolio is chosen, only new eligible actions/production count after starting a lemma; starting grants no stale credit, failed attempts grant no theorem, and established lemmas can be reused without consumption.",
+    "KNOW01-AC06: One lemma attempt tracks eligible events and supports explicit entry, failure, cancellation and retry without a settlement reset.",
+    "KNOW01-AC07: Only new qualifying production counts. Both proofs cite Supply without consuming it. Each proof grants its effect once.",
     "KNOW01-AC08: Books, earned Science records, Math results and active attempts follow the explicitly chosen reset/persistence contract, including offline advancement and cancellation.",
     "KNOW01-AC09: Current and migrated saves retain currencies, paid classroom crews and progress, queues and owned effects; malformed/duplicate grants fail safely without replacing good state.",
     "KNOW01-AC10: Requirements/rewards cannot create self-unlocking loops or silently change held Organization/currency semantics. Every initial resource goal has a documented legal route.",
@@ -37,7 +37,7 @@
     "Keep current passive overflow, action caps and persistent work assignments",
     "Do not substitute the hidden education currency for school Knowledge",
     "No new CI; targeted local checks only",
-    "Do not label proposed prices, rewards or Math alternatives as owner-approved"
+    "Separate owner decisions from proposed tuning, slot count and reset behavior."
   ],
   "decisions": [
     {
@@ -68,6 +68,20 @@
       "decided_by": "architect",
       "rationale": "Reuse the actual school state/command owner and avoid a parallel Education economy.",
       "evidence_reference": "ca01960352f4687bccf178e68ebe3b45008662ce:js/civilization.js:schoolNode/classQuote/prestigeSchools"
+    },
+    {
+      "id": "OWNER-MATH",
+      "question": "Which Math format?",
+      "answer": "Lemmas leading to proofs",
+      "decided_by": "user",
+      "evidence_reference": "Owner follow-up requesting all three subject mockups in this chat"
+    },
+    {
+      "id": "OWNER-SCROLLS",
+      "question": "How does Writing start?",
+      "answer": "Four components with effects. Compose two for 20 Written Knowledge. Equip the scroll to activate its benefits.",
+      "decided_by": "user",
+      "evidence_reference": "Owner follow-up requesting all three subject mockups in this chat"
     }
   ],
   "dependencies": [
@@ -86,59 +100,63 @@
   },
   "open_questions": [
     {
-      "id": "D1",
-      "question": "Keep Math as constrained challenge runs or adopt proof projects with reusable lemmas?",
+      "id": "D5",
+      "question": "How many scrolls can be active?",
       "options": [
-        "Proof projects with reusable lemmas",
-        "Constrained challenge runs"
+        "One slot with free swaps",
+        "Two slots with shared components capped once"
       ],
-      "recommended_default": "Proof projects with reusable lemmas",
-      "status": "unresolved; owner requested further explanation",
-      "affected_slice": "Math"
+      "recommended_default": "One slot with free swaps",
+      "status": "unresolved",
+      "affected_slice": "Writing",
+      "rationale": "One keeps survival and building choices distinct. Two reduces swapping but needs stacking rules."
     },
     {
-      "id": "D2",
-      "question": "Should Writing begin with one-time named books or repeatable editions?",
+      "id": "D6",
+      "question": "How does Math use Knowledge?",
       "options": [
-        "One-time named volumes and collections",
-        "Repeatable editions from the beginning"
+        "Check Knowledge without spending",
+        "Spend Knowledge once per completed proof"
       ],
-      "recommended_default": "One-time named volumes and collections",
+      "recommended_default": "Check Knowledge without spending",
       "status": "unresolved",
-      "affected_slice": "Writing"
+      "affected_slice": "Math",
+      "rationale": "Gates allow free retries. Spending would give Math a recurring cost and require new pacing tests."
     },
     {
       "id": "D3",
-      "question": "How should earned books, Science records and Math results survive the current prestige tiers?",
+      "question": "What survives prestige?",
       "options": [
-        "Keep earned results with Knowledge through all current prestiges; resets end active attempts",
-        "Clear earned results on Tier 4 while retaining Knowledge"
+        "Keep equipment, library, established lemmas, proofs and discoveries. End active attempts",
+        "Clear earned results on Tier 4"
       ],
-      "recommended_default": "Keep earned results with Knowledge through all current prestiges; resets end active attempts",
+      "recommended_default": "Keep equipment, library, established lemmas, proofs and discoveries. End active attempts",
       "status": "unresolved",
-      "affected_slice": "Save/reset contract"
+      "affected_slice": "Save/reset contract",
+      "rationale": "Keeping results rewards building a collection. Clearing it forces repurchasing scrolls."
     },
     {
-      "id": "D4",
-      "question": "Which Writing benefit family should be designed first?",
+      "id": "D7",
+      "question": "Which rewards should enter balance testing?",
       "options": [
-        "Civic records retaining explicitly named Organization milestone benefits",
-        "Construction and next-class cost benefits; defer milestone-retention details"
+        "Test the proposed percentages and thresholds",
+        "Use smaller bonuses and later thresholds"
       ],
-      "recommended_default": "Civic records retaining explicitly named Organization milestone benefits",
+      "recommended_default": "Test the proposed percentages and thresholds",
       "status": "unresolved",
-      "affected_slice": "Writing rewards"
+      "affected_slice": "Balance",
+      "rationale": "The proposed numbers make the effects easy to see. Smaller values reduce compounding."
     }
   ],
   "implementation_authorization": {
     "knowledge_catalogs": null,
-    "node_display": "Explicit owner request: on the node display Knowledge, not Study"
+    "node_display": "Explicit owner request: on the node display Knowledge, not Study",
+    "mockups": "Standalone previews only"
   },
   "proposal_summary": {
-    "writing": "Publish finite named volumes that become collected spines; series and collection dependencies, no new currency or work queue.",
-    "math_baseline": "Finite constrained proof challenges with explicit entry/reset rules.",
-    "math_alternative": "Explicit lemma attempts feeding a reusable theorem graph without a whole-settlement reset per lemma; not yet selected.",
-    "science": "Knowledge reveals; all held-resource conditions earn automatically without spending; exact rewards/thresholds unchosen."
+    "writing": "Six unique scrolls with one active slot. Later bind three-component books.",
+    "math": "Construction and Supply establish Sufficiency. Reuse Supply with Reserves for Conservation.",
+    "science": "Reveal at 10, 20 and 40 Scientific Knowledge. Check Fire, Water and finally both together without spending."
   },
   "verification_strategy": [
     "Validate required plan fields, question alternatives, decision provenance, criterion uniqueness and links",
@@ -163,5 +181,6 @@
     "gameplay_mechanics": "planning only; not implemented",
     "ci": "paused by owner",
     "node_display": "passed: targeted three-school Knowledge versus Study, conversion and reload browser journey"
-  }
+  },
+  "mockup": "docs/mockups/knowledge/index.html"
 }

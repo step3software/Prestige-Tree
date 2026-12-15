@@ -11,41 +11,43 @@ Source pins and document hashes: [KNOW01.evidence.json](KNOW01.evidence.json).
 
 ## Owner direction and current behavior
 
-The owner requested uses for the three existing Knowledge currencies: Science as
-milestones, Math as proof-themed challenges (with alternatives invited), and
-Writing as purchases that feel like writing books or building a library.
-Science entries reveal when their Scientific Knowledge requirement is met, then
-need their other requirements to be obtained. The owner explicitly confirmed
-that resource requirements **check held amounts without spending them**.
-50 Fire and 1,000 Water are owner examples, not approved Knowledge thresholds,
-reward values, or a demand that both conditions belong to the same milestone.
+The owner chose reusable lemmas leading to proofs and craftable, equippable books.
+Writing starts with four components with individual effects. Combine two for
+**20 Written Knowledge** and equip the scroll to activate both benefits.
+Science reveals milestones at a Knowledge threshold and checks held amounts
+without spending them. The owner suggested 50 Fire and 1,000 Water.
 
-The owner asked for more detail about proof projects, not to adopt that alternative.
-Math challenges remain the baseline; the proof portfolio below is a recommendation.
-Prices, effects, reset behavior of new rewards, and specific objectives below are
-proposals unless explicitly identified as owner decisions.
+[Open the standalone prototype locally](../mockups/knowledge/index.html) or see
+the [three panels together](../mockups/knowledge/schools.png). Download the HTML
+to run it from GitHub. Each panel represents the subject area below its school's
+existing controls. Demo buttons simulate game events. Reload to restore the sample.
+No live saves, timers or game economy are connected.
+
+![Writing, Math and Science mockups](../mockups/knowledge/schools.png)
+
+The names, effects, thresholds, slot count and persistence below are proposals
+except for the owner directions above.
 
 Current rules already provide three founded schools, classroom Study, and a shared
 Tier 4 conversion to Mathematical/Written/Scientific Knowledge. Their saved owners
 are `player.civ.school.{math,writing,science}`; Knowledge is a nonnegative safe
 integer. Study and Knowledge are separate. Current prestiges preserve founded
 schools, paid classrooms and Knowledge; Tier 4 clears lower-layer progress.
-The resource-tree footer currently shows Study, which the owner wants corrected.
+PR #53 now displays Knowledge in the resource-tree footer.
 The older hidden `education` resource and `knowledgeEffect()` are a different
 mechanic: do not silently map the new currencies onto them.
 
 ## Outcome and boundaries
 
 A player returns from a Tier 4 conversion, sees Knowledge on each node, and has
-three distinct next decisions: publish a volume, attempt a proof, or inspect the
+three distinct next decisions: compose a scroll, attempt a proof, or inspect the
 resource conditions of a revealed discovery. Study remains visible in the school
 panel as the next conversion's input.
 
 Include one small playable catalog per branch, explicit prices/prerequisites,
 canonical saved ownership, recoverable attempts, compact UI and proportionate
-balance coverage. Start with two books, one theorem/proof, and the two owner-example
-Science goals after checking their legal progression paths. Expand only after
-that vertical slice is understood.
+balance coverage. Start with six pairings, two proofs sharing a lemma and three
+discoveries. Validate a legal route to each target before shipping.
 
 Exclude new paper/ink/printing currencies, a second construction queue, arbitrary
 text-proof grading, mandatory external math knowledge, infinite proof scaling,
@@ -54,90 +56,77 @@ merging and deployment. Do not sell back the existing persistent-worker or queue
 fixes as new Knowledge rewards. No new reward or tuning value is implemented by
 this planning task.
 
-## Writing: published books become a library
+## Writing — compose, collect and equip
 
-Recommendation: finite, individually named volumes rather than an endless upgrade
-with a changing level number. Spend **Written Knowledge** on **Publish**. The
-unwritten cover becomes a permanent spine on the collected shelf. Select/focus a
-spine to inspect its benefit; the operating view needs title, price, prerequisite,
-benefit and ownership, not paragraphs of fictional text.
+Start with all four components. Each is a reusable idea. Select any two distinct
+ideas in either order. Preview the exact title, both bonuses and cost together.
+Composing deducts 20 Written Knowledge once and shelves the scroll **unequipped**.
+The player can inspect an owned pair without paying again.
 
-Organize volumes into small collections such as Practical Manuals, Civic Records
-and Scholarly Works. A sequel can require an earlier volume; the player chooses
-which collection to develop first. Completing a collection binds an indexed set,
-with a visible `2 / 3 volumes` summary and a separately specified benefit.
-Do not render a second full copy of owned upgrade cards beside the shelf.
-
-Illustrative titles and reward directions, **not accepted prices/effects**:
-
-| Volume | How it feels like a book | Candidate use |
+| Component | Equipped effect | Applies to |
 | --- | --- | --- |
-| The Builder's Handbook | First practical manual; opens later technical volumes | A modest permanent construction benefit that helps rebuild after Tier 4 |
-| Registers of the Settlement | A civic record, followed by later chronicles | The earlier owner idea of retaining Organization milestone benefits, with exact benefits and reset boundaries decided first |
-| A Grammar of Instruction | A teaching text collected by the schools | A discount on future classroom Money/Time costs, without repricing paid classes |
+| Passion | +10% Work rate | Construction work per tick |
+| Sun | +15% Fire tending | Tender output before burnout |
+| Recipe | −15% cooking fuel | Fire consumed by active cooking |
+| Lamb | −10% Food upkeep | Population consumption after cooking |
 
-First editions would be one-time purchases. A later edition can be an explicitly
-named sequel with its own effect, not a silent exponential repeatable.
-Repeatable editions are an alternative for D2. No manuscript timers or new Work
-queue are needed for the first purchase-based slice.
+| Pair | Scroll |
+| --- | --- |
+| Passion + Sun | Passionate Entreaty to the Sun |
+| Recipe + Lamb | Recipe for Roast Lamb |
+| Passion + Recipe | A Feast for Two |
+| Passion + Lamb | The Shepherd’s Love Song |
+| Sun + Recipe | The Sundial Cookbook |
+| Sun + Lamb | The Lamb of Dawn |
 
-The earlier Writing/milestone-retention idea is real source direction, but its
-details are unresolved. Keeping a named milestone benefit is not the same as
-granting held Organization. Existing purchases and thresholds must still use
-actual currency unless a separate rule explicitly changes them. D4 chooses the
-first reward family; preparation must name every retained benefit and reset.
+One slot makes the library a choice. Equip *Recipe for Roast Lamb* while growing
+the population. Swap to *Passionate Entreaty to the Sun* to rebuild and reach
+50 Fire. The old scroll stays on the shelf. Its effects end at the swap.
+Settle elapsed time under the old equipment first. Never recalculate earlier
+production or change paid costs. Reject unknown, duplicate or unaffordable pairs
+atomically. Save a sorted pair ID per scroll and validate the equipped ID against
+ownership. Derive modifiers from the active ID on every rate calculation.
 
-## Math: proofs through play
+**Later books.** After collecting all six (120 Knowledge total), unlock binding.
+Select three distinct ideas to bind a book with three effects in the same slot.
+Require all three corresponding scrolls as references and keep them on the shelf.
+For example, Passion, Sun and Recipe become *The Hearthkeeper’s Almanac*.
+Four possible books give the library a second goal without adding inventory
+management. Binding price and availability are outside the first release.
 
-### Baseline: challenge runs
+## Math — lemmas lead to proofs
 
-Use named propositions rather than generic challenge numbers. Knowledge reveals
-an attempt; entering presents the exact lower-layer reset and constraints, the
-goal, and the permanent theorem benefit. A candidate Proof by Construction asks
-the player to build enough housing with a small builder budget. One finite
-completion per proposition is a suitable first slice; deadlines and escalating
-repeats are not implied. Failure/cancel must release the active constraint and
-never award a partial theorem. The existing Time challenge engine offers patterns,
-but its Time spending, Festival deadline and reward model are not Math rules.
+Mathematical Knowledge opens problems. Try a lemma through settlement play,
+then cite completed lemmas to finish a proof. No whole-settlement reset or quiz.
+The prototype opens partway through Supply with Construction established.
 
-### Recommended alternative: a proof portfolio
+| Lemma | Count after starting | Invalidating event |
+| --- | --- | --- |
+| Construction | Complete 8 new housing | Assign more than two builders |
+| Supply | Generate 100 Water from spring and pipes | Dispatch a collection trip |
+| Reserves | Add 40 Water capacity from new baskets | Start another kind of Water container |
 
-A proof project is a small graph of reusable lemmas. Explicitly start a lemma,
-demonstrate its claim through settlement play, then combine established lemmas
-into a theorem. Knowledge gates which problems can be attempted; the recommended
-first version checks Mathematical Knowledge rather than spending it. This gate
-and any fee still need final tuning/confirmation before implementation.
+| Proof | Proposed Knowledge gate | Premises | Permanent result |
+| --- | --- | --- | --- |
+| Sufficiency | 10 | Construction + Supply | +10% housing construction speed |
+| Conservation | 30 and Sufficiency | Supply + Reserves | −10% population Water upkeep |
 
-Example **Theorem of Sufficiency**, with candidate goals:
+Show one active lemma. Check eligibility before starting, including no active
+collection for Supply, no paid construction for building tasks and enough
+remaining legal purchases. Preview blockers and allow a retry after rebuilding.
+Pending queue entries count only if paid after entry. Evaluate restrictions on
+automatic starts too. Fail on violations before awarding progress in that event.
+Count gross passive Water actually generated, even above capacity, excluding
+old stock, imports, manual returns and starting grants. Include offline ticks.
 
-1. **Construction lemma:** create eight new housing while assigning at most two
-   builders. Start with no paid construction already active; only new completed
-   housing after the attempt starts counts.
-2. **Supply lemma:** produce 100 new Water without collection trips. Start with no
-   active collection; spring and pipes can supply the evidence. Count credited
-   production, not starting stocks, imports, or prestige supply grants.
-3. With both lemmas established, **Establish theorem** records the theorem and
-   grants its specified benefit once. Lemmas are cited, not consumed.
-
-The recommended portfolio lets a player keep established lemmas across attempts
-and reuse them in later theorems. One active lemma at a time gives a clear task.
-Starting a lemma does not reset the whole settlement. Breaking its visible
-constraint fails that lemma attempt; retry clears only that attempt's counters.
-Previously established results remain. A later Proportions theorem could reuse
-the Supply lemma and add a new ratio obligation; this is future content, not a
-commitment to an unbounded graph.
-
-This is an in-game proof of a claim, not a request to type a mathematical proof
-or answer a quiz. The graph, named premises and reusable conclusions give it the
-proof identity. A text/algebra puzzle format would need curated puzzles and an
-additional design decision; no LLM grader is proposed.
-
-Proof projects reduce repeated rebuilding and distinguish Math from existing Time
-reset challenges. Challenge runs provide a stronger clean-start test. D1 records
-that tradeoff; the owner has not chosen between them yet. If a lower/higher reset
-occurs during a project, recommend ending the current attempt while preserving
-established results; preview that consequence before reset. Do not combine active
-Time and Math run constraints silently. D3 covers persistence of earned rewards.
+On failure or cancel, clear only the current attempt. Keep completed lemmas.
+At the target, establish the lemma once. **Complete proof** checks both premises
+and the Knowledge gate, records the theorem once and consumes neither premise.
+Conservation starts half proven because it cites Supply again. Block overlapping
+Time challenges and preview the end of an active attempt before prestige.
+Save the active ID and counter separately from established and proven IDs.
+Apply eligible speed bonuses multiplicatively, so Passion with Sufficiency
+gives 1.10 × 1.10 = 1.21 times normal housing Work.
 
 ## Science: reveal first, then demonstrate readiness
 
@@ -154,15 +143,19 @@ award. Rendering must not mutate ownership; the rules evaluate committed command
 simulation and loaded state. Once earned, record the milestone explicitly.
 Permanent retention with Knowledge is recommended, but remains D3.
 
-| Draft discovery | Required Knowledge | Additional held requirement | Candidate reward direction |
+| Discovery | Scientific Knowledge | Held together | Proposed result |
 | --- | --- | --- | --- |
-| Controlled Combustion | To tune; reveal gate only | 50 Fire | A new Fire efficiency or output benefit |
-| Hydraulics | To tune; reveal gate only | 1,000 Water | A pipe/Water benefit or a later technical unlock |
+| Controlled Combustion | 10 | 50 Fire | −10% Fire burnout |
+| Hydraulics | 20 | 1,000 Water | +20% pipe output |
+| Steam Power | 40 | 50 Fire and 1,000 Water | +15% Work rate |
 
-No exact Knowledge cost or reward magnitude is invented here. Requirements may
-later be combined, but the first catalog need not require 50 Fire and 1,000 Water
-simultaneously. Existing held-resource definitions should be shared between the
-visible counters and the authoritative award check.
+The sample starts at 30. Gain 10 to reveal Steam Power. Raising Fire to 50,
+letting it fall, then reaching 1,000 Water earns the individual discoveries
+but leaves Steam Power unfinished. Restore Fire while holding the Water to earn
+it. Both balances remain intact. Replace completed meters with the earned benefit.
+Check every simulation step including offline progression. Apply rewards from
+the next step and keep earned IDs unique on load. At first crossing, compare
+unrounded values and avoid rounding an incomplete meter up to its target.
 
 ### Feasibility before choosing thresholds
 
@@ -210,9 +203,9 @@ review, not a claim of a live Mario playthrough or a pacing evaluation.
 | Slice | Work | Owners and checks |
 | --- | --- | --- |
 | 0 — requested node fix | Show each school's Knowledge on its node; keep panel Study unchanged | `index.html`; targeted three-school display/conversion/reload journey |
-| 1 — first Knowledge catalog | After D1–D4/effects are resolved, define stable book/proof/discovery IDs and one authoritative effect model | `js/civilization.js`, current save codec, `docs/progression-ideas.md`; rule/save tests |
-| 2 — Writing and Science | Implement two books and two discoveries with clear ownership, costs and reveal/earn states | Same rules owner; `js/components.js`, `index.html`, `civ.css`; resource boundary and atomic purchase tests |
-| 3 — selected Math format | Implement one proof or one two-lemma theorem, not both formats | Rules-owned run/attempt state; complete/fail/retry/reset/offline/reload checks |
+| 1 — first Knowledge catalog | After open decisions are resolved, define stable book/proof/discovery IDs and one authoritative effect model | `js/civilization.js`, current save codec, `docs/progression-ideas.md`; rule/save tests |
+| 2 — Writing and Science | Implement six scrolls and three discoveries with clear ownership, costs and reveal/earn states | Same rules owner; `js/components.js`, `index.html`, `civ.css`; resource boundary and atomic purchase tests |
+| 3 — Math proofs | Implement three lemmas and two proofs with shared Supply | Rules-owned run/attempt state; complete/fail/retry/reset/offline/reload checks |
 | 4 — balance and finish | Run legal seeded entry scenarios and a compact end-to-end Knowledge loop | `scripts/balance/` and focused balance/browser tests; keep CI paused until owner changes that instruction |
 
 Knowledge-use state belongs to the existing schools, not Vue state or the old
@@ -231,12 +224,12 @@ classes. A next-class cost discount does not reprice classes already paid for.
 ## Acceptance and verification
 
 - **KNOW01-AC01:** Math/Writing/Science node amounts are their matching Knowledge balances before/after conversion and reload; school panels still show Study and Knowledge separately.
-- **KNOW01-AC02:** A Writing purchase quotes Written Knowledge and its exact effect; locked/unaffordable/repeated requests make no changes, and a valid purchase spends once and adds one named volume.
-- **KNOW01-AC03:** Published books remain inspectable as a library; series prerequisites and any collection effect use canonical ownership and do not duplicate a full owned-card grid.
+- **KNOW01-AC02:** Four reusable components form six distinct pairs. Compose charges 20 Written Knowledge once per new pair. Invalid, reversed duplicate and unaffordable purchases leave state unchanged.
+- **KNOW01-AC03:** A crafted scroll stays in the library. Only equipped effects apply. Swapping removes both old effects and preserves progress already earned.
 - **KNOW01-AC04:** Science reveal depends on its Knowledge requirement; below that threshold it is hidden, and above it all other requirements and progress are visible.
 - **KNOW01-AC05:** Each Science milestone earns only when Knowledge and all extra conditions coexist; neither Knowledge nor required resources are consumed, and awards occur once outside rendering.
-- **KNOW01-AC06:** The chosen Math format has explicit entry, progress, constraint, success, failure, retry and reset semantics. The other format is not implemented incidentally.
-- **KNOW01-AC07:** If portfolio is chosen, only new eligible actions/production count after starting a lemma; starting grants no stale credit, failed attempts grant no theorem, and established lemmas can be reused without consumption.
+- **KNOW01-AC06:** One lemma attempt tracks eligible events and supports explicit entry, failure, cancellation and retry without a settlement reset.
+- **KNOW01-AC07:** Only new qualifying production counts. Both proofs cite Supply without consuming it. Each proof grants its effect once.
 - **KNOW01-AC08:** Books, earned Science records, Math results and active attempts follow the explicitly chosen reset/persistence contract, including offline advancement and cancellation.
 - **KNOW01-AC09:** Current and migrated saves retain currencies, paid classroom crews and progress, queues and owned effects; malformed/duplicate grants fail safely without replacing good state.
 - **KNOW01-AC10:** Requirements/rewards cannot create self-unlocking loops or silently change held Organization/currency semantics. Every initial resource goal has a documented legal route.
@@ -252,23 +245,20 @@ school actions remain reachable without an additional landing page.
 
 ## Decisions still needed
 
-- **D1 — Math:** retain baseline constrained challenge runs, or adopt proof projects with reusable lemmas? Recommend the portfolio; the owner requested explanation but has not selected it.
-- **D2 — Writing form:** one-time named volumes/collections, or repeatable editions from the beginning? Recommend one-time volumes first.
-- **D3 — Persistence:** keep books, established Math results and earned Science records with Knowledge through every current prestige, or clear some on Tier 4? Recommend keeping earned results; current attempts can end on reset.
-- **D4 — First Writing benefits:** define the earlier Organization-milestone-retention idea as the first book family, or start with narrower construction/class-cost benefits and defer that retention design? Recommend explicitly designed civic records, without granting fake Organization or reopening existing baseline worker/queue behavior.
+**D5 · How many scrolls can be active?** Recommend one slot with free swaps. Alternative — two slots with shared components capped once. One keeps survival and building choices distinct. Two reduces swapping but needs stacking rules.
 
-Science's held-resource/no-spend answer is settled and must not be re-asked.
-Knowledge thresholds, book prices and exact reward values remain tuning work,
-not owner answers inferred from these examples. Complete preparation only for
-the resolved slice; this planning request does not implement the three catalogs.
+**D6 · How does Math use Knowledge?** I recommend checking Knowledge without spending. Alternative — spend Knowledge once per completed proof. Gates allow free retries. Spending would give Math a recurring cost and require new pacing tests.
+
+**D3 · What survives prestige?** I recommend keeping equipment, library, established lemmas, proofs and discoveries. End active attempts. Alternative — clear earned results on Tier 4. Keeping results rewards building a collection. Clearing it forces repurchasing scrolls.
+
+**D7 · Which rewards should enter balance testing?** I recommend testing the proposed percentages and thresholds. Alternative — use smaller bonuses and later thresholds. The proposed numbers make the effects easy to see. Smaller values reduce compounding.
 
 ## Documentation/navigation assessment
 
 The README School route and `docs/progression-ideas.md` are the useful entry points;
 the developer guide maps current commands and state ownership. Existing TIER01
 artifacts are historical Money/Time evidence, not the current Knowledge spec.
-No Knowledge-use plan existed at this source. Link this single spec from the
-existing School route and topic document, with this JSON as its companion.
+The School topic links to this spec and its structured companion.
 
 The main risks are confusing old Education with school Knowledge, treating earlier
 Writing ideas as fully specified, and reading old reset/tuning artifacts as current

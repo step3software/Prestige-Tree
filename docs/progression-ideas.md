@@ -40,12 +40,10 @@ remain separate from the current founding prices.
 
 ## Knowledge uses — planning
 
-The owner requested Writing purchases as books/library, Math as proof-themed
-challenges with alternatives invited, and Science milestones that reveal at their
-Knowledge threshold and then check additional held resources without spending.
-The [KNOW01 draft implementation plan](milestones/KNOW01.md) compares a reusable
-proof portfolio with challenge runs and lays out the catalog, open reward/reset
-decisions and legal resource-goal checks. Its proposals are not adopted mechanics.
+[KNOW01](milestones/KNOW01.md) and the [interactive mockups](mockups/knowledge/index.html)
+cover crafting and equipping scrolls (two of four components for 20 Written
+Knowledge), reusable lemmas leading to proofs, and Scientific Knowledge revealing
+milestones that check held resources without spending them. Gameplay is proposed.
 School nodes display Knowledge; the school panel retains Study for conversion.
 
 ## Following tier

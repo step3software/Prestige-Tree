@@ -43,14 +43,17 @@
   ],
   "authority": {
     "Science held no-spend": "Confirmed owner answer",
-    "Math proof portfolio": "Recommendation, not selected",
+    "Math proof portfolio": "Owner selected lemmas leading to proofs",
     "Book editions, rewards and reset policy": "Open design questions",
     "Node display": "Explicit implementation request",
-    "CI": "Paused; targeted local checks only"
+    "CI": "Paused; targeted local checks only",
+    "Writing": "Owner chose four effect components, two per scroll, cost 20 Written Knowledge, equip to activate"
   },
   "artifact_hashes": {
-    "KNOW01.md": "9ad0013b42caef563df52b8b352da49847691d721e23c2661b7af0413b082e72",
-    "KNOW01.plan.json": "db88cf9181a5e232aca69df1bf5aad9f64c56826f24dc3bcc113dc0def196377"
+    "KNOW01.md": "7d57b9626909164ecacf3cd6649bafd8f194922e49c2bfb1592dfc8933ede929",
+    "KNOW01.plan.json": "3bb813d81364a5af37cc8dca208f2076a92e4ff202d71b0b0e77df6bf131f1a9",
+    "index.html": "4e7453d8599ddd8bf322db2b6811e103da274963ea42d34db4d13ff4a047d99a",
+    "schools.png": "37a80d642a614bcfe30e484db14b7b36fd728daac6f2ee781371ccbd1742693d"
   },
   "validation": {
     "structure": "passed",
@@ -62,6 +65,35 @@
     "plan_structure_and_links": "passed",
     "build": "passed",
     "knowledge_nodes_browser": "1 passed",
-    "ci": "not dispatched; owner pause retained"
+    "ci": "not dispatched; owner pause retained",
+    "mockups": "Chromium 320/390/1280 initial overflow checks, compose, duplicate disabled, swap, failure, retry, reuse, reveal, simultaneous holds and no debit"
+  },
+  "mockup_revision_base": "43731b6dcd5805160e7fe9bb8e5e9a87a81bea1b",
+  "mockup_context": {
+    "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+    "source_revision": "ca01960352f4687bccf178e68ebe3b45008662ce",
+    "parent_pr": 52,
+    "documents": {
+      "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+      "docs/agent-workflows/plan.md": "18ecc20ef89c50ae94c224ef137bb4ff286b8955dd0ab5ab467fe3e3d19049ec",
+      "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+      "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+      "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+      "docs/agent-workflows/feature.md": "52279cc4869aa56c9a40efe7c2e136177feb807053783039c3c4e7dfa95170b3",
+      "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+      "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+      "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+      "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+      "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3",
+      "docs/documentation-first-planning.md": "a21dcb680594f66625b453d245edd764f451e805361fb466eae69ccc51ebc7e2"
+    },
+    "project_documents": {
+      "AGENTS.md": "02d51338297155dc23c4d4f8881c863e98b2e178596fc072bd269ffe13f0aafa",
+      ".orcha/repository.json": "eef0cc43ef8e89fc062f9497b482e53c7c45bbe4e92cbbfe6e8c41299cd41745",
+      "README.md": "5d83ea9dfba7a79cbde8aec8f26155641546e13a4614ccf078b92ab2b66bbfb9",
+      "docs/developer-guide.md": "03a9922ef2259907a8759cc77b53ab263b865853f1d4f90aaf8923f93b8a52dd",
+      "docs/!general-info.md": "9e9625f33ffcaf916ed77780d1bae8345e0da3c7dad37f9986a3aac5b20ae95f",
+      "docs/progression-ideas.md": "896377746b56e9cb9567205c089dec68d2bb7712fd21f5b412e7f9f37749403b"
+    }
   }
 }

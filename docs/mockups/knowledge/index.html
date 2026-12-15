@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knowledge · School mockups</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101011;color:#f5f3ed;font: bold 14px/1.4 Consolas,monospace;--purchase-height:200px}
+main{display:grid;grid-template-columns:repeat(3,1fr);max-width:1350px;margin:auto}
+section{padding:22px;min-width:0;--tone:#c3a5f7}
+section+section{border-left:1px solid #373739}
+#math{--tone:#94b6ff}#science{--tone:#7cdbc4}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{justify-content:flex-start;border-bottom:2px solid var(--tone);padding-bottom:14px}
+h1,h2,h3,p{margin:0}h1{font-size:24px}h2{font-size:18px}h3{font-size:16px}
+b,header p,.active{color:var(--tone)}
+small,.muted,footer{font-size:13px;color:#bfbdc6}
+label{display:block}
+button{font:inherit;color:inherit;background:#29292d;border:1px solid #66656e;padding:8px 12px;border-radius:5px;cursor:pointer;min-height:40px}
+button:enabled:hover{border-color:white;filter:brightness(1.2)}
+button:focus-visible{outline:3px solid white;outline-offset:2px}
+button:disabled{background:#343437;color:#c6c5ca;border-color:#49494d;cursor:default}
+.primary{background:var(--tone);color:#121219;border:2px solid #0005}
+.heading{margin:18px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.grid button{padding:10px 4px;display:grid;justify-items:center;gap:3px}
+[aria-pressed=true],.selected{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,#101011)}
+[aria-pressed=true] strong:before{content:'✓ ';color:var(--tone)}
+article,.shelf{padding:14px;background:#1b1b1e;border:1px solid #47474c;border-radius:6px;margin-top:10px}
+article>*+*,.stack>*+*{margin-top:9px}
+.shelf{border-left:5px solid var(--tone);padding:10px}
+.compose{width:100%;height:var(--purchase-height);border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin-top:12px}
+.compose strong{font-size:18px;text-wrap:balance;max-width:260px;line-height:1.15}
+.tag{font-size:12px;text-transform:uppercase;letter-spacing:1.3px}
+.wide{width:100%}
+progress{display:block;width:100%;height:11px;appearance:none;border:0;background:#3b3b41}
+progress::-webkit-progress-bar{background:#3b3b41}
+progress::-webkit-progress-value{background:var(--tone)}
+progress::-moz-progress-bar{background:var(--tone)}
+.rule{border-top:1px solid #454549;padding-top:10px}
+.symbol{flex:none;width:48px;height:48px}
+.grid svg{width:28px;height:28px}
+.inline{display:flex;align-items:center;gap:12px}
+.center{text-align:center}
+.link{height:32px;border-left:2px dashed var(--tone);width:1px;margin:0 auto -10px}
+footer{border-top:1px solid #464649;padding:14px 22px;max-width:1350px;margin:auto}
+details{margin-top:18px;color:#c3c3cd;font-size:13px}
+summary{cursor:pointer}details button{margin:8px 4px 0 0}
+input{width:100%;accent-color:var(--tone)}
+@media(max-width:1090px){main{display:block;max-width:480px}section+section{border:0;border-top:1px solid #444}section{padding:16px 12px}footer{max-width:480px}}
+@media(max-width:360px){body{font-size:13px}small{font-size:12px}article{padding:10px}.row{gap:8px}button{padding:7px}.symbol{width:40px;height:40px}}
+</style>
+<main>
+<section id="writing"></section>
+<section id="math"></section>
+<section id="science"></section>
+</main>
+<footer>School mockups · Sample balances only<button onclick="location.reload()">Reset demo</button></footer>
+<script>
+const art = {
+ scroll:['..yyyyyyyyyy.','.ywwwwwwwwwyy','.ywykkkkkyyyy','.ywywwwwwy...','.ywykkkwwy...','.ywywwwwwy...','.ywykkkkwy...','.ywywwrrry...','.ywwwrroory..','yyyyyyrror...','ywwwwwrrry...','.yyyyyryry...'],
+ compass:['.....bb.....','....bwwb....','....bwwb....','.....bb.....','....wbbw....','....w..w....','...ww..ww...','..bw....wb..','.bbwb..bwbb.','..w.bbbb.w..','.w........w.','w..........w'],
+ flask:['...tttttt...','....w..w....','....w..w....','....w..w..t.','...w....w...','..w..t...w..','..wttttttw..','.wtwttttttw.','.wtwttttwtw.','wttttttttttw','wttttttttttw','.wwwwwwwwww.'],
+ heart:['.rr..rr.','rrrrrrrr','rwrrrrrr','rrrrrrrr','.rrrrrr.','..rrrr..','...rr...'],
+ sun:['...y....','.y....y.','...yy...','y.ywwy.y','..ywwy..','...yy...','.y....y.','....y...'],
+ recipe:['.yyyyyy.','.ywwwyw.','.ykkkyy.','.ywwwwy.','.ykkwwy.','.ywwwwy.','.yyyyyy.'],
+ lamb:['..wwww..','.wwwwww.','wwwwwkkk','wwwwwkwk','.www.kk.','..k..k..','..k..k..'],
+ flame:['....o...','...oo...','..ooo.o.','.roooor.','.royyor.','.roywyr.','..ryyr..','...rr...'],
+ drop:['...b....','..bbb...','..bbb...','.bbbbb..','bbbwbbb.','bwbbbbb.','.bbbbb..','..bbb...']
+}
+function icon(name){
+ const colors={y:'#f2c46f',w:'#fff5db',k:'#624332',r:'#ef6961',o:'#ff9439',b:'#77adff',t:'#52c8af'}
+ return '<svg class="symbol" aria-hidden="true" shape-rendering="crispEdges" viewBox="0 0 '+art[name][0].length+' '+art[name].length+'">'+art[name].map((line,y)=>[...line].map((c,x)=>c==='.'?'':'<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+colors[c]+'"/>').join('')).join('')+'</svg>'
+}
+function header(symbol,subject,balance){
+ return `<header>${icon(symbol)}<div><h1>${subject}</h1><p>${balance} Knowledge</p></div></header>`
+}
+function meter(name,n,max){
+ return `<div class="row"><span>${name}</span><b>${n.toLocaleString('en-US')} / ${max.toLocaleString('en-US')}</b></div><progress aria-label="${name}" value="${n}" max="${max}"></progress>`
+}
+const components=[
+ ['Passion','+10% Work rate','heart'],['Sun','+15% Fire tending','sun'],
+ ['Recipe','−15% cooking fuel','recipe'],['Lamb','−10% Food upkeep','lamb']
+]
+const titles={'01':'Passionate Entreaty to the Sun','02':'A Feast for Two','03':'The Shepherd’s Love Song','12':'The Sundial Cookbook','13':'The Lamb of Dawn','23':'Recipe for Roast Lamb'}
+let order='01',pair='01',written=40,equipped='23'
+const shelf=['23']
+function effects(id){return [...id].map(i=>components[i][1]).join(' · ')}
+function choose(i){
+ order=order.includes(i)?order.replace(i,''):order.slice(-1)+i
+ pair=[...order].sort().join('')
+ drawWriting()
+}
+function compose(){
+ if(!titles[pair]||shelf.includes(pair)||written<20)return
+ written-=20
+ shelf.push(pair)
+ drawWriting()
+}
+function equip(id){
+ equipped=id===equipped?'':id
+ drawWriting()
+}
+function drawWriting(){
+ const ready=titles[pair]&&!shelf.includes(pair)&&written>=20
+ const action=!titles[pair]?'Choose two components':shelf.includes(pair)?'Already in library':written<20?'Need 20 Written Knowledge':'Compose · 20 Written Knowledge'
+ writing.innerHTML=header('scroll','Writing',written+' Written')+
+ `<div class="row heading"><h2>Compose a scroll</h2><small>${pair.length} / 2 chosen</small></div>
+ <div class="grid">${components.map(([name,effect,img],i)=>`<button aria-pressed="${pair.includes(i)}" onclick="choose('${i}')">${icon(img)}<strong>${name}</strong><small>${effect}</small></button>`).join('')}</div>
+ <button class="compose primary" onclick="compose()" ${ready?'':'disabled'}>${icon('scroll')}<strong>${titles[pair]||'Unfinished scroll'}</strong><span>${effects(pair)}</span><span class="rule">${action}</span></button>
+ <div class="row heading"><h2>Library · ${shelf.length}/6</h2><small>${equipped?1:0} / 1 equipped</small></div>
+ ${shelf.map(id=>`<div class="shelf stack"><div class="row"><div>${equipped===id?'<b class="tag">Equipped</b>':''}<h3>${titles[id]}</h3></div><button onclick="equip('${id}')">${equipped===id?'Unequip':equipped?'Swap in':'Equip'}</button></div><small>${effects(id)}</small></div>`).join('')}
+ <details><summary>Demo controls</summary><button onclick="written+=20;drawWriting()">+20 Written Knowledge</button></details>`
+}
+const lemmas=[
+ ['Construction','New housing',8,'Use at most two builders','Build a hut (+4)','Assign 3 builders'],
+ ['Supply','Passive Water',100,'No collection trips','Pipes (+20)','Send collectors'],
+ ['Reserves','New Water storage',40,'Build only Water baskets','Build basket (+20)','Build a jar']
+]
+const proofs=[['Sufficiency',[0,1],'+10% housing construction speed'],['Conservation',[1,2],'−10% Water upkeep']]
+let progress=[8,60,0],active=1,failed=-1,proved=0
+function attempt(i){
+ active=i
+ failed=-1
+ drawMath()
+}
+function advance(violate){
+ if(active<0)return
+ const i=active
+ if(violate){failed=i;progress[i]=0;active=-1}
+ else{
+  progress[i]+=[4,20,20][i]
+  if(progress[i]>=lemmas[i][2])active=-1
+ }
+ drawMath()
+}
+function established(i){return progress[i]>=lemmas[i][2]}
+function lemmaCard(i){
+ const [name,unit,target,rule,gain,breakRule]=lemmas[i]
+ const done=established(i)
+ const status=done?'✓ Established':active===i?'In progress':failed===i?'Failed':'Ready'
+ return `<article class="${active===i?'selected':''}"><div class="row"><h3>${name}</h3><b>${status}</b></div>
+ ${meter(unit,progress[i],target)}
+ <div class="muted">${rule}${done&&proved?' · Reused':''}</div>
+ ${done?'':active===i?`<div class="rule"><small>Demo · Breaking the rule restarts this lemma at zero.</small><div class="row heading"><button onclick="advance(false)">${gain}</button><button onclick="advance(true)">${breakRule}</button></div></div>`:`<button class="wide" onclick="attempt(${i})">${failed===i?'Retry':'Start'} lemma</button>`}
+ </article>`
+}
+function drawMath(){
+ const [title,ids,reward]=proofs[Math.min(proved,1)]
+ const count=ids.filter(established).length
+ math.innerHTML=header('compass','Math','30 Mathematical')+
+ `<div class="row heading"><h2>Lemmas</h2><small>${count} / 2 established</small></div>
+ ${ids.map(lemmaCard).join('')}
+ <div class="link"></div>
+ <article class="center"><b class="tag">Proof ${Math.min(proved+1,2)} · ${proved?30:10} Knowledge</b><h2>Theorem of ${title}</h2>
+ <p>${reward}</p><button class="wide primary" ${count<2||proved===2?'disabled':''} onclick="proved++;drawMath()">${proved===2?'✓ Proven':count===2?'Complete proof':'Needs '+lemmas[ids.find(i=>!established(i))][0]+' lemma'}</button></article>
+ ${proved?'<h3 class="heading">✓ Sufficiency · '+proofs[0][2]+'</h3>':'<div class="heading"><small>Next proof · Conservation</small><p>Reuse Supply with Reserves.</p></div>'}`
+}
+const discoveries=[
+ ['flame','Controlled Combustion',10,[['Fire',50]],'−10% Fire burnout'],
+ ['drop','Hydraulics',20,[['Water',1000]],'+20% pipe output'],
+ ['flask','Steam Power',40,[['Fire',50],['Water',1000]],'+15% Work rate']
+]
+const stock={Fire:42,Water:760}
+let scientific=30
+const earned=new Set()
+function updateScience(){
+ for(const [img,name,k,goals] of discoveries){
+  if(scientific>=k&&goals.every(([resource,n])=>stock[resource]>=n))earned.add(name)
+ }
+ drawScience()
+}
+function discoveryCard([img,name,k,goals,reward]){
+ const done=earned.has(name)
+ return `<article class="${done?'selected':''}"><div class="inline">${icon(img)}<div><b class="tag">${done?'✓ Earned':k+' Knowledge · Revealed'}</b><h3>${name}</h3></div></div>
+ ${done?'':goals.map(([resource,n])=>meter(resource+' held',stock[resource],n)).join('')}
+ <div class="rule">${reward}</div></article>`
+}
+function drawScience(){
+ const visible=discoveries.filter(d=>scientific>=d[2])
+ science.innerHTML=header('flask','Science',scientific+' Scientific')+
+ `<div class="row heading"><h2>Discoveries</h2><small>${earned.size} / ${visible.length} earned</small></div>
+ ${visible.map(discoveryCard).join('')}
+ <p class="heading muted">Meet every target at once. You keep the resources.</p>
+ <div class="rule stack"><b class="tag">Demo · Held amounts</b>
+ ${Object.keys(stock).map(key=>`<label>${key} <output>${stock[key]}</output><input type="range" max="${key==='Fire'?60:1200}" value="${stock[key]}" oninput="stock['${key}']=+this.value;this.previousElementSibling.value=this.value" onchange="updateScience()"></label>`).join('')}
+ <button class="wide" onclick="scientific+=10;updateScience()" ${scientific>=40?'disabled':''}>${scientific>=40?'All discoveries revealed':'+10 Scientific Knowledge'}</button></div>`
+}
+drawWriting()
+drawMath()
+updateScience()
+</script>
+</html>
