@@ -38,6 +38,16 @@ The owner previously proposed that Writing retain Organization milestones and
 that subject purchases raise the prices of all remaining subjects. Those ideas
 remain separate from the current founding prices.
 
+## Knowledge uses — planning
+
+The owner requested Writing purchases as books/library, Math as proof-themed
+challenges with alternatives invited, and Science milestones that reveal at their
+Knowledge threshold and then check additional held resources without spending.
+The [KNOW01 draft implementation plan](milestones/KNOW01.md) compares a reusable
+proof portfolio with challenge runs and lays out the catalog, open reward/reset
+decisions and legal resource-goal checks. Its proposals are not adopted mechanics.
+School nodes display Knowledge; the school panel retains Study for conversion.
+
 ## Following tier
 
 The next tier contains:
