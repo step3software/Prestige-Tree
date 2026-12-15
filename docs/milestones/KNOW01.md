@@ -1,13 +1,16 @@
 # KNOW01 — Give Knowledge three distinct uses
 
-Draft implementation plan, 2026-12-14. Repository: `step3software/Prestige-Tree`.
+Implementation notes, 2026-12-14. Repository: `step3software/Prestige-Tree`.
 Source: `ca01960352f4687bccf178e68ebe3b45008662ce`, the unmerged classroom/work
 branch in [PR #52](https://github.com/step3software/Prestige-Tree/pull/52), itself
-stacked on PR #33. This is a design draft, not milestone enrollment or approval.
-The requested node display correction is an authorized small implementation;
-the new Knowledge mechanics remain planning-only. CI remains paused; use targeted
-local checks. Machine-readable companion: [KNOW01.plan.json](KNOW01.plan.json).
-Source pins and document hashes: [KNOW01.evidence.json](KNOW01.evidence.json).
+stacked on PR #33. The first catalog is implemented in PR #53.
+CI remains paused. See [the structured plan](KNOW01.plan.json) and
+[verification evidence](KNOW01.evidence.json).
+
+Live panels at 492 px with a sample classroom and seeded progress —
+[Writing](../mockups/knowledge/live-Writing.png),
+[Math](../mockups/knowledge/live-Math.png),
+[Science](../mockups/knowledge/live-Science.png).
 
 ## Owner direction and current behavior
 
@@ -26,8 +29,8 @@ No live saves, timers or game economy are connected.
 
 ![Writing, Math and Science mockups](../mockups/knowledge/schools.png)
 
-The names, effects, thresholds, slot count and persistence below are proposals
-except for the owner directions above.
+The first implementation uses the prototype's names, effects, thresholds and
+single free-swap slot. These are tuning defaults. Bookbinding is future work.
 
 Current rules already provide three founded schools, classroom Study, and a shared
 Tier 4 conversion to Mathematical/Written/Scientific Knowledge. Their saved owners
@@ -54,8 +57,7 @@ Exclude new paper/ink/printing currencies, a second construction queue, arbitrar
 text-proof grading, mandatory external math knowledge, infinite proof scaling,
 auto-purchasing buyables, new higher tiers, orchestration/lifecycle changes,
 merging and deployment. Do not sell back the existing persistent-worker or queue
-fixes as new Knowledge rewards. No new reward or tuning value is implemented by
-this planning task.
+fixes as new Knowledge rewards.
 
 ## Writing — compose, collect and equip
 
@@ -107,7 +109,7 @@ The prototype opens partway through Supply with Construction established.
 | Supply | Generate 100 Water from spring and pipes | Dispatch a collection trip |
 | Reserves | Add 40 Water capacity from new baskets | Start another kind of Water container |
 
-| Proof | Proposed Knowledge gate | Premises | Permanent result |
+| Proof | Knowledge gate | Premises | Permanent result |
 | --- | --- | --- | --- |
 | Sufficiency | 10 | Construction + Supply | +10% housing construction speed |
 | Conservation | 30 and Sufficiency | Supply + Reserves | −10% population Water upkeep |
@@ -142,9 +144,9 @@ automatically, without debiting Knowledge, Fire, Water or other requirements.
 Never combine pre-reset Fire/Water with post-reset Knowledge when deciding an
 award. Rendering must not mutate ownership; the rules evaluate committed commands,
 simulation and loaded state. Once earned, record the milestone explicitly.
-Permanent retention with Knowledge is recommended, but remains D3.
+Earned discoveries persist with Knowledge.
 
-| Discovery | Scientific Knowledge | Held together | Proposed result |
+| Discovery | Scientific Knowledge | Held together | Result |
 | --- | --- | --- | --- |
 | Controlled Combustion | 10 | 50 Fire | −10% Fire burnout |
 | Hydraulics | 20 | 1,000 Water | +20% pipe output |
@@ -204,15 +206,14 @@ review, not a claim of a live Mario playthrough or a pacing evaluation.
 | Slice | Work | Owners and checks |
 | --- | --- | --- |
 | 0 — requested node fix | Show each school's Knowledge on its node; keep panel Study unchanged | `index.html`; targeted three-school display/conversion/reload journey |
-| 1 — first Knowledge catalog | After open decisions are resolved, define stable book/proof/discovery IDs and one authoritative effect model | `js/civilization.js`, current save codec, `docs/progression-ideas.md`; rule/save tests |
+| 1 — first Knowledge catalog | Define stable book/proof/discovery IDs and one authoritative effect model | `js/civilization.js`, current save codec, `docs/progression-ideas.md`; rule/save tests |
 | 2 — Writing and Science | Implement six scrolls and three discoveries with clear ownership, costs and reveal/earn states | Same rules owner; `js/components.js`, `index.html`, `civ.css`; resource boundary and atomic purchase tests |
 | 3 — Math proofs | Implement three lemmas and two proofs with shared Supply | Rules-owned run/attempt state; complete/fail/retry/reset/offline/reload checks |
 | 4 — balance and finish | Run legal seeded entry scenarios and a compact end-to-end Knowledge loop | `scripts/balance/` and focused balance/browser tests; keep CI paused until owner changes that instruction |
 
 Knowledge-use state belongs to the existing schools, not Vue state or the old
 Education currency. Purchases and completion commands validate on the canonical
-owner, grant effects once, and leave state unchanged on rejection. A future save
-revision must default older saves to no books/proofs/milestones without discarding
+owner, grant effects once, and leave state unchanged on rejection. The current codec defaults older saves to no books/proofs/milestones without discarding
 Knowledge, classrooms, paid work or queues. Follow the current dev/prod policy.
 
 Important preparation finding: current active classroom `study` also determines
@@ -244,15 +245,29 @@ mechanic. Completed shelves/lemmas can collapse; current prices, goals, blockers
 and failure consequences must remain visible before commitment. Current first
 school actions remain reachable without an additional landing page.
 
-## Decisions still needed
+## Implementation defaults and verification
 
-**D5 · How many scrolls can be active?** Recommend one slot with free swaps. Alternative — two slots with shared components capped once. One keeps survival and building choices distinct. Two reduces swapping but needs stacking rules.
+Free swaps apply one scroll at a time. Mathematical Knowledge gates each proof
+without spending. A prestige ends the active attempt. All earned results persist.
+The live Math panel adds cancellation and shows all outstanding lemmas.
+The standalone mockups remain an earlier design reference.
 
-**D6 · How does Math use Knowledge?** I recommend checking Knowledge without spending. Alternative — spend Knowledge once per completed proof. Gates allow free retries. Spending would give Math a recurring cost and require new pacing tests.
+The Knowledge section in `tests/rules/balance-simulation.test.cjs` uses the
+normal codec after seeding a rebuilt settlement with 20 Organization, 20 people,
+40 Knowledge per subject, materials, a spring and pipes. Science starts with
+funded extra slots, completed containers, 49 Fire and 990 Water. The policy
+equips Passion and Sun, staffs the Council and Fire, builds huts and baskets,
+and proves both theorems. No manual Water trips supply proof progress.
 
-**D3 · What survives prestige?** I recommend keeping equipment, library, established lemmas, proofs and discoveries. End active attempts. Alternative — clear earned results on Tier 4. Keeping results rewards building a collection. Clearing it forces repurchasing scrolls.
+| Goal | Decision interval | Fixed observation | Rough observation |
+| --- | --- | --- | --- |
+| Conservation | 5 seconds | 70s | 70s |
+| Conservation | 20 seconds | 140s | 140s |
+| Steam Power | 5 or 20 seconds | 6s | 10s |
 
-**D7 · Which rewards should enter balance testing?** I recommend testing the proposed percentages and thresholds. Alternative — use smaller bonuses and later thresholds. The proposed numbers make the effects easy to see. Smaller values reduce compounding.
+The four-second discovery observation difference is within one decision interval.
+These scenarios isolate late-game transitions. The path from a fresh settlement
+to the fixtures and a target pacing range remain unmeasured.
 
 ## Documentation/navigation assessment
 

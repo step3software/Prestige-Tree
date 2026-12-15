@@ -38,13 +38,22 @@ The owner previously proposed that Writing retain Organization milestones and
 that subject purchases raise the prices of all remaining subjects. Those ideas
 remain separate from the current founding prices.
 
-## Knowledge uses — planning
+## Knowledge uses
 
-[KNOW01](milestones/KNOW01.md) and the [interactive mockups](mockups/knowledge/index.html)
-cover crafting and equipping scrolls (two of four components for 20 Written
-Knowledge), reusable lemmas leading to proofs, and Scientific Knowledge revealing
-milestones that check held resources without spending them. Gameplay is proposed.
-School nodes display Knowledge; the school panel retains Study for conversion.
+Founded schools keep their Knowledge panels available during rebuilding.
+School nodes show Knowledge and classroom panels also show unconverted Study.
+
+- **Writing** combines two of four reusable components for 20 Written Knowledge.
+  Equip one of six scrolls at a time. Swapping is free and changes future rates.
+- **Math** checks 10 or 30 Mathematical Knowledge. Start one lemma at a time.
+  Construction and Supply prove Sufficiency. Reuse Supply with Reserves to
+  prove Conservation. Complete each proof manually.
+- **Science** reveals discoveries at 10, 20 and 40 Scientific Knowledge.
+  Hold 50 Fire, 1,000 Water, or both together respectively. Nothing is spent.
+
+Prestige ends active attempts. It keeps scrolls, the equipped selection, established
+lemmas, completed proofs and discoveries. See [KNOW01](milestones/KNOW01.md)
+for requirements, effects and screenshots.
 
 ## Following tier
 

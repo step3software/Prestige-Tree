@@ -243,7 +243,7 @@ function createCivilizationRules({ saveState }) {
         return {remaining: 0, duration: 0, workers: 0, reward: 0, jobs: 0, completed: 0, repeat: 0};
     }
     function defaults() {
-        return {school: Object.fromEntries(schoolIds.map(id => [id, emptySchool()])),
+        return {school: Object.fromEntries(schoolIds.map(id => [id, emptySchool(id)])),
             trade: {merchants: 1, caravan: emptyCaravan(), pending: emptySupplies(), active: emptySupplies(), unlocks: {retention: false, slots: false, speed: false, depot: false}, upgrades: emptyTradeUpgrades(), repeat: 0, runs: 0},
             festival: {bonus: 1, elapsed: 0, earned: 0, challenge: "", started: Object.fromEntries(festivalTargets.map(target => [target.id, false])), levels: Object.fromEntries(festivalTargets.map(target => [target.id, 0])), runs: 0}, councilScale: 0, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, projectWorkers: 1, projectJobs: 1, projectQueue: [], hutRepeat: 0,
             features: {huts: false, hunting: false, buyables: false},
@@ -423,9 +423,10 @@ function createCivilizationRules({ saveState }) {
         let requirement = "";
         if (!resourceAvailable("freeTime")) requirement = "Reach Organization milestone 10";
         else if (p.civ.festival.runs === 0) requirement = "Hold a first Festival";
+        else if (p.civ.school.math.active) requirement = "Finish or cancel the active lemma";
         else if (!unlocked) requirement = "Complete a level of " + festivalTargets.find(item => item.id === target.predecessor).name;
         return {...target, ...season, level, nextLevel, required, visible, unlocked, completed, requirement,
-            canStart: unlocked && !completed && Number.isFinite(required), active: p.civ.festival.challenge === id};
+            canStart: !p.civ.school.math.active && unlocked && !completed && Number.isFinite(required), active: p.civ.festival.challenge === id};
     }
     function festivalMultiplier(time) {
         const levels = festivalTargets.filter(target => target.deadline !== null).reduce((sum, target) => sum + player().civ.festival.levels[target.id], 0);
@@ -434,9 +435,187 @@ function createCivilizationRules({ saveState }) {
     function schoolTierAvailable(data = player()) {
         return resourceMilestoneAvailable("organization", 20, data);
     }
-    function emptySchool(founded = false) {
-        return {founded, classrooms: {}, study: 0, knowledge: 0};
+    const components = [
+        {name: "Passion", effect: "+10% Work rate"},
+        {name: "Sun", effect: "+15% Fire tending"},
+        {name: "Recipe", effect: "−15% cooking fuel"},
+        {name: "Lamb", effect: "−10% Food upkeep"},
+    ];
+    const scrolls = {
+        "01": "Passionate Entreaty to the Sun", "02": "A Feast for Two",
+        "03": "The Shepherd’s Love Song", "12": "The Sundial Cookbook",
+        "13": "The Lamb of Dawn", "23": "Recipe for Roast Lamb",
+    };
+    const scrollCost = 20;
+    // The two digits in the stable scroll ID are indices into the component list.
+    function knowledgeFactors(data) {
+        const {writing, science, math} = data.civ.school;
+        return {
+            passion: writing.equipped.includes("0") ? 1.1 : 1,
+            sun: writing.equipped.includes("1") ? 1.15 : 1,
+            recipe: writing.equipped.includes("2") ? 0.85 : 1,
+            lamb: writing.equipped.includes("3") ? 0.9 : 1,
+            housing: math.proven.sufficiency ? 1.1 : 1,
+            water: math.proven.conservation ? 0.9 : 1,
+            burnout: science.earned.combustion ? 0.9 : 1,
+            pipes: science.earned.hydraulics ? 1.2 : 1,
+            steam: science.earned.steam ? 1.15 : 1,
+        };
     }
+    const lemmas = {
+        construction: {name: "Construction", goal: 8, unit: "New housing", rule: "Use at most two builders"},
+        supply: {name: "Supply", goal: 100, unit: "Passive Water", rule: "No collection trips"},
+        reserves: {name: "Reserves", goal: 40, unit: "New Water storage", rule: "Only build baskets for Water storage"},
+    };
+    const proofs = [
+        {id: "sufficiency", name: "Sufficiency", required: 10, needs: ["construction", "supply"], reward: "+10% housing construction speed"},
+        {id: "conservation", name: "Conservation", required: 30, needs: ["supply", "reserves"], reward: "−10% Water upkeep"},
+    ];
+    const discoveries = [
+        {id: "combustion", name: "Controlled Combustion", required: 10, fire: 50, water: 0, reward: "−10% Fire burnout"},
+        {id: "hydraulics", name: "Hydraulics", required: 20, fire: 0, water: 1000, reward: "+20% pipe output"},
+        {id: "steam", name: "Steam Power", required: 40, fire: 50, water: 1000, reward: "+15% Work rate"},
+    ];
+    function emptySchool(id, founded = false) {
+        const school = {founded, classrooms: {}, study: 0, knowledge: 0};
+        const flags = ids => Object.fromEntries(ids.map(key => [key, false]));
+        if (id === "writing") return {...school, library: flags(Object.keys(scrolls)), equipped: ""};
+        if (id === "science") return {...school, earned: flags(discoveries.map(item => item.id))};
+        return {...school, established: flags(Object.keys(lemmas)), proven: flags(proofs.map(item => item.id)),
+            active: "", failed: "", progress: 0};
+    }
+    function scrollView(id) {
+        const writing = player().civ.school.writing;
+        return {id, title: scrolls[id], effects: [...id].map(key => components[key].effect),
+            owned: writing.library[id], equipped: writing.equipped === id};
+    }
+    function writingView(selection = "") {
+        const writing = player().civ.school.writing;
+        const id = [...selection].sort().join("");
+        const draft = Object.hasOwn(scrolls, id) ? scrollView(id) : null;
+        const library = Object.keys(scrolls).filter(key => writing.library[key]).map(scrollView);
+        return {components, selection, draft, library, total: Object.keys(scrolls).length, cost: scrollCost,
+            canCompose: !!draft && !draft.owned && writing.founded && writing.knowledge >= scrollCost};
+    }
+    function composeScroll(id) {
+        const writing = player().civ.school.writing;
+        if (typeof id !== "string" || !Object.hasOwn(scrolls, id) || !writingView(id).canCompose) return false;
+        writing.knowledge -= scrollCost;
+        writing.library[id] = true;
+        return true;
+    }
+    function equipScroll(id) {
+        const writing = player().civ.school.writing;
+        if (typeof id !== "string" || id === writing.equipped ||
+            (id !== "" && (!Object.hasOwn(scrolls, id) || !writing.library[id]))) return false;
+        writing.equipped = id;
+        return true;
+    }
+    function nextProof(math) { return proofs.find(proof => !math.proven[proof.id]); }
+    function lemmaProblem(id) {
+        const civ = player().civ, math = civ.school.math, proof = nextProof(math);
+        if (!math.founded || !proof?.needs.includes(id) || math.established[id]) return "Unavailable";
+        if (math.knowledge < proof.required) return "Needs " + proof.required + " Mathematical Knowledge";
+        if (math.active) return "Finish or cancel " + lemmas[math.active].name;
+        if (civ.festival.challenge) return "Finish the Festival challenge";
+        if (id === "supply") return civ.actions.water.remaining ? "Wait for Water collectors" : "";
+        if (civ.project) return "Finish construction first";
+        if (id === "construction" && civ.projectWorkers > 2) return "Reduce builders to two";
+        if (id === "construction") {
+            const cap = equipmentCap(), eq = civ.equipment;
+            const remaining = 4 * Math.max(0, cap - basicHuts(player().shelter.homes, eq)) +
+                5 * Math.max(0, cap - eq.roofs) + 6 * Math.max(0, cap - eq.bricks) +
+                houseIds.reduce((sum, key) => sum + houses[key] * Math.max(0, cap - eq[key]), 0);
+            if (remaining < lemmas.construction.goal) return "Insufficient housing slots. Retry after prestige.";
+        }
+        if (id === "reserves" && equipmentCap() - equipmentLevel("water-storage") < 2) return "Needs two unused basket slots. Retry after prestige.";
+        return "";
+    }
+    function mathView() {
+        const math = player().civ.school.math, proof = nextProof(math);
+        const tasks = (proof?.needs || []).map(id => ({...lemmas[id], id, active: math.active === id,
+            failed: math.failed === id, done: math.established[id], problem: lemmaProblem(id)}));
+        return {proof, tasks, completed: proofs.filter(item => math.proven[item.id]),
+            ready: !!proof && math.knowledge >= proof.required && tasks.every(task => task.done)};
+    }
+    function startLemma(id) {
+        if (lemmaProblem(id)) return false;
+        Object.assign(player().civ.school.math, {active: id, failed: "", progress: 0});
+        return true;
+    }
+    function cancelLemma() {
+        const math = player().civ.school.math;
+        if (!math.active) return false;
+        math.active = "";
+        math.progress = 0;
+        return true;
+    }
+    function failLemma(id) {
+        const civ = player().civ;
+        if (civ.school.math.active !== id) return;
+        cancelLemma();
+        civ.school.math.failed = id;
+        civ.message = lemmas[id].name + " lemma failed. Retry in Math.";
+    }
+    function recordLemma(id, gain) {
+        const math = player().civ.school.math;
+        if (math.active !== id) return;
+        math.progress += gain;
+        if (math.progress + 1e-9 < lemmas[id].goal) return;
+        math.established[id] = true;
+        cancelLemma();
+        player().civ.message = lemmas[id].name + " lemma established.";
+    }
+    function completeProof(id) {
+        const view = mathView();
+        if (!view.ready || view.proof.id !== id) return false;
+        player().civ.school.math.proven[id] = true;
+        return true;
+    }
+    function scienceView() {
+        const science = player().civ.school.science;
+        return discoveries.filter(item => science.knowledge >= item.required)
+            .map(item => ({...item, earned: science.earned[item.id]}));
+    }
+    // Check a single settled state. Never mix pre-reset stocks with converted Study.
+    function awardDiscoveries(data) {
+        const science = data.civ.school.science;
+        if (!science.founded || science.knowledge < discoveries[0].required) return;
+        for (const item of discoveries) {
+            if (!science.earned[item.id] && science.knowledge >= item.required && data.civ.fire >= item.fire &&
+                data.water.points.gte(item.water)) science.earned[item.id] = true;
+        }
+    }
+    function validateKnowledge(data) {
+        const {writing, math, science} = data.civ.school;
+        const validScroll = typeof writing.equipped === "string" && (!writing.equipped ||
+            (Object.hasOwn(scrolls, writing.equipped) && writing.library[writing.equipped]));
+        if (!validScroll || (!writing.founded && Object.values(writing.library).some(Boolean))) throw new Error("Invalid scroll library");
+        for (const proof of proofs) {
+            if (math.proven[proof.id] && (math.knowledge < proof.required || !proof.needs.every(id => math.established[id])))
+                throw new Error("Invalid proof");
+        }
+        const next = nextProof(math);
+        for (const id of Object.keys(lemmas)) {
+            const available = proofs.some(proof => (math.proven[proof.id] || proof === next) &&
+                proof.required <= math.knowledge && proof.needs.includes(id));
+            if (!available && (math.established[id] || math.active === id || math.failed === id)) throw new Error("Unavailable lemma");
+        }
+        for (const id of [math.active, math.failed]) {
+            if (typeof id !== "string" || (id && (!Object.hasOwn(lemmas, id) || math.established[id]))) throw new Error("Invalid lemma");
+        }
+        if (!Number.isFinite(math.progress) || math.progress < 0 ||
+            (!math.active && math.progress !== 0) || (math.active && (math.failed || data.civ.festival.challenge ||
+            math.progress >= lemmas[math.active].goal)) ||
+            (math.active === "construction" && (data.civ.projectWorkers > 2 || !Number.isInteger(math.progress))) ||
+            (math.active === "reserves" && (math.progress % 20 || ["jars", "copperWaterVessels"].includes(data.civ.project))) ||
+            (math.active === "supply" && data.civ.actions.water.remaining)) throw new Error("Invalid lemma attempt");
+        for (const item of discoveries) {
+            if (science.earned[item.id] && science.knowledge < item.required) throw new Error("Invalid discovery");
+        }
+    }
+
+
     function idleClassroom() { return {remaining: 0, study: 0}; }
     function classroomCost(count) { return count < maximumClassrooms ? 100 ** (count + 1) : null; }
     function classQuote(teachers, students) {
@@ -635,7 +814,9 @@ function createCivilizationRules({ saveState }) {
         Object.assign(p.shelter, {homes: 0, comfort: 0});
         p.points = new Decimal(startingSettlement.population);
         for (const room of activeClasses(p)) stopClass(room);
+        cancelLemma();
         p.civ = {...fresh, trade, festival, school: p.civ.school};
+        awardDiscoveries(p);
         Object.assign(p.civ.trade.caravan, emptyCaravan());
         trimStaffing(p);
         p.civ.festival.elapsed = 0;
@@ -690,7 +871,8 @@ function createCivilizationRules({ saveState }) {
         }
     }
     const knowledgeEffect = () => 1 + amount("education") * 0.12;
-    const waterFlow = () => personUpkeep() * 8 * knowledgeEffect() + 5 * equipmentLevel("pipes") + 10 * equipmentLevel("copperPipes");
+    const waterFlow = () => personUpkeep() * 8 * knowledgeEffect() +
+        (5 * equipmentLevel("pipes") + 10 * equipmentLevel("copperPipes")) * knowledgeFactors(player()).pipes;
     function fireAvailable(data = player()) {
         return resourceMilestoneAvailable("organization", 3, data);
     }
@@ -708,11 +890,12 @@ function createCivilizationRules({ saveState }) {
     function fireStatus() {
         const p = player(), maximum = fireCapacity(), fill = Math.min(1, p.civ.fire / maximum);
         const tenders = activeFireTenders(p);
-        const gain = tenders * (0.5 + 1.5 * fill * fill) * (1 + 0.25 * equipmentLevel("bellows"));
+        const factors = knowledgeFactors(p);
+        const gain = tenders * (0.5 + 1.5 * fill * fill) * (1 + 0.25 * equipmentLevel("bellows")) * factors.sun;
         const baseFoodDemand = p.points.toNumber() * personUpkeep() * seasonalEffects().foodConsumption;
         const level = workerMultiplier(activeCooks(p));
-        const consumption = 0.2 * Math.pow(level - 1, 2) * baseFoodDemand / 30 * vesselDiscount();
-        const burnout = p.civ.fire * p.civ.fire / 60;
+        const consumption = 0.2 * Math.pow(level - 1, 2) * baseFoodDemand / 30 * vesselDiscount() * factors.recipe;
+        const burnout = p.civ.fire * p.civ.fire / 60 * factors.burnout;
         // Reserve natural burnout first, then fund Cooking from the remaining
         // stock and tender output. Rates describe the next one-second tick.
         const availablePerMinute = Math.max(0, p.civ.fire * 60 + gain - burnout);
@@ -721,7 +904,7 @@ function createCivilizationRules({ saveState }) {
         const cookingMultiplier = 1 + (level - 1) * suppliedFraction * cookingBonusFactor();
         return {available: fireAvailable(), current: p.civ.fire, maximum, fill, gain, consumption, actualConsumption, burnout,
             net: gain - Math.min(burnout, p.civ.fire * 60 + gain) - actualConsumption,
-            tenders, tenderLimit: fireTenderLimit(p), level, baseFoodDemand, cookingMultiplier, foodDemand: baseFoodDemand / cookingMultiplier,
+            tenders, tenderLimit: fireTenderLimit(p), level, baseFoodDemand, cookingMultiplier, foodDemand: baseFoodDemand / cookingMultiplier * factors.lamb,
             cookingAvailable: fireAvailable(), fuelLimited: suppliedFraction < 1};
     }
     function setFireTenders(workers) {
@@ -867,12 +1050,14 @@ function createCivilizationRules({ saveState }) {
         if (!owns("builderCrews") || !Number.isInteger(workers) ||
             workers < 0 || workers > constructionLimit || workers > p.civ.projectWorkers + occupiedWorkers().availableWorkers) return false;
         p.civ.projectWorkers = workers;
+        if (workers > 2) failLemma("construction");
         return true;
     }
     function resumeConstruction() {
         const p = player();
         if (!p.civ.project || p.civ.projectWorkers || occupiedWorkers().availableWorkers < p.civ.projectJobs) return false;
         p.civ.projectWorkers = p.civ.projectJobs;
+        if (p.civ.projectWorkers > 2) failLemma("construction");
         return true;
     }
     function huntingCrew(base, level) {
@@ -978,6 +1163,7 @@ function createCivilizationRules({ saveState }) {
         state.workers = definition.workers * jobs;
         state.reward = definition.reward * jobs;
         player().civ.message = definition.name + ": " + jobs + " jobs started. " + state.workers + " workers assigned.";
+        if (id === "water") failLemma("supply");
         return true;
     }
     function clearTrip(state) {
@@ -1077,7 +1263,7 @@ function createCivilizationRules({ saveState }) {
         if (population >= housing()) bottleneck = "Shelter";
         else if (p.food.points.lt(reserve)) bottleneck = "Food reserves";
         else if (p.water.points.lt(reserve)) bottleneck = "Water reserves";
-        return {population, upkeep, demand, consumption: {food: fire.foodDemand, water: demand * season.waterConsumption}, ...labor, fire, production, passiveProduction, hearth, storage, spoilage, reserve, bottleneck,
+        return {population, upkeep, demand, consumption: {food: fire.foodDemand, water: demand * season.waterConsumption * knowledgeFactors(p).water}, ...labor, fire, production, passiveProduction, hearth, storage, spoilage, reserve, bottleneck,
             abundance: growthAbundance(population, demand, storage), hutGrowth: hutGrowth(), firelightGrowth: firelightGrowth(), festivalGrowth: season.growth,
             growing: bottleneck === "Growing", support: housing(), capacity: production,
             efficiency: {food: 3 * knowledgeEffect(), water: 3.2 * knowledgeEffect()},
@@ -1288,6 +1474,8 @@ function createCivilizationRules({ saveState }) {
         p.civ.projectJobs = jobs;
         if (!owns("builderCrews")) p.civ.projectWorkers = jobs;
         p.civ.message = project.name + " started. " + p.civ.projectWorkers + (p.civ.projectWorkers === 1 ? " worker assigned." : " workers assigned.") + (project.craftCost ? " Spent " + project.craftCost + " Craft; canceling will not refund it." : "") + (project.fireCost ? " Spent " + project.fireCost + " Fire; canceling will not refund it." : "");
+        if (p.civ.projectWorkers > 2) failLemma("construction");
+        if (id === "jars" || id === "copperWaterVessels") failLemma("reserves");
         return true;
     }
     function cancelProject() {
@@ -1301,6 +1489,7 @@ function createCivilizationRules({ saveState }) {
         player().civ.message = "Project canceled. " + (owns("builderCrews") ? "Crew stays assigned; " : "Workers released; ") + "spent resources are not refunded.";
     }
     function completeProject(id) {
+        const previousHousing = housing();
         const name = projectDefinition(id).name, [resource, kind] = id.split("-");
         if (equipmentIds.includes(id)) {
             player().civ.equipment[id]++;
@@ -1319,6 +1508,8 @@ function createCivilizationRules({ saveState }) {
         if (!owns("builderCrews")) player().civ.projectWorkers = 1;
         player().civ.projectJobs = 1;
         player().civ.message = name + (owns("builderCrews") ? " completed. Crew stays assigned." : " completed. Workers available.");
+        if (isHousingProject(id)) recordLemma("construction", housing() - previousHousing);
+        if (id === "water-storage") recordLemma("reserves", containerCapacity[id]);
     }
     const costAmount = resource => resource === "fire" ? player().civ.fire : amount(resource);
     function spendCost(resource, cost) {
@@ -1474,7 +1665,9 @@ function createCivilizationRules({ saveState }) {
     function buildingRate(p) {
         const workSpeed = (1 + amount("organization") * 0.15) * (owns("workSongs") ? 1.25 : 1);
         const constructionSpeed = isHousingProject(p.civ.project) ? 2 ** equipmentLevel("copperAxes") * (owns("builderTools") ? 2 : 1) : 1;
-        return p.civ.projectWorkers * workSpeed * constructionSpeed;
+        const factors = knowledgeFactors(p);
+        const knowledgeSpeed = factors.passion * factors.steam * (isHousingProject(p.civ.project) ? factors.housing : 1);
+        return p.civ.projectWorkers * workSpeed * constructionSpeed * knowledgeSpeed;
     }
     function step(seconds) {
         const p = player();
@@ -1492,6 +1685,7 @@ function createCivilizationRules({ saveState }) {
             const consumption = id === "food" ? fire.foodDemand : before.consumption.water;
             p[id].points = p[id].points.sub((consumption + before.spoilage[id]) * minutes).max(0);
         }
+        recordLemma("supply", before.passiveProduction.water * minutes);
         advanceShortage(seconds);
         if (p.civ.project && p.civ.projectWorkers) {
             p.civ.projectWork += seconds * buildingRate(p);
@@ -1503,6 +1697,7 @@ function createCivilizationRules({ saveState }) {
         // Dispatch only after this second's upkeep and existing work have reserved labor.
         // The normal guard makes repetition pause without spending when blocked.
         resumeCaravan();
+        awardDiscoveries(p);
     }
     /** Persist the subsecond remainder so offline/online chunk sizes use the
      * same bounded one-second steps and never skip consumption or growth caps. */
@@ -1610,6 +1805,7 @@ function createCivilizationRules({ saveState }) {
         const plan = prestigePreview(id), gain = plan.gain;
         if (!gain) return false;
 
+        cancelLemma();
         addResource(id, gain);
         syncTierThreeAccess(player());
         player()[id].unlocked = true;
@@ -1635,6 +1831,7 @@ function createCivilizationRules({ saveState }) {
         releaseUnavailableWorkers();
         player().civ.growth = 0;
         p.civ.irrigation = 0;
+        awardDiscoveries(p);
         player().civ.message = names[id] + " increased by " + gain + ". " + (p.civ.trade.active.retention ? "Buyable retention applied. " : plan.resetBuyables.length ? "Unprotected buyables reset. " : "All buyables retained. ") + "Milestones and the next Population requirement use current held Organization.";
         return true;
     }
@@ -1714,7 +1911,7 @@ function createCivilizationRules({ saveState }) {
             const net = Math.max(-amount(id) * 60, passive - s.consumption[id] - s.spoilage[id]);
             flows[id] = {room, passive, net};
         }
-        return {flows, storageBase, containers: Object.fromEntries(Object.keys(containerCapacity).map(id => [id, containerStorage(id)])),
+        return {flows, storageBase, schoolFactors: knowledgeFactors(p), containers: Object.fromEntries(Object.keys(containerCapacity).map(id => [id, containerStorage(id)])),
             start: settlementStart(), knowledge: knowledgeEffect(), cookingBonus: cookingBonusFactor(),
             growthRate: s.growing ? growthRate(s) : 0, buildingRate: buildingRate(p), basic: basicHuts(p.shelter.homes, p.civ.equipment),
             organizationRequired: organizationPopulationRequirement(),
@@ -2066,7 +2263,7 @@ function createCivilizationRules({ saveState }) {
             delete data.civ.school;
         }
         if (typeof data.civ?.school?.math === "boolean") {
-            data.civ.school.math = emptySchool(data.civ.school.math);
+            data.civ.school.math = emptySchool("math", data.civ.school.math);
         }
         const tradeUpgrades = data.civ?.trade?.upgrades;
         if (tradeUpgrades && Object.hasOwn(tradeUpgrades, "school-administration")) {
@@ -2356,11 +2553,14 @@ function createCivilizationRules({ saveState }) {
             crews += state.workers;
         }
         if (crews > data.points.toNumber() + 1e-9) throw new Error("Overcommitted workers");
+        validateKnowledge(data);
         releaseUnavailableWorkers(data);
+        awardDiscoveries(data);
     }
     return {startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setProjectWorkers, buyProject, queueProject, removeQueuedProject, advance, shortageStatus,
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
+        writingView, composeScroll, equipScroll, mathView, startLemma, cancelLemma, completeProof, scienceView,
         schools, foundSchool, buildClassroom, classQuote, semesterPreview, startSemester, startClass, schoolPrestigePreview, prestigeSchools,
         prestige, prestigeGain, prestigeRequirements, prestigePreview, organizationMilestones, organizationPopulationRequirement, investments, canInvest, invest, migrateData, validateData};
 }

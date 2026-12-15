@@ -49,7 +49,13 @@ quotes for `foundSchool()`, `buildClassroom()`, `classQuote()`, `semesterPreview
 `startSemester()`. The semester quote checks all selected idle rooms before any
 charge or reservation. `startClass()` is the single-room command used by the
 existing balance policy and delegates to the same semester transaction.
-`player.civ.school` owns the paid rooms, live timers, Study, and Knowledge.
+`player.civ.school` owns paid rooms, timers, Study, Knowledge and each subject's results.
+Follow `writingView`, `mathView`, `scienceView` and `knowledgeFactors` in
+`js/civilization.js`. `recordLemma` counts completed work and gross passive Water.
+`awardDiscoveries` checks settled stocks after each tick, reset and load.
+`validateKnowledge` checks references on the detached save candidate.
+See [Knowledge](milestones/KNOW01.md) and the focused `knowledge.test.cjs`,
+`knowledge-schools.spec.cjs` and Knowledge section balance checks.
 `js/components.js` owns temporary per-school/room checkbox selections;
 `index.html` renders the two-column cards, one semester action and top square
 prestige button. Active cards fill upward in gray from the canonical remaining

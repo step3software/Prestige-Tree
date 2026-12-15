@@ -101,6 +101,71 @@
                         </div>
                         <button v-if="schoolClassrooms.length" class="reset primary semester-start" :disabled="frozen || !schoolSemester.canStart" @click="startSemester">Start semester</button>
                         <p class="school-feedback" role="status">{{schoolClassrooms.some(room => !room.remaining) ? schoolSemester.problem : ''}}</p>
+                        <section v-if="selected.id === 'writing'" class="knowledge writing-library">
+                            <div class="section-heading"><h3>Compose a scroll <small>{{writing.selection.length}} / 2 selected</small></h3></div>
+                            <div class="composer">
+                                <div class="components">
+                                    <range-control v-for="(item,index) in writing.components" :key="item.name" :id="'scroll-'+index"
+                                        :label="item.name + ' · ' + item.effect" :value="writing.selection.includes(String(index)) ? 1 : 0"
+                                        :max="1" color="#dfdfdf" :disabled="frozen" @change="selectComponent(index)"></range-control>
+                                </div>
+                                <button class="project-button upg" :class="writing.canCompose ? 'can' : writing.draft?.owned ? 'bought' : 'locked'"
+                                        :style="{'--purchase-color':selected.color}" :disabled="frozen || !writing.canCompose" @click="composeScroll(writing.draft.id)">
+                                    <strong>{{writing.draft?.title || 'Choose two components'}}</strong>
+                                    <span v-for="effect in writing.draft?.effects" :key="effect">{{effect}}</span>
+                                    <span class="project-cost">{{writing.draft?.owned ? 'In library' : 'Compose · ' + writing.cost + ' Written Knowledge'}}</span>
+                                </button>
+                            </div>
+                            <div class="section-heading"><h3>Library <small>{{writing.library.length}}/{{writing.total}} scrolls · {{player.civ.school.writing.equipped ? 1 : 0}}/1 equipped</small></h3></div>
+                            <div v-for="book in writing.library" :key="book.id" class="library-entry">
+                                <div><strong>{{book.title}}</strong><small>{{book.effects.join(' · ')}}</small></div>
+                                <button class="reset primary" :disabled="frozen" :aria-label="(book.equipped ? 'Unequip ' : 'Equip ') + book.title"
+                                    @click="equipScroll(book.equipped ? '' : book.id)">{{book.equipped ? 'Unequip' : player.civ.school.writing.equipped ? 'Swap in' : 'Equip'}}</button>
+                            </div>
+                        </section>
+                        <section v-else-if="selected.id === 'math'" class="knowledge organization-milestones">
+                            <template v-if="math.proof">
+                                <h3>Lemmas <small>{{math.tasks.filter(task=>task.done).length}} / 2 established</small></h3>
+                                <div v-for="task in math.tasks.filter(task=>task.done)" :key="task.id" class="milestone milestoneDone">
+                                    <strong>{{task.name}} · Established</strong>{{task.goal}} {{task.unit}} · {{task.rule}}
+                                </div>
+                                <div class="festival-grid">
+                                    <article v-for="task in math.tasks.filter(task=>!task.done)" :key="task.id" class="festival-card hChallenge"
+                                        :class="{running:task.active,missed:task.failed,locked:!task.active && task.problem}">
+                                        <h4>{{task.name}}</h4>
+                                        <p>{{task.rule}}</p>
+                                        <p>{{task.unit}} · {{task.active ? number(Math.floor(player.civ.school.math.progress)) : 0}} / {{task.goal}}</p>
+                                        <p v-if="task.active">Breaking the rule ends this attempt.</p>
+                                        <p v-else-if="task.problem">{{task.problem}}</p>
+                                        <button class="festival-action" :disabled="frozen || (!task.active && !!task.problem)"
+                                            :aria-label="(task.active ? 'Cancel ' : task.failed ? 'Retry ' : 'Start ') + task.name + ' lemma'"
+                                            @click="task.active ? cancelLemma() : startLemma(task.id)">{{task.active ? 'Cancel attempt' : task.failed ? 'Retry lemma' : 'Start lemma'}}</button>
+                                    </article>
+                                </div>
+                            </template>
+                            <h3>Proofs <small v-if="math.proof">{{math.proof.required}} Mathematical Knowledge required</small></h3>
+                            <div v-for="proof in math.completed" :key="proof.id" class="milestone milestoneDone">
+                                <strong>Theorem of {{proof.name}} · Proven</strong>{{proof.reward}}
+                            </div>
+                            <template v-if="math.proof">
+                                <div class="milestone"><strong>Theorem of {{math.proof.name}}</strong>{{math.proof.reward}}</div>
+                                <button class="reset primary semester-start" :disabled="frozen || !math.ready" @click="completeProof(math.proof.id)">
+                                    {{math.ready ? 'Complete proof' : 'Needs ' + math.tasks.filter(task=>!task.done).map(task=>task.name).join(' + ')}}
+                                </button>
+                            </template>
+                        </section>
+                        <section v-else class="knowledge organization-milestones">
+                            <h3>Science milestones <small>{{discoveries.filter(item=>item.earned).length}} / {{discoveries.length}} earned</small></h3>
+                            <div v-for="item in discoveries" :key="item.id" class="milestone" :class="{milestoneDone:item.earned}">
+                                <strong>{{item.required}} Knowledge · {{item.name}} · {{item.earned ? 'Earned' : 'Locked'}}</strong>
+                                <template v-if="!item.earned">
+                                    <div v-if="item.fire">{{number(Math.floor(player.civ.fire))}} / {{number(item.fire)}} Fire held</div>
+                                    <div v-if="item.water">{{number(player.water.points.floor())}} / {{number(item.water)}} Water held</div>
+                                </template>
+                                {{item.reward}}
+                            </div>
+                            <p class="section-description">{{discoveries.length ? 'Hold all required resources together. Nothing is spent.' : 'Gain Scientific Knowledge to reveal milestones.'}}</p>
+                        </section>
                     </template>
                 </section>
                 <template v-if="!selected.school && (selected.unlocked || selected.id === 'freeTime')">

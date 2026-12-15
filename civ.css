@@ -384,3 +384,21 @@ article.classroom { position: relative; isolation: isolate; overflow: hidden; }
 
 .construction-queue-button { align-self: flex-end; }
 .project-grid > .help-anchor:has(.construction-queue-button), .cooking-vessels > .help-anchor:has(.construction-queue-button) { flex-direction: column; align-items: stretch; }
+
+/* School Knowledge uses the same purchase, milestone and challenge states as earlier tiers. */
+.knowledge { margin: 12px auto; max-width: 640px; }
+.knowledge .section-heading, .knowledge h3 { margin: 16px 0 8px; }
+.knowledge small { font-size: 12px; }
+.knowledge .milestone { color: #181313; line-height: 1.5; }
+.knowledge .milestone strong { display: block; font-size: 14px; }
+.knowledge .festival-grid { margin-top: 10px; }
+.writing-library { max-width: 460px; }
+.composer { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.composer .components { flex: 1 1 214px; margin: 0; }
+.composer .range-control { min-height: 50px; }
+.composer .range-label { margin: 0; flex: 1 1 135px; }
+.composer .project-button { margin-inline: auto; justify-content: center; gap: 10px; }
+.library-entry { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+.library-entry div { margin: 0; flex: 1; }
+.library-entry small { display: block; }
+.library-entry .primary { text-align: center; }

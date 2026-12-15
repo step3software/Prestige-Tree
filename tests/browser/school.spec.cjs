@@ -70,7 +70,7 @@ for (const width of [1280, 320]) {
 
         await page.evaluate(() => gameUI.commands.save());
         await page.reload();
-        await expect(panel.getByRole('heading', {name: 'Math'})).toBeVisible();
+        await expect(panel.getByRole('heading', {name: 'Math', exact: true})).toBeVisible();
         await expect(second).toBeVisible();
         await expect(panel.getByText('5 Mathematical Knowledge', {exact: true})).toBeVisible();
     });

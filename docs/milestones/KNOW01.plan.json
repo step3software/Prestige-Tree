@@ -1,16 +1,17 @@
 {
   "milestone_id": "step3software/Prestige-Tree#KNOW01",
-  "status": "draft; unresolved owner design choices",
+  "status": "Implementation on unmerged PR #53, no formal milestone acceptance",
   "objective": "Compose and equip scrolls, establish reusable lemmas for proofs and reveal Science discoveries with non-spending resource checks.",
   "scope": {
     "include": [
       "Requested Knowledge node display correction",
       "Standalone interactive previews of all three subjects and their proposed progression",
       "Science reveal/earn contract using held resources without spending",
-      "Initial bounded catalog, source-based goal feasibility and implementation/verification sequence"
+      "Initial bounded catalog, source-based goal feasibility and implementation/verification sequence",
+      "Implement the initial catalog, live school panels, save behavior and bounded balance checks"
     ],
     "exclude": [
-      "Implementing the new catalogs under this planning request",
+      "Later bookbinding, additional slots and future subject expansions",
       "New paper/ink currencies or another Work queue",
       "Text-proof grading or unbounded repeat scaling",
       "Auto-purchasing, unrelated future tiers, enrollment, permissions, merging, deployment or CI dispatch"
@@ -98,58 +99,9 @@
     "branch": "codex/classroom-expedition-mockup",
     "revision": "ca01960352f4687bccf178e68ebe3b45008662ce"
   },
-  "open_questions": [
-    {
-      "id": "D5",
-      "question": "How many scrolls can be active?",
-      "options": [
-        "One slot with free swaps",
-        "Two slots with shared components capped once"
-      ],
-      "recommended_default": "One slot with free swaps",
-      "status": "unresolved",
-      "affected_slice": "Writing",
-      "rationale": "One keeps survival and building choices distinct. Two reduces swapping but needs stacking rules."
-    },
-    {
-      "id": "D6",
-      "question": "How does Math use Knowledge?",
-      "options": [
-        "Check Knowledge without spending",
-        "Spend Knowledge once per completed proof"
-      ],
-      "recommended_default": "Check Knowledge without spending",
-      "status": "unresolved",
-      "affected_slice": "Math",
-      "rationale": "Gates allow free retries. Spending would give Math a recurring cost and require new pacing tests."
-    },
-    {
-      "id": "D3",
-      "question": "What survives prestige?",
-      "options": [
-        "Keep equipment, library, established lemmas, proofs and discoveries. End active attempts",
-        "Clear earned results on Tier 4"
-      ],
-      "recommended_default": "Keep equipment, library, established lemmas, proofs and discoveries. End active attempts",
-      "status": "unresolved",
-      "affected_slice": "Save/reset contract",
-      "rationale": "Keeping results rewards building a collection. Clearing it forces repurchasing scrolls."
-    },
-    {
-      "id": "D7",
-      "question": "Which rewards should enter balance testing?",
-      "options": [
-        "Test the proposed percentages and thresholds",
-        "Use smaller bonuses and later thresholds"
-      ],
-      "recommended_default": "Test the proposed percentages and thresholds",
-      "status": "unresolved",
-      "affected_slice": "Balance",
-      "rationale": "The proposed numbers make the effects easy to see. Smaller values reduce compounding."
-    }
-  ],
+  "open_questions": [],
   "implementation_authorization": {
-    "knowledge_catalogs": null,
+    "knowledge_catalogs": "Owner requested implementation after game-style previews",
     "node_display": "Explicit owner request: on the node display Knowledge, not Study",
     "mockups": "Standalone previews only"
   },
@@ -161,7 +113,7 @@
   "verification_strategy": [
     "Validate required plan fields, question alternatives, decision provenance, criterion uniqueness and links",
     "Verify node balances before/after conversion and reload for all three schools using a targeted browser check",
-    "Future preparation defines legal balance scenarios for Fire/Water goals, proof event provenance, book payment and reset/migration checks; these mechanics are not tested as implemented"
+    "Focused school rules, saves, rendering, command failure and seeded balance checks"
   ],
   "documentation_assessment": {
     "organization": "Existing School topic and developer route are usable. Add one linked Knowledge specification plus JSON companion.",
@@ -177,10 +129,16 @@
     "measurement": "Qualitative assessment; no navigation telemetry claimed"
   },
   "validation": {
-    "structure": "passed: required fields, 12 unique criteria, four unresolved option sets, confirmed Science answer, scope and relative links",
-    "gameplay_mechanics": "planning only; not implemented",
+    "structure": "12 unique criteria with implementation defaults recorded separately from owner answers",
+    "gameplay_mechanics": "Implemented and locally tested",
     "ci": "paused by owner",
     "node_display": "passed: targeted three-school Knowledge versus Study, conversion and reload browser journey"
   },
-  "mockup": "docs/mockups/knowledge/index.html"
+  "mockup": "docs/mockups/knowledge/index.html",
+  "implementation_defaults": {
+    "D5": "One slot with free swaps",
+    "D6": "Check Knowledge without spending",
+    "D3": "Keep equipment, library, established lemmas, proofs and discoveries. End active attempts",
+    "D7": "Test the proposed percentages and thresholds"
+  }
 }

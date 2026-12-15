@@ -196,6 +196,9 @@ function hutRows(view) {
         factor('Organization · speed', 1 + org * 0.15);
         if (owns.builderTools) factor('Construction tools', 2);
         if (owns.workSongs) factor('Work songs', 1.25);
+        factor('Passion · speed', facts.schoolFactors.passion);
+        factor('Steam Power · speed', facts.schoolFactors.steam);
+        factor('Sufficiency · housing', facts.schoolFactors.housing);
         factor('Copper axes · speed', 2 ** eq.copperAxes);
         factor('Spring challenge · speed', s.festival.effects.construction);
         workSpeedRows(s, factor);
@@ -220,6 +223,7 @@ function trackerRows(view, id) {
         if (culture) line('Culture', '+' + n(culture * 0.04, 2) + ' divisor');
         if (org || culture) line('Combined upkeep', '÷' + n(1 / s.upkeep, 2));
         factor(food ? 'Winter Festival · upkeep' : 'Summer Festival · upkeep', food ? season.foodConsumption : season.waterConsumption);
+        factor(food ? 'Lamb · upkeep' : 'Conservation · upkeep', food ? facts.schoolFactors.lamb : facts.schoolFactors.water);
         if (food && s.cooks) {
             line(s.cooks + ' Cooks', '÷' + n(s.fire.cookingMultiplier, 3));
             factor('Copper pots · cooking bonus', facts.cookingBonus);
@@ -242,6 +246,7 @@ function trackerRows(view, id) {
                 line('Base spring', '8/min');
                 factor('Upkeep scaling', s.upkeep);
                 factor('Education · base spring', facts.knowledge);
+                if (eq.pipes || eq.copperPipes) factor('Hydraulics · pipes', facts.schoolFactors.pipes);
                 if (eq.pipes) gain(eq.pipes + ' × clay pipes', 5 * eq.pipes);
                 if (eq.copperPipes) gain(eq.copperPipes + ' × copper pipes', 10 * eq.copperPipes);
             }
@@ -278,16 +283,19 @@ function trackerRows(view, id) {
         line('Tending · ' + f.tenders + (f.tenders === 1 ? ' worker' : ' workers'), rate(f.gain, 3), 'gain');
         line('Fire fullness', n(f.fill * 100) + '%');
         line('Base per tender', n(0.5 + 1.5 * f.fill ** 2, 3) + '/min');
+        factor('Sun · tending', facts.schoolFactors.sun);
         factor('Leather bellows', 1 + eq.bellows * 0.25);
         if (f.net - facts.fireNet > 1e-8) line('Capacity · unused', n(f.net - facts.fireNet, 3) + '/min');
         loss('Burnout', f.burnout, 3);
-        note('Burnout is current Fire squared ÷ 60 per minute.');
+        factor('Controlled Combustion · burnout', facts.schoolFactors.burnout);
+        note('Base burnout is current Fire squared ÷ 60 per minute.');
         loss('Cooking · ' + s.cooks + ' Cooks', f.actualConsumption, 3);
         if (s.cooks) {
             line('Food demand before cooking', n(f.baseFoodDemand) + '/min');
             line('Population', n(s.population));
             if (org || culture) line('Organization and Culture', '÷' + n(1 / s.upkeep, 2));
             factor('Winter Festival · demand', season.foodConsumption);
+            factor('Recipe · fuel', facts.schoolFactors.recipe);
             factor('Clay pots · fuel', 0.75 ** eq.clayPots);
             factor('Copper pots · fuel', 0.75 ** eq.copperPots);
             if (f.fuelLimited) line('Fuel limited · requested', n(f.consumption, 3) + '/min');
@@ -400,7 +408,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let app;
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, supplyQuantities: {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0}});
+    const ui = effects.observe({settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", supplyQuantities: {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0}});
     const slider = effects.observe({draft: null});
     function previewRange(id, value) {
         if (value === null) {
@@ -418,7 +426,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         'repeat-huts': (rules, value) => rules.setHutRepeat(value),
     };
     function bind() {
-        if (binding.player !== saveState.player) ui.classroomSelections = {};
+        if (binding.player !== saveState.player) { ui.classroomSelections = {}; ui.scrollSelection = "01"; }
         binding.player = saveState.player;
         binding.allSaves = saveState.allSaves;
         binding.tmp = derivedState.tmp;
@@ -483,6 +491,10 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         staffing() { return this.selectionPreview?.civ ?? this.player.civ; },
         civ() { return this.selectionPreview?.summary ?? (binding.player && modRules.civilization.summary()); },
         selected() { return this.selectionPreview?.summary.nodes.find(node => node.id === binding.player.tab) ?? modRules.civilization.node(binding.player.tab); },
+        writing() { return modRules.civilization.writingView(ui.scrollSelection); },
+        math() { return modRules.civilization.mathView(); },
+        discoveries() { return modRules.civilization.scienceView(); },
+        lemmaWarning() { return binding.player.civ.school.math.active ? " This ends the active lemma attempt." : ""; },
         schoolPrestige() { return modRules.civilization.schoolPrestigePreview(); },
         schoolClassrooms() {
             if (!this.selected.school) return [];
@@ -627,11 +639,20 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const selections = this.schoolClassrooms.map(({id, teachers, students}) => ({id, teachers, students}));
             return actionable(() => modRules.civilization.startSemester(this.selected.id, selections));
         },
+        selectComponent(index) {
+            const key = String(index), current = ui.scrollSelection;
+            ui.scrollSelection = current.includes(key) ? current.replace(key, "") : current.slice(-1) + key;
+        },
+        composeScroll(id) { return actionable(() => modRules.civilization.composeScroll(id)); },
+        equipScroll(id) { return actionable(() => modRules.civilization.equipScroll(id)); },
+        startLemma(id) { return actionable(() => modRules.civilization.startLemma(id)); },
+        cancelLemma() { return actionable(() => modRules.civilization.cancelLemma()); },
+        completeProof(id) { return actionable(() => modRules.civilization.completeProof(id)); },
         prestigeSchools() {
             const rules = modRules.civilization, plan = rules.schoolPrestigePreview();
             if (gameRules.tickFaulted || !plan.canPrestige) return false;
             const gains = plan.conversions.map(({field, gain}) => gain + ' ' + field + ' Study → ' + gain + ' ' + field + ' Knowledge').join('\n');
-            if (!effects.confirm(gains + '\n\n' + plan.resetText + '\n' + plan.keepText)) return false;
+            if (!effects.confirm(gains + '\n\n' + plan.resetText + '\n' + plan.keepText + this.lemmaWarning)) return false;
             const changed = actionable(() => rules.prestigeSchools());
             if (changed) ui.supplyQuantities = {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0};
             return changed;
@@ -674,7 +695,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 title = plan.title + ' for ' + plan.price + ' Money' + resourcePayments + '? Spend all remaining Money.';
             }
             else if (id === 'freeTime') title = plan.title + '? Spend all remaining Time.';
-            if (!effects.confirm(title + ' Restart ' + plan.resetText + '. Keep ' + plan.keepText + '.')) return false;
+            if (!effects.confirm(title + ' Restart ' + plan.resetText + '. Keep ' + plan.keepText + '.' + this.lemmaWarning)) return false;
             const changed = actionable(() => modRules.civilization.prestige(id, ui.supplyQuantities));
             if (changed && id === 'money') ui.supplyQuantities = {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0};
             return changed;
