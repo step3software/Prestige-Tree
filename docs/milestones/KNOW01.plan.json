@@ -1,0 +1,151 @@
+{
+  "milestone_id": "step3software/Prestige-Tree#KNOW01",
+  "status": "Implementation on unmerged PR #53, no formal milestone acceptance",
+  "objective": "Compose and equip scrolls, establish reusable lemmas for proofs and reveal Science discoveries with non-spending resource checks.",
+  "scope": {
+    "include": [
+      "Requested Knowledge node display correction",
+      "Standalone interactive previews of all three subjects and their proposed progression",
+      "Science reveal/earn contract using held resources without spending",
+      "Initial bounded catalog, source-based goal feasibility and implementation/verification sequence",
+      "Implement the initial catalog, live school panels, save behavior and bounded balance checks"
+    ],
+    "exclude": [
+      "Later bookbinding, additional slots and future subject expansions",
+      "New paper/ink currencies or another Work queue",
+      "Text-proof grading or unbounded repeat scaling",
+      "Auto-purchasing, unrelated future tiers, enrollment, permissions, merging, deployment or CI dispatch"
+    ]
+  },
+  "acceptance_criteria": [
+    "KNOW01-AC01: Math/Writing/Science node amounts are their matching Knowledge balances before/after conversion and reload; school panels still show Study and Knowledge separately.",
+    "KNOW01-AC02: Five reusable components form ten distinct pairs. Compose charges 20 Written Knowledge once per new pair. Invalid, reversed duplicate and unaffordable purchases leave state unchanged.",
+    "KNOW01-AC03: A crafted scroll stays in the library. Only equipped effects apply. Swapping removes both old effects and preserves progress already earned.",
+    "KNOW01-AC04: Science reveal depends on its Knowledge requirement; below that threshold it is hidden, and above it all other requirements and progress are visible.",
+    "KNOW01-AC05: Each Science milestone earns only when Knowledge and all extra conditions coexist; neither Knowledge nor required resources are consumed, and awards occur once outside rendering.",
+    "KNOW01-AC06: One lemma attempt tracks eligible events and supports explicit entry, failure, cancellation and retry without a settlement reset.",
+    "KNOW01-AC07: Only new qualifying production counts. Both proofs cite Supply without consuming it. Each proof grants its effect once.",
+    "KNOW01-AC08: Books, earned Science records, Math results and active attempts follow the explicitly chosen reset/persistence contract, including offline advancement and cancellation.",
+    "KNOW01-AC09: Current and migrated saves retain currencies, paid classroom crews and progress, queues and owned effects; malformed/duplicate grants fail safely without replacing good state.",
+    "KNOW01-AC10: Requirements/rewards cannot create self-unlocking loops or silently change held Organization/currency semantics. Every initial resource goal has a documented legal route.",
+    "KNOW01-AC11: At 1280/390/320px the next eligible action and its cost/blocker are discoverable, controls have keyboard/touch labels, no horizontal clipping occurs, and temporary feedback does not displace controls.",
+    "KNOW01-AC12: Focused rules, save, browser and bounded balance checks cover the chosen catalog. Plans do not claim unperformed checks or current CI results; CI stays paused until the owner says otherwise."
+  ],
+  "constraints": [
+    "Use current Orcha main and effective project contracts",
+    "Preserve the unmerged PR #52/#33 stack and writer ownership",
+    "Science requirements do not spend Knowledge or other resources",
+    "Keep current passive overflow, action caps and persistent work assignments",
+    "Do not substitute the hidden education currency for school Knowledge",
+    "No new CI; targeted local checks only",
+    "Separate owner decisions from proposed tuning, slot count and reset behavior."
+  ],
+  "decisions": [
+    {
+      "id": "OWNER-SCIENCE-NOSPEND",
+      "question": "Are extra Science requirements checked or spent?",
+      "answer": "Check held amounts without spending them",
+      "decided_by": "user",
+      "evidence_reference": "Owner asynchronous answer in this chat on 2026-12-14"
+    },
+    {
+      "id": "OWNER-BRANCHES",
+      "question": "How should the Knowledge branches differ?",
+      "answer": "Science milestones; Math proof-themed challenges with alternatives invited; Writing purchases that feel like books/library",
+      "decided_by": "user",
+      "evidence_reference": "Owner Knowledge planning request in this chat on 2026-12-14"
+    },
+    {
+      "id": "OWNER-NODE",
+      "question": "What should school nodes display?",
+      "answer": "Knowledge, not Study",
+      "decided_by": "user",
+      "evidence_reference": "Owner Knowledge planning request in this chat on 2026-12-14"
+    },
+    {
+      "id": "ENG-STATE-OWNER",
+      "question": "Where should Knowledge ownership and effects live?",
+      "answer": "Existing school state and civilization rules; UI derives presentation",
+      "decided_by": "architect",
+      "rationale": "Reuse the actual school state/command owner and avoid a parallel Education economy.",
+      "evidence_reference": "ca01960352f4687bccf178e68ebe3b45008662ce:js/civilization.js:schoolNode/classQuote/prestigeSchools"
+    },
+    {
+      "id": "OWNER-MATH",
+      "question": "Which Math format?",
+      "answer": "Lemmas leading to proofs",
+      "decided_by": "user",
+      "evidence_reference": "Owner follow-up requesting all three subject mockups in this chat"
+    },
+    {
+      "id": "OWNER-SCROLLS",
+      "question": "How does Writing start?",
+      "answer": "Four components with effects. Compose two for 20 Written Knowledge. Equip the scroll to activate its benefits.",
+      "decided_by": "user",
+      "evidence_reference": "Owner follow-up requesting all three subject mockups in this chat"
+    },
+    {
+      "id": "OWNER-TRADITION",
+      "question": "How should Organization milestone retention work?",
+      "answer": "One selectable scroll component keeps Organization milestones on all prestiges while equipped.",
+      "decided_by": "user",
+      "evidence_reference": "Owner clarification that retention is one more effect to put on a scroll"
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "step3software/Prestige-Tree#PR52",
+      "kind": "hard",
+      "reason": "The selected source includes classroom Knowledge, current passive storage semantics, and persistent builders needed for the proposed conditions."
+    }
+  ],
+  "source_specification": "https://github.com/step3software/Prestige-Tree/blob/codex/knowledge-uses-plan/docs/milestones/KNOW01.md",
+  "source_revision": "ca01960352f4687bccf178e68ebe3b45008662ce",
+  "stack_parent": {
+    "pr": 52,
+    "branch": "codex/classroom-expedition-mockup",
+    "revision": "ca01960352f4687bccf178e68ebe3b45008662ce"
+  },
+  "open_questions": [],
+  "implementation_authorization": {
+    "knowledge_catalogs": "Owner requested implementation after game-style previews",
+    "node_display": "Explicit owner request: on the node display Knowledge, not Study",
+    "mockups": "Standalone previews only"
+  },
+  "proposal_summary": {
+    "writing": "Ten unique scrolls with one active slot. Later bind three-component books.",
+    "math": "Construction and Supply establish Sufficiency. Reuse Supply with Reserves for Conservation.",
+    "science": "Reveal at 10, 20 and 40 Scientific Knowledge. Check Fire, Water and finally both together without spending."
+  },
+  "verification_strategy": [
+    "Validate required plan fields, question alternatives, decision provenance, criterion uniqueness and links",
+    "Verify node balances before/after conversion and reload for all three schools using a targeted browser check",
+    "Focused school rules, saves, rendering, command failure and seeded balance checks"
+  ],
+  "documentation_assessment": {
+    "organization": "Existing School topic and developer route are usable. Add one linked Knowledge specification plus JSON companion.",
+    "strengths": [
+      "Canonical school command/state map",
+      "Prior reset and save contracts are explicit"
+    ],
+    "risks": [
+      "Old Education knowledge terminology can be confused with the three school currencies",
+      "Historical TIER01 prices/resets are not current Knowledge authority",
+      "Earlier Writing retention idea lacks exact retained-benefit semantics"
+    ],
+    "measurement": "Qualitative assessment; no navigation telemetry claimed"
+  },
+  "validation": {
+    "structure": "12 unique criteria with implementation defaults recorded separately from owner answers",
+    "gameplay_mechanics": "Implemented and locally tested",
+    "ci": "paused by owner",
+    "node_display": "passed: targeted three-school Knowledge versus Study, conversion and reload browser journey"
+  },
+  "mockup": "docs/mockups/knowledge/index.html",
+  "implementation_defaults": {
+    "D5": "One slot with free swaps",
+    "D6": "Check Knowledge without spending",
+    "D3": "Keep equipment, library, established lemmas, proofs and discoveries. End active attempts",
+    "D7": "Test the proposed percentages and thresholds"
+  }
+}

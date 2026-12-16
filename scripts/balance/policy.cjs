@@ -180,4 +180,22 @@ function createCopperStoragePolicy(engine) {
     if (next) economy.startProject(next.id);
   }};
 }
-module.exports={strategies,createPolicy,createCaravanUpgradePolicy,createDepotPolicy,createSchoolPolicy,createCopperStoragePolicy};
+function createKnowledgePolicy(engine) {
+  const rules = engine.session.modRules.civilization;
+  const {writing, math} = engine.player.civ.school;
+  return {act() {
+    if (!writing.library['01']) rules.composeScroll('01');
+    if (!writing.equipped) rules.equipScroll('01');
+    rules.setCouncilScale(3);
+    rules.setFireTenders(14);
+    const view = rules.mathView();
+    if (view.ready) rules.completeProof(view.proof.id);
+    if (!math.active) {
+      const task = rules.mathView().tasks.find(item => !item.problem);
+      if (task) rules.startLemma(task.id);
+    }
+    if (math.active === 'construction') rules.startProject('shelter-home');
+    if (math.active === 'reserves') rules.startProject('water-storage');
+  }};
+}
+module.exports={createKnowledgePolicy,strategies,createPolicy,createCaravanUpgradePolicy,createDepotPolicy,createSchoolPolicy,createCopperStoragePolicy};

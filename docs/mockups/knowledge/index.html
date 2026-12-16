@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civ Prestige Tree · Knowledge mockups</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="../../../interface.css">
+<link rel="stylesheet" href="../../../civ.css">
+<style>
+#app { max-width: 1470px; --range-color:var(--color); }
+main { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; align-items:start; }
+.resource-summary h2 { display:inline; margin:0; font-size:28px; color:var(--subject); }
+#writing { --subject:#a78be0; --purchase-color:var(--subject); }
+#math { --subject:#698df0; }
+#science { --subject:#64c8b0; }
+.section-heading { margin:16px 0 8px; }
+.section-heading small { font-size:12px; }
+.resource-panel .milestone { color:#181313; line-height:1.5; }
+.resource-panel .milestone strong { display:block; font-size:14px; }
+.composer { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.components { flex:1 1 172px; margin:0; }
+.components label > span:first-child { margin:0; }
+.components label { cursor:pointer; min-height:50px; }
+.components strong, .components small { display:block; }
+.components small { font-size:12px; }
+.compose.project-button { margin-inline:auto; justify-content:center; gap:10px; }
+.shelf { display:flex; align-items:center; gap:12px; margin:10px 0; }
+.shelf div { margin:0; flex:1; }
+.shelf small { display:block; font-size:12px; }
+.shelf .primary { text-align:center; }
+.festival-grid { margin-top:10px; }
+details { margin:16px 0; font-size:13px; }
+summary { cursor:pointer; }
+details .range-control { margin-top:8px; }
+@media(max-width:1080px) {
+ main { grid-template-columns:minmax(0,460px); justify-content:center; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+<main>
+<section id="writing" class="resource-panel" aria-label="Writing"></section>
+<section id="math" class="resource-panel" aria-label="Math"></section>
+<section id="science" class="resource-panel" aria-label="Science"></section>
+</main>
+<footer>Knowledge mockups<button class="text-button" onclick="location.reload()">Reset demo</button></footer>
+</div>
+<script>
+const writing=document.querySelector('#writing')
+const math=document.querySelector('#math')
+const science=document.querySelector('#science')
+
+function panel(subject,field,amount,content){
+ return `<div class="resource-summary"><h2>${subject}</h2></div>
+ <div class="school-panel">
+  <button class="reset primary prestige-button" disabled>Tier 4 prestige<br>Convert Study</button>
+  <div class="section-heading school-balances"><span>0 ${field} Study</span><span>${amount} ${field} Knowledge</span></div>
+  ${content}
+ </div>`
+}
+function heading(title,status){
+ return `<div class="section-heading"><h3>${title} <small>${status}</small></h3></div>`
+}
+function demo(section,controls){
+ const open=section.querySelector('details')?.open
+ return `<details ${open?'open':''}><summary>Demo controls</summary><div class="actions">${controls}</div></details>`
+}
+function milestone(title,description,done){
+ return `<article class="milestone ${done?'milestoneDone':''}"><strong>${title}</strong>${description}</article>`
+}
+const components=[
+ ['Passion','+10% Work rate'],['Sun','+15% Fire tending'],
+ ['Recipe','−15% cooking fuel'],['Lamb','−10% Food upkeep'],
+ ['Tradition','Keep Organization milestones on all prestiges']
+]
+const titles={'01':'Passionate Entreaty to the Sun','02':'A Feast for Two','03':'The Shepherd’s Love Song','12':'The Sundial Cookbook','13':'The Lamb of Dawn','23':'Recipe for Roast Lamb',
+ '04':'Oath of the Elders','14':'Rites of Sunrise','24':'Family Recipes','34':'The First Flock'}
+let order='01',pair='01',written=40,equipped='23'
+const shelf=['23']
+function effects(id){return [...id].map(i=>components[i][1]).join(' · ')}
+function choose(i){
+ order=order.includes(i)?order.replace(i,''):order.slice(-1)+i
+ pair=[...order].sort().join('')
+ drawWriting()
+}
+function compose(){
+ if(!titles[pair]||shelf.includes(pair)||written<20)return
+ written-=20
+ shelf.push(pair)
+ drawWriting()
+}
+function equip(id){
+ equipped=id===equipped?'':id
+ drawWriting()
+}
+function drawWriting(){
+ const owned=shelf.includes(pair)
+ const ready=titles[pair]&&!owned&&written>=20
+ const action=!titles[pair]?'Choose two components':owned?'In library':written<20?'Need 20 Written Knowledge':'Compose · 20 Written Knowledge'
+ const choices=components.map(([name,effect],i)=>`
+  <label class="range-control">
+   <span><strong>${name}</strong><small>${effect}</small></span>
+   <span class="range-steps"><span class="range-step">
+    <input type="checkbox" ${pair.includes(i)?'checked':''} onchange="choose('${i}')">
+   </span></span>
+  </label>`).join('')
+ const books=shelf.map(id=>`<div class="shelf">
+  <div><strong>${titles[id]}</strong><small>${effects(id)}</small></div>
+  <button class="reset primary" onclick="equip('${id}')">${equipped===id?'Unequip':equipped?'Swap in':'Equip'}</button>
+ </div>`).join('')
+ writing.innerHTML=panel('Writing','Written',written,`
+  ${heading('Compose a scroll',pair.length+' / 2 selected')}
+  <div class="composer">
+   <div class="components">${choices}</div>
+   <button class="compose project-button upg ${ready?'can':owned?'bought':'locked'}" onclick="compose()" ${ready?'':'disabled'}>
+    <strong>${titles[pair]||'Unfinished scroll'}</strong>
+    ${[...pair].map(i=>'<span>'+components[i][1]+'</span>').join('')}
+    <span class="project-cost">${action}</span>
+   </button>
+  </div>
+  ${heading('Library',shelf.length+'/'+Object.keys(titles).length+' scrolls · '+(equipped?1:0)+'/1 equipped')}
+  ${books}
+  ${demo(writing,'<button class="reset primary" onclick="written+=20;drawWriting()">+20 Written Knowledge</button>')}`)
+}
+const lemmas=[
+ ['Construction','New housing',8,'Use at most two builders','Build a hut (+4)','Assign 3 builders'],
+ ['Supply','Passive Water',100,'No collection trips','Pipes (+20)','Send collectors'],
+ ['Reserves','New Water storage',40,'Build only Water baskets','Build basket (+20)','Build a jar']
+]
+const proofs=[['Sufficiency',[0,1],'+10% housing construction speed'],['Conservation',[1,2],'−10% Water upkeep']]
+let progress=[8,60,0],active=1,failed=-1,proved=0
+function attempt(i){
+ active=i
+ failed=-1
+ drawMath()
+}
+function advance(violate){
+ if(active<0)return
+ const i=active
+ if(violate){failed=i;progress[i]=0;active=-1}
+ else{
+  progress[i]+=[4,20,20][i]
+  if(progress[i]>=lemmas[i][2])active=-1
+ }
+ drawMath()
+}
+function established(i){return progress[i]>=lemmas[i][2]}
+function drawMath(){
+ const [title,ids,reward]=proofs[Math.min(proved,1)]
+ const complete=ids.filter(established)
+ const pending=ids.find(i=>!established(i))
+ const results=complete.map(i=>milestone(lemmas[i][0]+' · Established',lemmas[i][2]+' '+lemmas[i][1]+' · '+lemmas[i][3],true)).join('')
+ let challenge='',controls=''
+ if(pending!==undefined){
+  const [name,unit,target,rule,gain,breakRule]=lemmas[pending]
+  const running=active===pending
+  const retry=failed===pending
+  challenge=`<div class="festival-grid"><article class="hChallenge festival-card ${running?'running':retry?'missed':''}">
+   <h4>${name}</h4>
+   <p>${rule}</p>
+   <p class="festival-status">${unit} · ${progress[pending]} / ${target}</p>
+   <button class="festival-action" ${running?'disabled':''} onclick="attempt(${pending})">${running?'Running':retry?'Retry lemma':'Start lemma'}</button>
+  </article></div>`
+  if(running)controls=demo(math,`<button class="reset primary" onclick="advance(false)">${gain}</button>
+   <button class="reset primary" onclick="advance(true)">${breakRule} · Fail</button>`)
+ }
+ const proof=milestone('Theorem of '+title,reward,proved===2)
+ math.innerHTML=panel('Math','Mathematical',30,`
+  ${heading('Lemmas',complete.length+' / 2 established')}
+  <div class="organization-milestones">${results}</div>
+  ${challenge}
+  ${heading('Proofs',(proved?30:10)+' Mathematical Knowledge required')}
+  <div class="organization-milestones">
+   ${proved?milestone('Theorem of Sufficiency',proofs[0][2],true):''}
+   ${proof}
+  </div>
+  ${proved===2?'':`<button class="reset primary semester-start" ${complete.length<2?'disabled':''} onclick="proved++;drawMath()">${complete.length===2?'Complete proof':'Needs '+lemmas[pending][0]+' lemma'}</button>`}
+  ${controls}`)
+}
+const discoveries=[
+ ['Controlled Combustion',10,[['Fire',50]],'−10% Fire burnout'],
+ ['Hydraulics',20,[['Water',1000]],'+20% pipe output'],
+ ['Steam Power',40,[['Fire',50],['Water',1000]],'+15% Work rate']
+]
+const stock={Fire:42,Water:760}
+let scientific=30
+const earned=new Set()
+function updateScience(){
+ for(const [name,k,goals] of discoveries){
+  if(scientific>=k&&goals.every(([resource,n])=>stock[resource]>=n))earned.add(name)
+ }
+ drawScience()
+}
+function discoveryCard([name,k,goals,reward]){
+ const done=earned.has(name)
+ const requirements=goals.map(([key,n])=>stock[key].toLocaleString('en-US')+' / '+n.toLocaleString('en-US')+' '+key).join(' · ')
+ return milestone(k+' Knowledge · '+name+' · '+(done?'Earned':'Locked'),(done?'':requirements+'<br>')+reward,done)
+}
+function drawScience(){
+ const visible=discoveries.filter(d=>scientific>=d[1])
+ const sliders=Object.keys(stock).map(key=>`<label class="range-control">
+  <span class="range-label">${key} <output>${stock[key]}</output></span>
+  <input type="range" max="${key==='Fire'?60:1200}" value="${stock[key]}"
+   oninput="this.parentElement.querySelector('output').value=this.value"
+   onchange="stock['${key}']=+this.value;updateScience()">
+ </label>`).join('')
+ science.innerHTML=panel('Science','Scientific',scientific,`
+  <div class="organization-milestones">
+   ${heading('Science milestones',earned.size+' / '+visible.length+' earned')}
+   ${visible.map(discoveryCard).join('')}
+  </div>
+  ${demo(science,sliders+`<button class="reset primary" onclick="scientific+=10;updateScience()" ${scientific>=40?'disabled':''}>${scientific>=40?'All revealed':'+10 Scientific Knowledge'}</button>`)}`)
+}
+drawWriting()
+drawMath()
+updateScience()
+</script>
+</body>
+</html>

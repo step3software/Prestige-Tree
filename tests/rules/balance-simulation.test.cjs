@@ -913,3 +913,70 @@ test('partial-class semester pays the same Study at active and regular decision 
   assert.deepEqual(completion,[60,60]);
  }
 });
+
+test('Knowledge section uses scrolls, proves both theorems and earns Steam Power at both cadences',t=>{
+ const {createKnowledgePolicy}=require('../../scripts/balance/policy.cjs');
+ const {sections}=require('../../scripts/balance/sections.cjs');
+ const {roughSchedule}=require('../../scripts/balance/rough.cjs');
+ const seed=createBalanceEngine();t.after(seed.dispose);
+ const p=seed.player,D=p.points.constructor,rules=seed.session.modRules.civilization;
+ // Start after conversion and rebuilding. The Science scenario funds five extra slots
+ // and grants the corresponding completed equipment, just below both thresholds.
+ p.organization.points=new D(20);
+ p.money.points=new D(100000);
+ assert.ok(rules.buyUpgrade('supply-slots'));
+ assert.ok(rules.prestige('money',{slots:5}));
+ p.organization.points=new D(20);
+ p.money.points=new D(30000);
+ p.points=new D(20);
+ p.craft.points=new D(10);
+ p.food.points=new D(100);
+ p.water.points=new D(40);
+ for(const id of ['writing','math','science']){
+  assert.ok(rules.foundSchool(id));
+  p.civ.school[id].knowledge=40;
+ }
+ Object.assign(p.civ.improvements,{gravity:true,crafting:true,clay:true,copper:true});
+ Object.assign(p.civ.equipment,{bellows:3,pipes:8,copperPipes:8});
+ const mathStart=seed.exportPlayer();
+ Object.assign(p.civ.equipment,{'water-storage':8,jars:8,copperWaterVessels:8});
+ p.water.points=new D(990);
+ p.civ.fire=49;
+ const scienceStart=seed.exportPlayer();
+ for(const [goal,start] of [['proof-conservation',mathStart],['discovery-steam',scienceStart]]){
+  const checkpoint=sections.find(section=>section.id===goal);
+  for(const cadence of [5,20]){
+   const results=[];
+   for(const mode of ['fixed','rough']){
+    const engine=createBalanceEngine(start);t.after(engine.dispose);
+    const policy=createKnowledgePolicy(engine);
+    assert.ok(!checkpoint.test(engine.player));
+    let time=0;
+    while(time<300){
+     if(time%cadence===0)policy.act();
+     if(checkpoint.test(engine.player))break;
+     const step=mode==='fixed'?1:roughSchedule(engine,{decisionSeconds:cadence},null,cadence).stepSeconds;
+     const dt=Math.min(step,cadence-time%cadence,300-time);
+     engine.advance(dt);time+=dt;
+    }
+    assert.ok(checkpoint.test(engine.player),goal+' stalled '+JSON.stringify(engine.player.civ.school));
+    const {writing,math,science}=engine.player.civ.school;
+    assert.equal(writing.equipped,'01');
+    assert.equal(writing.knowledge,20);
+    if(goal==='proof-conservation'){
+     assert.ok(math.proven.sufficiency&&math.established.supply&&math.established.reserves);
+     assert.equal(math.knowledge,40);
+     assert.equal(engine.player.civ.equipment['water-storage'],2);
+     assert.equal(engine.session.modRules.civilization.completeProof('conservation'),false);
+    }else{
+     assert.ok(science.earned.combustion&&science.earned.hydraulics);
+     assert.ok(engine.player.water.points.gte(1000)&&engine.player.civ.fire>=50);
+    }
+    engine.assertIsolated();
+    results.push(time);
+   }
+   assert.ok(Math.abs(results[0]-results[1])<=cadence);
+   console.log(goal,cadence,'second cadence, fixed / rough',results);
+  }
+ }
+});
