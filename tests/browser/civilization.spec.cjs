@@ -477,7 +477,7 @@ test('Hut foreman replaces Water keeper and repeats staffed construction with ke
     await expect(control.getByRole('checkbox',{checked:true})).toHaveCount(2);
     await page.evaluate(()=>gameUI.session.advance(1));
     expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().foremanWorkers)).toBe(1);
-    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.projectWorkers)).toBe(1);
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.laborers)).toBe(1);
     await expect(control.getByRole('checkbox',{checked:true})).toHaveCount(1);
     await page.evaluate(()=>gameUI.session.advance(40));
     await expect(control.getByRole('checkbox',{checked:true})).toHaveCount(0);
@@ -587,7 +587,7 @@ test('tree nodes show a name and a bare primary balance with prestige in the glo
     await expect(tree.getByText('Prestige available', {exact: true})).toHaveCount(0);
 });
 
-test('Communal labor purchases show their Organization prices and unlock worker and queue controls', async ({page}) => {
+test('Communal labor purchases show their Organization prices and unlock Laborer and queue controls', async ({page}) => {
     const errors = await open(page, false);
     await page.evaluate(() => {
         const p = gameUI.session.saveState.player;
@@ -596,7 +596,7 @@ test('Communal labor purchases show their Organization prices and unlock worker 
         p.craft.points = new Decimal(12);
     });
     await node(page, 'Shelter').click();
-    for (const [name, cost] of [['Worker crews', 1], ['Work songs', 2], ['Work queue', 3]]) {
+    for (const [name, cost] of [['Laborers', 1], ['Work songs', 2], ['Work queue', 3]]) {
         const upgrade = page.getByRole('button', {name: new RegExp('^' + name)});
         await expect(upgrade).toContainText(cost + ' Organization');
         await upgrade.click();
@@ -604,12 +604,12 @@ test('Communal labor purchases show their Organization prices and unlock worker 
     }
     expect(await page.evaluate(() => gameUI.session.saveState.player.organization.points.toNumber())).toBe(10);
     await page.getByTestId('buyable-shelter-home').click();
-    const oneWorker = page.getByRole('checkbox', {name: 'Workers: set 1'});
-    const twoWorkers = page.getByRole('checkbox', {name: 'Workers: set 2'});
-    await expect(oneWorker).toBeChecked();
-    await expect(twoWorkers).not.toBeChecked();
-    await twoWorkers.press('Space');
-    await expect(twoWorkers).toBeChecked();
+    const oneLaborer = page.getByRole('checkbox', {name: 'Laborers: set 1'});
+    const twoLaborers = page.getByRole('checkbox', {name: 'Laborers: set 2'});
+    await expect(oneLaborer).toBeChecked();
+    await expect(twoLaborers).not.toBeChecked();
+    await twoLaborers.press('Space');
+    await expect(twoLaborers).toBeChecked();
     await page.getByRole('button', {name: 'Queue Longhouse', exact: true}).click();
     const queue = page.getByTestId('construction-queue');
     await expect(queue).toContainText('Work queue 1 / 5');

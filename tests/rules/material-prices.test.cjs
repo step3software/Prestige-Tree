@@ -90,7 +90,7 @@ test('each Fired-clay pipe pays two Fire once, rejects shortages atomically and 
         const before = engine.exportPlayer();
         assert.equal(rules.canStartProject('pipes'), false);
         assert.equal(rules.startProject('pipes'), false);
-        assert.equal(engine.exportPlayer(), before, 'Insufficient Fire spends nothing and reserves no builder');
+        assert.equal(engine.exportPlayer(), before, 'Insufficient Fire spends nothing and reserves no Laborer');
         p.civ.fire = 2;
         const craft = p.craft.points.toNumber();
         assert.equal(rules.startProject('pipes'), true);

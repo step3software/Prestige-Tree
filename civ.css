@@ -133,6 +133,7 @@ footer > * { margin: 0; }
 .help-anchor { display: inline-flex; align-items: center; min-width: 0; position: relative; }
 .control-tooltip, .help-content { color: var(--color); background: #202020; border: 1px solid #aaa; border-radius: 6px; padding: 10px; font-size: 13px; line-height: 1.45; font-weight: normal; box-shadow: 0 3px 12px #000; z-index: 100; text-align: left; }
 .control-tooltip { position: fixed; visibility: hidden; overflow-y: auto; overflow-wrap: anywhere; pointer-events: none; }
+.control-tooltip.scrollable-help { pointer-events: auto; overscroll-behavior-y: contain; touch-action: pan-y; scrollbar-gutter: stable; }
 .touch-help { display: none; }
 .inline-help { position: relative; }
 .inline-help summary { cursor: help; list-style: none; white-space: nowrap; }
@@ -271,7 +272,8 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 .fire-upgrades > .section-heading { grid-column: 1 / -1; }
 .material-rows .section-heading { margin-bottom: 6px; }
 .prestige-box > .help-anchor { display: flex; justify-content: center; }
-.prestige-action { display: flex; justify-content: center; width: 100%; }
+.prestige-action { display: flex; justify-content: center; width: fit-content; margin-inline: auto; }
+.prestige-action > .touch-help { position: absolute; left: 100%; }
 .primary.reset { margin: 8px auto 0; }
 @media (max-width: 1150px) and (min-width: 901px) { .foundation-nodes .resource-node.treeNode { max-width: 48px; } }
 @media (max-width: 600px) {

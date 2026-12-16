@@ -62,7 +62,7 @@ prestige button. Active cards fill upward in gray from the canonical remaining
 time, with an accessible vertical progress bar and no extra text row. `civ.css`
 owns the shared 140px centered square resource prestige action and keeps wrapped
 shared selections right aligned. The `upgradeGroups` view groups Work songs,
-Worker crews and Work queue under Work upgrades in Shelter;
+Laborers and Work queue under Work upgrades in Shelter;
 other Shelter improvements stay under Shelter upgrades.
 `occupiedWorkers()` and `releaseUnavailableWorkers()` keep the paid classroom crews in
 the shared labor budget. `advanceClasses()` settles runs through the existing
@@ -102,7 +102,7 @@ For equipment stacks: README -> [material contract](civilization.md#materials-an
 
 For Shared hearths: `buyUpgrade("hearth")` spends 3 Fire at MS4. `hearthBenefits()` derives +50 Food storage per whole ten current Population and +4 Food/min per group times Fire fullness. Income feeds `supply().passiveProduction` and actual `step()` delivery outside Cooking. Storage survives empty Fire; Population still determines its amount. `tests/rules/shared-hearths.test.cjs` covers thresholds, spending, income, shortages, prestige and codec/chunk parity.
 
-For repeat jobs: `setRepeat(id, jobs)` and `setHutRepeat(jobs)` set remaining-use counters (0 to `repeatCap`, five per assigned overseer). `automaticOrders()` calls a single-job `dispatch()` / `startProject()` and decrements only when it succeeds; blocked starts do not charge. `orderStaffing()` reserves available supervisors after Fire tenders and active crews; old queues whose supervisors were reassigned wait for crews to return. `occupiedWorkers()` owns those reservations and active crews. Zero stops automatic starts, while saved active snapshots finish normally. Equipment purchases remain manual; the milestone-10 auto-builder and its toggle have been removed. Dev save loading drops the retired toggle without canceling paid work. See `tests/rules/remove-auto-build.test.cjs` and the corresponding Chromium journey. `node --test tests/rules/work-orders.test.cjs` covers exact five-use exhaustion, busy/full/unstaffed starts, clearing/reload/chunk parity, retained snapshots and the removed Craft production bonus. Shared range controls call these owners through `js/components.js`.
+For repeat jobs: `setRepeat(id, jobs)` and `setHutRepeat(jobs)` set remaining-use counters (0 to `repeatCap`, five per assigned overseer). `automaticOrders()` calls a single-job `dispatch()` / `startProject()` and decrements only when it succeeds; blocked starts do not charge. `orderStaffing()` reserves available supervisors after Fire tenders and active crews; old queues whose supervisors were reassigned wait for crews to return. `occupiedWorkers()` owns those reservations and active crews. Zero stops automatic starts, while saved active snapshots finish normally. Equipment purchases remain manual; the milestone-10 automatic equipment purchase and its toggle have been removed. Dev save loading drops the retired toggle without canceling paid work. See `tests/rules/remove-auto-build.test.cjs` and the corresponding Chromium journey. `node --test tests/rules/work-orders.test.cjs` covers exact five-use exhaustion, busy/full/unstaffed starts, clearing/reload/chunk parity, retained snapshots and the removed Craft production bonus. Shared range controls call these owners through `js/components.js`.
 
 For integer selections: use `<range-control>` with a unique `id`, visible `label`, numeric `value`, allowed `min` (default 0), scale `max`, CSS `color`, optional `disabled`, and `@change` receiving a number. All repeat counts, planner/foreman staffing, Fire tenders and Cooks use this component. A maximum of 1–7 shows native checkboxes styled as round indicators with a subtle glow, filled through the selected value; a maximum of 8 or more shows a native integer slider from zero to that maximum. The allowed `min` never stretches the scale: it constrains emitted choices; Home selects that minimum. Selecting a lower box sets that value; toggling the last filled box lowers the value by one, bounded by `min`. The steps have no visible numbers; accessible names retain each target value. Color comes from the caller (red for Fire). For zero-based ranges, toggle the first indicator off to clear. Values below a dynamic minimum stay filled but disabled. The caller owns state and game validation; rejected commands restore native input state without saving a second UI value. `tests/browser/range-control.spec.cjs` covers the exact 7/8 boundary, keyboard, color, disabled/minimum and rejected-command behavior; game journeys cover labor constraints, countdowns and save/reload.
 
@@ -134,7 +134,7 @@ Purchase-card layout lives in `civ.css` (`.project-button`) and the resource/Ene
 
 Population is `player.points` (Decimal). Food, Water, Shelter and the other resource layers have session-owned player records. The reserved Time resource uses the internal ID `freeTime`: root `player.time` remains the runtime clock timestamp. No population or food/water global exists.
 
-`player.civ` owns material/technique flags, equipment levels and Fire reserves/tenders, cook assignments, next-person progress, subsecond simulation remainder, action contracts and repeat orders, purchased improvements, irrigation, active construction and repeat priority. `player.food.routes.gather/hunt` owns the two retained expedition levels; `player.shelter.comfort` preserves historical purchased counts without an active labor effect. `occupiedWorkers()` derives reserved crews, Overseer, foreman, Fire tenders, cooks, builders and available whole workers; there is no domestic reservation. `summary()` derives the UI from that canonical state. The UI owns only disclosure state; save commands own collection replacement and browser effects.
+`player.civ` owns material/technique flags, equipment levels and Fire reserves/tenders, cook assignments, next-person progress, subsecond simulation remainder, action contracts and repeat orders, purchased improvements, irrigation, active construction and repeat priority. `player.food.routes.gather/hunt` owns the two retained expedition levels; `player.shelter.comfort` preserves historical purchased counts without an active labor effect. `occupiedWorkers()` derives reserved crews, Overseer, foreman, Fire tenders, cooks, Laborers and available whole workers; there is no domestic reservation. `summary()` derives the UI from that canonical state. The UI owns only disclosure state; save commands own collection replacement and browser effects.
 
 All economic rates use game minutes; the runtime passes seconds. The economy persists a subsecond remainder and advances in one-second steps, reevaluating consumption, population support and construction each time. This avoids skipping growth limits during offline advancement. The existing capped offline bank and driver lifecycle are retained. Headless sessions start no timers or browser I/O.
 
@@ -223,7 +223,7 @@ after the worker/shortage status, never in the top title/Save row. Growth blocke
 (Shelter, Food reserves, Water reserves) appear in `growthHelp` on hover/focus/tap
 of Growth paused, without a separate underlined header link. Keep its desktop center aligned with Population and Growth.
 Project name,
-builder status and work totals in help. Keep a reachable Cancel control beside
+Laborer status and work totals in help. Keep a reachable Cancel control beside
 the bar, with the loss explained on that control. Idle, active and paused work
 must not displace the header or gameplay. Do not restore a construction text row
 inside resource panes. Target
@@ -328,7 +328,7 @@ Water upgrade payments: Gravity-fed spring costs 2 Craft only; Emergency cistern
 
 Fire burnout: `fireStatus()` quotes `current Fire² / 60` per minute independently of capacity. `advanceFire()` consumes the same quote before Cooking, and Energy renders it directly. No save fields or migration changes are needed. The Fire/upkeep rules cover the 30-Fire target, capacity independence, decay, shared Cooking funding and chunk/reload parity; the Energy browser journey checks −15/min and a 0.25 Fire debit over one second with no tenders or Cooks.
 
-Water collection: `setWaterWorkers()` owns the saved 1–5 next-trip selection; `actionDefinition()` multiplies each worker’s load (including containers and Carrying yokes), while `dispatch()` snapshots crew, duration and total reward. `index.html` uses the shared range control. Save 1.04 adds the selection through codec defaults (1); old in-flight Water snapshots and purchased yokes remain intact. `equipmentProject()` hides first-copy carrying text after completion. Run `node --test tests/rules/manual-water.test.cjs` and `npx playwright test tests/browser/manual-water.spec.cjs`.
+Water collection: `setWaterWorkers()` owns the saved next-trip selection from 1 to `workerLimit()`; `actionDefinition()` multiplies each worker’s load (including containers and Carrying yokes), while `dispatch()` snapshots crew, duration and total reward. `index.html` uses the shared range control. Save 1.04 adds the selection through codec defaults (1); old in-flight Water snapshots and purchased yokes remain intact. `equipmentProject()` hides first-copy carrying text after completion. Run `node --test tests/rules/manual-water.test.cjs` and `npx playwright test tests/browser/manual-water.spec.cjs`.
 
 Container balance. `storageCapacity()` grants 40/80/120 Food storage and 20/40/60 Water storage per completed basket, jar, or Copper vessel. `actionDefinition()` adds the matching Water carrying bonus once per tier, before yokes and crew multipliers. Existing counts immediately use these bonuses; saved stock and in-flight rewards stay intact. Base capacity, hearth storage and supply starting stock are separate. Focused checks: `node --test tests/rules/food-storage.test.cjs tests/rules/manual-water.test.cjs`.
 
@@ -357,12 +357,18 @@ rates; spoilage, seepage and burnout remain active. `storage-overflow.test.cjs`
 and `storage-overflow.spec.cjs` cover action caps, continuing passive production,
 Fire overflow, save/reload and timing parity.
 
-Persistent construction (1.09): `projectWorkers` remains assigned and reserved
-when Worker crews is owned, even without `civ.project`. `setProjectWorkers()`
-works while idle; only explicit reassignment, workforce loss or the existing
-prestige reset releases the crew. `buyProject()` owns start-or-queue card behavior;
+Persistent construction (1.09): `laborers` remains assigned and reserved
+with the Laborers upgrade, even without `civ.project`. `setLaborers()`
+works while idle. Reassignment, lower Council limits, workforce loss and
+prestige can release Laborers. `buyProject()` owns start-or-queue card behavior;
 `projectViews()` exposes `canBuild`/`willQueue`, while `startProject()` and
 `queueProject()` remain explicit commands. The existing FIFO keeps its five
 unpaid pending entries and pays only at job start. Targeted checks:
 `node --test tests/rules/communal-work.test.cjs tests/rules/work-orders.test.cjs`
 and `npx playwright test tests/browser/persistent-construction.spec.cjs`.
+
+### Laborers and Water collectors (1.12)
+
+Both use `workerLimit()`. `trimStaffing()` caps idle and active Laborers and the next Water selection. A dispatched trip keeps its crew and yield. Check total Population on reload. The Work queue and hut batches each keep their own five-job limit. Classrooms retain one teacher and five students. `renameSaveFields()` transfers staffing and upgrade ownership before either migration mode cleans up old keys.
+
+Craft tooltips use the smaller of 320px, 45% of the viewport height and the space beside the control. Wheel, touch, arrow keys, Page Up/Down and Home/End scroll overflowing text. The prestige help anchor follows the square button so short viewports can place details alongside it.

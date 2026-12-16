@@ -9,7 +9,7 @@ function optionalPlayerFields() {
 // Pure ingress/egress boundary. Configuration/defaults (including time) are
 // supplied by the caller. No storage, active player, clock, UI or timer effects.
 /** @returns {SaveCodec} */
-function createSaveCodec({ defaults, layerDefinitions, version, modId, migrationMode = "prod", migratePlayer = (data, mode) => {}, validatePlayer = () => {} }) {
+function createSaveCodec({ defaults, layerDefinitions, version, modId, migrationMode = "prod", renameFields = (data) => {}, migratePlayer = (data, mode) => {}, validatePlayer = () => {} }) {
 	if (!["dev", "prod"].includes(migrationMode)) throw new Error("Unknown save migration mode.");
 	const playerDefaults = Object.assign({}, defaults, { version: String(version.num) });
 	const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
@@ -158,6 +158,7 @@ function createSaveCodec({ defaults, layerDefinitions, version, modId, migration
 			check(typeof data.version === "string" && /^\d+(?:\.\d+)?$/.test(data.version) && Number(data.version) <= Number(version.num), "Unsupported save version.");
 		}
 
+		renameFields(data);
 		const addedLayerFields = { activeChallenge: null, unlockOrder: 0, timePlayed: 0, best: new Decimal(0), total: new Decimal(0) };
 		for (let id of Object.keys(layerDefinitions)) {
 			if (!record(data[id])) continue; // hydrate rejects malformed present records.

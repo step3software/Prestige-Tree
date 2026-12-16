@@ -78,7 +78,7 @@ test('Shelter separates shelter improvements from work improvements and keeps pu
     const work = groups.filter({has: page.getByRole('heading', {name: 'Work upgrades', exact: true})});
     await expect(shelter).toHaveCount(1);
     await expect(work).toHaveCount(1);
-    for (const name of ['Work songs', 'Worker crews', 'Work queue']) {
+    for (const name of ['Work songs', 'Laborers', 'Work queue']) {
         await expect(work.getByRole('button', {name: new RegExp('^' + name)})).toHaveCount(1);
         await expect(shelter.getByRole('button', {name: new RegExp('^' + name)})).toHaveCount(0);
     }

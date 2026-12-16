@@ -187,15 +187,15 @@ function hutRows(view) {
         heading('Construction', count + ' huts built');
         if (s.project?.id === 'shelter-home') {
             const left = s.project.work - state.projectWork;
-            line('Building · ' + s.projectWorkers + (s.projectWorkers === 1 ? ' worker' : ' workers'), signed(s.project.housingPerCopy * s.project.jobs) + ' housing');
-            line(n(left) + ' work left', s.projectWorkers ? n(left / facts.buildingRate) + 's' : 'Paused');
+            line('Building · ' + s.laborers + (s.laborers === 1 ? ' Laborer' : ' Laborers'), signed(s.project.housingPerCopy * s.project.jobs) + ' housing');
+            line(n(left) + ' work left', s.laborers ? n(left / facts.buildingRate) + 's' : 'Paused');
         } else if (hut.available) line(hut.name, '+' + hut.housingPerCopy + ' housing');
         line('Base work', '16');
         if (owns.wattleDaub) factor('Wattle and daub', 0.8);
         line(owns.lashings ? 'Cord lashings' : 'Work per prior hut', owns.lashings ? '×1.25' : '×1.35');
         if (facts.prepared) line('Prepared materials · queued', '×0.75 work');
         factor('Organization · speed', 1 + org * 0.15);
-        if (owns.builderTools) factor('Construction tools', 2);
+        if (owns.constructionTools) factor('Construction tools', 2);
         if (owns.workSongs) factor('Work songs', 1.25);
         factor('Writing · housing Work', facts.hutWriting);
         factor('Steam Power · speed', facts.schoolFactors.steam);
@@ -205,7 +205,7 @@ function hutRows(view) {
         workSpeedRows(s, factor);
     }
     if (hut) note(hut.description);
-    note('One active buyable at a time. Work queue lets the card queue unpaid jobs while busy; they pay at start. Assigned builders stay reserved between jobs. Cancellation loses paid resources.');
+    note('One active buyable at a time. Work queue lets the card queue unpaid jobs while busy; they pay at start. Assigned Laborers stay reserved between jobs. Cancellation loses paid resources.');
     return rows;
 }
 
@@ -372,7 +372,7 @@ function trackerRows(view, id) {
         else {
             gain('Population potential', s.population);
             for (const [label,count] of [['Food crews',s.workers.food - s.overseerWorkers],['Water collectors',s.workers.water],
-                ['Expedition planners',s.overseerWorkers],['Hut foremen',s.foremanWorkers],['Project workers',s.projectWorkers],['Merchants',s.merchants],
+                ['Expedition planners',s.overseerWorkers],['Hut foremen',s.foremanWorkers],['Laborers',s.laborers],['Merchants',s.merchants],
                 ['Fire tenders',s.fireTenders],['Cooks',s.cooks],['Council',s.councilWorkers],['Classes',s.schoolWorkers]]) if (count) loss(label,count);
         }
         heading('Festival', n(festival.time) + ' Time held');
@@ -422,6 +422,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         'fire-tenders': (rules, value) => rules.setFireTenders(value),
         cooks: (rules, value) => rules.setCooks(value),
         'worker-scale': (rules, value) => rules.setCouncilScale(value),
+        laborers: (rules, value) => rules.setLaborers(value),
         'water-workers': (rules, value) => rules.setWaterWorkers(value),
         'overseer-workers-food': (rules, value) => rules.setOverseers('food', value),
         'overseer-workers-shelter': (rules, value) => rules.setOverseers('huts', value),
@@ -442,8 +443,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         saveFeedback() { return saveCommands.saveStatus; },
         workHelp() {
             const project = this.civ.project;
-            if (!project) return 'No active buildable.';
-            const staffing = project.paused ? 'Paused: needs workers' : project.workers + (project.workers === 1 ? ' worker' : ' workers');
+            if (!project) return 'No active buyable.';
+            const staffing = project.paused ? 'Paused: needs Laborers' : project.workers + (project.workers === 1 ? ' Laborer' : ' Laborers');
             return project.name + ' · ' + staffing + ' · ' + this.number(this.player.civ.projectWork) + ' / ' + this.number(project.work) + ' work. Canceling loses work and paid resources.';
         },
         prestigeHelp() {
@@ -590,7 +591,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
 
         build(id) { return actionable(() => modRules.civilization.buyProject(id)); },
-        setProjectWorkers(workers) { return actionable(() => modRules.civilization.setProjectWorkers(workers)); },
+        setLaborers(workers) { return actionable(() => modRules.civilization.setLaborers(workers)); },
         queueProject(id) { return actionable(() => modRules.civilization.queueProject(id)); },
         removeQueuedProject(index) { return actionable(() => modRules.civilization.removeQueuedProject(index)); },
         dispatch(id) { return actionable(() => modRules.civilization.dispatch(id)); },
@@ -799,7 +800,9 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     // Measure at normal width without losing the reader's scroll position.
                     const scrollTop = tip.scrollTop;
                     tip.style.width = width + 'px';
-                    tip.style.maxHeight = 'none';
+                    const craft = tip.closest('.resource-panel.craft');
+                    const heightLimit = craft ? Math.min(320, Math.floor(effects.window.innerHeight * 0.45)) : Infinity;
+                    tip.style.maxHeight = craft ? heightLimit + 'px' : 'none';
                     const height = tip.getBoundingClientRect().height;
                     const spaces = [
                         {side: 'above', w: width, h: bounds.top - gap - top},
@@ -815,7 +818,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                         return;
                     }
                     tip.style.width = space.w + 'px';
-                    tip.style.maxHeight = space.h + 'px';
+                    tip.style.maxHeight = Math.min(space.h, heightLimit) + 'px';
                     const size = tip.getBoundingClientRect();
                     let x = Math.max(margin, Math.min(bounds.left, right - size.width));
                     let y = Math.max(top, Math.min(bounds.top, bottom - size.height));
@@ -826,6 +829,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     tip.style.left = x + 'px';
                     tip.style.top = y + 'px';
                     tip.scrollTop = scrollTop;
+                    tip.classList.toggle('scrollable-help', !!craft && tip.scrollHeight > tip.clientHeight);
                     tip.style.visibility = 'visible';
                 },
                 syncControls() {
@@ -863,7 +867,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     if (!this.open || event.target.matches('input, select, textarea')) return;
                     const tip = this.$refs.tip;
                     if (tip.scrollHeight <= tip.clientHeight) return;
-                    const offset = {ArrowUp: -32, ArrowDown: 32, PageUp: -tip.clientHeight, PageDown: tip.clientHeight}[event.key];
+                    const offset = {Home: -tip.scrollHeight, End: tip.scrollHeight, ArrowUp: -32, ArrowDown: 32, PageUp: -tip.clientHeight, PageDown: tip.clientHeight}[event.key];
                     if (!offset) return;
                     event.preventDefault();
                     tip.scrollTop += offset;

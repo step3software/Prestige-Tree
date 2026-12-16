@@ -90,7 +90,7 @@ test('full stores, missing crews and active manual jobs never consume queued Foo
     assert.equal(p.civ.actions.hunt.completed,0);
 });
 
-test('five queued huts use one builder, decrement on start and stop even with general auto-build enabled',t=>{
+test('five queued huts use one Laborer, decrement on start and stop even with general auto-build enabled',t=>{
     const {engine,p,e}=game(t);
     assert.equal(e.setHutRepeat(1),false);
     p.points=new Decimal(12);p.craft.points=new Decimal(2);p.civ.improvements.hearth=true;p.civ.equipment["water-storage"]=10;
@@ -99,7 +99,7 @@ test('five queued huts use one builder, decrement on start and stop even with ge
     for(const target of [-1,6,1.2])assert.equal(e.setHutRepeat(target),false);
     assert.equal(e.setHutRepeat(5),true);
     engine.advance(1);
-    assert.equal(p.civ.hutRepeat,4);assert.equal(p.civ.projectWorkers,1);
+    assert.equal(p.civ.hutRepeat,4);assert.equal(p.civ.laborers,1);
     assert.equal(p.civ.projectJobs,1);
     assert.equal(e.summary().project.work,12,'Milestone 3 automatically discounts supervised hut work');
     for(let i=0;i<300&&p.shelter.homes<5;i++)engine.advance(1);

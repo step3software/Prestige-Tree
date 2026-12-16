@@ -25,7 +25,7 @@ function removedContent(raw) {
     raw.civ.project = 'retired-construction';
     raw.civ.projectWork = 40;
     raw.civ.projectJobs = 3;
-    raw.civ.projectWorkers = 3;
+    raw.civ.laborers = 3;
     raw.civ.preparedHut = true;
     raw.craft.points = '17';
     raw.water.points = '23';
@@ -61,7 +61,7 @@ test('dev drops removed content and paid construction without a refund or replac
     assert.equal('retiredFeature' in p.civ.features, false);
     assert.equal(p.civ.project, '');
     assert.equal(p.civ.projectWork, 0);
-    assert.equal(p.civ.projectWorkers, 1);
+    assert.equal(p.civ.laborers, 1);
     assert.equal(p.civ.projectJobs, 1);
     assert.equal(p.civ.preparedHut, false);
     assert.equal(p.craft.points.toNumber(), 17);
@@ -220,14 +220,14 @@ test('a malformed retained save prevents partial dev collection migration', t =>
 
 test('dev drops actual retired fishing records while prod validates them', t => {
     for (const mode of ['dev', 'prod']) {
-        const {codec} = game(t, mode);
+        const {codec, engine} = game(t, mode);
         const historical = JSON.parse(atob(fishingFixture.save));
         historical.civ.actions.fish.workers = 99;
         historical.food.routes.fish = -1;
         const result = codec.decodePlayer(historical);
         assert.equal(result.ok, mode === 'dev', result.error);
         if (!result.ok) continue;
-        assert.equal(result.value.version, '1.08');
+        assert.equal(result.value.version, engine.session.modRules.VERSION.num);
         assert.equal('fish' in result.value.civ.actions, false);
         assert.equal('fish' in result.value.food.routes, false);
         assert.equal('fishing' in result.value.civ.features, false);

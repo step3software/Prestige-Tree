@@ -116,7 +116,7 @@ The prototype opens partway through Supply with Construction established.
 
 | Lemma | Count after starting | Invalidating event |
 | --- | --- | --- |
-| Construction | Complete 8 new housing | Assign more than two builders |
+| Construction | Complete 8 new housing | Assign more than two Laborers |
 | Supply | Generate 100 Water from spring and pipes | Dispatch a collection trip |
 | Reserves | Add 40 Water capacity from new baskets | Start another kind of Water container |
 

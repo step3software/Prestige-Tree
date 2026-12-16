@@ -52,15 +52,15 @@ test('scrolls debit once, activate only when equipped, swap both rates and persi
 
 test('attempts reject paid work, fail only on committed violations and persist across ticks and reload', t => {
     const {p,math:m,rules:r,engine} = game(t);
-    p.civ.improvements.builderCrews = true;
+    p.civ.improvements.laborerCrews = true;
     p.civ.improvements.gravity = true;
     assert.ok(r.startProject('shelter-home'));
     assert.equal(r.startLemma('construction'),false);
     r.cancelProject();
     assert.ok(r.startLemma('construction'));
-    assert.equal(r.setProjectWorkers(8),false);
+    assert.equal(r.setLaborers(8),false);
     assert.equal(m.active,'construction');
-    assert.ok(r.setProjectWorkers(3));
+    assert.ok(r.setLaborers(3));
     assert.equal(m.failed,'construction');
     assert.ok(r.startLemma('supply'));
     assert.equal(r.startLemma('construction'),false);
@@ -255,15 +255,15 @@ test('Festival, challenge start/retry and Money use purchased upgrade groups wit
     const seed=()=>{
         p.organization.points=new D(20);
         p.civ.fire=5;
-        Object.assign(p.civ.improvements,{hearth:true,chimneys:true,workQueue:true,builderCrews:true,wattleDaub:true});
+        Object.assign(p.civ.improvements,{hearth:true,chimneys:true,workQueue:true,laborerCrews:true,wattleDaub:true});
         p.civ.projectQueue=['shelter-home'];
     };
     const check=()=>{
         const c=p.civ;
-        assert.ok(c.improvements.hearth&&c.improvements.chimneys&&c.improvements.builderCrews&&c.improvements.workQueue);
+        assert.ok(c.improvements.hearth&&c.improvements.chimneys&&c.improvements.laborerCrews&&c.improvements.workQueue);
         assert.ok(!c.improvements.workSongs&&!c.improvements.dancingFirelight&&!c.improvements.wattleDaub);
         assert.equal(c.fire,0);
-        assert.equal(c.projectWorkers,0);
+        assert.equal(c.laborers,0);
         assert.equal(c.projectQueue.length,0);
         assert.equal(r.fireStatus().available,false);
         assert.equal(r.resourceAvailable('money'),false);

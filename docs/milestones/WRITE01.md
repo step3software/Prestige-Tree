@@ -11,7 +11,7 @@ Before prestige, choose **two subjects worth passing on**. A scroll still costs 
 | Civic Charter | 5 additional Organization milestones | 5% faster Population growth | Start |
 | Hearth Lore | Fire upgrades | 5% more Fire per tender | Start |
 | Timber Framing | Shelter upgrades | 5% more Work on huts and Houses | Start |
-| Guild Customs | Work upgrades | 3% more Work per builder on all projects | Start |
+| Guild Customs | Work upgrades | 3% more Work per Laborer on all projects | Start |
 | Waterworks | Water upgrades | 5% more Water from springs and pipes | Start |
 | Fieldcraft | Food upgrades | 5% more Food from gathering, hunting and farming | 2 scrolls |
 | Toolmaking | Crafting and 1 additional level of each Crafting buyable | 5% more Work on Crafting buyables | 2 scrolls |
@@ -31,7 +31,7 @@ Count unique owned scrolls, including migrated scrolls. Show the next unlock bes
 | Hearth Lore + Timber Framing | A House for Winter |
 | Hearth Lore + Guild Customs | Songs of the Night Shift |
 | Hearth Lore + Waterworks | On Steam and Boiling Water |
-| Timber Framing + Guild Customs | The Master Builder’s Handbook |
+| Timber Framing + Guild Customs | The Master Laborer’s Handbook |
 | Timber Framing + Waterworks | Bridges, Mills and Aqueducts |
 | Guild Customs + Waterworks | The Ditch Diggers’ Almanac |
 
@@ -46,7 +46,7 @@ Each subject has a reason to stay equipped between prestiges. The percentage app
 - **Fieldcraft** applies to the quoted yield at dispatch, including repeat orders. A trip keeps that yield through swaps and reloads. Storage limits still apply on return.
 - **Guild Customs** gives 3% because it applies to every project. **Timber Framing** covers huts and Houses. The three material subjects affect only projects of that material, including the paid hut tier. Basic huts have no material. The bonus changes Work per second, leaving costs, required Work and completed progress alone.
 
-Add overlapping Writing percentages on the same rate before applying other game multipliers. Guild Customs plus Timber Framing gives 8% more Work on a basic hut and 3% on pipes. Timber Framing plus Coppersmithing gives 10% on a Roundhouse and 5% on Copper pipes. A builder crew producing 20 Work per second produces 22 on that Roundhouse.
+Add overlapping Writing percentages on the same rate before applying other game multipliers. Guild Customs plus Timber Framing gives 8% more Work on a basic hut and 3% on pipes. Timber Framing plus Coppersmithing gives 10% on a Roundhouse and 5% on Copper pipes. A Laborer crew producing 20 Work per second produces 22 on that Roundhouse.
 
 ## Keep
 
@@ -74,11 +74,11 @@ Use explicit membership shared with the upgrade panels. An effect keeps purchase
 | --- | --- |
 | Fire | Shared hearths, Dancing firelight, Chimneys |
 | Shelter | Wattle and daub, Cord lashings, Dry stone walls, Timber frames |
-| Work | Work songs, Worker crews, Work queue |
+| Work | Work songs, Laborers, Work queue |
 | Water | Carrying yokes, Gravity-fed spring, Emergency cistern, Automatic sluice |
 | Food | Cultivated fields, Emergency rations, Autonomous food production |
 
-Keep Work queue ownership, with an empty queue after a higher reset. Keep Worker crews with zero builders after staffing resets. Preserve idle assignments on ordinary job completion as usual. Shelter protects neither built housing nor Work purchases. Fire protects neither fuel nor Bellows.
+Keep Work queue ownership, with an empty queue after a higher reset. Keep Laborers with zero Laborers after staffing resets. Preserve idle assignments on ordinary job completion as usual. Shelter protects neither built housing nor Work purchases. Fire protects neither fuel nor Bellows.
 
 ### Materials and buyables
 

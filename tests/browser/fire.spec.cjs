@@ -67,7 +67,7 @@ test('Fire has separate keyboard tending and Cooking controls that persist with 
  expect(errors).toEqual([]);
 });
 
-test('Clay jars are repeatable Craft equipment with upfront Fire and a builder',async({page})=>{
+test('Clay jars are repeatable Craft equipment with upfront Fire and a Laborer',async({page})=>{
  const errors=await open(page);await stage(page);await page.evaluate(()=>{
   const p=gameUI.session.saveState.player;p.civ.improvements.crafting=true;p.civ.improvements.clay=true;
   p.civ.equipment['water-storage']=3;p.civ.fire=10;

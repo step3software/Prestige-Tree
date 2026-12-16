@@ -1,18 +1,18 @@
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
-for(const width of [1280,320])test('assigned builders persist and the main buyable stays queueable at '+width+'px',async({page})=>{
+for(const width of [1280,320])test('assigned Laborers persist and the main buyable stays queueable at '+width+'px',async({page})=>{
     await page.setViewportSize({width,height:900});await installPausedClock(page);await page.goto('/');
     await expect(page.getByTestId('population')).toBeVisible();
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();
         p.organization.points=new Decimal(16);p.points=new Decimal(8);
         p.food.points=p.water.points=new Decimal(100);
-        s.modRules.civilization.buyUpgrade('builderCrews');s.modRules.civilization.buyUpgrade('workQueue');
+        s.modRules.civilization.buyUpgrade('laborerCrews');s.modRules.civilization.buyUpgrade('workQueue');
     });
     await page.getByRole('button',{name:/^Shelter,/}).click();
-    const workers=page.locator('#project-workers');
+    const workers=page.locator('#laborers');
     await expect(workers).toBeVisible();
-    await workers.getByRole('checkbox',{name:'Workers: set 3',exact:true}).press('Space');
+    await workers.getByRole('checkbox',{name:'Laborers: set 3',exact:true}).press('Space');
     await expect(workers.getByRole('checkbox',{checked:true})).toHaveCount(3);
     const hut=page.getByTestId('buyable-shelter-home');
     await expect(hut).toBeEnabled();await hut.click();
@@ -21,9 +21,39 @@ for(const width of [1280,320])test('assigned builders persist and the main buyab
     await page.evaluate(()=>gameUI.session.advance(30));
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.project)).toBe('');
     await expect(workers.getByRole('checkbox',{checked:true})).toHaveCount(3);
-    expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().projectWorkers)).toBe(3);
+    expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().laborers)).toBe(3);
     await page.evaluate(()=>gameUI.commands.save());await page.reload();
     await expect(workers.getByRole('checkbox',{checked:true})).toHaveCount(3);
     await expect(workers).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+for (const width of [320,1280]) test('Council scales Laborers and Water collectors at '+width+'px', async ({page}) => {
+    await page.setViewportSize({width,height:900});
+    await installPausedClock(page);
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(() => {
+        const s=gameUI.session,p=s.saveState.player,r=s.modRules.civilization;
+        s.runtimeServices.gameRuntime.stop();
+        p.organization.points=new Decimal(15);
+        p.points=new Decimal(30);
+        p.water.points=new Decimal(0);
+        r.buyUpgrade('laborerCrews');
+        r.setCouncilScale(2);
+    });
+    for (const [node,label] of [['Shelter','Laborers'],['Water','Collectors']]) {
+        await page.getByRole('button',{name:new RegExp('^'+node+',')}).click();
+        const slider=page.getByRole('slider',{name:label,exact:true});
+        await expect(slider).toHaveAttribute('max','10');
+        await slider.press('End');
+        await expect(slider).toHaveValue('10');
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
+    await page.getByRole('button',{name:'Collect water',exact:true}).click();
+    await page.evaluate(()=>gameUI.session.modRules.civilization.setCouncilScale(1));
+    await expect(page.locator('#water-workers input:checked')).toHaveCount(7);
+    await expect(page.locator('[data-job=water] .action-stats')).toContainText('10 > 7');
+    await page.getByRole('button',{name:/^Shelter,/}).click();
+    await expect(page.locator('#laborers input:checked')).toHaveCount(7);
 });

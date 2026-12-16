@@ -306,12 +306,12 @@ test('population row keeps pause reasons in Growth help and retains stable work 
         await expect(page.locator('#resource-panel progress[aria-label="Work progress"]')).toHaveCount(0);
         await expect(workHelp.getByRole('tooltip')).toBeHidden();
         await workHelp.focus();
-        await expect(workHelp.getByRole('tooltip')).toContainText('worker');
+        await expect(workHelp.getByRole('tooltip')).toContainText('Laborer');
         await expect(workHelp.getByRole('tooltip')).toContainText('Canceling loses work and paid resources');
         expect(await geometry()).toEqual(idle);
         await page.keyboard.press('Escape');
-        await page.evaluate(()=>{gameUI.session.saveState.player.civ.projectWorkers=0;});
-        await workHelp.hover();await expect(workHelp.getByRole('tooltip')).toContainText('Paused: needs workers');
+        await page.evaluate(()=>{gameUI.session.saveState.player.civ.laborers=0;});
+        await workHelp.hover();await expect(workHelp.getByRole('tooltip')).toContainText('Paused: needs Laborers');
         expect(await geometry()).toEqual(idle);
         await cancel.focus();
         await expect(cancel.locator('..').getByRole('tooltip')).toContainText('Work and paid resources are lost');
@@ -342,7 +342,7 @@ test('header work and growth details open on touch without moving the bars',asyn
     const context=await browser.newContext({viewport:{width:320,height:800},hasTouch:true,isMobile:true});
     const page=await context.newPage();const errors=await open(page,true);
     await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;s.modRules.civilization.startProject('shelter-home');p.civ.projectWork=p.civ.projectRequiredWork*.42;});
-    for(const [label,content] of [['Work progress','worker'],['Growth','Abundance:']]){
+    for(const [label,content] of [['Work progress','Laborer'],['Growth','Abundance:']]){
         const help=page.getByRole('button',{name:'Help: '+label,exact:true});
         const wrapper=help.locator('..');const bar=wrapper.getByRole('progressbar');
         const before=await bar.boundingBox();await help.tap();
@@ -741,4 +741,53 @@ test('an open tooltip leaves a different button clickable when their bounds over
     await page.mouse.move(center.x, center.y);
     await page.mouse.click(center.x, center.y);
     await expect(page.locator('#settings h2')).toBeVisible();
+});
+
+test('Craft prestige help caps its height and scrolls independently with keyboard and wheel', async ({page}) => {
+    await page.setViewportSize({width:1280,height:800});
+    const errors=await open(page,true);
+    await node(page,'Craft').click();
+    const help=page.getByTestId('prestige-preview'), tip=help.getByRole('tooltip');
+    const button=help.getByRole('button',{name:'Develop Craft',exact:true});
+    await button.focus();
+    await expect(tip).toBeVisible();
+    const box=await tip.boundingBox();
+    expect(box.height).toBeLessThanOrEqual(320);
+    expect(await tip.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
+    const y=await page.evaluate(()=>scrollY);
+    await button.press('End');
+    await expect.poll(()=>tip.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)).toBeLessThan(2);
+    await button.press('Home');
+    await expect.poll(()=>tip.evaluate(el=>el.scrollTop)).toBe(0);
+    await tip.hover();
+    await page.mouse.wheel(0,1800);
+    await expect.poll(()=>tip.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)).toBeLessThan(2);
+    expect(await page.evaluate(()=>scrollY)).toBe(y);
+    await button.press('Escape');
+    await expect(tip).toBeHidden();
+    expect(errors).toEqual([]);
+});
+
+test('Craft help accepts touch scrolling without scrolling the page', async ({browser}) => {
+    const context=await browser.newContext({viewport:{width:320,height:740},hasTouch:true,isMobile:true});
+    try {
+        const page=await context.newPage(), errors=await open(page,true);
+        await node(page,'Craft').tap();
+        const help=page.getByTestId('prestige-preview'), tip=help.getByRole('tooltip');
+        await help.getByRole('button',{name:'Help: Develop Craft',exact:true}).tap();
+        await expect(tip).toBeVisible();
+        const box=await tip.boundingBox(), y=await page.evaluate(()=>scrollY);
+        expect(box.height).toBeLessThanOrEqual(320);
+        expect(box.y+box.height).toBeLessThanOrEqual(740);
+        const session=await context.newCDPSession(page);
+        const swipe=(type,fraction)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[
+            {x:box.x+box.width/2,y:box.y+box.height*fraction}
+        ]});
+        await swipe('touchStart',.9);
+        for(const fraction of [.75,.5,.25,.1]) await swipe('touchMove',fraction);
+        await swipe('touchEnd');
+        await expect.poll(()=>tip.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+        expect(await page.evaluate(()=>scrollY)).toBe(y);
+        expect(errors).toEqual([]);
+    } finally {await context.close();}
 });

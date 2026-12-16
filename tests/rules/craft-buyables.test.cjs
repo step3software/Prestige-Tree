@@ -16,7 +16,7 @@ function fund(g) {
     p.civ.fire = 10;
 }
 function finish(g,id) {
-    // Keep the builder supplied across consecutive projects so starvation cannot pause construction.
+    // Keep the Laborer supplied across consecutive projects so starvation cannot pause construction.
     const storage = g.e.supply().storage;
     g.p.food.points = new g.D(storage.food);
     g.p.water.points = new g.D(storage.water);
@@ -112,7 +112,7 @@ test('equipment effects compound, preserve dispatched snapshots and keep chunk/s
 });
 test('retired base and Fire purchases migrate once, refund known Craft and preserve Water levels, stocks and housing',t=>{
     const fixture=require('../fixtures/civ-pre-repeatables-v091.json');const g=game(t,fixture.player);
-    assert.equal(g.p.version,'1.08');assert.equal(g.p.craft.points.toNumber(),29);
+    assert.equal(g.p.version,g.engine.session.modRules.VERSION.num);assert.equal(g.p.craft.points.toNumber(),29);
     assert.equal(g.p.civ.equipment['water-storage'],2);assert.equal(g.p.civ.equipment.jars,1);
     assert.equal(g.e.supply().storage.water,130);assert.equal(g.p.shelter.points.toNumber(),6);
     assert.equal(g.p.civ.equipment.roofs,0);assert.equal(g.p.civ.equipment.bricks,1);
@@ -127,7 +127,7 @@ test('malformed historical purchases reject before refunds or replacement of liv
     const fixture=require('../fixtures/civ-pre-repeatables-v091.json'),g=game(t),before=g.engine.exportPlayer();
     for(const mutate of [raw=>raw.civ.fireBuyables=null,raw=>raw.civ.fireBuyables.fuel=-1,raw=>raw.water.storage='2',
         raw=>raw.civ.improvements.roofs=1,raw=>raw.shelter.points='999',raw=>raw.civ.fire=1000,
-        raw=>raw.civ.projectWork=-1,raw=>raw.civ.projectWork=null,raw=>raw.civ.projectWorkers=2,
+        raw=>raw.civ.projectWork=-1,raw=>raw.civ.projectWork=null,raw=>raw.civ.laborers=2,
         raw=>raw.civ.projectJobs=2,raw=>{raw.civ.project='water-site';raw.civ.projectWork=-1;}]) {
         const raw=JSON.parse(atob(fixture.player));mutate(raw);const original=JSON.stringify(raw);
         assert.equal(g.engine.session.loadPlayer(raw).ok,false,mutate.toString());assert.equal(JSON.stringify(raw),original);
@@ -136,7 +136,7 @@ test('malformed historical purchases reject before refunds or replacement of liv
 });
 test('the published fishing-free 0.92 model migrates into repeatable equipment without restoring fishing',t=>{
     const fixture=require('../fixtures/civ-pre-repeatables-v092.json'),g=game(t,fixture.save);
-    assert.equal(g.p.version,'1.08');assert.equal(g.p.civ.equipment['water-storage'],2);
+    assert.equal(g.p.version,g.engine.session.modRules.VERSION.num);assert.equal(g.p.civ.equipment['water-storage'],2);
     assert.equal(g.e.supply().storage.water,90);assert.equal(g.p.craft.points.toNumber(),100);
     assert.equal(g.e.actionDefinition('fish'),null);assert.equal(Object.hasOwn(g.p.civ.actions,'fish'),false);
     const loaded=game(t,g.engine.exportPlayer());assert.equal(loaded.engine.exportPlayer(),g.engine.exportPlayer());

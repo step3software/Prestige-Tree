@@ -139,15 +139,15 @@ test('population losses pause construction without losing work until explicitly 
     engine.advance(9);const work=p.civ.projectWork;
     engine.advance(1);
     assert.equal(p.points.toNumber(),3);
-    assert.equal(p.civ.projectWorkers,0);
+    assert.equal(p.civ.laborers,0);
     assert.equal(p.civ.projectWork,work);
     assert.ok(e.supply().laborUsed<=3);
     p.food.points=new Decimal(50);p.water.points=new Decimal(50);
     assert.equal(e.resumeConstruction(),false);
     e.recall('hunt');engine.advance(1);
-    assert.equal(p.civ.projectWorkers,0);
+    assert.equal(p.civ.laborers,0);
     assert.equal(e.resumeConstruction(),true);
-    assert.equal(p.civ.projectWorkers,1);
+    assert.equal(p.civ.laborers,1);
     assert.equal(p.civ.projectWork,work);
     engine.advance(1);assert.ok(p.civ.projectWork>work);
 });
@@ -228,7 +228,7 @@ test('shortage countdown and paused construction survive the current codec',t=>{
     const {engine,p,e}=game(t);shortage(p,'food',4);
     p.civ.equipment["water-storage"]=2;p.craft.points=new Decimal(16);e.startProject('water-storage');e.dispatch('hunt');engine.advance(10);
     const restored=createBalanceEngine(engine.exportPlayer());t.after(restored.dispose);
-    assert.equal(restored.player.civ.projectWorkers,0);
+    assert.equal(restored.player.civ.laborers,0);
     assert.equal(restored.player.civ.projectWork,p.civ.projectWork);
     assert.deepEqual(restored.player.civ.shortage,p.civ.shortage);
     const second=game(t);shortage(second.p);second.engine.advance(9);
@@ -264,5 +264,5 @@ test('one-second shortage simulation is identical across online and offline-like
     assert.deepEqual(a.p.civ.shortage,b.p.civ.shortage);
     assert.deepEqual(a.p.civ.actions,b.p.civ.actions);
     assert.equal(a.p.civ.projectWork,b.p.civ.projectWork);
-    assert.equal(a.p.civ.projectWorkers,b.p.civ.projectWorkers);
+    assert.equal(a.p.civ.laborers,b.p.civ.laborers);
 });
