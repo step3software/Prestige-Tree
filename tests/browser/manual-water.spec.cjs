@@ -19,8 +19,7 @@ for(const width of [1280,320])test(`Water collectors, yokes and first-copy text 
     await page.evaluate(()=>gameUI.session.advance(9));
     await expect(page.getByRole('button',{name:'Recall Collect water',exact:true})).toBeVisible();
     await page.evaluate(()=>gameUI.session.advance(1));
-    await expect(send).toBeEnabled();
-    await page.evaluate(()=>{gameUI.session.saveState.player.water.points=new Decimal(51);});
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.water.points.toNumber())).toBeGreaterThan(65);
     await expect(send).toBeDisabled();await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Seepage');await page.keyboard.press('Escape');
     await page.evaluate(()=>{gameUI.session.saveState.player.craft.points=new Decimal(1);});
     await yokes.click();await expect(yokes).toContainText('Owned');await expect(yokes).toBeDisabled();

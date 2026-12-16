@@ -1,0 +1,48 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "source_revision": "9c36a7a958431de549db2cdd1a455b1657b7a2ca",
+  "parent_pr": 52,
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/prepare.md": "64ee006ee55d6ef2b3ca3a9f7fe04872c22548e266fc57921f23dad8e32f3c4f",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/agent-workflows/implement.md": "9bd4392a297021de951c2df0d4bcb7ec51ceb6fced7a44b08e68992a852466ca",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3",
+    "docs/documentation-first-planning.md": "a21dcb680594f66625b453d245edd764f451e805361fb466eae69ccc51ebc7e2"
+  },
+  "project_documents": {
+    "AGENTS.md": "02d51338297155dc23c4d4f8881c863e98b2e178596fc072bd269ffe13f0aafa",
+    ".orcha/repository.json": "eef0cc43ef8e89fc062f9497b482e53c7c45bbe4e92cbbfe6e8c41299cd41745",
+    "README.md": "dad148af289ab48e969f722a87ed1582381ba4871f2d113c933e97fad6d5bd55",
+    "docs/developer-guide.md": "9824ec3ceff15996f6278100094858b21324291b28940e5ac9cf73dc2ea2d592",
+    "docs/!general-info.md": "9e9625f33ffcaf916ed77780d1bae8345e0da3c7dad37f9986a3aac5b20ae95f",
+    "docs/progression-ideas.md": "032b1edec319c118769f7f89d95151411e9eb233ff5438ff2459b41780f7675b",
+    "docs/civilization.md": "e3e8f8031f577e21dd607e55e11587158dc4b9e8d5b75fb3395ac6715e992ae3",
+    "docs/milestones/KNOW01.md": "8a159541758e97714340d101955ff48f551365b93e2b4591ec94cbcf4f9decc1",
+    "js/civilization.js": "b8e7ae5c81d7f690ea09d6b40eee2c4953617c1c856ead398ddc92e60b02709e",
+    "js/components.js": "ea1db65e29cc6d262ab68058f2360aa947bf8efe5475275027863c376fbdc1e3"
+  },
+  "implementation_base": "b8250ce7a7d51171defebc14477e16bf131aee61",
+  "result": "All four actions credit their full saved reward before consumption, spoilage and seepage. Manual trips and queued Food departures wait above the relevant storage limit.",
+  "checks": {
+    "rules": "node --test --test-reporter=spec tests/rules/storage-overflow.test.cjs tests/rules/work-orders.test.cjs tests/rules/route-selection.test.cjs tests/rules/food-buyables.test.cjs tests/rules/manual-water.test.cjs tests/rules/knowledge.test.cjs tests/rules/worker-scaling.test.cjs tests/rules/survival.test.cjs",
+    "passed_rules": 81,
+    "balance": "Water crews and yokes retain overflow and block another haul above capacity with exact step and reload parity",
+    "passed_balance": 1,
+    "browser": "Playwright Chromium storage-overflow manual-water route-selection resource-trackers shared-jobs against local dist",
+    "passed_browser": 13,
+    "static": [
+      "ESLint changed game scripts",
+      "tsc --project jsconfig.json",
+      "npm run build"
+    ],
+    "ci": "Paused by owner"
+  }
+}

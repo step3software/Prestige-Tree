@@ -52,7 +52,7 @@ function createCivilizationRules({ saveState }) {
     const actionNames = {gather: "Gather", hunt: "Hunt", farm: "Farm", water: "Collect water"};
     const actionBase = {
         gather: {resource: "food", workers: 1, duration: 10, reward: 6},
-        hunt: {resource: "food", workers: 3, duration: 40, reward: 24, allowOverflow: true},
+        hunt: {resource: "food", workers: 3, duration: 40, reward: 24},
         farm: {resource: "food", workers: 3, duration: 60, reward: 75},
         water: {resource: "water", workers: 1, duration: 10, reward: 14},
     };
@@ -1699,14 +1699,11 @@ function createCivilizationRules({ saveState }) {
             if (state.remaining <= 0) continue;
             state.remaining = Math.max(0, state.remaining - seconds);
             if (state.remaining > 0) continue;
-            const {resource, allowOverflow} = actionBase[id];
-            // Credit the quoted Hunt before this second's spoilage and upkeep.
-            const gain = allowOverflow ? state.reward :
-                Math.min(state.reward, Math.max(0, storageCapacity()[resource] - amount(resource)));
-            addResource(resource, gain);
+            // Storage gates dispatch. Every crew delivers its quote before upkeep and spoilage.
+            addResource(actionBase[id].resource, state.reward);
             state.completed += state.jobs;
             Object.assign(state, {duration: 0, workers: 0, reward: 0, jobs: 0});
-            p.civ.message = actionNames[id] + " completed. " + (allowOverflow ? "Full haul returned." : "Yield stored within capacity.");
+            p.civ.message = actionNames[id] + " completed. Full haul returned.";
         }
     }
     function automaticOrders() {
@@ -1725,9 +1722,7 @@ function createCivilizationRules({ saveState }) {
         // Busy routes, blocked storage and unavailable crews leave the count intact.
         for (const id of order) {
             const action = p.civ.actions[id];
-            if (!action.repeat) continue;
-            if (!actionBase[id].allowOverflow && actionDefinition(id).reward > storageCapacity().food - amount("food")) continue;
-            if (dispatch(id)) action.repeat--;
+            if (action.repeat > 0 && dispatch(id)) action.repeat--;
         }
     }
     /** Spend only eligible growth time. Birth boundaries recheck the curves and

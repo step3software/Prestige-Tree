@@ -154,7 +154,7 @@ test('population losses pause construction without losing work until explicitly 
 
 test('Overseer reserves one worker for all enabled Food sliders and cannot overbook',t=>{
     const {engine,p,e}=game(t);
-    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);p.food.points=new Decimal(100);
+    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);p.food.points=new Decimal(101); // Keep orders waiting above capacity.
     assert.equal(e.setRepeat('gather',5),true);
     assert.equal(e.supply().overseerWorkers,1);
     assert.equal(e.supply().availableWorkers,4);
@@ -165,7 +165,11 @@ test('Overseer reserves one worker for all enabled Food sliders and cannot overb
     assert.equal(e.supply().overseerWorkers,1);
     assert.equal(e.setRepeat('hunt',0),true);
     assert.equal(e.supply().overseerWorkers,0);
-    e.dispatch('hunt');e.dispatch('gather');p.craft.points=new Decimal(1);e.startProject('water-storage');
+    p.food.points=new Decimal(100);
+    assert.ok(e.dispatch('hunt'));
+    assert.ok(e.dispatch('gather'));
+    p.craft.points=new Decimal(1);
+    assert.ok(e.startProject('water-storage'));
     assert.equal(e.setRepeat('gather',1),false);
 });
 

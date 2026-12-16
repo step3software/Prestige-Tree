@@ -351,10 +351,11 @@ For bellows and purchased-only housing (1.08): `equipmentIds`, `equipmentStacks`
 
 Passive storage: `step()` credits spring/pipes and hearth production without a
 storage clamp. `advanceFire()` likewise keeps continuous tender output above
-displayed capacity. `advanceActions()` only credits open Food/Water storage space
-and preserves existing surplus. `trackerFacts()` reports these actual passive
+displayed capacity. `canDispatch()` blocks manual and queued departures only
+when the corresponding stock exceeds capacity or another requirement fails.
+`advanceActions()` credits each full saved yield before consumption and losses. `trackerFacts()` reports these actual passive
 rates; spoilage, seepage and burnout remain active. `storage-overflow.test.cjs`
-and `storage-overflow.spec.cjs` cover action caps, continuing passive production,
+and `storage-overflow.spec.cjs` cover dispatch limits, full returns, continuing passive production,
 Fire overflow, save/reload and timing parity.
 
 Persistent construction (1.09): `laborers` remains assigned and reserved
