@@ -6,19 +6,19 @@ Design proposal for [School Knowledge](KNOW01.md), based on [PR #52](https://git
 
 Before prestige, choose **two subjects worth passing on**. A scroll still costs 20 Written Knowledge, has two distinct components in either order and occupies one equipment slot. Its title describes what the next settlement can learn. No separate purchase for Keep.
 
-| Component | Text on the scroll | Available |
-| --- | --- | --- |
-| Civic Charter | Keep 5 additional Organization milestones. | Start |
-| Hearth Lore | Keep Fire upgrades. Each tender generates 5% more Fire. | Start |
-| Timber Framing | Keep Shelter upgrades. | Start |
-| Guild Customs | Keep Work upgrades. | Start |
-| Waterworks | Keep Water upgrades. | Start |
-| Fieldcraft | Keep Food upgrades. | 2 scrolls |
-| Toolmaking | Keep Crafting and 1 additional level of each Crafting buyable. | 2 scrolls |
-| Kilncraft | Keep Clay and 1 additional level of each Clay buyable. | 4 scrolls |
-| Coppersmithing | Keep Copper working and 1 additional level of each Copper buyable. | 6 scrolls |
+| Component | Keep on prestige | Bonus while equipped | Available |
+| --- | --- | --- | --- |
+| Civic Charter | 5 additional Organization milestones | 5% faster Population growth | Start |
+| Hearth Lore | Fire upgrades | 5% more Fire per tender | Start |
+| Timber Framing | Shelter upgrades | 5% more Work on huts and Houses | Start |
+| Guild Customs | Work upgrades | 3% more Work per builder on all projects | Start |
+| Waterworks | Water upgrades | 5% more Water from springs and pipes | Start |
+| Fieldcraft | Food upgrades | 5% more Food from gathering, hunting and farming | 2 scrolls |
+| Toolmaking | Crafting and 1 additional level of each Crafting buyable | 5% more Work on Crafting buyables | 2 scrolls |
+| Kilncraft | Clay and 1 additional level of each Clay buyable | 5% more Work on Clay buyables | 4 scrolls |
+| Coppersmithing | Copper working and 1 additional level of each Copper buyable | 5% more Work on Copper buyables | 6 scrolls |
 
-The first three effects and the advanced Copper effect come from the owner. Names, other subjects and unlock counts are proposed. Count unique owned scrolls, including migrated scrolls. Show the next unlock beside the existing Library count. The starting five offer ten choices. Six compositions cost 120 Written Knowledge, with no extra leveling currency. Unlocking Coppersmithing lets you select it for the **next** composition. You must still learn Copper working and build items for it to preserve anything.
+The owner specified the first three Keep effects, Copper retention, the tender bonus and small bonuses for other subjects. The remaining numbers, names and unlock counts are proposed. Count unique owned scrolls, including migrated scrolls. Show the next unlock beside the existing Library count. The starting five offer ten choices. Six compositions cost 120 Written Knowledge, with no extra leveling currency. Unlocking Coppersmithing lets you select it for the **next** composition. You must still learn Copper working and build items for it to preserve anything.
 
 ### Titles for the first ten scrolls
 
@@ -37,9 +37,20 @@ The first three effects and the advanced Copper effect come from the owner. Name
 
 Later examples include *The Potter’s Wheel* (Guild Customs + Kilncraft), *The Copper Kettle* (Hearth Lore + Coppersmithing) and *The Copper Conduit* (Waterworks + Coppersmithing). Give every unordered pair a stable ID. Use “On [subject] and [subject]” for any pair awaiting a custom title. Titles never determine effects.
 
+## Bonuses while equipped
+
+Each subject has a reason to stay equipped between prestiges. The percentage applies to eligible output once. More workers or better tools raise the absolute gain. For example, three tenders producing 2 Fire each make 6.30 Fire per minute with Hearth Lore. Six make 12.60. The bonus stays at 5%.
+
+- **Civic Charter** multiplies growth progress when growth is possible. It cannot bypass housing or supply requirements. It grants no extra Organization.
+- **Hearth Lore** multiplies gross tender output before burnout and Cooking. **Waterworks** multiplies spring and pipe production before upkeep and seepage. It leaves manual loads alone.
+- **Fieldcraft** applies to the quoted yield at dispatch, including repeat orders. A trip keeps that yield through swaps and reloads. Storage limits still apply on return.
+- **Guild Customs** gives 3% because it applies to every project. **Timber Framing** covers huts and Houses. The three material subjects affect only projects of that material, including the paid hut tier. Basic huts have no material. The bonus changes Work per second, leaving costs, required Work and completed progress alone.
+
+Add overlapping Writing percentages on the same rate before applying other game multipliers. Guild Customs plus Timber Framing gives 8% more Work on a basic hut and 3% on pipes. Timber Framing plus Coppersmithing gives 10% on a Roundhouse and 5% on Copper pipes. A builder crew producing 20 Work per second produces 22 on that Roundhouse.
+
 ## Keep
 
-**Keep carries owned progress through a reset that would remove it.** The equipped scroll at confirmation determines what crosses. Previewing, buying or equipping a scroll never creates items. A canceled or rejected reset has no effect. The exception for continuous effects is explicit in the text. Hearth Lore multiplies gross tender production by 1.05 while equipped, before burnout and Cooking. Three tenders producing 2 each produce 6.30 together. The percentage does not scale with crew size.
+**Keep carries owned progress through a reset that would remove it.** The equipped scroll at confirmation determines what crosses. Previewing, buying or equipping a scroll never creates items. A canceled or rejected reset has no effect.
 
 1. Calculate the ordinary reset, including its usual milestones, supplies, Dry stone walls and Timber frames.
 2. Apply both components to what would be lost. Never exceed the pre-reset ownership of an item. A kept upgrade is the original purchase. No costs, refunds, repeat rewards or purchase callbacks.
@@ -79,9 +90,10 @@ Use `materialDefinitions` in the source branch. Copper covers Roundhouses, axes,
 
 1. **Catalog and saves.** In `js/civilization.js` use stable component keys, canonical pair IDs and explicit effect data. Keep the current composition and equipment commands. Derive the library level from unique ownership. Add a persisted set of kept milestone IDs under Writing, default empty. Validate unique known IDs, membership, ownership and equipped references on detached load.
 2. **One reset calculation.** Extract the existing ordinary results from `prestigePreview`, `tierThreePreview`, `resetLowerLayers` and `schoolPrestigePreview`. Feed the result, source ownership and equipped pair into a pure Keep calculation. Preview and confirmation use the same calculation. Revalidate before mutation. Include Festival entry and retry. Snapshot only the protected fields before rebuilding lower layers. Restore them before access sync, staffing reconciliation and Science checks. Avoid rerunning purchase handlers.
-3. **Presentation.** Reuse the two checkbox choices, 200px purchase button, shelf, current prestige confirmations and tracker rows. Show only affected deltas in the existing Keep summary, e.g. “5 Organization milestones · Fire upgrades 2/3”. Only list effects available to that pair. Mark retained milestones individually. At 320, 390 and 1280px check long pairs, keyboard selection, cancellation and the next available action without clipping or a new landing page.
-4. **Migration.** Proposed old-key mapping preserves pair count and equipment slot — Passion → Guild Customs, Sun → Hearth Lore, Recipe → Waterworks, Lamb → Timber Framing, Tradition → Civic Charter. Show changes in release notes. Reconcile access loss including active paid trips, school timers, pending construction and stale selections. Loading an old save must not simulate a prestige. Test both migration modes with real old IDs. No permanent access through 20.
-5. **Verification.** Run focused rule, codec and browser tests for empty, partial and full ownership, overlapping retention, repeated resets, failed confirmations, swap timing and all prestige paths. Compare preview to saved results after reload. Use matched seeded active and regular balance runs, with and without Keep, measuring time to regain Fire, the spring, Money/Time and Copper production. No pacing claim yet. CI remains paused.
+3. **Equipped bonuses.** Derive rate factors from the equipped pair in `knowledgeFactors`. Apply them in `growthRate`, `fireStatus`, `waterFlow`, `actionDefinition` and `buildingRate`. Resolve the material from `materialDefinitions` and the active project's saved tier. Use the same factors in trackers and previews. Apply swaps to subsequent ticks and new dispatches, including offline advancement.
+4. **Presentation.** Reuse the two checkbox choices, 200px purchase button, shelf, current prestige confirmations and tracker rows. Show each selected subject’s Keep and bonus together. Use short labels on the button and exact details in existing help. Show only affected deltas in the existing Keep summary, e.g. “5 Organization milestones · Fire upgrades 2/3”. Only list effects available to that pair. Mark retained milestones individually. At 320, 390 and 1280px check long pairs, keyboard selection, cancellation and the next available action without clipping or a new landing page.
+5. **Migration.** Proposed old-key mapping preserves pair count and equipment slot — Passion → Guild Customs, Sun → Hearth Lore, Recipe → Waterworks, Lamb → Timber Framing, Tradition → Civic Charter. Show changes in release notes. Reconcile access loss including active paid trips, school timers, pending construction and stale selections. Loading an old save must not simulate a prestige. Test both migration modes with real old IDs. No permanent access through 20.
+6. **Verification.** Run focused rule, codec and browser tests for empty, partial and full ownership, overlapping retention, repeated resets, failed confirmations, swap timing and all prestige paths. Compare preview to saved results after reload. Use matched seeded active and regular balance runs, with and without Keep, measuring time to regain Fire, the spring, Money/Time and Copper production. No pacing claim yet. CI remains paused.
 
 ## Decisions for review
 
