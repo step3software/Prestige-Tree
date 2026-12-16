@@ -40,6 +40,8 @@ remain separate from the current founding prices.
 
 ## Knowledge uses
 
+[WRITE01](milestones/WRITE01.md) proposes a new Writing catalog and defines Keep. The rules below describe current gameplay.
+
 Founded schools keep their Knowledge panels available during rebuilding.
 School nodes show Knowledge and classroom panels also show unconverted Study.
 
