@@ -980,3 +980,57 @@ test('Knowledge section uses scrolls, proves both theorems and earns Steam Power
   }
  }
 });
+
+test('Writing Keep rebuilds after a Festival with matching active and regular decision windows',t=>{
+ const {roughSchedule}=require('../../scripts/balance/rough.cjs');
+ const seed=createBalanceEngine();t.after(seed.dispose);
+ const p=seed.player,D=p.points.constructor,r=seed.session.modRules.civilization;
+ // Seed a post-school settlement. Buy the supply slot through the normal Money reset.
+ p.organization.points=new D(20);
+ p.money.points=new D(100000);
+ assert.ok(r.buyUpgrade('supply-slots'));
+ assert.ok(r.prestige('money',{slots:1}));
+ p.organization.points=new D(20);
+ p.money.points=new D(10000);
+ p.freeTime.points=new D(10);
+ assert.ok(r.foundSchool('writing'));
+ p.civ.school.writing.knowledge=160;
+ for(const id of ['01','24','05','06','07','17','28'])assert.ok(r.composeScroll(id));
+ Object.assign(p.civ.improvements,{gravity:true,crafting:true,clay:true,copper:true});
+ Object.assign(p.civ.equipment,{pipes:4,copperPipes:2});
+ const start=seed.exportPlayer();
+ for(const cadence of [5,20])for(const pair of ['','24','28']){
+  const times=[];
+  for(const mode of ['fixed','rough']){
+   const engine=createBalanceEngine(start);
+   try{
+    const rules=engine.session.modRules.civilization;
+    if(pair)assert.ok(rules.equipScroll(pair));
+    assert.ok(rules.prestige('freeTime'));
+    const policy=createPolicy(engine,strategies[cadence===5?'active-balanced':'regular']);
+    const seen={};
+    let time=0;
+    while(time<=7200){
+     const civ=engine.player.civ;
+     if(rules.fireStatus().available)seen.fire??=time;
+     if(civ.improvements.gravity)seen.spring??=time;
+     if(rules.resourceAvailable('money')&&rules.resourceAvailable('freeTime'))seen.trade??=time;
+     if(civ.improvements.gravity&&civ.equipment.copperPipes)seen.copperFlow??=time;
+     if(Object.keys(seen).length===4)break;
+     if(time%cadence===0)policy.act(time);
+     const step=mode==='fixed'?5:roughSchedule(engine,{decisionSeconds:cadence},null,cadence).stepSeconds;
+     const dt=Math.min(step,cadence-time%cadence);
+     engine.advance(dt);time+=dt;
+    }
+    if(pair)assert.equal(seen.spring,0);
+    if(pair==='24')assert.equal(seen.fire,0);
+    if(pair==='28')assert.equal(seen.copperFlow,0);
+    assert.ok(seen.trade>0);
+    engine.assertIsolated();
+    times.push(seen);
+   }finally{engine.dispose();}
+  }
+  console.log('Writing',cadence,pair||'control',times);
+  for(const key of ['fire','spring','trade','copperFlow'])assert.ok(Math.abs(times[0][key]-times[1][key])<=15,key);
+ }
+});

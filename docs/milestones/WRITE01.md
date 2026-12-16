@@ -1,6 +1,6 @@
 # WRITE01 — What survives a prestige
 
-Design proposal for [School Knowledge](KNOW01.md), based on [PR #52](https://github.com/step3software/Prestige-Tree/pull/52) at `9c36a7a958431de549db2cdd1a455b1657b7a2ca`. PR #53 was merged into that branch. This is a proposed replacement for its Writing effects. No gameplay or save changes in this proposal.
+Version 1.1.1 revises [School Knowledge](KNOW01.md) on [PR #52](https://github.com/step3software/Prestige-Tree/pull/52). See the [Writing panel](../mockups/knowledge/live-Writing.png).
 
 ## What the player chooses
 
@@ -18,7 +18,7 @@ Before prestige, choose **two subjects worth passing on**. A scroll still costs 
 | Kilncraft | Clay and 1 additional level of each Clay buyable | 5% more Work on Clay buyables | 4 scrolls |
 | Coppersmithing | Copper working and 1 additional level of each Copper buyable | 5% more Work on Copper buyables | 6 scrolls |
 
-The owner specified the first three Keep effects, Copper retention, the tender bonus and small bonuses for other subjects. The remaining numbers, names and unlock counts are proposed. Count unique owned scrolls, including migrated scrolls. Show the next unlock beside the existing Library count. The starting five offer ten choices. Six compositions cost 120 Written Knowledge, with no extra leveling currency. Unlocking Coppersmithing lets you select it for the **next** composition. You must still learn Copper working and build items for it to preserve anything.
+Count unique owned scrolls, including migrated scrolls. Show the next unlock beside the existing Library count. The starting five offer ten choices. Six compositions cost 120 Written Knowledge, with no extra leveling currency. Unlocking Coppersmithing lets you select it for the **next** composition. You must still learn Copper working and build items for it to preserve anything.
 
 ### Titles for the first ten scrolls
 
@@ -64,7 +64,7 @@ Use the ordered Organization reward table. Take up to five **active entries that
 
 From Organization 20 to zero, Civic Charter retains Build huts, Hunting, Fire, Overseers and Gravity-fed spring. It unlocks the spring purchase. Waterworks would keep the actual spring if bought. With only three active entries, keep three. Preserve exact IDs until a reset that clears them. A lower prestige that already keeps milestones cannot turn five into ten by repetition.
 
-Milestone access is the union of held-balance gates and saved kept IDs. Never add to Organization points, best or total. Spending can still close ordinary gates. Council capacity, prices, route requirements, staffing limits and Organization scaling continue to read actual balances. Replace Tradition’s blanket access through 20.
+Milestone access is the union of held-balance gates and saved kept IDs. Never add to Organization points, best or total. Spending can still close ordinary gates. Council capacity, prices, route requirements, staffing limits and Organization scaling continue to read actual balances. This replaces Tradition’s blanket access through 20.
 
 ### Upgrades
 
@@ -86,19 +86,21 @@ For each eligible ID, keep `min(completedBefore, ordinaryKeep + additionalLevels
 
 Use `materialDefinitions` in the source branch. Copper covers Roundhouses, axes, knives, cooking pots, sickles, pipes, and both Food and Water vessels. Preserve learned Copper working once. Keep no unowned materials or lower-tier copies. A retained item contributes its existing effect when its system is available. Buying more still requires every ordinary earlier tier and cost. Show retained higher-tier counts even while an earlier tier is selected. Recompute housing, storage and rates from final counts. Restore the hut total from basic, thatched and brick tiers so a retained roof or brick hut cannot become an orphan or double-counted home.
 
-## Implementation sequence
+## Existing saves
 
-1. **Catalog and saves.** In `js/civilization.js` use stable component keys, canonical pair IDs and explicit effect data. Keep the current composition and equipment commands. Derive the library level from unique ownership. Add a persisted set of kept milestone IDs under Writing, default empty. Validate unique known IDs, membership, ownership and equipped references on detached load.
-2. **One reset calculation.** Extract the existing ordinary results from `prestigePreview`, `tierThreePreview`, `resetLowerLayers` and `schoolPrestigePreview`. Feed the result, source ownership and equipped pair into a pure Keep calculation. Preview and confirmation use the same calculation. Revalidate before mutation. Include Festival entry and retry. Snapshot only the protected fields before rebuilding lower layers. Restore them before access sync, staffing reconciliation and Science checks. Avoid rerunning purchase handlers.
-3. **Equipped bonuses.** Derive rate factors from the equipped pair in `knowledgeFactors`. Apply them in `growthRate`, `fireStatus`, `waterFlow`, `actionDefinition` and `buildingRate`. Resolve the material from `materialDefinitions` and the active project's saved tier. Use the same factors in trackers and previews. Apply swaps to subsequent ticks and new dispatches, including offline advancement.
-4. **Presentation.** Reuse the two checkbox choices, 200px purchase button, shelf, current prestige confirmations and tracker rows. Show each selected subject’s Keep and bonus together. Use short labels on the button and exact details in existing help. Show only affected deltas in the existing Keep summary, e.g. “5 Organization milestones · Fire upgrades 2/3”. Only list effects available to that pair. Mark retained milestones individually. At 320, 390 and 1280px check long pairs, keyboard selection, cancellation and the next available action without clipping or a new landing page.
-5. **Migration.** Proposed old-key mapping preserves pair count and equipment slot — Passion → Guild Customs, Sun → Hearth Lore, Recipe → Waterworks, Lamb → Timber Framing, Tradition → Civic Charter. Show changes in release notes. Reconcile access loss including active paid trips, school timers, pending construction and stale selections. Loading an old save must not simulate a prestige. Test both migration modes with real old IDs. No permanent access through 20.
-6. **Verification.** Run focused rule, codec and browser tests for empty, partial and full ownership, overlapping retention, repeated resets, failed confirmations, swap timing and all prestige paths. Compare preview to saved results after reload. Use matched seeded active and regular balance runs, with and without Keep, measuring time to regain Fire, the spring, Money/Time and Copper production. No pacing claim yet. CI remains paused.
+The library and equipment slot use the same pair IDs. Passion becomes Guild Customs, Sun becomes Hearth Lore, Recipe becomes Waterworks, Lamb becomes Timber Framing and Tradition becomes Civic Charter. Loading grants no keeps. The first applicable reset uses the equipped pair. Existing paid trips retain their quotes.
 
-## Decisions for review
+## Rebuilding after Festival
 
-- **Timing.** Recommend keeping the result for the run. Requiring continuous equipment would make swapping remove progress and could invalidate paid work.
-- **Progression.** Recommend library counts 2, 4 and 6. A separate Writing level would need another cost and save field.
-- **Migration.** Recommend the mapping above to preserve collections. An alternative is one free reselection per existing scroll, which gives players control but requires a temporary migration interface.
+These local simulations start from matched seeded settlements with purchased upgrades. Times are elapsed seconds under the fixed step policy. Zero means the benefit survived the reset. The staggered step comparison stayed within 15 seconds.
 
-Math, Science, extra slots, binding and changes to reset prices are outside this proposal.
+| Action interval | Scroll subjects | Fire | Spring | Money and Time | Copper flow |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 5 s | None | 70 | 315 | 1645 | 4805 |
+| 5 s | Waterworks and Civic Charter | 0 | 0 | 1630 | 4830 |
+| 5 s | Waterworks and Coppersmithing | 70 | 0 | 1575 | 0 |
+| 20 s | None | 125 | 545 | 2085 | 5500 |
+| 20 s | Waterworks and Civic Charter | 0 | 0 | 2185 | 6020 |
+| 20 s | Waterworks and Coppersmithing | 125 | 0 | 2045 | 0 |
+
+At 20-second intervals, Civic Charter and Waterworks restored early access immediately but reached Copper flow 520 seconds later than the unequipped run. The result depends on the simulated purchase policy. It does not establish a general pacing improvement.

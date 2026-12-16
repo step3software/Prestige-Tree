@@ -146,6 +146,7 @@ function jobRows(view, job, problem) {
         line('Provisions', '−' + n(trip.cost) + ' Food');
         if (trip.repeatAvailable) line('Caravan office', trip.repeat + ' queued');
     } else {
+        if (food) factor('Fieldcraft · yield', s.tracker.schoolFactors.fieldcraft);
         if (job.id === 'gather') {
             factor('Explore farther · yield', 1.5 ** job.level);
             factor('Explore farther · time', 1.2 ** job.level);
@@ -196,7 +197,7 @@ function hutRows(view) {
         factor('Organization · speed', 1 + org * 0.15);
         if (owns.builderTools) factor('Construction tools', 2);
         if (owns.workSongs) factor('Work songs', 1.25);
-        factor('Passion · speed', facts.schoolFactors.passion);
+        factor('Writing · housing Work', facts.hutWriting);
         factor('Steam Power · speed', facts.schoolFactors.steam);
         factor('Sufficiency · housing', facts.schoolFactors.housing);
         factor('Copper axes · speed', 2 ** eq.copperAxes);
@@ -223,7 +224,7 @@ function trackerRows(view, id) {
         if (culture) line('Culture', '+' + n(culture * 0.04, 2) + ' divisor');
         if (org || culture) line('Combined upkeep', '÷' + n(1 / s.upkeep, 2));
         factor(food ? 'Winter Festival · upkeep' : 'Summer Festival · upkeep', food ? season.foodConsumption : season.waterConsumption);
-        factor(food ? 'Lamb · upkeep' : 'Conservation · upkeep', food ? facts.schoolFactors.lamb : facts.schoolFactors.water);
+        if (!food) factor('Conservation · upkeep', facts.schoolFactors.water);
         if (food && s.cooks) {
             line(s.cooks + ' Cooks', '÷' + n(s.fire.cookingMultiplier, 3));
             factor('Copper pots · cooking bonus', facts.cookingBonus);
@@ -244,6 +245,7 @@ function trackerRows(view, id) {
                 line('Fire fullness', n(s.fire.fill * 100) + '%');
             } else {
                 line('Base spring', '8/min');
+                factor('Waterworks · output', facts.schoolFactors.waterworks);
                 factor('Upkeep scaling', s.upkeep);
                 factor('Education · base spring', facts.knowledge);
                 if (eq.pipes || eq.copperPipes) factor('Hydraulics · pipes', facts.schoolFactors.pipes);
@@ -283,7 +285,7 @@ function trackerRows(view, id) {
         line('Tending · ' + f.tenders + (f.tenders === 1 ? ' worker' : ' workers'), rate(f.gain, 3), 'gain');
         line('Fire fullness', n(f.fill * 100) + '%');
         line('Base per tender', n(0.5 + 1.5 * f.fill ** 2, 3) + '/min');
-        factor('Sun · tending', facts.schoolFactors.sun);
+        factor('Hearth Lore · tending', facts.schoolFactors.hearth);
         factor('Leather bellows', 1 + eq.bellows * 0.25);
         if (f.net - facts.fireNet > 1e-8) line('Capacity · unused', n(f.net - facts.fireNet, 3) + '/min');
         loss('Burnout', f.burnout, 3);
@@ -295,7 +297,6 @@ function trackerRows(view, id) {
             line('Population', n(s.population));
             if (org || culture) line('Organization and Culture', '÷' + n(1 / s.upkeep, 2));
             factor('Winter Festival · demand', season.foodConsumption);
-            factor('Recipe · fuel', facts.schoolFactors.recipe);
             factor('Clay pots · fuel', 0.75 ** eq.clayPots);
             factor('Copper pots · fuel', 0.75 ** eq.copperPots);
             if (f.fuelLimited) line('Fuel limited · requested', n(f.consumption, 3) + '/min');
@@ -324,7 +325,7 @@ function trackerRows(view, id) {
             const plan = node(key).prestigePreview;
             line(node(key).name, plan.gain ? plan.retainedHuts + ' huts · ' + plan.retainedHousing + ' places' : 'Unavailable');
         }
-        note('Funding, Festivals and challenge starts clear all huts.');
+        note('Funding, Festivals and challenge starts clear huts without scroll protection.');
     }
     function population() {
         heading('Population', n(s.population) + ' / ' + n(s.housing));
@@ -332,6 +333,7 @@ function trackerRows(view, id) {
         line('Base time per person', s.abundance.secondsPerPerson + 's');
         if (s.growing) line('Next person', n((1 - state.growth) / facts.growthRate) + 's');
         factor('Abundance', s.abundance.multiplier);
+        factor('Civic Charter · growth', facts.schoolFactors.growth);
         factor('Chimneys', s.hutGrowth.multiplier);
         factor('Dancing firelight', s.firelightGrowth.multiplier);
         factor(state.festival.levels.spring ? 'Festival with Spring' : 'Festival', s.festivalGrowth);
@@ -491,7 +493,6 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         staffing() { return this.selectionPreview?.civ ?? this.player.civ; },
         civ() { return this.selectionPreview?.summary ?? (binding.player && modRules.civilization.summary()); },
         selected() { return this.selectionPreview?.summary.nodes.find(node => node.id === binding.player.tab) ?? modRules.civilization.node(binding.player.tab); },
-        tradition() { return modRules.civilization.keepsOrganizationMilestones(); },
         writing() { return modRules.civilization.writingView(ui.scrollSelection); },
         math() { return modRules.civilization.mathView(); },
         discoveries() { return modRules.civilization.scienceView(); },
@@ -512,7 +513,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         upgradeGroups() {
             const upgrades = this.selected.upgrades;
             if (this.selected.id === 'shelter') {
-                const workIds = new Set(['workSongs', 'builderCrews', 'workQueue']);
+                const workIds = new Set(modRules.civilization.workUpgradeIds);
                 return [
                     {title: 'Shelter upgrades', upgrades: upgrades.filter(upgrade => !workIds.has(upgrade.id))},
                     {title: 'Work upgrades', upgrades: upgrades.filter(upgrade => workIds.has(upgrade.id))},
@@ -683,7 +684,10 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
         startFestivalChallenge(id) {
             if (gameRules.tickFaulted) return false;
-            if (!effects.confirm('Start or retry ' + id + '? All current Time and every lower-layer upgrade, ' + (this.tradition ? '' : 'milestone, ') + 'equipment, hut and unfinished job are lost.' + (this.tradition ? ' Tradition keeps Organization milestones.' : '') + ' Population returns to 5, Food/Water to 10 and housing to 0. Keep the previous Festival bonus and the other branch; recall caravans without payout.')) return false;
+            const keep = modRules.civilization.scrollKeep();
+            const message = 'Start or retry ' + id + '? Lose current Time, lower-layer upgrades, milestones, equipment, huts and unfinished jobs except listed Keeps. ' +
+                'Population returns to 5, Food/Water to 10. Keep the previous Festival bonus and the other branch. Recall caravans without payout.';
+            if (!effects.confirm(message + (keep.text ? '\nKeep ' + keep.text : ''))) return false;
             return actionable(() => modRules.civilization.startFestivalChallenge(id));
         },
         prestige(id) {

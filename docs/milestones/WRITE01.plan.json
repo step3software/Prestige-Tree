@@ -1,6 +1,6 @@
 {
   "milestone_id": "step3software/Prestige-Tree#WRITE01",
-  "status": "draft",
+  "status": "implemented",
   "source_revision": "9c36a7a958431de549db2cdd1a455b1657b7a2ca",
   "source_specification": "https://github.com/step3software/Prestige-Tree/blob/codex/writing-keep-plan/docs/milestones/WRITE01.md",
   "objective": "Revise scroll components around owned progress carried across prestige.",
@@ -10,7 +10,6 @@
       "Keep semantics, preview, saves and verification plan"
     ],
     "exclude": [
-      "Gameplay changes in this proposal",
       "Extra slots and bookbinding",
       "Math and Science changes"
     ]
@@ -29,7 +28,7 @@
   ],
   "constraints": [
     "Current Orcha main and project contracts",
-    "Planning only",
+    "Targeted local tests",
     "CI paused"
   ],
   "decisions": [
@@ -55,40 +54,9 @@
       "reason": "Contains merged Writing catalog and current prestige paths."
     }
   ],
-  "open_questions": [
-    {
-      "id": "D1",
-      "question": "When do preserved results expire?",
-      "options": [
-        "Next applicable reset",
-        "Immediately on unequip"
-      ],
-      "recommended_default": "Next applicable reset",
-      "status": "unresolved"
-    },
-    {
-      "id": "D2",
-      "question": "How are advanced subjects unlocked?",
-      "options": [
-        "Unique scroll counts of 2, 4 and 6",
-        "Separate Writing level"
-      ],
-      "recommended_default": "Unique scroll counts of 2, 4 and 6",
-      "status": "unresolved"
-    },
-    {
-      "id": "D3",
-      "question": "How do existing scrolls migrate?",
-      "options": [
-        "Explicit pair mapping",
-        "One free reselection per scroll"
-      ],
-      "recommended_default": "Explicit pair mapping",
-      "status": "unresolved"
-    }
-  ],
-  "implementation_authorization": null,
-  "proposed_equipped_bonuses": {
+  "open_questions": [],
+  "implementation_authorization": "Owner requested implementation of the full proposal including equipped bonuses.",
+  "equipped_bonuses": {
     "Civic Charter": "5% faster Population growth",
     "Hearth Lore": "5% more Fire per tender",
     "Timber Framing": "5% more Work on huts and Houses",
@@ -98,5 +66,10 @@
     "Toolmaking": "5% more Work on Crafting buyables",
     "Kilncraft": "5% more Work on Clay buyables",
     "Coppersmithing": "5% more Work on Copper buyables"
+  },
+  "implementation_defaults": {
+    "D1": "Next applicable reset",
+    "D2": "Unique scroll counts of 2, 4 and 6",
+    "D3": "Explicit pair mapping"
   }
 }

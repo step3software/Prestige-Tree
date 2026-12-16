@@ -392,12 +392,14 @@ article.classroom { position: relative; isolation: isolate; overflow: hidden; }
 .knowledge .milestone { color: #181313; line-height: 1.5; }
 .knowledge .milestone strong { display: block; font-size: 14px; }
 .knowledge .festival-grid { margin-top: 10px; }
-.writing-library { max-width: 460px; }
-.composer { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.composer .components { flex: 1 1 214px; margin: 0; }
-.composer .range-control { min-height: 50px; }
-.composer .range-label { margin: 0; flex: 1 1 135px; }
-.composer .project-button { margin-inline: auto; justify-content: center; gap: 10px; }
+.writing-library { max-width: 640px; }
+.composer { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.composer .components { flex: 1 1 205px; margin: 0; }
+.composer .range-control { padding: 5px 0; }
+.composer .range-label { margin: 0; flex: 1 1 165px; white-space: pre-line; line-height: 1.35; }
+.composer .range-label::first-line { font-size: 14px; color: #c9afff; }
+.composer .project-button.upg { width: min(240px,100%); margin-inline: auto; justify-content: center; gap: 6px; padding: 8px; }
+.composer .project-button .project-cost { margin-top: 0; }
 .library-entry { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
 .library-entry div { margin: 0; flex: 1; }
 .library-entry small { display: block; }

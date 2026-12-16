@@ -105,20 +105,23 @@
                             <div class="section-heading"><h3>Compose a scroll <small>{{writing.selection.length}} / 2 selected</small></h3></div>
                             <div class="composer">
                                 <div class="components">
-                                    <range-control v-for="(item,index) in writing.components" :key="item.name" :id="'scroll-'+index"
-                                        :label="item.name + ' · ' + item.effect" :value="writing.selection.includes(String(index)) ? 1 : 0"
-                                        :max="1" color="#dfdfdf" :disabled="frozen" @change="selectComponent(index)"></range-control>
+                                    <range-control v-for="item in writing.components" :key="item.id" :id="'scroll-'+item.id"
+                                        :label="item.name + '\nKeep ' + item.keep + '\n' + item.bonus"
+                                        :value="writing.selection.includes(item.id) ? 1 : 0" :max="1" color="#dfdfdf"
+                                        :disabled="frozen" @change="selectComponent(item.id)"></range-control>
                                 </div>
                                 <button class="project-button upg" :class="writing.canCompose ? 'can' : writing.draft?.owned ? 'bought' : 'locked'"
                                         :style="{'--purchase-color':selected.color}" :disabled="frozen || !writing.canCompose" @click="composeScroll(writing.draft.id)">
                                     <strong>{{writing.draft?.title || 'Choose two components'}}</strong>
-                                    <span v-for="effect in writing.draft?.effects" :key="effect">{{effect}}</span>
+                                    <span v-for="item in writing.draft?.subjects" :key="item.id">Keep {{item.keep}}<br>{{item.bonus}}</span>
                                     <span class="project-cost">{{writing.draft?.owned ? 'In library' : 'Compose · ' + writing.cost + ' Written Knowledge'}}</span>
                                 </button>
                             </div>
-                            <div class="section-heading"><h3>Library <small>{{writing.library.length}}/{{writing.total}} scrolls · {{player.civ.school.writing.equipped ? 1 : 0}}/1 equipped</small></h3></div>
+                            <div class="section-heading"><h3>Library <small>{{writing.library.length}}/{{writing.total}} scrolls · {{player.civ.school.writing.equipped ? 1 : 0}}/1 equipped</small></h3>
+                                <small v-if="writing.nextUnlock">{{writing.nextUnlock}}</small>
+                            </div>
                             <div v-for="book in writing.library" :key="book.id" class="library-entry">
-                                <div><strong>{{book.title}}</strong><small>{{book.effects.join(' · ')}}</small></div>
+                                <div><strong>{{book.title}}</strong><small v-for="effect in book.effects" :key="effect">{{effect}}</small></div>
                                 <button class="reset primary" :disabled="frozen" :aria-label="(book.equipped ? 'Unequip ' : 'Equip ') + book.title"
                                     @click="equipScroll(book.equipped ? '' : book.id)">{{book.equipped ? 'Unequip' : player.civ.school.writing.equipped ? 'Swap in' : 'Equip'}}</button>
                             </div>
@@ -218,7 +221,7 @@
                             </article>
                         </div>
                     </section>
-                    <details v-if="selected.runAvailable" class="tier-reset"><summary>Reset: all lower layers, upgrades, {{tradition ? '' : 'milestones, '}}huts and work</summary><p>{{selected.prestigePreview.resetText}}</p><p>Keep: {{selected.prestigePreview.keepText}}</p></details>
+                    <details v-if="selected.runAvailable" class="tier-reset"><summary>Reset: lower layers and work · See Keeps</summary><p>{{selected.prestigePreview.resetText}}</p><p>Keep: {{selected.prestigePreview.keepText}}</p></details>
                     <div v-if="selected.id === 'energy' && !civ.fire.available" class="unlock-note" data-testid="energy-locked"><h3>{{selected.requirement}}</h3></div>
                     <section v-if="selected.id === 'energy' && civ.fire.available" class="fire-panel" aria-labelledby="fire-title" data-testid="fire-panel">
                         <help-tip class="tracker-help fire-tracker" label="Fire details" :text="resourceHelp" data-testid="resource-tracker"><h2 id="fire-title">Fire: {{number(civ.fire.current,3)}} / {{number(civ.fire.maximum)}}</h2></help-tip>
@@ -276,7 +279,7 @@
                     <template v-if="['craft','organization'].includes(selected.id)">
                         <div class="prestige-box">
                             <h3>Prestige · Gain {{selected.prestigeGain}} {{selected.id === 'craft' ? 'Craft' : 'Organization'}}</h3>
-                            <help-tip :label="selected.name" :text="selected.id === 'craft' ? 'Craft is spent on upgrades and construction. Holding Craft does not increase production.' : tradition ? 'Tradition keeps Organization milestones active. Upkeep, construction speed and Council staffing use held Organization.' : 'Held Organization reduces upkeep and speeds construction. Milestones require current held Organization; spending can pause their benefits.'"><p>{{selected.requirement}}</p></help-tip>
+                            <help-tip :label="selected.name" :text="selected.id === 'craft' ? 'Craft is spent on upgrades and construction. Holding Craft does not increase production.' : 'Held Organization reduces upkeep and speeds construction. Kept milestones stay active even below their requirement until the next higher reset.'"><p>{{selected.requirement}}</p></help-tip>
                             <help-tip class="prestige-action" data-testid="prestige-preview" :label="'Develop ' + selected.name" :text="prestigeHelp">
                                 <button class="reset primary prestige-button" :class="{can:selected.canPrestige,locked:!selected.canPrestige}" :style="{backgroundColor:selected.canPrestige ? selected.color : undefined}" :disabled="!selected.canPrestige" @click="prestige(selected.id)">Develop {{selected.name}}</button>
                             </help-tip>
@@ -284,7 +287,7 @@
                     </template>
                     <div v-if="selected.id === 'craft'" class="material-rows" data-testid="material-rows"><div class="section-heading"><h3>Materials</h3><p class="section-description">Learn materials to unlock new equipment.</p></div><section v-for="row in civ.materialRows" :key="row.id" class="material-row" :data-testid="'material-' + row.id"><help-tip :label="row.name" :text="row.description"><button class="upg project-button material-unlock" :style="{'--purchase-color':selected.color}" :class="{can:row.canBuy,locked:!row.canBuy && !row.owned,bought:row.owned}" :disabled="!row.canBuy" @click="buyUpgrade(row.id)"><strong>{{row.name}}{{row.owned ? ' · Learned' : ''}}</strong><span><span v-for="(effect, index) in effectLines(row.effect)" :key="index" class="effect-line">{{effect}}</span></span><span v-if="!row.owned" class="project-cost">{{row.costText}}</span></button></help-tip></section></div>
                     <div v-for="group in upgradeGroups.map(group => ({...group, upgrades: group.upgrades.filter(upgrade => selected.id !== 'money' || selected.runAvailable || upgrade.owned)})).filter(group => group.upgrades.length)" :key="group.title" class="projects upgrades"><div class="section-heading"><h3>{{group.title}}</h3></div><div class="project-grid"><help-tip v-for="upgrade in group.upgrades" :key="upgrade.id" :label="upgrade.name" :text="upgrade.description"><button class="upg project-button" :class="{can:upgrade.canBuy,locked:!upgrade.canBuy && !upgrade.owned,bought:upgrade.owned}" :style="{'--purchase-color':selected.color}" :disabled="!upgrade.canBuy" @click="buyUpgrade(upgrade.id)"><strong>{{upgrade.name}}{{upgrade.owned ? ' · Owned' : ''}}</strong><span><span v-for="(effect, index) in effectLines(upgrade.effect)" :key="index" class="effect-line">{{effect}}</span></span><span v-if="!upgrade.owned" class="project-cost">{{upgrade.costText}}</span></button></help-tip></div></div>
-                    <div v-if="selected.id === 'organization'" class="organization-milestones"><h3>Organization milestones <small>{{number(selected.organizationHeld,0)}} Organization held{{tradition ? ' · Tradition active' : ''}}</small></h3><div v-for="milestone in selected.organizationMilestones" :key="milestone.id" class="milestone" :class="{milestoneDone:milestone.earned}" :data-earned="milestone.earned"><help-tip :label="milestone.name" :text="milestone.reward"><strong>{{milestone.requirement}} Organization · {{milestone.name}} · {{milestone.earned ? 'Active' : 'Locked'}}</strong></help-tip></div></div>
+                    <div v-if="selected.id === 'organization'" class="organization-milestones"><h3>Organization milestones <small>{{number(selected.organizationHeld,0)}} Organization held</small></h3><div v-for="milestone in selected.organizationMilestones" :key="milestone.id" class="milestone" :class="{milestoneDone:milestone.earned}" :data-earned="milestone.earned"><help-tip :label="milestone.name" :text="milestone.reward"><strong>{{milestone.requirement}} Organization · {{milestone.name}} · {{milestone.retained ? 'Kept' : milestone.earned ? 'Active' : 'Locked'}}</strong></help-tip></div></div>
                     <template v-if="['education','culture'].includes(selected.id)"><div class="prestige-box"><h3>Prestige · Gain 1 {{selected.unit}}</h3><p class="investment-cost"><span v-for="cost in selected.costs" :key="cost.name">{{number(cost.cost)}} {{cost.name}} </span></p><help-tip class="prestige-action" :label="'Invest in ' + selected.name" :text="investmentHelp"><button class="reset primary prestige-button" :disabled="!selected.canInvest" @click="invest(selected.id)">Invest in {{selected.name}}</button></help-tip></div></template>
                     <div v-if="selected.id === 'food' && civ.foodOrdersAvailable" class="automation-controls"><label for="priority">Order priority <select id="priority" :value="player.civ.priority" @change="setPriority"><option value="balanced">Short trips first</option><option value="food">Large harvests first</option></select></label></div>
                 </template>

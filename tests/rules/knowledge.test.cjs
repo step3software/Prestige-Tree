@@ -34,15 +34,15 @@ test('scrolls debit once, activate only when equipped, swap both rates and persi
     assert.equal(w.knowledge,20);
     assert.equal(r.fireStatus().gain,fire.gain);
     assert.ok(r.equipScroll('01'));
-    close(r.fireStatus().gain,fire.gain*1.15);
-    close(r.summary().tracker.buildingRate,work*1.1);
+    close(r.fireStatus().gain,fire.gain*1.05);
+    close(r.summary().tracker.buildingRate,work*1.03);
     assert.equal(r.equipScroll('23'),false);
     assert.ok(r.composeScroll('23'));
     assert.equal(r.composeScroll('03'),false);
     assert.ok(r.equipScroll('23'));
     assert.equal(r.fireStatus().gain,fire.gain);
-    close(r.fireStatus().consumption,fire.consumption*0.85);
-    close(r.fireStatus().foodDemand,fire.foodDemand*0.9);
+    close(r.fireStatus().consumption,fire.consumption);
+    close(r.fireStatus().foodDemand,fire.foodDemand);
     const loaded = game(t,engine.exportPlayer());
     assert.equal(loaded.writing.equipped,'23');
     assert.equal(loaded.rules.writingView('').library.length,2);
@@ -175,7 +175,7 @@ test('Math gates, conservation upkeep and housing-only speed stack with scroll e
     assert.equal(r.completeProof('sufficiency'),false);
     assert.ok(r.composeScroll('01'));
     assert.ok(r.equipScroll('01'));
-    close(r.summary().tracker.buildingRate,work*1.21);
+    close(r.summary().tracker.buildingRate,work*1.1*1.03);
     r.cancelProject();
     assert.equal(r.startLemma('reserves'),false);
     math.knowledge=30;
@@ -185,86 +185,211 @@ test('Math gates, conservation upkeep and housing-only speed stack with scroll e
     math.established.reserves=true;
     assert.ok(r.completeProof('conservation'));
     close(r.supply().consumption.water,upkeep*0.9);
-    close(r.summary().tracker.buildingRate,work*1.1);
+    close(r.summary().tracker.buildingRate,work*1.03);
     assert.equal(math.knowledge,30);
 });
 
-test('Tradition pairs with each other component, costs one slot and preserves the six original pairs',t=>{
-    const {rules:r,writing}=game(t);
-    writing.knowledge=200;
-    for (let a=0;a<5;a++) for(let b=a+1;b<5;b++){
+test('all 36 pairs require distinct subjects and unlock at 2, 4 and 6 real purchases',t=>{
+    const {rules:r,writing,engine}=game(t);
+    writing.knowledge=720;
+    const unlocked=()=>r.writingView().components.length;
+    assert.equal(unlocked(),5);
+    for(const [i,id] of ['01','02','05','06','07','17'].entries()){
+        assert.equal(r.composeScroll('08'),false);
+        assert.equal(r.composeScroll(id),true);
+        assert.equal(unlocked(),[5,7,7,8,8,9][i]);
+    }
+    for(let a=0;a<9;a++) for(let b=a+1;b<9;b++){
         const id=String(a)+b;
         const draft=r.writingView(String(b)+a).draft;
         assert.equal(draft.id,id);
         assert.equal(draft.effects.length,2);
-        assert.ok(r.composeScroll(id));
+        if(!draft.owned)assert.ok(r.composeScroll(id));
+        assert.equal(r.composeScroll(id),false);
         assert.ok(r.equipScroll(id));
-        assert.equal(r.keepsOrganizationMilestones(),b===4);
     }
     assert.equal(writing.knowledge,0);
-    assert.equal(r.writingView().library.length,10);
+    assert.equal(game(t,engine.exportPlayer()).rules.writingView().library.length,36);
 });
 
-test('Tradition preserves unlocks through every prestige, challenge entry and reload without granting currency',t=>{
+test('Charter snapshots five active IDs only at a successful higher reset and survives swaps',t=>{
     const {rules:r,p,D,engine,writing}=game(t);
-    assert.ok(r.composeScroll('04'));
-    assert.ok(r.composeScroll('23'));
-    assert.ok(r.equipScroll('04'));
-    function check(){
-        assert.equal(r.organizationMilestones().length,12);
-        assert.ok(r.organizationMilestones().every(item=>item.earned));
-        for(const id of ['money','freeTime','fire','writing','math','science'])assert.ok(r.resourceAvailable(id),id);
-        assert.ok(r.summary().rostersAvailable);
-        assert.ok(r.councilAvailable());
-    }
-    assert.ok(r.prestige('craft'));
-    check();
-    p.points=new D(80);
-    assert.ok(r.prestige('organization'));
-    check();
-    p.money.points=new D(1000);
-    p.food.points=new D(100);
-    assert.ok(r.prestige('money',{food:1}));
-    check();
-    p.freeTime.points=new D(5);
-    assert.ok(r.prestige('freeTime'));
-    check();
-    assert.ok(r.startFestivalChallenge('spring'));
-    check();
+    r.composeScroll('04');
+    r.composeScroll('23');
+    r.equipScroll('04');
+    const count=()=>r.organizationMilestones().filter(item=>item.earned).length;
+    assert.equal(r.prestigeSchools(),false);
+    assert.equal(Object.values(writing.kept).some(Boolean),false);
     writing.study=1;
+    assert.match(r.schoolPrestigePreview().keepText,/5 Organization milestones/);
     assert.ok(r.prestigeSchools());
-    check();
+    assert.equal(count(),5);
     assert.ok(p.organization.points.eq(0));
-    assert.ok(p.organization.best.eq(0));
-    assert.equal(r.summary().councilWorkerCap,0);
-    assert.equal(r.buyUpgrade('builderCrews'),false);
-    assert.equal(r.organizationPopulationRequirement(),0);
-    assert.ok(r.setFireTenders(1));
-    const loaded=game(t,engine.exportPlayer());
-    assert.ok(loaded.rules.organizationMilestones().every(item=>item.earned));
-    assert.ok(r.equipScroll('23'));
-    assert.equal(p.civ.fireTenders,0);
-    assert.ok(r.organizationMilestones().every(item=>!item.earned));
     assert.equal(r.resourceAvailable('money'),false);
-    assert.equal(p.freeTime.unlocked,false);
-    assert.ok(r.equipScroll('04'));
-    check();
-    assert.ok(r.equipScroll(''));
-    assert.equal(r.resourceAvailable('writing'),false);
+    assert.equal(r.resourceAvailable('math'),false);
+    assert.equal(r.buyUpgrade('gravity'),false);
+    assert.ok(r.summary().rostersAvailable);
+    assert.ok(r.setFireTenders(1));
+    assert.ok(r.equipScroll('23'));
+    assert.equal(p.civ.fireTenders,1);
+    assert.equal(count(),5);
+    assert.ok(r.prestige('craft'));
+    assert.ok(r.prestige('organization'));
+    assert.equal(count(),5);
+    const loaded=game(t,engine.exportPlayer());
+    assert.equal(loaded.rules.organizationMilestones().filter(m=>m.retained).length,5);
+    p.organization.points=new D(10);
+    p.freeTime.points=new D(1);
+    assert.ok(r.prestige('freeTime'));
+    assert.equal(count(),0);
+    r.equipScroll('04');
+    assert.equal(count(),0);
+    p.organization.points=new D(3);
+    assert.equal(Object.values(r.scrollKeep().milestones).filter(Boolean).length,3);
 });
 
-test('a paid caravan survives removing Tradition after School prestige',t=>{
-    const {rules:r,writing,engine,p,D}=game(t);
-    assert.ok(r.composeScroll('14'));
-    assert.ok(r.equipScroll('14'));
+test('Festival, challenge start/retry and Money use purchased upgrade groups without staffing, fuel or queue',t=>{
+    const {rules:r,p,D,engine}=game(t);
+    r.composeScroll('01');
+    r.equipScroll('01');
+    const seed=()=>{
+        p.organization.points=new D(20);
+        p.civ.fire=5;
+        Object.assign(p.civ.improvements,{hearth:true,chimneys:true,workQueue:true,builderCrews:true,wattleDaub:true});
+        p.civ.projectQueue=['shelter-home'];
+    };
+    const check=()=>{
+        const c=p.civ;
+        assert.ok(c.improvements.hearth&&c.improvements.chimneys&&c.improvements.builderCrews&&c.improvements.workQueue);
+        assert.ok(!c.improvements.workSongs&&!c.improvements.dancingFirelight&&!c.improvements.wattleDaub);
+        assert.equal(c.fire,0);
+        assert.equal(c.projectWorkers,0);
+        assert.equal(c.projectQueue.length,0);
+        assert.equal(r.fireStatus().available,false);
+        assert.equal(r.resourceAvailable('money'),false);
+    };
+    seed();
+    p.money.points=new D(1000);
+    assert.match(r.tierThreePreview('money',{food:1}).keepText,/Fire upgrades 2\/3/);
+    assert.ok(r.prestige('money',{food:1}));check();
+    seed();p.freeTime.points=new D(5);
+    assert.ok(r.prestige('freeTime'));check();
+    for(let i=0;i<2;i++){seed();assert.ok(r.startFestivalChallenge('spring'));check();}
+    assert.ok(game(t,engine.exportPlayer()).p.civ.improvements.hearth);
+});
+
+function unlockMaterials(state,id){
+    state.writing.knowledge=140;
+    for(const pair of ['01','02','05','06','07','17',id])assert.ok(state.rules.composeScroll(pair));
+    assert.ok(state.rules.equipScroll(id));
+}
+test('material Keeps add after supply and House allowances and rebuild only owned tiers on higher reset',t=>{
+    const state=game(t),{p,engine,rules:r,writing}=state;
+    unlockMaterials(state,'78');
+    const c=p.civ;
+    Object.assign(c.improvements,{crafting:true,clay:true,copper:true,joinery:true});
+    c.trade.unlocks.retention=true;
+    c.trade.runs=1;
+    c.trade.active.retention=1;
+    Object.assign(c.equipment,{pipes:3,copperPipes:3,copperAxes:1,bricks:3,roofs:3,roundhouse:2});
+    p.shelter.homes=9;
+    p.shelter.points=new state.D(65);
+    const plan=r.prestigePreview('craft');
+    assert.equal(plan.retainedEquipment.pipes,2);
+    assert.equal(plan.retainedEquipment.copperPipes,2);
+    assert.equal(plan.retainedEquipment.roundhouse,2);
+    assert.equal(plan.retainedEquipment.copperAxes,1);
+    assert.equal(plan.retainedEquipment.sickles,0);
+    assert.equal(plan.retainedHuts,4);
+    assert.equal(plan.retainedBuyables.bricks,2);
+    assert.ok(r.prestige('craft'));
+    assert.equal(p.shelter.points.toNumber(),plan.retainedHousing);
+    assert.equal(c.equipment.bricks,2);
     writing.study=1;
     assert.ok(r.prestigeSchools());
+    const loaded=game(t,engine.exportPlayer());
+    const next=loaded.p.civ;
+    assert.ok(next.improvements.clay&&next.improvements.copper&&!next.improvements.crafting);
+    assert.equal(next.equipment.pipes,1);
+    assert.equal(next.equipment.copperPipes,1);
+    assert.equal(next.equipment.roundhouse,1);
+    assert.equal(next.equipment.roofs,0);
+    assert.equal(loaded.p.shelter.homes,1);
+    assert.equal(loaded.p.shelter.points.toNumber(),16);
+    assert.equal(loaded.rules.canStartProject('copperPipes'),false);
+});
+test('live bonuses use paid hut tier and additive writing speed, then multiply external effects',t=>{
+    const state=game(t),{p,rules:r,writing}=state;
+    unlockMaterials(state,'38');
+    writing.knowledge=80;
+    for(const id of ['03','36','34','23'])r.composeScroll(id);
+    const c=p.civ;
+    Object.assign(c.improvements,{crafting:true,clay:true,copper:true});
+    c.equipment.longhouse=3;
+    p.shelter.points=new state.D(24);
+    c.fire=20;
+    assert.ok(r.startProject('roundhouse'));
+    const rate=()=>r.summary().tracker.buildingRate;
+    const speed=rate();
+    r.equipScroll('');
+    close(speed,rate()*1.10);
+    r.cancelProject();
+    assert.ok(r.startProject('shelter-home'));
+    const base=rate();
+    r.equipScroll('03');
+    close(rate(),base*1.08);
+    r.cancelProject();
+    p.shelter.homes=3;
+    p.shelter.points=new state.D(36);
+    assert.ok(r.startProject('shelter-home'));
+    assert.equal(c.projectTier,'roofs');
+    r.equipScroll('36');
+    close(rate(),base*1.10);
+    const growth=r.summary().tracker.growthRate;
+    assert.ok(growth>0);
+    r.equipScroll('34');
+    close(r.summary().tracker.growthRate,growth*1.05);
+});
+test('Waterworks and Fieldcraft preserve their separate groups and only new expeditions receive the yield bonus',t=>{
+    const {rules:r,p,engine,writing}=game(t);
+    writing.knowledge=60;
+    for(const id of ['01','02','25'])r.composeScroll(id);
+    Object.assign(p.civ.improvements,{gravity:true,farming:true,waterReserves:true,crafting:true,wattleDaub:true});
+    const flow=r.supply().passiveProduction.water;
+    const reward=r.actionDefinition('gather').reward;
+    const manual=r.actionDefinition('water').reward;
+    r.equipScroll('25');
+    close(r.supply().passiveProduction.water,flow*1.05);
+    close(r.actionDefinition('water').reward,manual);
+    assert.ok(r.dispatch('gather'));
+    r.equipScroll('');
+    close(p.civ.actions.gather.reward,reward*1.05);
+    close(r.actionDefinition('gather').reward,reward);
+    r.equipScroll('25');
+    writing.study=1;
+    assert.ok(r.prestigeSchools());
+    const imp=game(t,engine.exportPlayer()).p.civ.improvements;
+    assert.ok(imp.gravity&&imp.farming&&imp.waterReserves);
+    assert.ok(!imp.crafting&&!imp.wattleDaub&&!imp.autonomousFood);
+});
+test('1.10 library maps old pair IDs without replaying a prestige or losing paid trips',t=>{
+    const {p,D,rules:r,engine}=game(t);
+    r.composeScroll('14');r.equipScroll('14');
     p.food.points=new D(150);
     assert.ok(r.sendCaravan());
-    assert.ok(r.equipScroll(''));
-    const loaded=game(t,engine.exportPlayer());
-    assert.equal(loaded.rules.resourceAvailable('money'),false);
-    loaded.engine.advance(30);
-    assert.ok(loaded.p.money.points.gt(0));
-    assert.equal(loaded.rules.sendCaravan(),false);
+    const raw=JSON.parse(atob(engine.exportPlayer()));
+    raw.version='1.10';
+    raw.organization.points=raw.organization.best='0';
+    const w=raw.civ.school.writing;
+    delete w.kept;
+    for(const id in w.library)if(+id[1]>4)delete w.library[id];
+    for(const mode of ['dev','prod']){
+        const loaded=game(t,btoa(JSON.stringify(raw)),mode);
+        assert.equal(loaded.writing.equipped,'14');
+        assert.equal(loaded.rules.writingView().library[0].title,'The Oath of the First Flame');
+        assert.ok(!loaded.rules.resourceAvailable('money'));
+        assert.ok(loaded.p.civ.trade.caravan.remaining>0);
+        loaded.engine.advance(30);
+        assert.ok(loaded.p.money.points.gt(0));
+    }
 });
