@@ -154,11 +154,11 @@ function createSchoolPolicy(engine) {
   const economy = engine.session.modRules.civilization;
   const p = engine.player;
   return {act() {
-    if (p.civ.school.math.study) return;
-    economy.foundSchool('math');
-    if (Object.keys(p.civ.school.math.classrooms).length < 2) economy.buildClassroom('math');
-    const school = economy.node('math');
-    if (school.classrooms.length === 2) economy.startClass('math', '1');
+    if (p.civ.school.study) return;
+    economy.foundSchool('school');
+    if (Object.keys(p.civ.school.classrooms).length < 2) economy.buildClassroom('school');
+    const school = economy.node('school');
+    if (school.classrooms.length === 2) economy.startClass('school', '1');
     const needMoney = !school.founded || school.classrooms.length < 2 ||
       (!school.classrooms[0].remaining && p.money.points.lt(school.startCost.money));
     if (needMoney) {

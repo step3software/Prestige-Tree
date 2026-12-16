@@ -4,12 +4,13 @@
 function createCivilizationRules({ saveState }) {
     const names = {food: "Food", water: "Water", shelter: "Shelter", craft: "Craft",
         organization: "Organization", money: "Money", freeTime: "Time", education: "Education", culture: "Culture"};
-    const schools = {
-        math: {name: "Math", field: "Mathematical", symbol: "M", color: "#698df0", cost: 10000},
-        writing: {name: "Writing", field: "Written", symbol: "Wr", color: "#a78be0", cost: 10000},
-        science: {name: "Science", field: "Scientific", symbol: "Sc", color: "#64c8b0", cost: 10000},
+    const subjects = {
+        math: {name: "Math", field: "Mathematical", symbol: "M", color: "#698df0"},
+        writing: {name: "Writing", field: "Written", symbol: "Wr", color: "#a78be0"},
+        science: {name: "Science", field: "Scientific", symbol: "Sc", color: "#64c8b0"},
     };
-    const schoolIds = Object.keys(schools);
+    const subjectIds = Object.keys(subjects);
+    const schools = {school: {name: "School", symbol: "St", color: "#dfdfdf", cost: 10000}, ...subjects};
     const classRules = Object.freeze({teachers: 1, students: 5, moneyPerTeacher: 1000, timePerStudent: 1000, seconds: 60, studyPerStudent: 1});
     const classStudy = classRules.students * classRules.studyPerStudent;
     const maximumClassrooms = 154; // The last finite price in the 100× sequence.
@@ -160,7 +161,7 @@ function createCivilizationRules({ saveState }) {
         {id: "irrigation", requirement: 9, name: "Village leadership", upgrades: [], retains: "", reward: "Reveal Council staffing. Each 5 held Organization permits one Council worker. Zero gives 1× worker limits; one gives 1.5×, two gives 2×, then 3×, 4× and so on."},
         {id: "settlement-orders", requirement: 10, name: "Money and Time", upgrades: ["autonomousFood"], retains: "", reward: "Unlock Money and Time."},
         {id: "farming-irrigation", requirement: 15, name: "Irrigation", upgrades: ["sluice"], retains: "", reward: "Irrigate Farming cycles."},
-        {id: "schools", requirement: 20, name: "Schools", upgrades: [], retains: "", reward: "Unlock Math, Writing and Science."},
+        {id: "schools", requirement: 20, name: "School", upgrades: [], retains: "", reward: "Found one School. Convert Study into Mathematical, Written or Scientific Knowledge."},
     ];
     const milestoneIds = Object.fromEntries(organizationRewards.map(item => [item.requirement, item.id]));
     function resourceMilestoneAvailable(resource, requirement, data = player(), held = data[resource].points.toNumber()) {
@@ -246,7 +247,7 @@ function createCivilizationRules({ saveState }) {
         return {remaining: 0, duration: 0, workers: 0, reward: 0, jobs: 0, completed: 0, repeat: 0};
     }
     function defaults() {
-        return {school: Object.fromEntries(schoolIds.map(id => [id, emptySchool(id)])),
+        return {school: {founded: false, study: 0, classrooms: {}, ...Object.fromEntries(subjectIds.map(id => [id, emptySubject(id)]))},
             trade: {merchants: 1, caravan: emptyCaravan(), pending: emptySupplies(), active: emptySupplies(), unlocks: {retention: false, slots: false, speed: false, depot: false}, upgrades: emptyTradeUpgrades(), repeat: 0, runs: 0},
             festival: {bonus: 1, elapsed: 0, earned: 0, challenge: "", started: Object.fromEntries(festivalTargets.map(target => [target.id, false])), levels: Object.fromEntries(festivalTargets.map(target => [target.id, 0])), runs: 0}, councilScale: 0, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, laborers: 1, projectJobs: 1, projectQueue: [], hutRepeat: 0,
             features: {huts: false, hunting: false, buyables: false},
@@ -543,8 +544,8 @@ function createCivilizationRules({ saveState }) {
         {id: "hydraulics", name: "Hydraulics", required: 20, fire: 0, water: 1000, reward: "+20% pipe output"},
         {id: "steam", name: "Steam Power", required: 40, fire: 50, water: 1000, reward: "+15% Work rate"},
     ];
-    function emptySchool(id, founded = false) {
-        const school = {founded, classrooms: {}, study: 0, knowledge: 0};
+    function emptySubject(id) {
+        const school = {knowledge: 0};
         const flags = ids => Object.fromEntries(ids.map(key => [key, false]));
         if (id === "writing") return {...school, library: flags(Object.keys(scrolls)), equipped: "", kept: emptyKeeps()};
         if (id === "science") return {...school, earned: flags(discoveries.map(item => item.id))};
@@ -566,7 +567,7 @@ function createCivilizationRules({ saveState }) {
         const draft = Object.hasOwn(scrolls, id) && scrollSubjects(id).every(item => available.includes(item)) ? scrollView(id) : null;
         const nextUnlock = next ? next + " scrolls unlock " + components.filter(item => item.unlock === next).map(item => item.name).join(" and ") : "";
         return {components: available, selection, draft, library, total: Object.keys(scrolls).length, nextUnlock, cost: scrollCost,
-            canCompose: !!draft && !draft.owned && writing.founded && writing.knowledge >= scrollCost};
+            canCompose: !!draft && !draft.owned && player().civ.school.founded && writing.knowledge >= scrollCost};
     }
     function composeScroll(id) {
         const writing = player().civ.school.writing;
@@ -585,7 +586,7 @@ function createCivilizationRules({ saveState }) {
     function nextProof(math) { return proofs.find(proof => !math.proven[proof.id]); }
     function lemmaProblem(id) {
         const civ = player().civ, math = civ.school.math, proof = nextProof(math);
-        if (!math.founded || !proof?.needs.includes(id) || math.established[id]) return "Unavailable";
+        if (!civ.school.founded || !proof?.needs.includes(id) || math.established[id]) return "Unavailable";
         if (math.knowledge < proof.required) return "Needs " + proof.required + " Mathematical Knowledge";
         if (math.active) return "Finish or cancel " + lemmas[math.active].name;
         if (civ.festival.challenge) return "Finish the Festival challenge";
@@ -651,7 +652,7 @@ function createCivilizationRules({ saveState }) {
     // Check a single settled state. Never mix pre-reset stocks with converted Study.
     function awardDiscoveries(data) {
         const science = data.civ.school.science;
-        if (!science.founded || science.knowledge < discoveries[0].required) return;
+        if (!data.civ.school.founded || science.knowledge < discoveries[0].required) return;
         for (const item of discoveries) {
             if (!science.earned[item.id] && science.knowledge >= item.required && data.civ.fire >= item.fire &&
                 data.water.points.gte(item.water)) science.earned[item.id] = true;
@@ -668,7 +669,7 @@ function createCivilizationRules({ saveState }) {
             organizationRewards.some((item, index) => writing.kept[item.id] !== (index < keptCount))) throw new Error("Invalid kept milestones");
         const validScroll = typeof writing.equipped === "string" && (!writing.equipped ||
             (Object.hasOwn(scrolls, writing.equipped) && writing.library[writing.equipped]));
-        if (!validScroll || (!writing.founded && Object.values(writing.library).some(Boolean))) throw new Error("Invalid scroll library");
+        if (!validScroll || (!data.civ.school.founded && Object.values(writing.library).some(Boolean))) throw new Error("Invalid scroll library");
         for (const proof of proofs) {
             if (math.proven[proof.id] && (math.knowledge < proof.required || !proof.needs.every(id => math.established[id])))
                 throw new Error("Invalid proof");
@@ -709,7 +710,7 @@ function createCivilizationRules({ saveState }) {
     function classStartProblem(school, cost = classCost(), workers = classRules.teachers + classRules.students, study = classStudy) {
         if (!schoolTierAvailable()) return "Reach Organization milestone 20.";
         if (!school.founded) return "Found this school.";
-        if (!Number.isSafeInteger(school.study + pendingSchoolStudy(school) + study)) return "Convert Study with a School prestige.";
+        if (!Number.isSafeInteger(school.study + pendingSchoolStudy(school) + study)) return "Convert Study in a subject node.";
         const p = player();
         if (p.money.points.lt(cost.money) || p.freeTime.points.lt(cost.time)) return "Needs " + cost.money + " Money and " + cost.time + " Time.";
         if (occupiedWorkers().availableWorkers < workers) return "Needs " + workers + " free workers.";
@@ -719,8 +720,15 @@ function createCivilizationRules({ saveState }) {
         return Object.values(school.classrooms).reduce((total, room) => total + room.study, 0);
     }
     function schoolNode(id) {
-        const {name, field, symbol, color, cost} = schools[id];
-        const p = player(), available = schoolTierAvailable(p), school = p.civ.school[id];
+        const p = player(), school = p.civ.school, available = schoolTierAvailable(p);
+        const common = {...schools[id], id, tier: tier(id), school: true, founded: school.founded,
+            unlocked: available || school.founded, study: school.study, available,
+            requirement: "Reach Organization milestone 20."};
+        if (id !== "school") {
+            const knowledge = school[id].knowledge;
+            return {...common, value: knowledge, knowledge, canPrestige: canConvertStudy(id)};
+        }
+        const cost = schools.school.cost;
         const classroomEntries = Object.entries(school.classrooms);
         const nextClassroomCost = classroomCost(classroomEntries.length);
         const startCost = classCost();
@@ -728,26 +736,24 @@ function createCivilizationRules({ saveState }) {
         const classrooms = classroomEntries.map(([roomId, room]) => ({
             id: roomId, remaining: room.remaining, study: room.study || classStudy,
         }));
-        return {id, name, field, symbol, color, tier: tier(id), unlocked: available || school.founded, school: true, cost,
-            founded: school.founded, study: school.study, knowledge: school.knowledge, classrooms,
+        return {...common, value: school.study, classrooms,
             teachers: classRules.teachers, students: classRules.students, startCost, nextClassroomCost, classProblem: problem,
             canFound: available && !school.founded && p.money.points.gte(cost),
-            canBuild: available && school.founded && nextClassroomCost !== null && p.money.points.gte(nextClassroomCost),
-            requirement: "Reach Organization milestone 20."};
+            canBuild: available && school.founded && nextClassroomCost !== null && p.money.points.gte(nextClassroomCost)};
     }
     function foundSchool(id) {
         const p = player();
-        if (!Object.hasOwn(schools, id) || !schoolTierAvailable(p) || p.civ.school[id].founded) return false;
+        if (id !== "school" || !schoolTierAvailable(p) || p.civ.school.founded) return false;
         const school = schools[id];
         if (p.money.points.lt(school.cost)) return false;
         p.money.points = p.money.points.sub(school.cost);
-        p.civ.school[id].founded = true;
+        p.civ.school.founded = true;
         return true;
     }
     function buildClassroom(id) {
         const p = player();
-        if (!Object.hasOwn(schools, id) || !schoolTierAvailable(p) || !p.civ.school[id].founded) return false;
-        const classrooms = p.civ.school[id].classrooms;
+        if (id !== "school" || !schoolTierAvailable(p) || !p.civ.school.founded) return false;
+        const classrooms = p.civ.school.classrooms;
         const count = Object.keys(classrooms).length;
         const cost = classroomCost(count);
         if (cost === null || p.money.points.lt(cost)) return false;
@@ -760,8 +766,8 @@ function createCivilizationRules({ saveState }) {
         const classes = [], seen = new Set();
         const cost = {money: 0, time: 0};
         let workers = 0, study = 0;
-        const school = Object.hasOwn(schools, id) ? player().civ.school[id] : null;
-        let valid = !!school && Array.isArray(selections) && selections.length <= maximumClassrooms;
+        const school = id === "school" ? player().civ.school : null;
+        let valid = !!school && Array.isArray(selections) && selections.length <= Object.keys(school.classrooms).length;
         if (valid) for (const selection of selections) {
             if (!selection || typeof selection.id !== "string" || seen.has(selection.id) ||
                 !Object.hasOwn(school.classrooms, selection.id)) { valid = false; break; }
@@ -782,7 +788,7 @@ function createCivilizationRules({ saveState }) {
     function startSemester(id, selections) {
         const plan = semesterPreview(id, selections);
         if (!plan.canStart) return false;
-        const p = player(), school = p.civ.school[id];
+        const p = player(), school = p.civ.school;
         p.money.points = p.money.points.sub(plan.cost.money);
         p.freeTime.points = p.freeTime.points.sub(plan.cost.time);
         // Spend older banked Time first and keep Festival eligibility within held Time.
@@ -794,50 +800,37 @@ function createCivilizationRules({ saveState }) {
         return startSemester(id, [{id: roomId, teachers: classRules.teachers, students: classRules.students}]);
     }
     function activeClasses(p) {
-        const active = [];
-        for (const id of schoolIds) {
-            const school = p.civ.school[id];
-            if (!school.founded) continue;
-            for (const room of Object.values(school.classrooms)) {
-                if (room.remaining) active.push(room);
-            }
-        }
-        return active;
+        return Object.values(p.civ.school.classrooms).filter(room => room.remaining);
     }
     function stopClass(room) { Object.assign(room, idleClassroom()); }
     function advanceClasses(seconds) {
-        for (const school of Object.values(player().civ.school)) {
-            if (!school.founded) continue;
-            for (const room of Object.values(school.classrooms)) {
-                if (!room.remaining) continue;
-                room.remaining = Math.max(0, room.remaining - seconds);
-                if (room.remaining) continue;
-                school.study += room.study;
-                stopClass(room);
-            }
+        const p = player();
+        for (const room of activeClasses(p)) {
+            room.remaining = Math.max(0, room.remaining - seconds);
+            if (room.remaining) continue;
+            p.civ.school.study += room.study;
+            stopClass(room);
         }
     }
-    function schoolPrestigePreview() {
-        const p = player();
-        const conversions = schoolIds.map(id => ({id, field: schools[id].field, gain: p.civ.school[id].study}))
-            .filter(conversion => conversion.gain > 0);
-        const canPrestige = schoolTierAvailable(p) && conversions.length > 0 &&
-            conversions.every(({id, gain}) => Number.isSafeInteger(p.civ.school[id].knowledge + gain));
+    function canConvertStudy(id) {
+        const school = player().civ.school;
+        return Object.hasOwn(subjects, id) && school.founded && schoolTierAvailable() &&
+            school.study > 0 && Number.isSafeInteger(school[id].knowledge + school.study);
+    }
+    function schoolPrestigePreview(id) {
         const keep = scrollKeep();
-        return {canPrestige, conversions, keep,
+        return {canPrestige: canConvertStudy(id), gain: player().civ.school.study, keep,
             resetText: "Restart Population, Food, Water, Shelter, Craft and Organization. Clear all Money and Time progress, including supplies, upgrades, Festival bonuses and challenge rewards. End running classes.",
-            keepText: "Keep founded schools, classrooms and Knowledge." + (keep.text ? " " + keep.text : "")};
+            keepText: "Keep the School, classrooms and all Knowledge." + (keep.text ? " " + keep.text : "")};
     }
-    function prestigeSchools() {
-        const plan = schoolPrestigePreview();
+    function prestigeSubject(id) {
+        const plan = schoolPrestigePreview(id);
         if (!plan.canPrestige) return false;
-        const p = player();
-        for (const {id, gain} of plan.conversions) {
-            p.civ.school[id].study = 0;
-            p.civ.school[id].knowledge += gain;
-        }
+        const p = player(), school = p.civ.school;
+        school[id].knowledge += plan.gain;
+        school.study = 0;
         resetLowerLayers(plan.keep, true);
-        p.civ.message = "Study converted into Knowledge.";
+        p.civ.message = "Gained " + plan.gain + " " + subjects[id].field + " Knowledge.";
         return true;
     }
     function festivalView() {
@@ -875,7 +868,7 @@ function createCivilizationRules({ saveState }) {
             resetText: "all lower-layer progress: Population to 5, Food to " + start.food + ", Water to " + start.water + ", " + (keep.text ? "clear housing, milestones, upgrades and equipment except listed Keeps" : "housing to 0, upgrades, materials, milestones, equipment and huts cleared") + "; Craft/Organization amounts, best/total, construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart" +
                 (activeClasses(p).length ? "; running classes end without Study" : ""),
             keepText: "supply unlocks, active supplies, the other branch's currency and active bonus, completed challenge levels" +
-                (schoolIds.some(id => p.civ.school[id].founded) ? ", founded schools, classrooms, Study and Knowledge" : "") +
+                (p.civ.school.founded ? ", School, classrooms, Study and Knowledge" : "") +
                 (keep.text ? ", " + keep.text : "") + "; re-earn Organization milestone 10 for Money and Time actions"};
     }
     function resetLowerLayers(keep, clearMoneyTime = false) {
@@ -1960,7 +1953,7 @@ function createCivilizationRules({ saveState }) {
         if (resourceAvailable(id, data) || retainedRunEffects(id, data)) return true;
         if (id === "money") return data.civ.trade.caravan.remaining > 0 || data.civ.trade.runs > 0 || data.money.points.gt(0) || Object.values(data.civ.trade.pending).some(level => level > 0);
         if (id === "freeTime") return data.civ.festival.runs > 0 || data.freeTime.points.gt(0);
-        if (Object.hasOwn(schools, id)) return data.civ.school[id].founded;
+        if (Object.hasOwn(schools, id)) return data.civ.school.founded;
         return false;
     }
     function node(id) {
@@ -1983,9 +1976,8 @@ function createCivilizationRules({ saveState }) {
     // Only copy mutable staffing branches for slider and prestige previews.
     function copyStaffing(source) {
         return {...source, trade: {...source.trade, caravan: {...source.trade.caravan}}, overseers: {...source.overseers},
-            school: Object.fromEntries(Object.entries(source.school).map(([id, school]) => [id, {
-                ...school, classrooms: Object.fromEntries(Object.entries(school.classrooms).map(([roomId, room]) => [roomId, {...room}])),
-            }])),
+            school: {...source.school, classrooms: Object.fromEntries(
+                Object.entries(source.school.classrooms).map(([id, room]) => [id, {...room}]))},
             routeLevels: {...source.routeLevels},
             actions: Object.fromEntries(Object.entries(source.actions).map(([id, action]) => [id, {...action}]))};
     }
@@ -2348,10 +2340,40 @@ function createCivilizationRules({ saveState }) {
         festival.levels.year = 0;
     }
     /** One-time conversions; current expeditions only pay their saved reward. */
+    // Merge former subject schools before dev-mode cleanup drops the old fields.
+    function mergeSchools(school) {
+        if (!school || typeof school !== "object" || Object.hasOwn(school, "classrooms")) return;
+        if (typeof school.math === "boolean") school.math = {founded: school.math};
+        const rooms = {};
+        let study = 0, founded = false, next = 1;
+        for (const id of subjectIds) {
+            const subject = school[id];
+            if (!subject) continue;
+            const {classrooms = {}, study: amount = 0, founded: owned = false} = subject;
+            if (typeof owned !== "boolean" || !Number.isSafeInteger(amount) || amount < 0 ||
+                !classrooms || typeof classrooms !== "object" || Array.isArray(classrooms) ||
+                Object.keys(classrooms).length > maximumClassrooms ||
+                (!owned && (amount || subject.knowledge || Object.keys(classrooms).length)))
+                throw new Error("Invalid historical school");
+            founded ||= owned;
+            study += amount;
+            let expected = 1;
+            for (const [key, room] of Object.entries(classrooms)) {
+                if (key !== String(expected++)) throw new Error("Invalid historical classroom");
+                rooms[next++] = room;
+            }
+            delete subject.founded;
+            delete subject.classrooms;
+            delete subject.study;
+        }
+        Object.assign(school, {founded, study, classrooms: rooms});
+    }
     // Rename before dev-mode cleanup can discard the previous save keys.
     function renameSaveFields(data) {
         const civ = data.civ;
-        if (!civ || Number(data.version) >= 1.12) return;
+        if (!civ) return;
+        if (!(Number(data.version) >= 1.13)) mergeSchools(civ.school);
+        if (Number(data.version) >= 1.12) return;
         function rename(record, previous, current) {
             if (!record || !Object.hasOwn(record, previous)) return;
             if (Object.hasOwn(record, current)) throw new Error("Conflicting save fields for " + current);
@@ -2368,9 +2390,6 @@ function createCivilizationRules({ saveState }) {
             if (!["unfounded", "founded", "advanced"].includes(stage)) throw new Error("Invalid historical School progress");
             // The earlier generic School was the separate administration purchase.
             delete data.civ.school;
-        }
-        if (typeof data.civ?.school?.math === "boolean") {
-            data.civ.school.math = emptySchool("math", data.civ.school.math);
         }
         const tradeUpgrades = data.civ?.trade?.upgrades;
         if (tradeUpgrades && Object.hasOwn(tradeUpgrades, "school-administration")) {
@@ -2599,18 +2618,18 @@ function createCivilizationRules({ saveState }) {
             }
         }
         validateTierThreeData(data);
-        if (Object.keys(civ.school).length !== schoolIds.length) throw new Error("Invalid school records");
-        for (const school of Object.values(civ.school)) {
-            const rooms = Object.entries(school.classrooms);
-            if (!count(school.study) || !count(school.knowledge) || rooms.length > maximumClassrooms ||
-                (!school.founded && (rooms.length || school.study || school.knowledge))) throw new Error("Invalid school ownership or balance");
-            for (const [index, [id, room]] of rooms.entries()) {
-                if (id !== String(index + 1) || !room || typeof room !== "object" || Array.isArray(room) ||
-                    Object.keys(room).sort().join() !== "remaining,study" || !count(room.remaining) || room.remaining > classRules.seconds ||
-                    !count(room.study) || room.study > classStudy || Boolean(room.study) !== Boolean(room.remaining)) throw new Error("Invalid classroom record");
-            }
-            if (!count(school.study + pendingSchoolStudy(school))) throw new Error("Invalid pending Study");
+        const school = civ.school, rooms = Object.entries(school.classrooms);
+        // Legacy saves can own a full set of rooms in each former school.
+        if (!count(school.study) || rooms.length > maximumClassrooms * subjectIds.length ||
+            subjectIds.some(id => !count(school[id].knowledge)) ||
+            (!school.founded && (rooms.length || school.study || subjectIds.some(id => school[id].knowledge))))
+            throw new Error("Invalid school ownership or balance");
+        for (const [index, [id, room]] of rooms.entries()) {
+            if (id !== String(index + 1) || !room || typeof room !== "object" || Array.isArray(room) ||
+                Object.keys(room).sort().join() !== "remaining,study" || !count(room.remaining) || room.remaining > classRules.seconds ||
+                !count(room.study) || room.study > classStudy || Boolean(room.study) !== Boolean(room.remaining)) throw new Error("Invalid classroom record");
         }
+        if (!count(school.study + pendingSchoolStudy(school))) throw new Error("Invalid pending Study");
         syncTierThreeAccess(data);
         for (const id of ["money", "freeTime"]) {
             if (data[id].unlocked !== resourceAvailable(id, data)) throw new Error("Invalid branch discovery");
@@ -2671,6 +2690,6 @@ function createCivilizationRules({ saveState }) {
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
         workUpgradeIds: componentById["0"].upgrades, scrollKeep, writingView, composeScroll, equipScroll, mathView, startLemma, cancelLemma, completeProof, scienceView,
-        schools, foundSchool, buildClassroom, classQuote, semesterPreview, startSemester, startClass, schoolPrestigePreview, prestigeSchools,
+        schools, foundSchool, buildClassroom, classQuote, semesterPreview, startSemester, startClass, schoolPrestigePreview, prestigeSubject,
         prestige, prestigeGain, prestigeRequirements, prestigePreview, organizationMilestones, organizationPopulationRequirement, investments, canInvest, invest, renameSaveFields, migrateData, validateData};
 }

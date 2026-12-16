@@ -499,9 +499,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         math() { return modRules.civilization.mathView(); },
         discoveries() { return modRules.civilization.scienceView(); },
         lemmaWarning() { return binding.player.civ.school.math.active ? " This ends the active lemma attempt." : ""; },
-        schoolPrestige() { return modRules.civilization.schoolPrestigePreview(); },
         schoolClassrooms() {
-            if (!this.selected.school) return [];
+            if (this.selected.id !== "school") return [];
             return this.selected.classrooms.map(room => {
                 const selection = room.remaining ? {teachers: 1, students: room.study} :
                     ui.classroomSelections[this.selected.id + ':' + room.id] ?? {teachers: 1, students: 5};
@@ -652,12 +651,13 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         startLemma(id) { return actionable(() => modRules.civilization.startLemma(id)); },
         cancelLemma() { return actionable(() => modRules.civilization.cancelLemma()); },
         completeProof(id) { return actionable(() => modRules.civilization.completeProof(id)); },
-        prestigeSchools() {
-            const rules = modRules.civilization, plan = rules.schoolPrestigePreview();
+        prestigeSubject() {
+            const {id, field} = this.selected;
+            const rules = modRules.civilization, plan = rules.schoolPrestigePreview(id);
             if (gameRules.tickFaulted || !plan.canPrestige) return false;
-            const gains = plan.conversions.map(({field, gain}) => gain + ' ' + field + ' Study → ' + gain + ' ' + field + ' Knowledge').join('\n');
+            const gains = plan.gain + ' Study → ' + plan.gain + ' ' + field + ' Knowledge';
             if (!effects.confirm(gains + '\n\n' + plan.resetText + '\n' + plan.keepText + this.lemmaWarning)) return false;
-            const changed = actionable(() => rules.prestigeSchools());
+            const changed = actionable(() => rules.prestigeSubject(id));
             if (changed) ui.supplyQuantities = {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0};
             return changed;
         },

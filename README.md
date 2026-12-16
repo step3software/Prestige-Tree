@@ -34,7 +34,7 @@ Run `npm test` for package integrity, syntax, lexical/type boundaries, sensitivi
 - [Current Time challenges](docs/civilization.md#calendar-challenges): literal calendar deadlines, finite level counts, quadratic Festival goals, seasonal constraints and permanent rewards.
 - [Money and Time plan](docs/milestones/TIER01.md): historical Money/Time delivery scope; current rules are in the Civilization design. Money expedition milestones remain deferred.
 - [School Knowledge](docs/milestones/KNOW01.md) covers composing and equipping scrolls, proving theorems and earning Science milestones.
-- [Schools and later-tier ideas](docs/progression-ideas.md) covers the Organization 20 unlock, paid classroom runs, and the Study-to-Knowledge prestige.
+- [School and subjects](docs/progression-ideas.md#school-tier) unlock at 20 Organization. Classrooms earn shared Study. Prestige in Math, Writing or Science to convert all Study into that subject’s Knowledge at 1:1.
 - [Craft materials and Water implementation plan](docs/milestones/MAT01.md): material rows, costs, research and migration; see the verification companion for implementation evidence.
 - [Civilization design](docs/civilization.md): resource relationships, pacing coefficients, reset consequences and save isolation.
 - [Developer guide](docs/developer-guide.md): actual owners, commands and focused checks.

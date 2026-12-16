@@ -7,7 +7,8 @@ stacked on PR #33. The first catalog is implemented in PR #53.
 CI remains paused. See [the structured plan](KNOW01.plan.json) and
 [verification evidence](KNOW01.evidence.json).
 
-Live panels at 492 px with a sample classroom and seeded progress —
+The [shared School rules](../progression-ideas.md#school-tier) supersede the original separate schools and simultaneous conversion below. Current panels at 492 px with seeded progress include
+[School](../mockups/knowledge/live-School.png),
 [Writing](../mockups/knowledge/live-Writing.png),
 [Math](../mockups/knowledge/live-Math.png),
 [Science](../mockups/knowledge/live-Science.png).

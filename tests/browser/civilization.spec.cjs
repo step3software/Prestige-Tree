@@ -575,11 +575,11 @@ test('tree nodes show a name and a bare primary balance with prestige in the glo
         p.organization.points = p.organization.best = new Decimal(20);
         p.points = new Decimal(16);
         p.civ.fire = 5;
-        p.civ.school.math.founded = true;
-        p.civ.school.math.study = 5;
+        p.civ.school.founded = true;
+        p.civ.school.study = 5;
     });
     const tree = page.locator('.resource-tree');
-    for (const [name, balance] of [['Energy', '5'], ['Organization', '20'], ['Math', '5']]) {
+    for (const [name, balance] of [['Energy', '5'], ['Organization', '20'], ['School', '5'], ['Math', '0']]) {
         const cell = tree.locator('.node-cell').filter({has: page.getByText(name, {exact: true})});
         await expect(cell.locator('.node-value')).toHaveText(balance);
     }

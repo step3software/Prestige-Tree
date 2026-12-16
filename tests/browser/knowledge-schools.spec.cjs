@@ -11,8 +11,8 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
         s.runtimeServices.gameRuntime.stop();
         p.organization.points=new Decimal(20);
         p.money.points=new Decimal(30000);
+        r.foundSchool('school');
         for(const id of ['math','writing','science']){
-            r.foundSchool(id);
             p.civ.school[id].knowledge=30;
         }
         p.civ.improvements.gravity=true;
@@ -71,8 +71,9 @@ test('Civic Charter keeps five milestones through prestige, reload and unequip',
         s.runtimeServices.gameRuntime.stop();
         p.organization.points=new Decimal(20);
         p.money.points=new Decimal(10000);
-        s.modRules.civilization.foundSchool('writing');
-        Object.assign(p.civ.school.writing,{knowledge:20,study:1});
+        s.modRules.civilization.foundSchool('school');
+        p.civ.school.writing.knowledge=20;
+        p.civ.school.study=1;
     });
     const choose=name=>page.getByRole('button',{name,exact:true}).click();
     await choose('Writing');
@@ -85,13 +86,13 @@ test('Civic Charter keeps five milestones through prestige, reload and unequip',
     await compose.click();
     await choose('Equip Articles of the Free Guilds');
     page.once('dialog',dialog=>dialog.dismiss());
-    await choose('Tier 4 prestige Convert Study');
-    await expect(page.locator('.school-balances')).toContainText('1 Written Study');
+    await choose('Tier 4 prestige +1 Written Knowledge');
+    await expect(page.locator('.school-balances')).toContainText('1 Study');
     page.once('dialog',async dialog=>{
         expect(dialog.message()).toContain('5 Organization milestones');
         await dialog.accept();
     });
-    await choose('Tier 4 prestige Convert Study');
+    await choose('Tier 4 prestige +1 Written Knowledge');
     await page.evaluate(()=>gameUI.commands.save());
     await page.reload();
     await expect(page.getByRole('button',{name:'Unequip Articles of the Free Guilds'})).toBeVisible();
@@ -114,8 +115,9 @@ for(const width of [320,390,1280])test('Writing late components and Keep preview
         s.runtimeServices.gameRuntime.stop();
         p.organization.points=new Decimal(20);
         p.money.points=new Decimal(10000);
-        r.foundSchool('writing');
-        Object.assign(p.civ.school.writing,{knowledge:140,study:1});
+        r.foundSchool('school');
+        p.civ.school.writing.knowledge=140;
+        p.civ.school.study=1;
         Object.assign(p.civ.improvements,{crafting:true,clay:true,copper:true});
         Object.assign(p.civ.equipment,{pipes:3,copperPipes:2,bricks:2,roofs:3});
         p.shelter.homes=8;

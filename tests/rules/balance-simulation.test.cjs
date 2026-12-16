@@ -70,7 +70,7 @@ test('School section completes a paid class and converts its first Study', t => 
  const {createSchoolPolicy}=require('../../scripts/balance/policy.cjs');
  const {sections}=require('../../scripts/balance/sections.cjs');
  const {roughSchedule}=require('../../scripts/balance/rough.cjs');
- const schoolComplete=sections.find(section=>section.id==='math-study');
+ const schoolComplete=sections.find(section=>section.id==='school-study');
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor;
  // Constructed post-unlock settlement skips prior earning except one caravan and five Time.
@@ -95,10 +95,10 @@ test('School section completes a paid class and converts its first Study', t => 
     engine.advance(step);
     time+=step;
    }
-   assert.ok(schoolComplete.test(engine.player),'School of Math pays Study within the bounded section');
+   assert.ok(schoolComplete.test(engine.player),'School pays Study within the bounded section');
    assert.equal(engine.player.money.points.toNumber(),0);
-   assert.equal(engine.player.civ.school.math.study,5);
-   assert.equal(engine.session.modRules.civilization.prestigeSchools(),true);
+   assert.equal(engine.player.civ.school.study,5);
+   assert.equal(engine.session.modRules.civilization.prestigeSubject('math'),true);
    assert.equal(engine.player.civ.school.math.knowledge,5);
    completion.push(time);
   }
@@ -890,21 +890,21 @@ test('partial-class semester pays the same Study at active and regular decision 
  p.organization.points=new D(20);p.points=new D(7);
  p.food.points=p.water.points=new D(100);
  p.money.points=new D(22100);p.freeTime.points=new D(5000);
- e.foundSchool('math');e.buildClassroom('math');e.buildClassroom('math');
+ e.foundSchool('school');e.buildClassroom('school');e.buildClassroom('school');
  const start=seed.exportPlayer();
  for (const cadence of [5,20]) {
   const completion=[];
   for (const mode of ['fixed','rough']) {
    const engine=createBalanceEngine(start);t.after(engine.dispose);
    const rules=engine.session.modRules.civilization;
-   assert.equal(rules.startSemester('math',[{id:'1',teachers:1,students:3},{id:'2',teachers:1,students:2}]),true);
+   assert.equal(rules.startSemester('school',[{id:'1',teachers:1,students:3},{id:'2',teachers:1,students:2}]),true);
    let time=0;
    while(time<60) {
     const step=mode==='fixed'?1:Math.min(roughSchedule(engine,{decisionSeconds:cadence},null,cadence).stepSeconds,cadence-time%cadence,60-time);
     engine.advance(step);time+=step;
-    if(time<60)assert.equal(engine.player.civ.school.math.study,0);
+    if(time<60)assert.equal(engine.player.civ.school.study,0);
    }
-   assert.equal(engine.player.civ.school.math.study,5);
+   assert.equal(engine.player.civ.school.study,5);
    assert.equal(engine.player.money.points.toNumber(),0);
    assert.equal(engine.player.freeTime.points.toNumber(),0);
    assert.equal(rules.supply().availableWorkers,7);
@@ -932,8 +932,8 @@ test('Knowledge section uses scrolls, proves both theorems and earns Steam Power
  p.craft.points=new D(10);
  p.food.points=new D(100);
  p.water.points=new D(40);
+ assert.ok(rules.foundSchool('school'));
  for(const id of ['writing','math','science']){
-  assert.ok(rules.foundSchool(id));
   p.civ.school[id].knowledge=40;
  }
  Object.assign(p.civ.improvements,{gravity:true,crafting:true,clay:true,copper:true});
@@ -993,7 +993,7 @@ test('Writing Keep rebuilds after a Festival with matching active and regular de
  p.organization.points=new D(20);
  p.money.points=new D(10000);
  p.freeTime.points=new D(10);
- assert.ok(r.foundSchool('writing'));
+ assert.ok(r.foundSchool('school'));
  p.civ.school.writing.knowledge=160;
  for(const id of ['01','24','05','06','07','17','28'])assert.ok(r.composeScroll(id));
  Object.assign(p.civ.improvements,{gravity:true,crafting:true,clay:true,copper:true});

@@ -52,9 +52,9 @@ test('enabled action buttons show a pointer and unavailable actions stay marked'
         s.runtimeServices.gameRuntime.stop();
         p.organization.points=new Decimal(20);
         p.money.points=new Decimal(50000);
-        s.modRules.civilization.foundSchool('writing');
+        s.modRules.civilization.foundSchool('school');
     });
-    await page.getByRole('button',{name:'Writing',exact:true}).click();
+    await page.getByRole('button',{name:'School',exact:true}).click();
     const build=page.getByRole('button',{name:/^Build classroom/});
     await build.hover();
     await expect(build).toHaveCSS('cursor','pointer');

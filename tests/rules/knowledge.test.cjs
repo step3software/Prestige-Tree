@@ -13,8 +13,8 @@ function game(t, save, migrationMode='prod') {
         p.food.points = new D(100);
         p.water.points = new D(40);
         p.craft.points = new D(100);
+        assert.ok(rules.foundSchool('school'));
         for (const id of ['writing','math','science']) {
-            assert.ok(rules.foundSchool(id));
             p.civ.school[id].knowledge = 40;
         }
     }
@@ -83,11 +83,11 @@ test('attempts reject paid work, fail only on committed violations and persist a
 test('Science checks concurrent stocks once, keeps resources, never uses pre-reset stocks for new gates', t => {
     const {p,D,science:s,rules:r,engine} = game(t);
     s.knowledge=9;
-    s.study=31;
+    p.civ.school.study=31;
     p.civ.fire=52;
     p.water.points=new D(1200);
     assert.equal(r.scienceView().length,0);
-    assert.ok(r.prestigeSchools());
+    assert.ok(r.prestigeSubject('science'));
     assert.equal(r.scienceView().length,3);
     assert.equal(r.scienceView().some(item=>item.earned),false);
     p.civ.fire=51;
@@ -115,9 +115,7 @@ test('old school saves default cleanly and inconsistent grants reject in both mo
     const {engine}=game(t);
     const raw=JSON.parse(atob(engine.exportPlayer()));
     raw.version='1.09';
-    for (const school of Object.values(raw.civ.school)) {
-        for (const key of Object.keys(school)) if (!['founded','study','knowledge','classrooms'].includes(key)) delete school[key];
-    }
+    for (const id of ['math','writing','science']) raw.civ.school[id]={knowledge:40};
     for(const mode of ['dev','prod']) {
         const loaded=game(t,btoa(JSON.stringify(raw)),mode);
         assert.equal(loaded.writing.knowledge,40);
@@ -148,11 +146,11 @@ test('queued construction counts at completion and prestige keeps rewards while 
     assert.ok(math.progress>0);
     p.civ.festival.runs=1;
     assert.equal(r.startFestivalChallenge('year'),false);
-    science.study=1;
+    p.civ.school.study=1;
     p.civ.fire=52;
     engine.advance(1);
     assert.ok(science.earned.combustion);
-    assert.ok(r.prestigeSchools());
+    assert.ok(r.prestigeSubject('science'));
     assert.equal(p.civ.school.math.active,'');
     assert.equal(p.civ.school.math.progress,0);
     assert.ok(p.civ.school.math.established.construction);
@@ -218,11 +216,11 @@ test('Charter snapshots five active IDs only at a successful higher reset and su
     r.composeScroll('23');
     r.equipScroll('04');
     const count=()=>r.organizationMilestones().filter(item=>item.earned).length;
-    assert.equal(r.prestigeSchools(),false);
+    assert.equal(r.prestigeSubject('writing'),false);
     assert.equal(Object.values(writing.kept).some(Boolean),false);
-    writing.study=1;
-    assert.match(r.schoolPrestigePreview().keepText,/5 Organization milestones/);
-    assert.ok(r.prestigeSchools());
+    p.civ.school.study=1;
+    assert.match(r.schoolPrestigePreview('writing').keepText,/5 Organization milestones/);
+    assert.ok(r.prestigeSubject('writing'));
     assert.equal(count(),5);
     assert.ok(p.organization.points.eq(0));
     assert.equal(r.resourceAvailable('money'),false);
@@ -305,8 +303,8 @@ test('material Keeps add after supply and House allowances and rebuild only owne
     assert.ok(r.prestige('craft'));
     assert.equal(p.shelter.points.toNumber(),plan.retainedHousing);
     assert.equal(c.equipment.bricks,2);
-    writing.study=1;
-    assert.ok(r.prestigeSchools());
+    p.civ.school.study=1;
+    assert.ok(r.prestigeSubject('writing'));
     const loaded=game(t,engine.exportPlayer());
     const next=loaded.p.civ;
     assert.ok(next.improvements.clay&&next.improvements.copper&&!next.improvements.crafting);
@@ -366,8 +364,8 @@ test('Waterworks and Fieldcraft preserve their separate groups and only new expe
     close(p.civ.actions.gather.reward,reward*1.05);
     close(r.actionDefinition('gather').reward,reward);
     r.equipScroll('25');
-    writing.study=1;
-    assert.ok(r.prestigeSchools());
+    p.civ.school.study=1;
+    assert.ok(r.prestigeSubject('writing'));
     const imp=game(t,engine.exportPlayer()).p.civ.improvements;
     assert.ok(imp.gravity&&imp.farming&&imp.waterReserves);
     assert.ok(!imp.crafting&&!imp.wattleDaub&&!imp.autonomousFood);

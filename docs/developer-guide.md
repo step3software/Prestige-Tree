@@ -44,21 +44,20 @@ permissions, timeout and failure artifacts remain unchanged.
 ## Owning modules
 
 From the README School link, follow `organizationRewards` and `schoolNode()` in
-`js/civilization.js` to the Math, Writing, and Science panels. The rules own the
+`js/civilization.js` to School and the three subject panels. The rules own the
 quotes for `foundSchool()`, `buildClassroom()`, `classQuote()`, `semesterPreview()`, and
 `startSemester()`. The semester quote checks all selected idle rooms before any
 charge or reservation. `startClass()` is the single-room command used by the
 existing balance policy and delegates to the same semester transaction.
-`player.civ.school` owns paid rooms, timers, Study, Knowledge and each subject's results.
+`player.civ.school` owns the shared classrooms, timers, founding flag and Study. Math, Writing and Science each own Knowledge and their subject rewards.
 Follow `writingView`, `mathView`, `scienceView` and `knowledgeFactors` in
 `js/civilization.js`. `recordLemma` counts completed work and gross passive Water.
 `awardDiscoveries` checks settled stocks after each tick, reset and load.
 `validateKnowledge` checks references on the detached save candidate.
 See [Knowledge](milestones/KNOW01.md) and the focused `knowledge.test.cjs`,
 `knowledge-schools.spec.cjs` and Knowledge section balance checks.
-`js/components.js` owns temporary per-school/room checkbox selections;
-`index.html` renders the two-column cards, one semester action and top square
-prestige button. Active cards fill upward in gray from the canonical remaining
+`js/components.js` owns temporary per-room checkbox selections.
+`index.html` renders two-column cards and one semester action in School. Each subject has a square prestige button. Active cards fill upward in gray from the canonical remaining
 time, with an accessible vertical progress bar and no extra text row. `civ.css`
 owns the shared 140px centered square resource prestige action and keeps wrapped
 shared selections right aligned. The `upgradeGroups` view groups Work songs,
@@ -66,8 +65,7 @@ Laborers and Work queue under Work upgrades in Shelter;
 other Shelter improvements stay under Shelter upgrades.
 `occupiedWorkers()` and `releaseUnavailableWorkers()` keep the paid classroom crews in
 the shared labor budget. `advanceClasses()` settles runs through the existing
-economy step. `schoolPrestigePreview()` and `prestigeSchools()` use the same
-conversion and reset. Run `node --test tests/rules/school.test.cjs` for payment,
+economy step. `schoolPrestigePreview(id)` and `prestigeSubject(id)` convert all Study into only the selected subject at 1:1 and apply the Tier 4 reset. Run `node --test tests/rules/school.test.cjs` for payment,
 save and reset behavior, `npm run test:balance` for progression and timed payout,
 and `npx playwright test tests/browser/school.spec.cjs` for both layouts.
 

@@ -16,15 +16,15 @@ async function openFundedGame(page, width) {
         p.freeTime.points = new Decimal(50000);
         p.food.points = p.water.points = new Decimal(100);
         p.civ.fire = 10;
-        for (const id of ['math', 'writing', 'science']) s.modRules.civilization.foundSchool(id);
-        s.modRules.civilization.buildClassroom('writing');
+        s.modRules.civilization.foundSchool('school');
+        s.modRules.civilization.buildClassroom('school');
     });
 }
 
 for (const width of [1280, 320]) {
     test('classroom progress fills upward from empty and preserves controls at ' + width + 'px', async ({page}) => {
         await openFundedGame(page, width);
-        await page.getByRole('button', {name: 'Writing', exact: true}).click();
+        await page.getByRole('button', {name: 'School', exact: true}).click();
         const room = page.getByRole('article', {name: 'Classroom 1'});
         const progress = room.getByRole('progressbar', {name: 'Classroom 1 semester completion'});
         await expect(progress).toHaveCount(0);
@@ -49,7 +49,7 @@ for (const width of [1280, 320]) {
         await expect(progress).toHaveAttribute('aria-valuenow', '59');
         await page.evaluate(() => gameUI.session.advance(1));
         await expect(progress).toHaveCount(0);
-        await expect(page.getByText('5 Written Study', {exact: true})).toBeVisible();
+        await expect(page.getByText('5 Study', {exact: true})).toBeVisible();
     });
 
     test('primary resource prestiges share the centered square and preserve labels at ' + width + 'px', async ({page}) => {
