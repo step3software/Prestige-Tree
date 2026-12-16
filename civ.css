@@ -7,6 +7,7 @@ body { overflow: visible; }
 #app * { transition-property: color, background-color, border-color, box-shadow; }
 [v-cloak], :not(dialog)[hidden] { display: none !important; }
 #app, .masthead, .population-banner, .game-layout, .resource-panel, .tree-section, .help-anchor { transition: none; }
+button:enabled { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 button, input, select, summary { touch-action: manipulation; }
 button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--points); outline-offset: 3px; }

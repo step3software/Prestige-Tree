@@ -42,3 +42,42 @@ for(const width of [1280,320])test(`shared queues precede job controls with sema
  await page.getByRole('button',{name:/^Water,/}).click();await expect(page.locator('[data-job=water] .route-controls .range-control')).toHaveAttribute('id','water-workers');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test('enabled action buttons show a pointer and unavailable actions stay marked', async ({page}) => {
+    await installPausedClock(page);
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player;
+        s.runtimeServices.gameRuntime.stop();
+        p.organization.points=new Decimal(20);
+        p.money.points=new Decimal(50000);
+        s.modRules.civilization.foundSchool('writing');
+    });
+    await page.getByRole('button',{name:'Writing',exact:true}).click();
+    const build=page.getByRole('button',{name:/^Build classroom/});
+    await build.hover();
+    await expect(build).toHaveCSS('cursor','pointer');
+    await page.getByRole('button',{name:/^Water,/}).click();
+    const send=page.getByRole('button',{name:'Collect water',exact:true});
+    await send.hover();
+    await expect(send).toHaveCSS('cursor','pointer');
+    await send.click();
+    const recall=page.getByRole('button',{name:'Recall Collect water',exact:true});
+    await recall.hover();
+    await expect(recall).toHaveCSS('cursor','pointer');
+    await recall.click();
+    await page.evaluate(()=>{gameUI.session.saveState.player.water.points=new Decimal(51);});
+    await expect(send).toBeDisabled();
+    await send.hover();
+    await expect(send).toHaveCSS('cursor','not-allowed');
+    await page.getByRole('button',{name:/^Shelter,/}).click();
+    const hut=page.getByTestId('buyable-shelter-home');
+    await expect(hut).toBeEnabled();
+    await hut.locator('strong').hover();
+    await expect(hut.locator('strong')).toHaveCSS('cursor','pointer');
+    await hut.click();
+    const cancel=page.getByRole('button',{name:'Cancel project',exact:true});
+    await cancel.hover();
+    await expect(cancel).toHaveCSS('cursor','pointer');
+});
