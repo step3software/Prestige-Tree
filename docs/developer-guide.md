@@ -304,6 +304,8 @@ Water collection: `setWaterWorkers()` owns the saved 1–5 next-trip selection; 
 
 Container balance: `storageCapacity()` grants 40/80 Food storage per basket/jar and 20/40 Water storage per basket/jar. `actionDefinition()` adds matching 20/40 Water carrying once per tier, before yokes and crew multipliers. Existing counts immediately use these bonuses; saved stock and in-flight rewards stay intact. Base capacity, hearth storage and supply starting stock are separate. Focused checks: `node --test tests/rules/food-storage.test.cjs tests/rules/manual-water.test.cjs`.
 
+Food tools: `equipmentStacks` advances Wooden spears to Copper knives and Digging sticks to Copper sickles at the current slot cap with Copper working. Sickles also require Cultivated fields. Existing copper counts and paid work remain valid even when the first tier is below that cap. Verify with `tests/rules/stack-buyables.test.cjs` and `tests/browser/materials.spec.cjs`.
+
 Hunt balance: `actionDefinition()` applies Wooden spears to duration (÷1.1 per level) and the bigger-game crew (÷1.2 per level, rounded up once, minimum one), Hunt bigger game to reward (×2 per level) and rounded crew size (×1.5 per level), and Copper knives to reward (×1.5 per copy). Dispatch snapshots are immutable; save validation retains the unreduced route crew ceiling so previously dispatched larger crews remain valid. `tests/rules/food-buyables.test.cjs` covers individual effects, composition and active-trip preservation.
 
 
