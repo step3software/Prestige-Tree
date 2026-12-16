@@ -51,7 +51,7 @@ School shows banked Study. Each subject node shows its own Knowledge. Once the S
 - **Science** reveals discoveries at 10, 20 and 40 Scientific Knowledge.
   Hold 50 Fire, 1,000 Water, or both together respectively. Nothing is spent.
 
-Civic Charter keeps up to five active Organization milestones on a prestige that clears them, starting with the lowest requirement. Swapping scrolls leaves the kept milestones in place until the next such reset. Council capacity, payments and scaling still use held Organization.
+Milestone scrolls keep their named active Organization milestone and the upgrades already purchased under it. Civic Charter keeps up to five additional active milestones without their upgrades, starting with the lowest requirement and skipping the other component’s milestone. Swapping scrolls leaves the kept milestones in place until the next such reset. Council capacity, payments and scaling still use held Organization.
 
 Prestige ends active attempts. It keeps scrolls, the equipped selection, established
 lemmas, completed proofs and discoveries. See [KNOW01](milestones/KNOW01.md)

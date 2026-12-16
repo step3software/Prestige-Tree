@@ -440,13 +440,18 @@ function createCivilizationRules({ saveState }) {
         return resourceMilestoneAvailable("organization", 20, data);
     }
     // IDs 0–4 retain the original pair keys so an existing library needs no re-keying.
+    const workUpgradeIds = ["workSongs", "laborerCrews", "workQueue"];
+    function milestoneComponent(id, name, requirement, bonus, unlock = 0) {
+        const milestone = organizationRewards.find(entry => entry.requirement === requirement);
+        return {id, name, milestone, keep: milestone.name + " milestone and related upgrades", bonus, unlock};
+    }
     const components = [
-        {id: "0", name: "Guild Customs", keep: "Work upgrades", bonus: "+3% Work per Laborer", upgrades: ["workSongs", "laborerCrews", "workQueue"]},
-        {id: "1", name: "Hearth Lore", keep: "Fire upgrades", bonus: "+5% Fire per tender", upgrades: ["hearth", "dancingFirelight", "chimneys"]},
-        {id: "2", name: "Waterworks", keep: "Water upgrades", bonus: "+5% spring and pipe output", upgrades: ["buckets", "gravity", "waterReserves", "sluice"]},
-        {id: "3", name: "Timber Framing", keep: "Shelter upgrades", bonus: "+5% housing Work", upgrades: ["wattleDaub", "lashings", "dryStone", "joinery"]},
-        {id: "4", name: "Civic Charter", keep: "5 additional Organization milestones", bonus: "+5% Population growth"},
-        {id: "5", name: "Fieldcraft", keep: "Food upgrades", bonus: "+5% Food expedition yield", unlock: 2, upgrades: ["farming", "rationing", "autonomousFood"]},
+        milestoneComponent("0", "Guild Customs", 8, "+3% Work per Laborer"),
+        milestoneComponent("1", "Hearth Lore", 3, "+5% Fire per tender"),
+        milestoneComponent("2", "Waterworks", 5, "+5% spring and pipe output"),
+        milestoneComponent("3", "Timber Framing", 1, "+5% housing Work"),
+        {id: "4", name: "Civic Charter", keep: "5 additional Organization milestones", additional: 5, bonus: "+5% Population growth"},
+        milestoneComponent("5", "Fieldcraft", 6, "+5% Food expedition yield", 2),
         {id: "6", name: "Toolmaking", keep: "Crafting and +1 level per Crafting buyable", bonus: "+5% Crafting Work", unlock: 2, material: "crafting"},
         {id: "7", name: "Kilncraft", keep: "Clay and +1 level per Clay buyable", bonus: "+5% Clay Work", unlock: 4, material: "clay"},
         {id: "8", name: "Coppersmithing", keep: "Copper working and +1 level per Copper buyable", bonus: "+5% Copper Work", unlock: 6, material: "copper"},
@@ -490,22 +495,34 @@ function createCivilizationRules({ saveState }) {
         if (material && scrollSubjects(pair).some(item => item.material === material)) percent += 5;
         return 1 + percent / 100;
     }
+    function protectedMilestones(subjects, active) {
+        const named = subjects.map(item => item.milestone).filter(Boolean);
+        const extra = subjects.reduce((sum, item) => sum + (item.additional || 0), 0);
+        const selected = active.filter(entry => named.some(item => item.id === entry.id));
+        const additional = active.filter(entry => !selected.includes(entry)).slice(0, extra);
+        return [...selected, ...additional];
+    }
     // A higher reset starts empty. Lower prestiges pass in their ordinary retained
     // equipment after supplies, Dry stone walls and Timber frames have been applied.
     function scrollKeep(ordinaryEquipment = null) {
         const p = player(), writing = p.civ.school.writing;
         const milestones = emptyKeeps(), upgrades = {}, equipment = {}, changes = [];
-        for (const item of scrollSubjects(writing.equipped)) {
-            if (!ordinaryEquipment && item.id === "4") {
-                const active = organizationMilestones().filter(entry => entry.earned).slice(0, 5);
-                for (const entry of active) milestones[entry.id] = true;
-                if (active.length) changes.push(active.length + " Organization milestones (" + active.map(entry => entry.name).join(", ") + ")");
+        const subjects = scrollSubjects(writing.equipped);
+        if (!ordinaryEquipment) {
+            const active = organizationMilestones().filter(entry => entry.earned);
+            const retained = protectedMilestones(subjects, active);
+            for (const entry of retained) {
+                milestones[entry.id] = true;
+                // Charter protects access only. Only the named component carries purchases.
+                if (!subjects.some(item => item.milestone?.id === entry.id)) continue;
+                for (const id of entry.upgrades) if (owns(id)) upgrades[id] = true;
             }
-            if (!ordinaryEquipment && item.upgrades) {
-                const purchased = item.upgrades.filter(id => owns(id));
-                for (const id of purchased) upgrades[id] = true;
-                if (purchased.length) changes.push(item.keep + " " + purchased.length + "/" + item.upgrades.length);
-            }
+            if (retained.length) changes.push(retained.length + " Organization milestone" +
+                (retained.length === 1 ? "" : "s") + " (" + retained.map(entry => entry.name).join(", ") + ")");
+            const purchased = Object.keys(upgrades).map(id => improvementDefinitions[id].name);
+            if (purchased.length) changes.push("Upgrades: " + purchased.join(", "));
+        }
+        for (const item of subjects) {
             if (!item.material || !owns(item.material)) continue;
             if (!ordinaryEquipment) {
                 upgrades[item.material] = true;
@@ -664,9 +681,16 @@ function createCivilizationRules({ saveState }) {
         // A locked subject cannot count its own scroll toward its unlock.
         const unlocks = owned.map(id => Math.max(...scrollSubjects(id).map(item => item.unlock || 0))).sort((a, b) => a - b);
         if (unlocks.some((required, index) => required > index)) throw new Error("Unavailable scroll component");
-        const keptCount = Object.values(writing.kept).filter(Boolean).length;
-        if (keptCount > 5 || (keptCount && !owned.some(id => id.includes("4"))) ||
-            organizationRewards.some((item, index) => writing.kept[item.id] !== (index < keptCount))) throw new Error("Invalid kept milestones");
+        // Swapping after prestige leaves the previous scroll's protection in force.
+        const kept = organizationRewards.filter(entry => writing.kept[entry.id]);
+        if (kept.length) {
+            // A Charter may carry forward a previously kept named milestone,
+            // but it cannot skip ahead to gates no owned scroll could reach.
+            const possible = new Set(owned.flatMap(id => protectedMilestones(scrollSubjects(id), organizationRewards)));
+            if (kept.some(entry => !possible.has(entry)) ||
+                !owned.some(id => protectedMilestones(scrollSubjects(id), kept).length === kept.length))
+                throw new Error("Invalid kept milestones");
+        }
         const validScroll = typeof writing.equipped === "string" && (!writing.equipped ||
             (Object.hasOwn(scrolls, writing.equipped) && writing.library[writing.equipped]));
         if (!validScroll || (!data.civ.school.founded && Object.values(writing.library).some(Boolean))) throw new Error("Invalid scroll library");
@@ -2689,7 +2713,7 @@ function createCivilizationRules({ saveState }) {
     return {startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setLaborers, buyProject, queueProject, removeQueuedProject, advance, shortageStatus,
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
-        workUpgradeIds: componentById["0"].upgrades, scrollKeep, writingView, composeScroll, equipScroll, mathView, startLemma, cancelLemma, completeProof, scienceView,
+        workUpgradeIds, scrollKeep, writingView, composeScroll, equipScroll, mathView, startLemma, cancelLemma, completeProof, scienceView,
         schools, foundSchool, buildClassroom, classQuote, semesterPreview, startSemester, startClass, schoolPrestigePreview, prestigeSubject,
         prestige, prestigeGain, prestigeRequirements, prestigePreview, organizationMilestones, organizationPopulationRequirement, investments, canInvest, invest, renameSaveFields, migrateData, validateData};
 }

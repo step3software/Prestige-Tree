@@ -8,12 +8,12 @@ Before prestige, choose **two subjects worth passing on**. A scroll still costs 
 
 | Component | Keep on prestige | Bonus while equipped | Available |
 | --- | --- | --- | --- |
-| Civic Charter | 5 additional Organization milestones | 5% faster Population growth | Start |
-| Hearth Lore | Fire upgrades | 5% more Fire per tender | Start |
-| Timber Framing | Shelter upgrades | 5% more Work on huts and Houses | Start |
-| Guild Customs | Work upgrades | 3% more Work per Laborer on all projects | Start |
-| Waterworks | Water upgrades | 5% more Water from springs and pipes | Start |
-| Fieldcraft | Food upgrades | 5% more Food from gathering, hunting and farming | 2 scrolls |
+| Civic Charter | Up to 5 additional Organization milestones only | 5% faster Population growth | Start |
+| Hearth Lore | Fire milestone and related upgrades | 5% more Fire per tender | Start |
+| Timber Framing | Build huts milestone and related upgrades | 5% more Work on huts and Houses | Start |
+| Guild Customs | Communal labor milestone and related upgrades | 3% more Work per Laborer on all projects | Start |
+| Waterworks | Gravity-fed spring milestone and related upgrades | 5% more Water from springs and pipes | Start |
+| Fieldcraft | Farming milestone and related upgrades | 5% more Food from gathering, hunting and farming | 2 scrolls |
 | Toolmaking | Crafting and 1 additional level of each Crafting buyable | 5% more Work on Crafting buyables | 2 scrolls |
 | Kilncraft | Clay and 1 additional level of each Clay buyable | 5% more Work on Clay buyables | 4 scrolls |
 | Coppersmithing | Copper working and 1 additional level of each Copper buyable | 5% more Work on Copper buyables | 6 scrolls |
@@ -58,27 +58,21 @@ Add overlapping Writing percentages on the same rate before applying other game 
 
 Apply to Craft, Organization, Money, Time, Festival challenge start/retry and Tier 4 school prestige. Ordinary resets that already preserve something leave it alone. Settings restarts, deleting a save and loading another settlement never inherit Keep. Existing rules still decide currency, queues, active construction, trips, workers, stored Fire and semester outcomes.
 
-### Milestones
+### Milestones and related upgrades
 
-Use the ordered Organization reward table. Take up to five **active entries that the ordinary reset would lose**, lowest requirement first. Count entries, including the jumps from 10 to 15 and 20. If seven survive independently and all twelve were active, the extra five would cover 8, 9, 10, 15 and 20. That is a stacking example, not a new seven-milestone start.
+The scroll keeps its named milestone if it is active at prestige, including when a previous reset kept it. It also keeps any purchased upgrades that the milestone unlocks. The prestige confirmation lists the actual milestones and purchases. The game reads these links from the Organization reward table.
 
-From Organization 20 to zero, Civic Charter retains Build huts, Hunting, Fire, Overseers and Gravity-fed spring. It unlocks the spring purchase. Waterworks would keep the actual spring if bought. With only three active entries, keep three. Preserve exact IDs until a reset that clears them. A lower prestige that already keeps milestones cannot turn five into ten by repetition.
+| Component | Milestone | Purchases protected |
+| --- | --- | --- |
+| Timber Framing | 1 · Build huts | Wattle and daub, Dry stone walls |
+| Hearth Lore | 3 · Fire | Shared hearths, Dancing firelight, Chimneys |
+| Waterworks | 5 · Gravity-fed spring | Gravity-fed spring, Emergency cistern |
+| Fieldcraft | 6 · Farming | Cultivated fields |
+| Guild Customs | 8 · Communal labor | Timber frames, Emergency rations, Work songs, Laborers, Work queue |
 
-Milestone access is the union of held-balance gates and saved kept IDs. Never add to Organization points, best or total. Spending can still close ordinary gates. Council capacity, prices, route requirements, staffing limits and Organization scaling continue to read actual balances. This replaces Tradition’s blanket access through 20.
+Civic Charter protects up to five **additional** active milestones without their upgrades, lowest requirement first. With all milestones active, Waterworks keeps the spring milestone and Civic Charter keeps Build huts, Hunting, Fire, Overseers and Farming. Only Waterworks keeps purchases in this pair, so an owned spring survives but Shared hearths and Cultivated fields must be bought again.
 
-### Upgrades
-
-Use explicit membership shared with the upgrade panels. An effect keeps purchased flags and allows their usual behavior. It does not bypass a separate action gate. For example, a kept Fire upgrade can wait for Fire to unlock.
-
-| Group | Initial membership |
-| --- | --- |
-| Fire | Shared hearths, Dancing firelight, Chimneys |
-| Shelter | Wattle and daub, Cord lashings, Dry stone walls, Timber frames |
-| Work | Work songs, Laborers, Work queue |
-| Water | Carrying yokes, Gravity-fed spring, Emergency cistern, Automatic sluice |
-| Food | Cultivated fields, Emergency rations, Autonomous food production |
-
-Keep Work queue ownership, with an empty queue after a higher reset. Keep Laborers with zero Laborers after staffing resets. Preserve idle assignments on ordinary job completion as usual. Shelter protects neither built housing nor Work purchases. Fire protects neither fuel nor Bellows.
+Hearth Lore and Guild Customs can preserve Fire and Communal labor together without granting any intervening milestones. The settlement can tend Fire immediately, but it starts without fuel. Laborers start unassigned and the Work queue starts empty. Normal costs, staffing limits and Organization scaling still apply. Swapping scrolls leaves the retained milestones in place until the next reset that would remove them.
 
 ### Materials and buyables
 
@@ -96,11 +90,11 @@ These local simulations start from matched seeded settlements with purchased upg
 
 | Action interval | Scroll subjects | Fire | Spring | Money and Time | Copper flow |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 5 s | None | 70 | 315 | 1645 | 4805 |
-| 5 s | Waterworks and Civic Charter | 0 | 0 | 1630 | 4830 |
-| 5 s | Waterworks and Coppersmithing | 70 | 0 | 1575 | 0 |
-| 20 s | None | 125 | 545 | 2085 | 5500 |
-| 20 s | Waterworks and Civic Charter | 0 | 0 | 2185 | 6020 |
-| 20 s | Waterworks and Coppersmithing | 125 | 0 | 2045 | 0 |
+| 5 s | None | 70 | 315 | 1675 | 4955 |
+| 5 s | Waterworks and Civic Charter | 0 | 0 | 1575 | 4835 |
+| 5 s | Waterworks and Coppersmithing | 70 | 0 | 1705 | 0 |
+| 20 s | None | 125 | 545 | 2085 | 5680 |
+| 20 s | Waterworks and Civic Charter | 0 | 0 | 2125 | 5560 |
+| 20 s | Waterworks and Coppersmithing | 125 | 0 | 2065 | 0 |
 
-At 20-second intervals, Civic Charter and Waterworks restored early access immediately but reached Copper flow 520 seconds later than the unequipped run. The result depends on the simulated purchase policy. It does not establish a general pacing improvement.
+In these runs, Waterworks and Civic Charter restored Fire and spring access immediately. The time to reach Money and Time varied with the simulated purchase policy.

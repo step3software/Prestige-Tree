@@ -17,9 +17,9 @@
   "acceptance_criteria": [
     "WRITE01-AC01: Two distinct components compose in either order for 20 Written Knowledge. Keep is selectable.",
     "WRITE01-AC02: All normal prestige paths and Festival entry/retry compute Keeps once. Rejected operations and hard restarts grant nothing.",
-    "WRITE01-AC03: Civic Charter preserves up to five additional active milestone IDs in order without crediting Organization.",
-    "WRITE01-AC04: Hearth Lore preserves owned Fire upgrades and multiplies gross tender output by 1.05 only while equipped.",
-    "WRITE01-AC05: Shelter, Work, Food and Water groups preserve only owned purchases, independently of equipment and workers.",
+    "WRITE01-AC03: Civic Charter preserves up to five additional active milestone IDs in order without preserving their upgrades or crediting Organization.",
+    "WRITE01-AC04: Hearth Lore preserves the active Fire milestone and its owned upgrades and multiplies gross tender output by 1.05 only while equipped.",
+    "WRITE01-AC05: Each named milestone component preserves its active milestone and purchased upgrades from the Organization table, independently of equipment and workers.",
     "WRITE01-AC06: Copper working and one additional level per Copper item survive within ownership limits. Ordinary retention stacks without duplication.",
     "WRITE01-AC07: Save migration and reload preserve legal results, paid contracts and references without awarding a reset.",
     "WRITE01-AC08: Live previews match the final state at all supported widths. Verify seeded balance and targeted rules, save and browser journeys.",

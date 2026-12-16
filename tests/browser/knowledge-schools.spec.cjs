@@ -61,7 +61,7 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
     await expect(page.getByRole('button',{name:'Unequip Bridges, Mills and Aqueducts'})).toBeVisible();
 });
 
-test('Civic Charter keeps five milestones through prestige, reload and unequip',async({page})=>{
+test('Civic Charter keeps five additional milestones through prestige, reload and unequip',async({page})=>{
     await page.setViewportSize({width:320,height:850});
     await installPausedClock(page);
     await page.goto('/');
@@ -82,6 +82,8 @@ test('Civic Charter keeps five milestones through prestige, reload and unequip',
     const compose=page.locator('.composer .project-button');
     await expect(compose).toContainText('Articles of the Free Guilds');
     await expect(compose).toContainText('Keep 5 additional Organization milestones');
+    await expect(compose).not.toContainText('5 additional Organization milestones and related upgrades');
+    await expect(compose).toContainText('Keep Communal labor milestone and related upgrades');
     expect(await compose.evaluate(b=>b.scrollHeight<=b.clientHeight)).toBe(true);
     await compose.click();
     await choose('Equip Articles of the Free Guilds');
@@ -89,7 +91,7 @@ test('Civic Charter keeps five milestones through prestige, reload and unequip',
     await choose('Tier 4 prestige +1 Written Knowledge');
     await expect(page.locator('.school-balances')).toContainText('1 Study');
     page.once('dialog',async dialog=>{
-        expect(dialog.message()).toContain('5 Organization milestones');
+        expect(dialog.message()).toContain('6 Organization milestones');
         await dialog.accept();
     });
     await choose('Tier 4 prestige +1 Written Knowledge');
@@ -98,11 +100,11 @@ test('Civic Charter keeps five milestones through prestige, reload and unequip',
     await expect(page.getByRole('button',{name:'Unequip Articles of the Free Guilds'})).toBeVisible();
     await page.getByRole('button',{name:/^Organization,/}).click();
     await expect(page.locator('.organization-milestones h3')).toContainText('0 Organization held');
-    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(5);
+    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(6);
     await choose('Writing');
     await choose('Unequip Articles of the Free Guilds');
     await page.getByRole('button',{name:/^Organization,/}).click();
-    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(5);
+    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(6);
 });
 
 for(const width of [320,390,1280])test('Writing late components and Keep preview at '+width,async({page})=>{
@@ -127,7 +129,7 @@ for(const width of [320,390,1280])test('Writing late components and Keep preview
     await page.getByRole('button',{name:'Writing',exact:true}).click();
     await expect(page.locator('.composer input')).toHaveCount(9);
     const button=page.locator('.composer button');
-    for(const id of ['68','48','78']){
+    for(const id of ['02','24','04','68','48','78']){
         while(await page.locator('.composer input:checked').count())await page.locator('.composer input:checked').first().press('Space');
         for(const key of id)await page.locator('#scroll-'+key+' input').press('Space');
         expect(await button.evaluate(el=>el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1)).toBe(true);

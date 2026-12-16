@@ -210,7 +210,7 @@ test('all 36 pairs require distinct subjects and unlock at 2, 4 and 6 real purch
     assert.equal(game(t,engine.exportPlayer()).rules.writingView().library.length,36);
 });
 
-test('Charter snapshots five active IDs only at a successful higher reset and survives swaps',t=>{
+test('Charter protects five more active milestones beyond the named one only at a successful higher reset and survives swaps',t=>{
     const {rules:r,p,D,engine,writing}=game(t);
     r.composeScroll('04');
     r.composeScroll('23');
@@ -219,9 +219,9 @@ test('Charter snapshots five active IDs only at a successful higher reset and su
     assert.equal(r.prestigeSubject('writing'),false);
     assert.equal(Object.values(writing.kept).some(Boolean),false);
     p.civ.school.study=1;
-    assert.match(r.schoolPrestigePreview('writing').keepText,/5 Organization milestones/);
+    assert.match(r.schoolPrestigePreview('writing').keepText,/6 Organization milestones/);
     assert.ok(r.prestigeSubject('writing'));
-    assert.equal(count(),5);
+    assert.equal(count(),6);
     assert.ok(p.organization.points.eq(0));
     assert.equal(r.resourceAvailable('money'),false);
     assert.equal(r.resourceAvailable('math'),false);
@@ -230,20 +230,21 @@ test('Charter snapshots five active IDs only at a successful higher reset and su
     assert.ok(r.setFireTenders(1));
     assert.ok(r.equipScroll('23'));
     assert.equal(p.civ.fireTenders,1);
-    assert.equal(count(),5);
+    assert.equal(count(),6);
     assert.ok(r.prestige('craft'));
     assert.ok(r.prestige('organization'));
-    assert.equal(count(),5);
+    assert.equal(count(),6);
     const loaded=game(t,engine.exportPlayer());
-    assert.equal(loaded.rules.organizationMilestones().filter(m=>m.retained).length,5);
+    assert.equal(loaded.rules.organizationMilestones().filter(m=>m.retained).length,6);
     p.organization.points=new D(10);
     p.freeTime.points=new D(1);
     assert.ok(r.prestige('freeTime'));
-    assert.equal(count(),0);
+    assert.equal(count(),2);
     r.equipScroll('04');
-    assert.equal(count(),0);
+    assert.equal(count(),2);
     p.organization.points=new D(3);
-    assert.equal(Object.values(r.scrollKeep().milestones).filter(Boolean).length,3);
+    // Waterworks retained the spring even though only three Organization are now held.
+    assert.equal(Object.values(r.scrollKeep().milestones).filter(Boolean).length,4);
 });
 
 test('Festival, challenge start/retry and Money use purchased upgrade groups without staffing, fuel or queue',t=>{
@@ -263,12 +264,12 @@ test('Festival, challenge start/retry and Money use purchased upgrade groups wit
         assert.equal(c.fire,0);
         assert.equal(c.laborers,0);
         assert.equal(c.projectQueue.length,0);
-        assert.equal(r.fireStatus().available,false);
+        assert.equal(r.fireStatus().available,true);
         assert.equal(r.resourceAvailable('money'),false);
     };
     seed();
     p.money.points=new D(1000);
-    assert.match(r.tierThreePreview('money',{food:1}).keepText,/Fire upgrades 2\/3/);
+    assert.match(r.tierThreePreview('money',{food:1}).keepText,/Shared hearths.*Chimneys/);
     assert.ok(r.prestige('money',{food:1}));check();
     seed();p.freeTime.points=new D(5);
     assert.ok(r.prestige('freeTime'));check();
@@ -390,4 +391,59 @@ test('1.10 library maps old pair IDs without replaying a prestige or losing paid
         loaded.engine.advance(30);
         assert.ok(loaded.p.money.points.gt(0));
     }
+});
+
+test('named milestones retain only their own bought upgrades, without earlier milestones or Organization',t=>{
+    for(const [pair,requirements] of [['01',[3,8]],['23',[1,5]],['25',[5,6]],['14',[1,2,3,4,5,6]]]){
+        const {rules:r,p,engine,writing}=game(t);
+        writing.knowledge=80;
+        if(pair==='25')for(const id of ['01','02'])assert.ok(r.composeScroll(id));
+        assert.ok(r.composeScroll(pair));
+        assert.ok(r.equipScroll(pair));
+        const entries=r.organizationMilestones();
+        const upgrades=entries.flatMap(entry=>entry.upgrades);
+        for(const id of upgrades)p.civ.improvements[id]=true;
+        const withUpgrades=pair==='14' ? [3] : requirements;
+        const expected=entries.filter(entry=>withUpgrades.includes(entry.requirement)).flatMap(entry=>entry.upgrades);
+        p.civ.school.study=1;
+        const preview=r.schoolPrestigePreview('writing').keep;
+        assert.deepEqual(Object.keys(preview.upgrades).sort(),expected.sort());
+        assert.ok(r.prestigeSubject('writing'));
+        assert.ok(p.organization.points.eq(0));
+        assert.ok(r.equipScroll(''));
+        const loaded=game(t,engine.exportPlayer());
+        assert.deepEqual(loaded.rules.organizationMilestones().filter(entry=>entry.earned).map(entry=>entry.requirement),requirements);
+        for(const id of upgrades)assert.equal(loaded.p.civ.improvements[id],expected.includes(id),id);
+    }
+});
+test('a milestone scroll cannot grant unearned milestones or upgrades on another reset',t=>{
+    const {rules:r,p,D,engine}=game(t);
+    assert.ok(r.composeScroll('01'));
+    assert.ok(r.equipScroll('01'));
+    p.organization.points=new D(3);
+    const keep=r.scrollKeep();
+    assert.deepEqual(Object.keys(keep.upgrades),[]);
+    assert.equal(Object.values(keep.milestones).filter(Boolean).length,1);
+    const raw=JSON.parse(atob(engine.exportPlayer()));
+    raw.civ.school.writing.library['04']=true;
+    raw.civ.school.writing.kept.schools=true;
+    assert.equal(engine.session.saveCommands.saveCodec().decodePlayer(raw).ok,false);
+});
+
+test('Charter preserves five extra unlocks while only Waterworks keeps its purchases',t=>{
+    const {rules:r,p,engine}=game(t);
+    assert.ok(r.composeScroll('24'));
+    assert.ok(r.equipScroll('24'));
+    Object.assign(p.civ.improvements,{gravity:true,hearth:true,farming:true,wattleDaub:true});
+    p.civ.school.study=1;
+    const preview=r.schoolPrestigePreview('writing');
+    assert.deepEqual(preview.keep.upgrades,{gravity:true});
+    assert.doesNotMatch(preview.keepText,/Shared hearths|Cultivated fields|Wattle and daub/);
+    assert.ok(r.prestigeSubject('writing'));
+    const loaded=game(t,engine.exportPlayer());
+    assert.deepEqual(loaded.rules.organizationMilestones().filter(entry=>entry.retained).map(entry=>entry.requirement),[1,2,3,4,5,6]);
+    const imp=loaded.p.civ.improvements;
+    assert.ok(imp.gravity);
+    assert.ok(!imp.hearth&&!imp.farming&&!imp.wattleDaub);
+    assert.ok(loaded.rules.fireStatus().available);
 });
