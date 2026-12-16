@@ -43,7 +43,7 @@ Each subject has a reason to stay equipped between prestiges. The percentage app
 
 - **Civic Charter** multiplies growth progress when growth is possible. It cannot bypass housing or supply requirements. It grants no extra Organization.
 - **Hearth Lore** multiplies gross tender output before burnout and Cooking. **Waterworks** multiplies spring and pipe production before upkeep and seepage. It leaves manual loads alone.
-- **Fieldcraft** applies to the quoted yield at dispatch, including repeat orders. A trip keeps that yield through swaps and reloads. Storage limits still apply on return.
+- **Fieldcraft** applies to the quoted yield at dispatch, including repeat orders. A trip keeps that yield through swaps and reloads. Hunt can overflow storage and spoil. Gathering and farming fill only the available space.
 - **Guild Customs** gives 3% because it applies to every project. **Timber Framing** covers huts and Houses. The three material subjects affect only projects of that material, including the paid hut tier. Basic huts have no material. The bonus changes Work per second, leaving costs, required Work and completed progress alone.
 
 Add overlapping Writing percentages on the same rate before applying other game multipliers. Guild Customs plus Timber Framing gives 8% more Work on a basic hut and 3% on pipes. Timber Framing plus Coppersmithing gives 10% on a Roundhouse and 5% on Copper pipes. A Laborer crew producing 20 Work per second produces 22 on that Roundhouse.

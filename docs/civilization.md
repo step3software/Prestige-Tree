@@ -365,7 +365,9 @@ Expedition route selection: green controls select 0 through the purchased Explor
 
 ### Food and Water overflow
 
-Storage limits expedition and collection gains. Returning jobs store up to the currently available space; excess reward is not credited. Existing stock above capacity is preserved, with no truncation when an action finishes. Manual dispatch is allowed while stock is at or below capacity, and rejected above it. Planned Food repeats start only if the next job's complete current yield fits the currently open storage; blocked jobs keep their repeat count. Active trips do not reserve future storage space.
+Hunt delivers its full quoted Food, even if storage fills during the trip. For example, returning with 192 Food to a stock of 90 gives 282 Food before upkeep and spoilage. With 100 capacity, spoilage starts at 182 Food per minute. Manual and queued hunts can depart at or below capacity. Above capacity they wait, preserving queued repeats.
+
+Gathering, farming and Water collection credit only the space available on return. Existing excess stays in storage. Manual dispatch requires stock at or below capacity. Queued gathering and farming also require room for the full yield before departure. Trips reserve no storage space.
 
 For each resource, `spoilage/min = max(0, current stock - current capacity)`. The same one-second simulation ledger subtracts spoilage plus Population upkeep, recalculating excess every second. At 600 Food with capacity 500, spoilage starts at 100 Food/min in addition to upkeep and falls as excess falls. Existing overflow survives saving and loading. Passive spring, pipe and hearth production continues at its full rate above capacity. Continuous Fire tending can likewise exceed displayed Fire capacity; fullness bonuses remain capped at 100%, and natural burnout and Cooking still consume Fire. The Food/Water ledger shows spoilage separately whenever it is positive.
 

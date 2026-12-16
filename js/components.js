@@ -172,7 +172,8 @@ function jobRows(view, job, problem) {
         factor('Education · trip yield', s.tracker.knowledge);
         const challenge = state.festival.challenge, season = s.festival.effects;
         factor(challenge.charAt(0).toUpperCase() + challenge.slice(1) + ' challenge · output', food ? season.foodProduction : season.waterProduction);
-        note('Returns fill available storage; excess yield is lost.');
+        note(job.allowOverflow ? 'Hunt returns the full haul. Food above capacity spoils over time.' :
+            'Returns fill available storage; excess yield is lost.');
     }
     workSpeedRows(s, factor);
     return rows;
@@ -268,7 +269,7 @@ function trackerRows(view, id) {
         if (food) factor('Autumn Festival · storage', season.foodStorage);
         line(overflow ? 'Above capacity' : 'Available space', n(Math.abs(flow.room)));
         if (overflow) note('Excess is lost per minute. The loss slows as the excess falls.');
-        if (food && s.foodOrdersAvailable) note('Queued crews wait for room for their full return.');
+        if (food && s.foodOrdersAvailable) note('Queued hunts wait while Food is above capacity. Other crews wait for room for their full return.');
         heading('Growth reserve', n(s.reserve));
         line(flow.room + s.reserve <= cap ? 'Surplus' : 'Shortfall', n(Math.abs(view.selected.value.toNumber() - s.reserve)));
         line('Upkeep covered', n(s.abundance[id].coverageSeconds) + 's');

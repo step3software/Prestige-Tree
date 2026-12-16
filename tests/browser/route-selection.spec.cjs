@@ -39,3 +39,31 @@ for(const width of [1280,320])test(`green route selectors and Current > Next tri
     await page.screenshot({path:test.info().outputPath(`route-controls-${width}.png`),fullPage:true});
     expect(errors).toEqual([]);
 });
+
+test('Hunt shows the full haul and Food spoilage after an oversized return',async({page})=>{
+    await installPausedClock(page);
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player;
+        s.runtimeServices.gameRuntime.stop();
+        p.points=new Decimal(20);
+        p.organization.points=new Decimal(7);
+        p.food.routes.hunt=3;
+        p.food.points=new Decimal(90);
+        p.water.points=new Decimal(50);
+    });
+    await page.getByRole('button',{name:/^Food,/}).click();
+    const hunt=page.locator('[data-job=hunt]');
+    const send=hunt.getByRole('button',{name:'Send Hunt',exact:true});
+    await expect(hunt.locator('.action-stats')).toContainText('192 Food');
+    await send.focus();
+    await expect(hunt.getByRole('tooltip')).toContainText('Hunt returns the full haul');
+    await send.press('Enter');
+    await page.evaluate(()=>gameUI.session.advance(40));
+    await expect(send).toBeDisabled();
+    const tracker=page.getByTestId('resource-tracker');
+    await tracker.focus();
+    await expect(tracker.getByRole('tooltip')).toContainText('Spoilage');
+    await expect(tracker.getByRole('tooltip')).toContainText('Above capacity');
+});

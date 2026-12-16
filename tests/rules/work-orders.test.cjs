@@ -72,11 +72,11 @@ test('five queued Food repeats decrement once per successful start and stop at z
     assert.equal(p.civ.actions.gather.completed,5,'No sixth automatic start');
 });
 
-test('full stores, missing crews and active manual jobs never consume queued Food repeats',t=>{
+test('overfilled stores, missing crews and active manual jobs never consume queued Food repeats',t=>{
     const {engine,p,e}=game(t);
-    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);p.food.points=new Decimal(100);
+    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);p.food.points=new Decimal(101);
     e.setRepeat('hunt',5);engine.advance(1);
-    assert.equal(p.civ.actions.hunt.repeat,5,'Full storage waits');
+    assert.equal(p.civ.actions.hunt.repeat,5,'Hunts wait above capacity');
     e.setWaterWorkers(2);e.dispatch('water');e.startProject('food-site');
     p.food.points=new Decimal(10);engine.advance(1);
     assert.equal(p.civ.actions.hunt.repeat,5,'Fewer than three workers are free; hunting needs three');

@@ -52,7 +52,7 @@ function createCivilizationRules({ saveState }) {
     const actionNames = {gather: "Gather", hunt: "Hunt", farm: "Farm", water: "Collect water"};
     const actionBase = {
         gather: {resource: "food", workers: 1, duration: 10, reward: 6},
-        hunt: {resource: "food", workers: 3, duration: 40, reward: 24},
+        hunt: {resource: "food", workers: 3, duration: 40, reward: 24, allowOverflow: true},
         farm: {resource: "food", workers: 3, duration: 60, reward: 75},
         water: {resource: "water", workers: 1, duration: 10, reward: 14},
     };
@@ -1699,12 +1699,14 @@ function createCivilizationRules({ saveState }) {
             if (state.remaining <= 0) continue;
             state.remaining = Math.max(0, state.remaining - seconds);
             if (state.remaining > 0) continue;
-            const resource = actionBase[id].resource;
-            const room = Math.max(0, storageCapacity()[resource] - amount(resource));
-            addResource(resource, Math.min(state.reward, room));
+            const {resource, allowOverflow} = actionBase[id];
+            // Credit the quoted Hunt before this second's spoilage and upkeep.
+            const gain = allowOverflow ? state.reward :
+                Math.min(state.reward, Math.max(0, storageCapacity()[resource] - amount(resource)));
+            addResource(resource, gain);
             state.completed += state.jobs;
             Object.assign(state, {duration: 0, workers: 0, reward: 0, jobs: 0});
-            p.civ.message = actionNames[id] + " completed. Crew returned; yield stored within capacity.";
+            p.civ.message = actionNames[id] + " completed. " + (allowOverflow ? "Full haul returned." : "Yield stored within capacity.");
         }
     }
     function automaticOrders() {
@@ -1720,10 +1722,12 @@ function createCivilizationRules({ saveState }) {
         if (!foodOrdersAvailable() || !occupiedWorkers().overseerWorkers) return;
         const order = p.civ.priority === "food" ? ["farm", "hunt", "gather"] : ["gather", "hunt", "farm"];
         // Consume a queued repeat only after its single job actually starts.
-        // Busy routes, full stores and unavailable crews leave the count intact.
+        // Busy routes, blocked storage and unavailable crews leave the count intact.
         for (const id of order) {
             const action = p.civ.actions[id];
-            if (action.repeat > 0 && actionDefinition(id).reward <= storageCapacity().food - amount("food") && dispatch(id)) action.repeat--;
+            if (!action.repeat) continue;
+            if (!actionBase[id].allowOverflow && actionDefinition(id).reward > storageCapacity().food - amount("food")) continue;
+            if (dispatch(id)) action.repeat--;
         }
     }
     /** Spend only eligible growth time. Birth boundaries recheck the curves and
