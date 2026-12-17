@@ -63,8 +63,34 @@
     </header>
     <section v-if="ui.settings" id="settings" class="settings">
         <h2>Settlement settings</h2>
-        <div class="actions"><button @click="exportSave">Export save</button><button @click="importSave">Import save</button><button @click="player.autosave = !player.autosave">Autosave: {{player.autosave ? 'on' : 'off'}}</button><button @click="player.offlineProd = !player.offlineProd">Offline progress: {{player.offlineProd ? 'on' : 'off'}}</button></div>
+        <div class="actions"><button class="primary" @click="openResourceEditor" :disabled="frozen">Save editor</button><button @click="exportSave">Export save</button><button @click="importSave">Import save</button><button @click="player.autosave = !player.autosave">Autosave: {{player.autosave ? 'on' : 'off'}}</button><button @click="player.offlineProd = !player.offlineProd">Offline progress: {{player.offlineProd ? 'on' : 'off'}}</button></div>
         <p>Progress saves in this browser. Export a copy to keep a backup or move to another device.</p>
+        <dialog ref="resourceEditor" class="resource-editor" aria-labelledby="editor-title" @close="ui.editor = null">
+            <form v-if="ui.editor" autocomplete="off" @submit.prevent="applyResourceEdits">
+                <div class="dialog-heading"><h2 id="editor-title">Save editor</h2><span>{{allSaves.set}}</span></div>
+                <p>The game keeps running. Only changed fields will be applied.</p>
+                <section v-for="group in ui.editor.groups" :key="group.title">
+                    <h3>{{group.title}}<span v-if="group.title === 'Shelter'">{{editorHousing()}} housing</span></h3>
+                    <p v-if="group.title === 'Legacy resources'">Education and Culture affect production and upkeep. Their nodes stay hidden.</p>
+                    <p v-if="group.title === 'School' && !ui.editor.founded">Adding Study or Knowledge also founds the School.</p>
+                    <p v-if="group.title === 'Shelter'">Set completed buildings. Adding a building unlocks its required materials.</p>
+                    <div class="editor-fields">
+                        <label v-for="id in group.ids" :key="id" :class="{edited: ui.editor.values[id] !== ui.editor.original[id]}">
+                            {{ui.editor.labels[id]}}
+                            <input type="number" required :min="id === 'population' ? 1 : 0" step="any"
+                                v-model.number="ui.editor.values[id]" @input="ui.editor.error = ''" @focus="$event.target.select()">
+                        </label>
+                    </div>
+                </section>
+                <footer>
+                    <p v-if="ui.editor.error" role="alert" class="negative">{{ui.editor.error}}</p>
+                    <div class="actions">
+                        <button type="button" @click="$refs.resourceEditor.close()">Cancel</button>
+                        <button type="submit" class="primary" :disabled="frozen">Apply and reload</button>
+                    </div>
+                </footer>
+            </form>
+        </dialog>
         <h3>Restart this settlement</h3>
         <p>Start again with 5 Population, 10 Food and 10 Water. The 7-milestone start grants 7 Organization and its milestone unlocks. Materials and equipment start unpurchased.</p>
         <div class="actions"><button class="danger" @click="reset(0)">Restart at 0 Organization milestones</button><button class="danger" @click="reset(7)">Restart at 7 Organization milestones</button></div>

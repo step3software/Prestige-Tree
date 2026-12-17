@@ -2628,6 +2628,81 @@ function createCivilizationRules({ saveState }) {
             }
         }
     }
+    // The editor works on a detached player. Only explicitly edited fields are applied.
+    const housingFields = ["basic", "roofs", "bricks", ...houseIds];
+    const resourceGroups = [
+        {title: "Settlement", ids: ["population", "food", "water", "fire", "craft", "organization", "money", "freeTime"]},
+        {title: "School", ids: ["study", ...subjectIds]},
+        {title: "Shelter", ids: housingFields},
+        {title: "Legacy resources", ids: ["education", "culture"]},
+    ];
+    function resourceEditor(data = player()) {
+        const {school, equipment, fire} = data.civ;
+        const values = {population: data.points.toNumber(), fire, study: school.study,
+            basic: basicHuts(data.shelter.homes, equipment)};
+        const labels = {...names, population: "Population", fire: "Fire", study: "Study",
+            basic: "Basic huts", roofs: "Thatched huts", bricks: "Brick huts",
+            longhouse: "Longhouses", roundhouse: "Roundhouses", domus: "Domus"};
+        for (const id of Object.keys(names)) if (id !== "shelter") values[id] = data[id].points.toNumber();
+        for (const id of housingFields) if (id !== "basic") values[id] = equipment[id];
+        for (const id of subjectIds) {
+            labels[id] = subjects[id].field + " Knowledge";
+            values[id] = school[id].knowledge;
+        }
+        return {values, labels, groups: resourceGroups, founded: school.founded};
+    }
+    function editorHousing(values) {
+        return housingCapacity(+values.basic + +values.roofs + +values.bricks, {
+            roofs: +values.roofs, bricks: +values.bricks, longhouse: +values.longhouse,
+            roundhouse: +values.roundhouse, domus: +values.domus,
+        });
+    }
+    function editResources(data, changes) {
+        const {values, labels} = resourceEditor(data);
+        const {school, equipment, improvements, festival} = data.civ;
+        if (!changes || !Object.keys(changes).length) return "Change a resource first.";
+        for (const [id, value] of Object.entries(changes)) {
+            if (!Object.hasOwn(values, id)) return "Unknown resource.";
+            const minimum = id === "population" ? 1 : 0;
+            const whole = !["food", "water", "fire", "freeTime", "money"].includes(id);
+            if (!Number.isFinite(value) || value < minimum || value > Number.MAX_SAFE_INTEGER || (whole && !Number.isInteger(value))) {
+                return labels[id] + " requires a " + (whole ? "whole " : "") + "number from " + minimum + " to " + Number.MAX_SAFE_INTEGER + ".";
+            }
+            values[id] = value;
+            if (id === "population") data.points = new Decimal(value);
+            else if (id === "fire") data.civ.fire = value;
+            else if (id === "study" || subjectIds.includes(id)) {
+                if (value > 0) school.founded = true;
+                if (id === "study") school.study = value;
+                else school[id].knowledge = value;
+            } else if (housingFields.includes(id)) {
+                if (id === "basic") continue;
+                equipment[id] = value;
+                if (value > 0) {
+                    improvements[materialFor(id).id] = true;
+                    if (id === "domus") improvements.copper = true;
+                }
+            } else {
+                const layer = data[id];
+                layer.points = new Decimal(value);
+                layer.best = layer.best.max(value);
+                layer.total = layer.total.max(value);
+                if (id === "freeTime") festival.earned = Math.min(festival.earned, value);
+            }
+        }
+        if (housingFields.some(id => Object.hasOwn(changes, id))) {
+            const capacity = editorHousing(values);
+            if (!Number.isSafeInteger(capacity)) return "Housing capacity is too large.";
+            data.shelter.homes = values.basic + values.roofs + values.bricks;
+            data.shelter.points = new Decimal(capacity);
+        }
+        if (Object.hasOwn(changes, "organization")) {
+            if (milestoneBenefitAvailable("workRosters", data)) improvements.overseer = improvements.hutForeman = true;
+            trimStaffing(data);
+        }
+        return "";
+    }
+
     function validateData(data) {
         const count = value => Number.isSafeInteger(value) && value >= 0;
         const finite = value => Number.isFinite(value) && value >= 0;
@@ -2728,7 +2803,7 @@ function createCivilizationRules({ saveState }) {
         releaseUnavailableWorkers(data);
         awardDiscoveries(data);
     }
-    return {startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setLaborers, buyProject, queueProject, removeQueuedProject, advance, shortageStatus,
+    return {resourceEditor, editorHousing, editResources, startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setLaborers, buyProject, queueProject, removeQueuedProject, advance, shortageStatus,
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
         workUpgradeIds, scrollKeep, writingView, composeScroll, equipScroll, mathView, startLemma, cancelLemma, completeProof, scienceView,

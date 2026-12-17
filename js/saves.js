@@ -114,6 +114,27 @@ function newSave() {
 	return true;
 }
 
+// Start from the latest live balances so time spent in the dialog is preserved.
+function saveResourceEdits(changes) {
+	const collection = saveCommands.currentSaveCollection();
+	if (!collection) return saveStatus.message;
+	const codec = saveCommands.saveCodec();
+	const draft = codec.decodePlayer(saveState.player);
+	if (!draft.ok) return draft.error;
+	const problem = modRules.civilization.editResources(draft.value, changes);
+	if (problem) return problem;
+	const checked = codec.decodePlayer(draft.value);
+	if (!checked.ok) {
+		if (checked.error === "Overcommitted workers") return "Release assigned workers before lowering Population that far.";
+		if (/proof|lemma|discovery/.test(checked.error)) return "Knowledge is too low for existing proofs, lemmas or discoveries.";
+		return checked.error;
+	}
+	collection[collection.set] = checked.value;
+	if (!saveCommands.persistSaveCollection(collection)) return saveStatus.message;
+	effects.window.location.reload();
+	return "";
+}
+
 /** Restart only the selected settlement. Persist before replacing live state. */
 function restartSettlement(organizationMilestones = 0) {
 	if (![0, 7].includes(organizationMilestones)) return false;
@@ -316,6 +337,7 @@ const saveCommands = {
  promptSaveName,
  newSave,
  restartSettlement,
+ saveResourceEdits,
  renameSave,
  deleteSave,
  moveSave,

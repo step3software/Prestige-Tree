@@ -416,7 +416,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let app;
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", supplyQuantities: {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0}});
+    const ui = effects.observe({editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", supplyQuantities: {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0}});
     const slider = effects.observe({draft: null});
     function previewRange(id, value) {
         if (value === null) {
@@ -580,6 +580,23 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const days = Math.floor(seconds / 86400), hours = Math.floor(seconds % 86400 / 3600);
             const minutes = Math.floor(seconds % 3600 / 60), remainder = Math.floor(seconds % 60);
             return [days ? days + 'd' : '', hours ? hours + 'h' : '', minutes ? minutes + 'm' : '', remainder || !seconds ? remainder + 's' : ''].filter(Boolean).join(' ') || '0s';
+        },
+        openResourceEditor() {
+            const model = modRules.civilization.resourceEditor();
+            ui.editor = {...model, original: {...model.values}, error: ""};
+            this.$nextTick(() => this.$refs.resourceEditor.showModal());
+        },
+        editorHousing() {
+            const capacity = modRules.civilization.editorHousing(ui.editor.values);
+            return Number.isSafeInteger(capacity) && capacity >= 0 ? capacity : "—";
+        },
+        applyResourceEdits() {
+            const editor = ui.editor;
+            const changes = {};
+            for (const [id, value] of Object.entries(editor.values)) {
+                if (value !== editor.original[id]) changes[id] = value;
+            }
+            editor.error = saveCommands.saveResourceEdits(changes);
         },
         toggleSettings() {
             ui.settings = !ui.settings;

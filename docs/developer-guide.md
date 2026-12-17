@@ -79,6 +79,7 @@ and `npx playwright test tests/browser/school.spec.cjs` for both layouts.
 | Deterministic advancement | `advanceGame(session,seconds)` -> `js/game.js` -> Food layer update -> civilization rules | Economy/runtime suites |
 | Saved defaults, validation and hydration | `js/save-codec.js` -> content validation in `civilization.validateData` | Save suite |
 | Atomic persistence and recovery | `js/saves.js` -> `js/save-storage.js`; only storage adapter reads/writes | Save suite and Chromium recovery journey |
+| Edit current settlement resources | Settings → Save editor in `index.html` and `js/components.js` → `saveResourceEdits` in `js/saves.js` → `editResources` in `js/civilization.js`. Apply edited fields to a detached copy of the latest player, validate, persist and reload. Time edits cannot increase challenge credit. | `tests/rules/save-editor.test.cjs`, `tests/browser/save-editor.spec.cjs` |
 | Restart selected settlement at zero/seven Organization milestones | Settings -> `reset(milestones)` in `js/components.js` -> `saveCommands.restartSettlement()` in `js/saves.js`; existing hard reset delegates to zero | `node --test tests/rules/restart-settlement.test.cjs` and `npx playwright test tests/browser/restart-settlement.spec.cjs` |
 | Clock, offline bank, timers and disposal | `js/game-runtime.js` | Runtime suite |
 | Rendered view and controls | `index.html`, `js/components.js`; unchanged `style.css` / `interface.css` with `civ.css` layout adaptations | `npx playwright test tests/browser/civilization.spec.cjs` |
