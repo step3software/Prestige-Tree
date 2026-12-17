@@ -94,6 +94,7 @@ test('active stock bonuses and learned supply types persist through lower and Ti
         assert.deepEqual(p.civ.trade.unlocks, {depot: false, retention: false, slots: true, speed: true});
     }
     p.organization.points = new D(10); p.freeTime.points = new D(1);
+    p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
     assert.equal(rules.prestige('freeTime'), true); assert.equal(p.food.points.toNumber(), 110);
     assert.deepEqual(p.civ.trade.unlocks, {depot: false, retention: false, slots: true, speed: true});
     const loaded = game(t, engine.exportPlayer());
@@ -116,7 +117,7 @@ test('the actual old codec preserves paid supplies and work while adding zero-st
     assert.equal(raw.version, '0.99'); assert.equal(Object.hasOwn(raw.civ.trade, 'unlocks'), false);
     for (const mode of ['dev', 'prod']) {
         const {engine, p} = game(t, previous.encoded, mode);
-        assert.equal(p.version, '1.08');
+        assert.equal(p.version, engine.session.modRules.VERSION.num);
         assert.deepEqual(p.civ.trade.unlocks, {depot: false, retention: false, slots: true, speed: true});
         assert.deepEqual(p.civ.trade.pending, {depot: 0, food: 0, water: 0, retention: 0, slots: 1, speed: 0});
         assert.deepEqual(p.civ.trade.active, {depot: 0, food: 0, water: 0, retention: 0, slots: 2, speed: 1});

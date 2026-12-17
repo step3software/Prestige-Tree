@@ -51,7 +51,7 @@ for(const width of [1280,390,320]) test(`Money upgrades, repeat control and save
     await expect(repeat).not.toBeChecked();
     // Reset preserves learned upgrades and lets the player stop repeats while Money is locked.
     await repeat.tap();
-    await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;p.freeTime.points=new Decimal(1);s.modRules.civilization.prestige('freeTime');});
+    await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;p.civ.festival.runs=1;p.civ.festival.levels.spring=1;p.freeTime.points=new Decimal(1);s.modRules.civilization.prestige('freeTime');});
     await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);
     await expect(first).toBeChecked();await first.tap();await expect(first).not.toBeChecked();
     await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=new Decimal(10);});

@@ -211,14 +211,10 @@ test('fresh active/regular campaigns complete both tier-three prestiges in eithe
 });
 
 test('Spring rebuilding policies keep Time gated and seasonal elapsed time running, with deterministic reload',t=>{
- // Constructed section grants milestone progress and 1 Time for a real first
- // Festival. The challenge start then clears lower layers. This proves the
- // challenge section, not the unplayed prefix.
+ // Start Spring directly at the first Time unlock.
  for(const cadence of [5,20]){
   const engine=createBalanceEngine();t.after(engine.dispose);const p=engine.player,e=engine.session.modRules.civilization,D=p.points.constructor;
-  p.organization.points=p.organization.best=p.organization.total=new D(10);p.points=new D(48);assert.equal(e.prestige('organization'),true);p.freeTime.points=new D(1);assert.equal(e.prestige('freeTime'),true);
-  assert.equal(e.startFestivalChallenge('spring'),false);
-  p.organization.points=p.organization.best=new D(10);
+  p.organization.points=p.organization.best=p.organization.total=new D(10);p.points=new D(48);assert.equal(e.prestige('organization'),true);
   assert.equal(e.startFestivalChallenge('spring'),true);
   const policy=createPolicy(engine,{...strategies['active-balanced'],decisionSeconds:cadence});
   for(let time=0;time<900;time+=cadence){policy.act(time);engine.advance(cadence);}
@@ -985,6 +981,7 @@ test('Writing Keep rebuilds after a Festival with matching active and regular de
  const {roughSchedule}=require('../../scripts/balance/rough.cjs');
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,r=seed.session.modRules.civilization;
+ p.civ.festival.runs=1;p.civ.festival.levels.spring=1;
  // Seed a post-school settlement. Buy the supply slot through the normal Money reset.
  p.organization.points=new D(20);
  p.money.points=new D(100000);

@@ -68,7 +68,7 @@ for(const width of [1280,390,320]){
         const before=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
         page.once('dialog',dialog=>dialog.dismiss());await fund.tap();
         expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(before);
-        page.once('dialog',dialog=>{expect(dialog.message()).toContain('Fund expedition for 1 Money?');expect(dialog.message()).toContain('upgrades, materials, milestones, equipment, huts');return dialog.accept();});
+        page.once('dialog',dialog=>{expect(dialog.message()).toContain('Fund expedition for 1 Money?');expect(dialog.message()).toContain('upgrades, materials, milestones, equipment and huts');return dialog.accept();});
         await fund.tap();
         expect(await page.evaluate(()=>({money:gameUI.session.saveState.player.money.points.toNumber(),craft:gameUI.session.saveState.player.craft.points.toNumber(),org:gameUI.session.saveState.player.organization.best.toNumber(),pending:gameUI.session.saveState.player.civ.trade.pending.speed,active:gameUI.session.saveState.player.civ.trade.active.speed}))).toEqual({money:0,craft:0,org:0,pending:0,active:1});
         await expect(fund).toHaveCount(0);
@@ -82,24 +82,15 @@ for(const width of [1280,390,320]){
     test(`Time spends entire balance, starts fresh leveled challenge and keeps feedback fixed at ${width}px`,async({page})=>{
         await page.setViewportSize({width,height:width===1280?800:844});const errors=await open(page,'Time');
         const hold=page.getByRole('button',{name:'Hold festival · all Time',exact:true});
-        const spring=page.getByRole('article',{name:'Spring',exact:true});
-        const summer=page.getByRole('article',{name:'Summer',exact:true});
+        const spring=page.getByRole('article',{name:'Prepare for Spring festival',exact:true});
+        const summer=page.getByRole('article',{name:'Prepare for Summer festival',exact:true});
         await expect(summer).toHaveCount(0);
         await expect(page.locator('.festival-card')).toHaveCount(1);
-        await expect(spring).toContainText('Hold a first Festival');
-        await expect(spring.locator('.festival-action')).toBeDisabled();
-        const box=await hold.boundingBox();expect(box.y+box.height).toBeLessThan(width===1280?800:844);
-        expect(await hold.isDisabled()).toBe(true);
-        const before=await hold.boundingBox();
-        await page.evaluate(()=>{gameUI.session.saveState.player.freeTime.points=new Decimal(400);});
-        await expect(page.getByText('Spend all 400 Time → 3× growth',{exact:true})).toBeVisible();
-        expect(await hold.boundingBox()).toEqual(before);
-        page.once('dialog',dialog=>dialog.accept());await hold.focus();await page.keyboard.press('Enter');
-        expect(await page.evaluate(()=>gameUI.session.saveState.player.freeTime.points.toNumber())).toBe(0);
-        expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.festival.bonus)).toBe(3);
-        await expect(page.getByTestId('festival-bonus')).toContainText('Growth 3×');
         await expect(hold).toHaveCount(0);
-        await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
+        await expect(spring.locator('.festival-action')).toBeEnabled();
+        await page.evaluate(()=>{gameUI.session.saveState.player.freeTime.points=new Decimal(400);});
+        await expect(hold).toHaveCount(0);
+        await expect(page.getByTestId('festival-bonus')).toHaveCount(0);
         await expect(spring).toContainText('Festival: 1 Time');
         await expect(spring).toContainText('Rain: housing construction speed ×0.5');
         await expect(summer).toHaveCount(0);
@@ -108,12 +99,12 @@ for(const width of [1280,390,320]){
         page.once('dialog',dialog=>dialog.dismiss());await spring.locator('.festival-action').tap();
         expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(unchanged);
         await expect(summer).toHaveCount(0);
-        page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Spring level 1',exact:true}).tap();
+        page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Spring festival preparation',exact:true}).tap();
         await expect(page.getByTestId('locked-challenge-progress')).toContainText('Game 0s');
         await expect(summer).toBeVisible();
         await expect(summer.locator('.festival-action')).toHaveCount(0);
         expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.festival.levels.spring)).toBe(0);
-        await expect(page.getByRole('article',{name:'Autumn',exact:true})).toHaveCount(0);
+        await expect(page.getByRole('article',{name:'Prepare for Autumn festival',exact:true})).toHaveCount(0);
         await page.screenshot({path:`test-results/time-start-reveal-${width}.png`,fullPage:true});
         await page.evaluate(()=>gameUI.commands.save()); await page.reload();
         await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
@@ -133,7 +124,9 @@ for(const width of [1280,390,320]){
         expect(await spring.locator('.festival-action').boundingBox()).toEqual(actionBefore);
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.freeTime.points=new Decimal(1);p.civ.festival.earned=1;});
         await expect(spring).toHaveClass(/canComplete/);
-        const finish=page.getByRole('button',{name:'Hold festival · Finish Spring level 1',exact:true});
+        const finish=page.getByRole('button',{name:'Finish Spring festival',exact:true});
+        await expect(spring).toContainText('Spend 1 Time → 1.2× growth');
+        await expect(hold).toHaveCount(0);
         expect(await finish.boundingBox()).toEqual(actionBefore);
         expect(await spring.boundingBox()).toEqual(cardBefore);
         page.once('dialog',dialog=>dialog.dismiss());await finish.tap();
@@ -141,14 +134,16 @@ for(const width of [1280,390,320]){
         page.once('dialog',dialog=>dialog.accept());await finish.focus();await page.keyboard.press('Enter');
         await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
         await expect(page.getByRole('button',{name:'Spring completed',exact:true})).toBeDisabled();
-        await expect(spring).toContainText('1 / 1 levels complete');
+        await expect(spring).toContainText('Festival effect unlocked');
+        await expect(page.getByTestId('festival-bonus')).toContainText('Growth 1.2×');
+        await expect(hold).toBeVisible();
         await expect(spring).toContainText('Festival growth bonus ×2');
         await expect(spring).toHaveClass(/done/);
         await expect(summer.locator('.festival-action')).toBeEnabled();
-        page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Summer level 1',exact:true}).tap();
+        page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Summer festival preparation',exact:true}).tap();
         await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
         await expect(page.getByTestId('challenge-progress')).toContainText('Festival 0 / 1 Time');
-        page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Retry Summer level 1',exact:true}).tap();
+        page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Retry Summer festival preparation',exact:true}).tap();
         await expect(page.getByTestId('locked-challenge-progress')).toContainText('Game 0s');
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
         await page.screenshot({path:`test-results/time-run-${width}.png`,fullPage:true});expect(errors).toEqual([]);
@@ -162,7 +157,7 @@ for(const width of [1280,390,320]){
         await expect(year).toHaveCount(0);
         await page.evaluate(() => {
             const s = gameUI.session, p = s.saveState.player;
-            p.freeTime.points = new Decimal(1); s.modRules.civilization.prestige('freeTime');
+            p.civ.festival.runs = 3;
             p.organization.points = p.organization.best = new Decimal(10);
         });
         // Constructed seasonal progress; exercise the actual Winter-to-Year transition.
@@ -171,8 +166,8 @@ for(const width of [1280,390,320]){
             for (const id of ['spring', 'summer', 'autumn']) p.civ.festival.levels[id] = 1;
         });
         await expect(year).toHaveCount(0);
-        const winter = page.getByRole('article', {name: 'Winter', exact: true});
-        page.once('dialog', dialog => dialog.accept()); await winter.getByRole('button', {name: /^(Start Winter|Hold festival)/}).tap();
+        const winter = page.getByRole('article', {name:'Prepare for Winter festival', exact: true});
+        page.once('dialog', dialog => dialog.accept()); await winter.getByRole('button', {name: /^(Start Winter|Finish Winter)/}).tap();
         await expect(year).toBeVisible();
         await page.evaluate(() => {
             const p = gameUI.session.saveState.player;
@@ -184,7 +179,7 @@ for(const width of [1280,390,320]){
             const p = gameUI.session.saveState.player;
             p.freeTime.points = new Decimal(1); p.civ.festival.earned = 1;
         });
-        page.once('dialog', dialog => dialog.accept()); await winter.getByRole('button', {name: /^(Start Winter|Hold festival)/}).tap();
+        page.once('dialog', dialog => dialog.accept()); await winter.getByRole('button', {name: /^(Start Winter|Finish Winter)/}).tap();
         await page.evaluate(() => {
             const p = gameUI.session.saveState.player;
             p.organization.points = p.organization.best = new Decimal(10);

@@ -16,6 +16,7 @@ test('Money upgrades charge once at exact affordability and survive resets and r
         p.money.points = new D(cost); assert.equal(rules.buyUpgrade(id),true,id);
         assert.equal(p.money.points.toNumber(),0); assert.equal(rules.buyUpgrade(id),false);
     }
+    p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
     p.freeTime.points = new D(1); assert.equal(rules.prestige('freeTime'),true);
     const loaded = game(t,engine.exportPlayer());
     for (const [id] of upgrades) assert.equal(loaded.p.civ.trade.upgrades[id],true);

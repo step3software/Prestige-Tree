@@ -377,6 +377,11 @@ function trackerRows(view, id) {
                 ['Fire tenders',s.fireTenders],['Cooks',s.cooks],['Council',s.councilWorkers],['Classes',s.schoolWorkers]]) if (count) loss(label,count);
         }
         heading('Festival', n(festival.time) + ' Time held');
+        if (!festival.hasFestival && !festival.qualifies) {
+            note('Finish Spring to earn your first Festival bonus.');
+            note('Funding keeps Time.');
+            return;
+        }
         for (const target of festival.targets) {
             if (target.level && target.deadline !== null) line(target.name + ' · ' + target.level, '+' + n(10 * target.level) + '% bonus');
         }

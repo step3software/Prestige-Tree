@@ -26,7 +26,7 @@ test('the tenth Organization prestige reveals both nodes without selection contr
             await node.focus();
             await page.keyboard.press('Enter');
             await expect(page.getByRole('heading', {name, exact: true})).toBeVisible();
-            const action = page.getByRole('button', {name: name === 'Money' ? /^Send caravan/ : 'Hold festival · all Time'});
+            const action = page.getByRole('button', {name: name === 'Money' ? /^Send caravan/ : 'Start Spring festival preparation'});
             const box = await action.boundingBox();
             expect(box.y).toBeGreaterThanOrEqual(0);
             expect(box.y + box.height).toBeLessThan(width === 1280 ? 800 : 844);
@@ -54,26 +54,23 @@ for (const [first, id, other, otherId] of [['Money', 'money', 'Time', 'freeTime'
             s.modRules.civilization.prestige('organization');
             p.money.points = new Decimal(1020);
             s.modRules.civilization.buyUpgrade('supply-speed');
+            p.civ.festival.runs = 1;
+            p.civ.festival.levels.spring = 1;
             p.freeTime.points = new Decimal(4);
             s.modRules.civilization.buySupply('speed');
         });
         await page.getByRole('button', {name: new RegExp(`^${first},`)}).click();
-        if (id === 'freeTime') {
-            const spring = page.getByRole('article', {name: 'Spring', exact: true});
-            await expect(spring.getByRole('button', {name: 'Locked · Spring', exact: true})).toBeDisabled();
-            await expect(spring).toContainText('Hold a first Festival');
-        }
         page.once('dialog', dialog => dialog.accept());
         await page.getByRole('button', {name: id === 'money' ? /^Fund expedition ·/ : 'Hold festival · all Time', exact: true}).click();
         await expect(page.getByRole('button', {name: new RegExp(`^${first},`)})).toBeEnabled();
         await expect(page.getByRole('button', {name: new RegExp(`^${first}, locked`)})).toHaveCount(0);
-        await expect(page.getByRole('button', {name: new RegExp(`^${other}, locked`)})).toHaveCount(otherId === 'money' ? 0 : 1);
+        await expect(page.getByRole('button', {name: new RegExp(`^${other}, locked`)})).toHaveCount(0);
         await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);
         expect(await page.evaluate(otherId => gameUI.session.modRules.civilization.prestige(otherId), otherId)).toBe(false);
         await page.evaluate(() => gameUI.commands.save());
         await page.reload();
         await expect(page.getByRole('button', {name: new RegExp(`^${first},`)})).toBeEnabled();
-        await expect(page.getByRole('button', {name: new RegExp(`^${other}, locked`)})).toHaveCount(otherId === 'money' ? 0 : 1);
+        await expect(page.getByRole('button', {name: new RegExp(`^${other}, locked`)})).toHaveCount(0);
         await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);
         await page.evaluate(() => {
             const s = gameUI.session, p = s.saveState.player;

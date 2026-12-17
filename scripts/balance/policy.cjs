@@ -122,7 +122,11 @@ function createPolicy(engine,settings,onAction=()=>{}){
         if(economy.buySupply('food',1))record('supplies','money',time);
         if(economy.prestige('money'))record('tier-prestige','money',time);
       }
-      if(canFestival&&economy.resourceAvailable('freeTime')&&p.civ.festival.runs===0&&economy.prestige('freeTime'))record('tier-prestige','freeTime',time);
+      if (canFestival && economy.resourceAvailable('freeTime') && !p.civ.festival.runs) {
+        if (!p.civ.festival.challenge) {
+          if (economy.startFestivalChallenge('spring')) record('challenge', 'spring', time);
+        } else if (economy.prestige('freeTime')) record('tier-prestige', 'freeTime', time);
+      }
     }
     engine.refresh();
   }

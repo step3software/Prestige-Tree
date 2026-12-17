@@ -238,6 +238,7 @@ test('Charter protects five more active milestones beyond the named one only at 
     assert.equal(loaded.rules.organizationMilestones().filter(m=>m.retained).length,6);
     p.organization.points=new D(10);
     p.freeTime.points=new D(1);
+    p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
     assert.ok(r.prestige('freeTime'));
     assert.equal(count(),2);
     r.equipScroll('04');
@@ -272,8 +273,9 @@ test('Festival, challenge start/retry and Money use purchased upgrade groups wit
     assert.match(r.tierThreePreview('money',{food:1}).keepText,/Shared hearths.*Chimneys/);
     assert.ok(r.prestige('money',{food:1}));check();
     seed();p.freeTime.points=new D(5);
+    p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
     assert.ok(r.prestige('freeTime'));check();
-    for(let i=0;i<2;i++){seed();assert.ok(r.startFestivalChallenge('spring'));check();}
+    for(let i=0;i<2;i++){seed();assert.ok(r.startFestivalChallenge('summer'));check();}
     assert.ok(game(t,engine.exportPlayer()).p.civ.improvements.hearth);
 });
 

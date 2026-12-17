@@ -34,6 +34,8 @@ for (const first of ['money', 'freeTime']) {
         p.points = new D(12);
         assert.equal(e.prestige('craft'), true);
         p.money.points = new D(20);
+        p.civ.festival.runs = 1;
+        p.civ.festival.levels.spring = 1;
         p.freeTime.points = new D(4);
         assert.equal(e.buySupply('speed'), true);
         const other = first === 'money' ? 'freeTime' : 'money';
@@ -65,7 +67,7 @@ for (const first of ['money', 'freeTime']) {
         assert.equal(loaded.e.prestige(other), true);
         for (const id of ['money', 'freeTime']) assert.equal(loaded.e.node(id).runAvailable, false);
         assert.equal(loaded.p.civ.trade.runs, 1);
-        assert.equal(loaded.p.civ.festival.runs, 1);
+        assert.equal(loaded.p.civ.festival.runs, 2);
         assert.equal(Object.hasOwn(loaded.p.civ, 'tierThreeChoice'), false);
     });
 }
@@ -114,21 +116,18 @@ test('hidden historical balances do not unlock early and malformed current disco
     assert.equal(engine.exportPlayer(), before);
 });
 
-test('challenges require a first Festival without consuming Time on rejected entry', t => {
+test('Spring is available immediately and unprepared Festivals cannot spend Time', t => {
     const {p, e, D} = game(t);
     p.organization.points = p.organization.best = p.organization.total = new D(9);
     p.points = new D(44);
     e.prestige('organization');
     p.freeTime.points = new D(4);
     const before = JSON.stringify(p);
-    assert.equal(e.startFestivalChallenge('spring'), false);
+    assert.equal(e.prestige('freeTime'), false);
+    assert.equal(e.summary().festival.nextEffects.growth, 1);
     assert.equal(JSON.stringify(p), before);
-    assert.equal(e.summary().festival.targets[0].requirement, 'Hold a first Festival');
-    assert.equal(e.prestige('freeTime'), true);
-    assert.equal(e.startFestivalChallenge('spring'), false);
-    assert.equal(e.summary().festival.targets[0].requirement, 'Reach Organization milestone 10');
-    p.organization.points = p.organization.best = new D(10);
     assert.equal(e.startFestivalChallenge('spring'), true);
+    assert.equal(e.summary().festival.targets[0].requirement, 'Reach Organization milestone 10');
     assert.equal(e.node('freeTime').runAvailable, false);
     const locked = JSON.stringify(p);
     assert.equal(e.startFestivalChallenge('spring'), false);

@@ -29,6 +29,7 @@ test('Civic administration keeps current thresholds and applies one prospective 
     assert.ok(r.organizationMilestones().filter(row=>row.requirement<=10).every(row=>row.earned));assert.equal(r.summary().councilWorkerCap,2);
     assert.equal(r.node('money').runAvailable,true);assert.equal(r.node('freeTime').runAvailable,true);
     const loaded=game(t,engine.exportPlayer());assert.equal(loaded.p.civ.trade.upgrades['civic-administration'],true);
+    p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
     p.freeTime.points=new D(1);assert.equal(r.prestige('freeTime'),true);assert.equal(p.civ.trade.upgrades['civic-administration'],true);
     assert.equal(r.prestige('craft'),true);assert.equal(p.civ.trade.upgrades['civic-administration'],true);
 });
@@ -54,6 +55,7 @@ test('Supply depots unlock only; consecutive funded manifests extend all six cap
     p.food.points=new D(100);assert.equal(r.dispatch('gather'),true);const expedition={...p.civ.actions.gather};
     assert.equal(r.buySupply('depot',2),true);assert.deepEqual(p.civ.trade.caravan,paid);assert.deepEqual(p.civ.actions.gather,expedition);
     loaded=game(t,engine.exportPlayer());assert.deepEqual(loaded.p.civ.trade.caravan,paid);assert.deepEqual(loaded.p.civ.actions.gather,expedition);
+    p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
     p.freeTime.points=new D(1);assert.equal(r.prestige('freeTime'),true);assert.equal(p.civ.trade.active.depot,1);assert.equal(p.civ.trade.pending.depot,2);
     assert.equal(r.prestige('craft'),true);assert.equal(p.civ.trade.active.depot,1);
     funds(g);assert.equal(r.prestige('money',{food:1}),true);assert.equal(p.civ.trade.active.depot,2,'Already-paid pending depots join the replacement manifest');
@@ -74,7 +76,7 @@ test('extreme supply quotes are finite and invalid or unaffordable funding is at
 
 test('real 1.06 depot saves retire only the old dev unlock and preserve paid manifests and trips',t=>{
     const fixture=require('../fixtures/civic-parent-v106.json');const original=JSON.parse(atob(fixture.save));
-    const {engine,p,r}=game(t,fixture.save,'dev');assert.equal(p.version,'1.08');
+    const {engine,p,r}=game(t,fixture.save,'dev');assert.equal(p.version,engine.session.modRules.VERSION.num);
     assert.equal(p.civ.trade.upgrades['civic-administration'],false);assert.equal(Object.hasOwn(p.civ.trade.upgrades,'supply-depots'),false);
     assert.equal(p.civ.trade.unlocks.depot,false);assert.equal(p.civ.trade.active.depot,0);
     assert.equal(p.civ.trade.active.speed,10);assert.equal(r.supplyPurchase('speed',0).max,5);

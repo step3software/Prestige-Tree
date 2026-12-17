@@ -416,7 +416,7 @@ function createCivilizationRules({ saveState }) {
         const level = p.civ.festival.levels[id];
         const completed = target.maxLevels !== null && level >= target.maxLevels;
         const visible = challengeStarted(id) || !target.predecessor || challengeStarted(target.predecessor);
-        const unlocked = resourceAvailable("freeTime") && p.civ.festival.runs > 0 &&
+        const unlocked = resourceAvailable("freeTime") &&
             (!target.predecessor || p.civ.festival.levels[target.predecessor] > 0);
         const nextLevel = completed ? level : level + 1;
         const required = nextLevel * nextLevel;
@@ -429,7 +429,6 @@ function createCivilizationRules({ saveState }) {
         }[id];
         let requirement = "";
         if (!resourceAvailable("freeTime")) requirement = "Reach Organization milestone 10";
-        else if (p.civ.festival.runs === 0) requirement = "Hold a first Festival";
         else if (p.civ.school.math.active) requirement = "Finish or cancel the active lemma";
         else if (!unlocked) requirement = "Complete a level of " + festivalTargets.find(item => item.id === target.predecessor).name;
         return {...target, ...season, level, nextLevel, required, visible, unlocked, completed, requirement,
@@ -865,12 +864,15 @@ function createCivilizationRules({ saveState }) {
         const minimum = target ? Math.min(1, target.required) : 1;
         const qualifies = !!target && !target.completed && (target.deadline === null || state.elapsed <= target.deadline + 1e-9) &&
             state.earned + 1e-9 >= target.required && time + 1e-9 >= target.required;
-        const bonus = festivalMultiplier(time) + (qualifies && target.deadline !== null ? Math.sqrt(time / 100) * 0.1 : 0);
+        const hasFestival = state.runs > 0;
+        const calendarReward = qualifies && target.deadline !== null ? Math.sqrt(time / 100) * 0.1 : 0;
+        const canApply = hasFestival || qualifies;
+        const bonus = canApply ? festivalMultiplier(time) + calendarReward : 1;
         const nextLevels = {...state.levels};
         if (qualifies) nextLevels[target.id]++;
         return {effects: seasonalEffects(), nextEffects: seasonalEffects(bonus, nextLevels), time, rate: resourceAvailable("freeTime") ? occupiedWorkers().availableWorkers : 0, minimum, bonus,
             currentBonus: seasonalEffects().growth, elapsed: state.elapsed, earned: state.earned, target, qualifies,
-            canHold: resourceAvailable("freeTime") && Number.isFinite(time) && Number.isFinite(bonus) && time >= minimum,
+            hasFestival, canHold: canApply && resourceAvailable("freeTime") && Number.isFinite(time) && Number.isFinite(bonus) && time >= minimum,
             targets: festivalTargets.map(item => challengeView(item.id))};
     }
     function tierThreePreview(id, supplyQuantities = emptySupplies()) {
@@ -1979,7 +1981,7 @@ function createCivilizationRules({ saveState }) {
         // Retained contracts stay inspectable without granting another run.
         if (resourceAvailable(id, data) || retainedRunEffects(id, data)) return true;
         if (id === "money") return data.civ.trade.caravan.remaining > 0 || data.civ.trade.runs > 0 || data.money.points.gt(0) || Object.values(data.civ.trade.pending).some(level => level > 0);
-        if (id === "freeTime") return data.civ.festival.runs > 0 || data.freeTime.points.gt(0);
+        if (id === "freeTime") return !!data.civ.festival.challenge || data.freeTime.points.gt(0);
         const school = data.civ.school;
         if (id === "school") return school.founded;
         if (Object.hasOwn(subjects, id)) {
@@ -2616,7 +2618,12 @@ function createCivilizationRules({ saveState }) {
                 throw new Error("Locked Festival target");
             }
         }
-        if (!festival.runs && (festival.bonus !== 1 || festival.challenge || Object.values(festival.started).some(Boolean) || Object.values(festival.levels).some(Boolean))) throw new Error("Festival required before challenges or bonuses");
+        if (!festival.runs) {
+            const invalidEntry = festivalTargets.some(({id}) => id !== "spring" && challengeStarted(id, festival));
+            if (festival.bonus !== 1 || invalidEntry || festival.levels.spring || (festival.started.spring && festival.challenge !== "spring")) {
+                throw new Error("Only Spring preparation can precede the first Festival");
+            }
+        }
     }
     function validateData(data) {
         const count = value => Number.isSafeInteger(value) && value >= 0;

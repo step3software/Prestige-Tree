@@ -223,6 +223,7 @@ test('lower prestiges preserve Study and classrooms while releasing running clas
 
     p.points = new D(6);
     assert.equal(rules.startClass('school', '1'), true);
+    p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
     assert.equal(rules.prestige('freeTime'), true);
     assert.equal(rules.node('school').classrooms[0].remaining, 0);
     assert.equal(p.civ.school.study, 5);

@@ -93,7 +93,8 @@ test('retention cannot protect lower inventory from Money, Time or challenge res
  for(const higher of ['money','freeTime','challenge']) {
   const g=funded(t,2),{engine,p,e,D}=g;built(g,{organization:10,timber:true});
   if(higher==='money'){p.money.points=new D(1);assert.equal(e.prestige('money',{retention:1}),true);}
-  else if(higher==='freeTime'){p.freeTime.points=new D(1);assert.equal(e.prestige('freeTime'),true);}
+  else if(higher==='freeTime'){p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
+    p.freeTime.points=new D(1);assert.equal(e.prestige('freeTime'),true);}
   else {p.civ.festival.runs=1;assert.equal(e.startFestivalChallenge('spring'),true);}
   assert.equal(p.shelter.homes,0);assert.ok(Object.values(p.civ.equipment).every(count=>count===0));assert.equal(p.food.routes.gather,0);
   assert.equal(p.civ.trade.unlocks.retention,true);assert.equal(p.civ.trade.active.retention,higher==='money'?1:2);
