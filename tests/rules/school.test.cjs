@@ -52,6 +52,23 @@ test('Organization 20 reveals one $10,000 School and three subjects and classroo
     assert.equal(engine.exportPlayer(), before);
 });
 
+test('spending below 20 hides Math and Science while Writing still equips and applies scrolls', t => {
+    const {p,rules}=fund(t);
+    assert.ok(rules.foundSchool('school'));
+    p.civ.school.writing.knowledge=20;
+    assert.ok(rules.composeScroll('01'));
+    p.tab='science';
+    assert.ok(rules.buyUpgrade('laborerCrews'));
+    assert.equal(p.organization.points.toNumber(),19);
+    assert.equal(p.tab,'school');
+    assert.deepEqual(schoolNodes(rules),['school','writing']);
+    p.tab='writing';
+    assert.ok(rules.equipScroll('01'));
+    assert.equal(rules.summary().tracker.schoolFactors.hearth,1.05);
+    assert.ok(rules.equipScroll(''));
+    assert.equal(rules.summary().tracker.schoolFactors.hearth,1);
+});
+
 test('class charges $1,000 and 5,000 Time once, reserves six workers, and pays five Study on second 60', t => {
     const {engine, p, D, rules} = fund(t, 6);
     assert.equal(rules.foundSchool('school'), true);
@@ -110,6 +127,7 @@ test('shared classrooms release crews independently and add to the same Study ba
 for (const subject of ['math','writing','science']) test('Tier 4 converts all Study only into '+subject, t=>{
     const {engine,p,rules}=fund(t);
     rules.foundSchool('school');
+    p.tab=subject;
     p.civ.school.study=13;
     for(const id of schoolIds.slice(1)) p.civ.school[id].knowledge=2;
     const before=engine.exportPlayer();
@@ -117,6 +135,9 @@ for (const subject of ['math','writing','science']) test('Tier 4 converts all St
     assert.equal(rules.prestigeSubject('unknown'),false);
     assert.equal(engine.exportPlayer(),before);
     assert.ok(rules.prestigeSubject(subject));
+    assert.equal(p.tab,subject==='writing'?'writing':'school');
+    assert.deepEqual(schoolNodes(rules),['school','writing']);
+    for(const id of ['math','science'])assert.equal(rules.node(id).unlocked,false);
     assert.equal(p.civ.school.study,0);
     for(const id of schoolIds.slice(1)) assert.equal(p.civ.school[id].knowledge,id===subject?15:2);
     assert.equal(rules.prestigeSubject(subject),false);
@@ -145,7 +166,7 @@ test('Tier 4 clears Money, Time, rewards and lower progress', t => {
     assert.equal(rules.prestigeSubject('writing'), false);
     assert.deepEqual(schoolIds.slice(1).map(id => p.civ.school[id].knowledge), [0, 10, 0]);
     assert.equal(p.civ.school.study, 0);
-    assert.deepEqual(schoolNodes(rules), schoolIds);
+    assert.deepEqual(schoolNodes(rules), ['school','writing']);
     assert.equal(rules.node('school').classrooms[0].remaining, 0);
     assert.equal(rules.node('school').canBuild, false);
     assert.equal(p.points.toNumber(), 5);
@@ -161,7 +182,7 @@ test('Tier 4 clears Money, Time, rewards and lower progress', t => {
     assert.equal(p.civ.festival.bonus, 1);
     assert.equal(p.civ.festival.levels.spring, 0);
     p.tab = 'math';
-    assert.equal(game(t, engine.exportPlayer()).p.tab, 'math');
+    assert.equal(game(t, engine.exportPlayer()).p.tab, 'school');
 });
 
 test('lower prestiges preserve Study and classrooms while releasing running classes', t => {
@@ -196,7 +217,7 @@ test('earlier School of Math ownership migrates without giving access below Orga
         const loaded = game(t, btoa(JSON.stringify(raw)), migrationMode);
         assert.equal(loaded.rules.node('school').founded, true);
         assert.equal(loaded.rules.node('school').canBuild, false);
-        assert.deepEqual(schoolNodes(loaded.rules), schoolIds);
+        assert.deepEqual(schoolNodes(loaded.rules), ['school','writing']);
         assert.equal(Object.hasOwn(loaded.p.civ.trade.upgrades, 'school-administration'), false);
         assert.equal(loaded.p.civ.school.math.knowledge, 0);
     }

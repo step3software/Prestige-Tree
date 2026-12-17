@@ -40,7 +40,7 @@ interrupting supply work.
 
 [WRITE01](milestones/WRITE01.md) lists the Writing effects and prestige rules.
 
-School shows banked Study. Each subject node shows its own Knowledge. Once the School is founded, all four panels remain available during rebuilding.
+School shows banked Study. Each subject node shows its own Knowledge. Math and Science appear while the School milestone at 20 Organization is active. After founding, School and Writing remain visible during rebuilding so you can inspect classrooms and equip scrolls. Hidden subjects retain their Knowledge and rewards.
 
 - **Writing** combines two distinct components for 20 Written Knowledge.
   Start with five components. Owning 2, 4 and 6 scrolls unlocks the remaining four.

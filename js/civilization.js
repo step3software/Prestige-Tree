@@ -175,9 +175,12 @@ function createCivilizationRules({ saveState }) {
     }
     function amountTotal(id) { return player()[id].total.toNumber(); }
     // Layer flags track action access; retained progress keeps a locked node visible.
-    function syncTierThreeAccess(data) {
+    function syncResourceAccess(data) {
         for (const id of ["money", "freeTime"]) {
             data[id].unlocked = resourceAvailable(id, data);
+        }
+        if (Object.hasOwn(schools, data.tab) && !resourceVisible(data.tab, data)) {
+            data.tab = data.civ.school.founded ? "school" : "food";
         }
     }
     function retention(buyable, held = amount("organization")) {
@@ -746,7 +749,7 @@ function createCivilizationRules({ saveState }) {
     function schoolNode(id) {
         const p = player(), school = p.civ.school, available = schoolTierAvailable(p);
         const common = {...schools[id], id, tier: tier(id), school: true, founded: school.founded,
-            unlocked: available || school.founded, study: school.study, available,
+            unlocked: resourceVisible(id, p), study: school.study, available,
             requirement: "Reach Organization milestone 20."};
         if (id !== "school") {
             const knowledge = school[id].knowledge;
@@ -920,7 +923,7 @@ function createCivilizationRules({ saveState }) {
         trimStaffing(p);
         p.civ.festival.elapsed = 0;
         p.civ.festival.earned = 0;
-        syncTierThreeAccess(p);
+        syncResourceAccess(p);
     }
     function tierThreePrestige(id, supplyQuantities) {
         const plan = tierThreePreview(id, supplyQuantities);
@@ -1563,7 +1566,7 @@ function createCivilizationRules({ saveState }) {
         if (project.craftCost) p.craft.points = p.craft.points.sub(project.craftCost * jobs);
         if (project.organizationCost) {
             spendCost("organization", project.organizationCost);
-            syncTierThreeAccess(p);
+            syncResourceAccess(p);
             trimStaffing(p);
         }
         p.civ.preparedHut = id === "shelter-home" && supervised && milestoneBenefitAvailable("preparedMaterials");
@@ -1685,7 +1688,7 @@ function createCivilizationRules({ saveState }) {
         const upgrade = upgradeView(id);
         if (!upgrade.canBuy) return false;
         for (const [resource, cost] of Object.entries(upgrade.costs)) spendCost(resource, cost);
-        syncTierThreeAccess(player());
+        syncResourceAccess(player());
         trimStaffing(player());
         player().civ.improvements[id] = true;
         if (id === "laborerCrews" && !player().civ.project) {
@@ -1773,7 +1776,7 @@ function createCivilizationRules({ saveState }) {
     }
     function step(seconds) {
         const p = player();
-        syncTierThreeAccess(p);
+        syncResourceAccess(p);
         releaseUnavailableWorkers(p);
         advanceTierThree(seconds);
         advanceClasses(seconds);
@@ -1916,7 +1919,7 @@ function createCivilizationRules({ saveState }) {
 
         cancelLemma();
         addResource(id, gain);
-        syncTierThreeAccess(player());
+        syncResourceAccess(player());
         player()[id].unlocked = true;
         const p = player();
         if (milestoneBenefitAvailable("workRosters")) { p.civ.improvements.overseer = true; p.civ.improvements.hutForeman = true; }
@@ -1977,7 +1980,8 @@ function createCivilizationRules({ saveState }) {
         if (resourceAvailable(id, data) || retainedRunEffects(id, data)) return true;
         if (id === "money") return data.civ.trade.caravan.remaining > 0 || data.civ.trade.runs > 0 || data.money.points.gt(0) || Object.values(data.civ.trade.pending).some(level => level > 0);
         if (id === "freeTime") return data.civ.festival.runs > 0 || data.freeTime.points.gt(0);
-        if (Object.hasOwn(schools, id)) return data.civ.school.founded;
+        // During rebuilding, keep classrooms inspectable and scrolls usable.
+        if (id === "school" || id === "writing") return data.civ.school.founded;
         return false;
     }
     function node(id) {
@@ -2654,7 +2658,7 @@ function createCivilizationRules({ saveState }) {
                 !count(room.study) || room.study > classStudy || Boolean(room.study) !== Boolean(room.remaining)) throw new Error("Invalid classroom record");
         }
         if (!count(school.study + pendingSchoolStudy(school))) throw new Error("Invalid pending Study");
-        syncTierThreeAccess(data);
+        syncResourceAccess(data);
         for (const id of ["money", "freeTime"]) {
             if (data[id].unlocked !== resourceAvailable(id, data)) throw new Error("Invalid branch discovery");
         }
