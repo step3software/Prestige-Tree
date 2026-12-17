@@ -63,18 +63,19 @@ for (const width of [1280, 320]) {
         page.once('dialog', dialog => dialog.accept());
         await prestige.press('Enter');
         await expect(panel.getByText('0 Study', {exact: true})).toBeVisible();
-        await expect(math).toHaveCount(0);
-        await expect(panel.getByRole('heading', {name:'School',exact:true})).toBeVisible();
-        await expect(second).toBeVisible();
+        await expect(panel.getByText('5 Mathematical Knowledge', {exact: true})).toBeVisible();
+        await expect(second).toHaveCount(0);
+        for (const name of ['Writing', 'Science']) {
+            await expect(page.getByRole('button', {name, exact: true})).toHaveCount(0);
+        }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
         await page.evaluate(() => gameUI.commands.save());
         await page.reload();
-        await expect(math).toHaveCount(0);
-        await expect(second).toBeVisible();
-        await page.evaluate(() => { gameUI.session.saveState.player.organization.points = new Decimal(20); });
-        await math.click();
+        await expect(panel.getByRole('heading', {name: 'Math', exact: true})).toBeVisible();
         await expect(panel.getByText('5 Mathematical Knowledge', {exact: true})).toBeVisible();
+        await school.click();
+        await expect(second).toBeVisible();
     });
 }
 

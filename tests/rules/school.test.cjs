@@ -52,6 +52,29 @@ test('Organization 20 reveals one $10,000 School and three subjects and classroo
     assert.equal(engine.exportPlayer(), before);
 });
 
+test('unfounded School and unused subjects disappear together when milestone 20 lapses', t => {
+    const {p, rules} = fund(t);
+    p.tab = 'school';
+    assert.ok(rules.buyUpgrade('laborerCrews'));
+    assert.deepEqual(schoolNodes(rules), []);
+    assert.equal(p.tab, 'food');
+});
+
+for (const subject of schoolIds.slice(1)) test('first prestige keeps only School and ' + subject + ' visible', t => {
+    const {engine, p, rules} = fund(t);
+    assert.ok(rules.foundSchool('school'));
+    p.civ.school.study = 5;
+    p.tab = subject;
+    assert.ok(rules.prestigeSubject(subject));
+    assert.deepEqual(schoolNodes(rules), ['school', subject]);
+    const loaded = game(t, engine.exportPlayer());
+    assert.equal(loaded.p.tab, subject);
+    assert.deepEqual(schoolNodes(loaded.rules), ['school', subject]);
+    assert.equal(loaded.rules.node(subject).available, false);
+    loaded.p.organization.points = new loaded.D(20);
+    assert.deepEqual(schoolNodes(loaded.rules), schoolIds);
+});
+
 test('spending below 20 hides Math and Science while Writing still equips and applies scrolls', t => {
     const {p,rules}=fund(t);
     assert.ok(rules.foundSchool('school'));
@@ -135,9 +158,8 @@ for (const subject of ['math','writing','science']) test('Tier 4 converts all St
     assert.equal(rules.prestigeSubject('unknown'),false);
     assert.equal(engine.exportPlayer(),before);
     assert.ok(rules.prestigeSubject(subject));
-    assert.equal(p.tab,subject==='writing'?'writing':'school');
-    assert.deepEqual(schoolNodes(rules),['school','writing']);
-    for(const id of ['math','science'])assert.equal(rules.node(id).unlocked,false);
+    assert.equal(p.tab,subject);
+    assert.deepEqual(schoolNodes(rules),schoolIds);
     assert.equal(p.civ.school.study,0);
     for(const id of schoolIds.slice(1)) assert.equal(p.civ.school[id].knowledge,id===subject?15:2);
     assert.equal(rules.prestigeSubject(subject),false);
@@ -217,7 +239,7 @@ test('earlier School of Math ownership migrates without giving access below Orga
         const loaded = game(t, btoa(JSON.stringify(raw)), migrationMode);
         assert.equal(loaded.rules.node('school').founded, true);
         assert.equal(loaded.rules.node('school').canBuild, false);
-        assert.deepEqual(schoolNodes(loaded.rules), ['school','writing']);
+        assert.deepEqual(schoolNodes(loaded.rules), ['school']);
         assert.equal(Object.hasOwn(loaded.p.civ.trade.upgrades, 'school-administration'), false);
         assert.equal(loaded.p.civ.school.math.knowledge, 0);
     }

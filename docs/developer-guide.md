@@ -44,7 +44,7 @@ permissions, timeout and failure artifacts remain unchanged.
 ## Owning modules
 
 From the README School link, follow `organizationRewards` and `schoolNode()` in
-`js/civilization.js` to School and the three subject panels. `resourceVisible()` keeps founded School and Writing available during rebuilding. Math and Science follow the current School milestone. `syncResourceAccess()` redirects an open subject that becomes hidden to School. The rules own the
+`js/civilization.js` to School and the three subject panels. `resourceVisible()` checks each node independently during rebuilding. School stays visible after founding. Subjects stay visible with Knowledge or owned scrolls. `syncResourceAccess()` redirects an open subject that becomes hidden to School. The rules own the
 quotes for `foundSchool()`, `buildClassroom()`, `classQuote()`, `semesterPreview()`, and
 `startSemester()`. The semester quote checks all selected idle rooms before any
 charge or reservation. `startClass()` is the single-room command used by the

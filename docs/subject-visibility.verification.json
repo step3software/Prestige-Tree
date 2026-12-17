@@ -21,18 +21,18 @@
     "AGENTS.md": "02d51338297155dc23c4d4f8881c863e98b2e178596fc072bd269ffe13f0aafa",
     ".orcha/repository.json": "eef0cc43ef8e89fc062f9497b482e53c7c45bbe4e92cbbfe6e8c41299cd41745",
     "README.md": "aca4d5745a25908c5eec92b7b7e015efcc274b785b1064fea4fce521538e66d2",
-    "docs/developer-guide.md": "a0eeefa1085925e3f283b6730b978dcefe84445cac9a7428a79a35cbdff6ac75",
+    "docs/developer-guide.md": "16e772176efa03daebed3bb674b22c8354b71cafa84ff479c22e69acb143c3b9",
     "docs/!general-info.md": "9e9625f33ffcaf916ed77780d1bae8345e0da3c7dad37f9986a3aac5b20ae95f",
-    "docs/progression-ideas.md": "0cf271778445cb925524f89e46d0c49e1c55ff7df7457ca4914127705630dff7",
+    "docs/progression-ideas.md": "59b2de40ed92fa45be2f77a5079342e52f053796d501087dbb65cad74d81267a",
     "docs/civilization.md": "5900649c45ad5b7cfc7f4ecdf24be69406961e1369cf9f0ecbca683549029e97",
     "docs/milestones/KNOW01.md": "740d54f6513df081984b02a4f7da05559ed1a8e08fd987285888ff78cb8a3297",
-    "js/civilization.js": "cd67547104ad4f7fc04f91ba3760037f5da49c1897c9446f4f7f04b5afb5ac19",
+    "js/civilization.js": "2dfca1c0e1ed230dca12b096d3ae6ebf15b4b6e35d0e5777feacc35b388b8ddf",
     "js/components.js": "e1d3f3e9ac75b6508df86d5dc3ee7eb9fd67b905d1e59741b64267e9386b11cd"
   },
-  "implementation_base": "804b77fd2a25aacb97c23397c403913ab1387411",
+  "implementation_base": "749cdef283c07c532a516cb3b08b956703cf8f5c",
   "checks": {
     "rules": "node --test --test-reporter=spec tests/rules/school.test.cjs tests/rules/knowledge.test.cjs tests/rules/current-milestones.test.cjs tests/rules/milestone-ten-unlocks.test.cjs",
-    "passed_rules": 39,
+    "passed_rules": 43,
     "browser": "Playwright Chromium knowledge-nodes school.spec knowledge-schools classroom-progress-prestige against local dist",
     "passed_browser": 16,
     "static": [
@@ -42,5 +42,5 @@
     ],
     "ci": "Paused by owner"
   },
-  "result": "Math and Science visibility follows the School milestone. School and Writing remain available after founding. Verified spending, reset, reload, re-unlock and equipped bonuses."
+  "result": "Each node stays visible independently after founding or earning Knowledge. Owned scrolls preserve access after spending. Verified first prestige for each subject, milestone loss and recovery, reload and bonuses."
 }

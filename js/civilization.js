@@ -1980,8 +1980,12 @@ function createCivilizationRules({ saveState }) {
         if (resourceAvailable(id, data) || retainedRunEffects(id, data)) return true;
         if (id === "money") return data.civ.trade.caravan.remaining > 0 || data.civ.trade.runs > 0 || data.money.points.gt(0) || Object.values(data.civ.trade.pending).some(level => level > 0);
         if (id === "freeTime") return data.civ.festival.runs > 0 || data.freeTime.points.gt(0);
-        // During rebuilding, keep classrooms inspectable and scrolls usable.
-        if (id === "school" || id === "writing") return data.civ.school.founded;
+        const school = data.civ.school;
+        if (id === "school") return school.founded;
+        if (Object.hasOwn(subjects, id)) {
+            // Only Writing spends Knowledge. Its library records that progress.
+            return school[id].knowledge > 0 || (id === "writing" && Object.values(school.writing.library).some(Boolean));
+        }
         return false;
     }
     function node(id) {
