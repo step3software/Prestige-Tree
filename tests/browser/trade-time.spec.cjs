@@ -1,4 +1,5 @@
 const {test, expect}=require('@playwright/test');
+const {installPausedClock} = require('../support/paused-clock.cjs');
 test.use({hasTouch:true});
 async function open(page, branch){
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
@@ -150,6 +151,7 @@ for(const width of [1280,390,320]){
     });
     test(`calendar reveal on start, unlock on completion, quadratic goals and caps at ${width}px`, async ({page}) => {
         await page.setViewportSize({width, height: width === 1280 ? 800 : 844});
+        await installPausedClock(page);
         const errors = await open(page, 'Time');
         const year = page.getByRole('article', {name: 'Year', exact: true});
         const month = page.getByRole('article', {name: 'Month', exact: true});

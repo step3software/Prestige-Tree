@@ -24,6 +24,49 @@ test('the actual tenth Organization prestige automatically reveals both nodes, w
     assert.equal(e.node('culture').unlocked, false);
 });
 
+function visibleBranches(e) {
+    return e.summary().nodes.map(node => node.id).filter(id => id === 'money' || id === 'freeTime');
+}
+
+for (const selected of ['money', 'freeTime']) {
+    test('balances alone cannot keep ' + selected + ' open below milestone ten', t => {
+        const {engine, p, e, D} = game(t);
+        p.organization.points = new D(10);
+        p.money.points = new D(7);
+        e.advance(1);
+        const time = p.freeTime.points.toNumber();
+        assert.ok(time > 0 && time < 1);
+        p.tab = selected;
+        assert.ok(e.buyUpgrade('laborerCrews'));
+        assert.equal(p.organization.points.toNumber(), 9);
+        assert.deepEqual(visibleBranches(e), []);
+        assert.equal(p.tab, 'food');
+        const loaded = game(t, engine.exportPlayer());
+        assert.deepEqual(visibleBranches(loaded.e), []);
+        loaded.p.organization.points = new loaded.D(10);
+        assert.deepEqual(visibleBranches(loaded.e), ['money', 'freeTime']);
+        assert.equal(loaded.p.money.points.toNumber(), 7);
+        assert.equal(loaded.p.freeTime.points.toNumber(), time);
+    });
+}
+
+test('only the active branch remains visible during rebuilding', t => {
+    const {p, e, D} = game(t);
+    p.organization.points = new D(10);
+    p.food.points = new D(300);
+    assert.ok(e.sendCaravan());
+    p.tab = 'money';
+    assert.ok(e.buyUpgrade('laborerCrews'));
+    assert.deepEqual(visibleBranches(e), ['money']);
+    e.advance(30);
+    assert.ok(p.money.points.gt(0));
+    assert.deepEqual(visibleBranches(e), []);
+    assert.equal(p.tab, 'food');
+    p.organization.points = new D(10);
+    assert.ok(e.startFestivalChallenge('spring'));
+    assert.deepEqual(visibleBranches(e), ['freeTime']);
+});
+
 for (const first of ['money', 'freeTime']) {
     test(`${first} prestige relocks both actions while retained progress remains visible`, t => {
         const {engine, p, e, D} = game(t);

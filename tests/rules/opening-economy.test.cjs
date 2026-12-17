@@ -51,10 +51,10 @@ test('0.5 saves retain locked Money and Time balances while retiring domestic co
         raw[id].unlocked = true; raw[id].points = String(value); raw[id].total = String(value);
     }
     const {engine:restored,p,e} = game(t,btoa(JSON.stringify(raw)));
-    assert.equal(p.tab, 'money');
+    assert.equal(p.tab, 'food');
     for (const id of ['money','freeTime']) {
         assert.equal(e.node(id).unlocked, false);
-        assert.ok(e.summary().nodes.some(node => node.id === id));
+        assert.ok(!e.summary().nodes.some(node => node.id === id));
     }
     for (const id of ['education','culture']) assert.ok(!e.summary().nodes.some(node => node.id === id));
     assert.equal(p.civ.project, ''); assert.equal(p.civ.projectWork, 0);

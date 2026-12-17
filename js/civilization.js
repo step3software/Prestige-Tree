@@ -178,6 +178,7 @@ function createCivilizationRules({ saveState }) {
     function syncResourceAccess(data) {
         for (const id of ["money", "freeTime"]) {
             data[id].unlocked = resourceAvailable(id, data);
+            if (data.tab === id && !resourceVisible(id, data)) data.tab = "food";
         }
         if (Object.hasOwn(schools, data.tab) && !resourceVisible(data.tab, data)) {
             data.tab = data.civ.school.founded ? "school" : "food";
@@ -373,6 +374,7 @@ function createCivilizationRules({ saveState }) {
         if (!player().civ.trade.caravan.remaining) return false;
         player().civ.trade.repeat = 0;
         Object.assign(player().civ.trade.caravan, emptyCaravan());
+        syncResourceAccess(player());
         player().civ.message = "Caravan recalled without payout or refund. Merchants released.";
         return true;
     }
@@ -1778,7 +1780,6 @@ function createCivilizationRules({ saveState }) {
     }
     function step(seconds) {
         const p = player();
-        syncResourceAccess(p);
         releaseUnavailableWorkers(p);
         advanceTierThree(seconds);
         advanceClasses(seconds);
@@ -1804,6 +1805,7 @@ function createCivilizationRules({ saveState }) {
         // Dispatch only after this second's upkeep and existing work have reserved labor.
         // The normal guard makes repetition pause without spending when blocked.
         resumeCaravan();
+        syncResourceAccess(p);
         awardDiscoveries(p);
     }
     /** Persist the subsecond remainder so offline/online chunk sizes use the
@@ -1980,8 +1982,9 @@ function createCivilizationRules({ saveState }) {
     function resourceVisible(id, data = player()) {
         // Retained contracts stay inspectable without granting another run.
         if (resourceAvailable(id, data) || retainedRunEffects(id, data)) return true;
-        if (id === "money") return data.civ.trade.caravan.remaining > 0 || data.civ.trade.runs > 0 || data.money.points.gt(0) || Object.values(data.civ.trade.pending).some(level => level > 0);
-        if (id === "freeTime") return !!data.civ.festival.challenge || data.freeTime.points.gt(0);
+        // Currency alone can accrue before the player starts either branch.
+        if (id === "money") return data.civ.trade.caravan.remaining > 0;
+        if (id === "freeTime") return !!data.civ.festival.challenge;
         const school = data.civ.school;
         if (id === "school") return school.founded;
         if (Object.hasOwn(subjects, id)) {

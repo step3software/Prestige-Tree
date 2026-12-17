@@ -41,6 +41,35 @@ test('the tenth Organization prestige reveals both nodes without selection contr
     expect(errors).toEqual([]);
 });
 
+test('spending milestone ten hides idle Money and Time despite banked balances', async ({page}) => {
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(() => {
+        const s = gameUI.session, p = s.saveState.player;
+        s.runtimeServices.gameRuntime.stop();
+        p.organization.points = new Decimal(10);
+        p.money.points = new Decimal(7);
+        s.modRules.civilization.advance(1);
+    });
+    const money = page.getByRole('button', {name: /^Money,/});
+    const time = page.getByRole('button', {name: /^Time,/});
+    await expect(money).toBeVisible();
+    await time.click();
+    await expect(page.getByRole('heading', {name: 'Time', exact: true})).toBeVisible();
+    expect(await page.evaluate(() => gameUI.session.modRules.civilization.buyUpgrade('laborerCrews'))).toBe(true);
+    await expect(time).toHaveCount(0);
+    await expect(money).toHaveCount(0);
+    await expect(page.getByRole('heading', {name: 'Food', exact: true})).toBeVisible();
+    await page.evaluate(() => gameUI.commands.save());
+    await page.reload();
+    await expect(page.getByTestId('population')).toBeVisible();
+    await expect(time).toHaveCount(0);
+    await expect(money).toHaveCount(0);
+    await page.evaluate(() => { gameUI.session.saveState.player.organization.points = new Decimal(10); });
+    await expect(time).toBeVisible();
+    await expect(money).toBeVisible();
+});
+
 for (const [first, id, other, otherId] of [['Money', 'money', 'Time', 'freeTime'], ['Time', 'freeTime', 'Money', 'money']]) {
     test(`${first} prestige keeps both progressed nodes visible and relocks actions until milestone ten`, async ({page}) => {
         await page.setViewportSize({width: 390, height: 844});
