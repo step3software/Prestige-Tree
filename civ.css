@@ -67,6 +67,7 @@ input[type="range"] { width: 140px; max-width: 100%; min-height: 24px; margin: 0
 .action-controls { grid-area: action; display: flex; position: relative; gap: 8px; align-items: flex-start; width: 170px; min-height: 44px; margin: 0; }
 .action-controls .upg, .action-controls .tabButton { width: auto; height: auto; min-height: 44px; padding: 8px 12px; margin: 0; font-size: 13px; }
 .action-controls .upg:hover { transform: none; }
+.action-status { grid-column: 1 / -1; }
 .action-row > progress { position: absolute; left: 0; bottom: 4px; width: 100%; }
 .route-controls { grid-area: repeats; display: flex; align-items: center; min-height: 44px; gap: 12px; flex-wrap: nowrap; margin: 0; }
 select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }

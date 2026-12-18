@@ -93,6 +93,7 @@ function createJobRow() {
                     <button v-else class="tabButton" :disabled="frozen" @click="$emit('recall')">{{recallLabel}}</button>
                 </help-tip>
             </div>
+            <div v-if="$slots.status" class="action-status"><slot name="status"></slot></div>
             <progress v-if="job.active" :value="job.progress" max="1" :aria-label="job.name + ' progress'"></progress>
         </div>`,
     };

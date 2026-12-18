@@ -1,3 +1,18 @@
+.expedition-supplies {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    width: min(100%, 740px);
+    min-width: 0;
+    margin: 12px auto 0;
+}
+.expedition-supplies h3,
+.expedition-supplies h4,
+.expedition-supplies p { margin: 0; text-align: center; }
+.expedition-supplies h3 { font-size: 20px; }
+.expedition-supplies h4 { font-size: 17px; margin: 8px 0; }
+.expedition-supplies .supply-row { width: min(100%, 380px); }
+
 .supply-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding-block: .5rem; border-block-end: 1px solid #555; }
 .supply-row .range-step { position: relative; min-width: 36px; }
 .supply-row .active-level::before {

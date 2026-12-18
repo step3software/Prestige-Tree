@@ -71,7 +71,24 @@ for(const width of [1280,390,320]){
         await expect(page.locator('[data-job=caravan] .action-stats')).toContainText('30s');
         const box=await send.boundingBox();expect(box.y).toBeGreaterThanOrEqual(0);expect(box.y+box.height).toBeLessThan(width===1280?800:844);
         const suppliesHeading=page.getByRole('heading',{name:'Next-run supplies',exact:true});
+        const row=page.locator('[data-job=caravan]');
+        const status=row.getByRole('status');
+        await expect(status).toHaveText('Needs 500 Food provisions.');
+        const section=page.getByRole('region',{name:'Expedition supplies'});
+        const title=section.getByRole('heading',{name:'Expedition supplies'});
+        const button=section.getByRole('button',{name:/^Fund expedition/});
+        await expect(section.getByRole('heading',{name:'Fund expedition'})).toHaveCount(0);
+        const warning=await status.boundingBox(), caravan=await row.boundingBox();
+        expect(warning.y+warning.height).toBeLessThan(caravan.y+caravan.height);
+        expect(caravan.y+caravan.height).toBeLessThan((await title.boundingBox()).y);
         const headingBefore=await suppliesHeading.boundingBox();
+        const fundBox=await button.boundingBox();
+        expect(fundBox.y+fundBox.height).toBeLessThan(headingBefore.y);
+        expect((await section.getByText(/^Incoming:/).boundingBox()).y).toBeGreaterThan(headingBefore.y);
+        const center=box=>box.x+box.width/2;
+        for(const element of [title, suppliesHeading, button]){
+            expect(Math.abs(center(await element.boundingBox())-center(caravan))).toBeLessThan(2);
+        }
         // Keep growth paused so only the caravan warning changes layout.
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(4);});
         await expect(page.getByRole('status').filter({hasText:'Needs free workers. Choose fewer Merchants.'})).toBeVisible();
