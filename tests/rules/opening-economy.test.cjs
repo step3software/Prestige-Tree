@@ -10,6 +10,7 @@ function game(t, save) {
 
 test('all five people can join crews with no domestic reservation or home improvement purchase', t => {
     const {p,e} = game(t);
+    p.points = new Decimal(5);
     assert.equal(e.supply().availableWorkers, 5);
     assert.equal('domestic' in e.supply(), false);
     p.shelter.comfort = 20; p.civ.improvements.hearth = true;
@@ -45,21 +46,21 @@ test('below milestone ten, saved unlock flags cannot reveal or produce later res
 test('0.5 saves retain locked Money and Time balances while retiring domestic construction and higher tiers', t => {
     const {engine} = game(t);
     const raw = JSON.parse(atob(engine.exportPlayer()));
-    raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version = '0.5';raw.civ.trade.repeat=false; delete raw.civ.equipment; raw.tab = 'money'; raw.shelter.comfort = 3;
+    raw.shelter.points='8';raw.version = '0.5';raw.civ.trade.repeat=false; delete raw.civ.equipment; raw.tab = 'money'; raw.shelter.comfort = 3;
     raw.civ.project = 'shelter-comfort'; raw.civ.projectWork = 7;
     for (const [id,value] of [['money',7],['freeTime',4],['education',1],['culture',1]]) {
         raw[id].unlocked = true; raw[id].points = String(value); raw[id].total = String(value);
     }
     const {engine:restored,p,e} = game(t,btoa(JSON.stringify(raw)));
-    assert.equal(p.tab, 'money');
+    assert.equal(p.tab, 'food');
     for (const id of ['money','freeTime']) {
         assert.equal(e.node(id).unlocked, false);
-        assert.ok(e.summary().nodes.some(node => node.id === id));
+        assert.ok(!e.summary().nodes.some(node => node.id === id));
     }
     for (const id of ['education','culture']) assert.ok(!e.summary().nodes.some(node => node.id === id));
     assert.equal(p.civ.project, ''); assert.equal(p.civ.projectWork, 0);
     assert.equal(p.shelter.comfort, 3, 'Historical purchased count is preserved without an active effect');
-    assert.equal(e.supply().availableWorkers, 5);
+    assert.equal(e.supply().availableWorkers, 2);
     for (const id of ['money','freeTime','education','culture']) assert.equal(p[id].unlocked, false);
     restored.advance(10);
     assert.equal(p.money.points.toNumber(), 7); assert.equal(p.freeTime.points.toNumber(), 4);

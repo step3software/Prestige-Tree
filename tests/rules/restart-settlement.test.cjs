@@ -15,9 +15,9 @@ test('both restart presets replace only the selected settlement, persist and rel
         assert.equal(r.run(`s.saveCommands.restartSettlement(${milestones})`),true);
         assert.equal(r.io.reloads,1);assert.equal(r.run('s.saveState.player===original'),false);
         const stored=JSON.parse(atob(r.data.get('civ-prestige-tree'))),p=stored[stored.set];
-        assert.deepEqual(stored.spare,saved.spare);assert.equal(p.points,'5');assert.equal(p.food.points,'10');assert.equal(p.water.points,'10');
+        assert.deepEqual(stored.spare,saved.spare);assert.equal(p.points,'2');assert.equal(p.food.points,'10');assert.equal(p.water.points,'10');
         for(const field of ['points','best','total'])assert.equal(p.organization[field],String(milestones));
-        assert.equal(p.craft.points,'0');assert.equal(p.shelter.homes,0);assert.equal(p.shelter.points,'0');
+        assert.equal(p.craft.points,'0');assert.equal(p.shelter.homes,0);assert.equal(p.shelter.points,'2');
         assert.ok(Object.values(p.civ.equipment).every(value=>value===0));assert.equal(p.civ.improvements.crafting,false);
         assert.equal(p.civ.improvements.overseer,milestones===7);assert.equal(p.civ.improvements.hutForeman,milestones===7);
         assert.equal(r.run('s.modRules.civilization.organizationMilestones().filter(m=>m.earned).length'),milestones);

@@ -41,13 +41,13 @@ test('v0.91 cancels fishing and paid trap work without compensation and preserve
     assert.equal(original.civ.actions.fish.repeat, 3);
     assert.equal(original.civ.project, 'fish-tools');
     const {engine, p, e} = game(t, fixture.save);
-    assert.equal(p.version, '1.08');
+    assert.equal(p.version, engine.session.modRules.VERSION.num);
     for (const [record, key] of [[p.civ.actions, 'fish'], [p.food.routes, 'fish'],
         [p.civ.features, 'fishing'], [p.civ, 'expeditionMultipliers']]) assert.equal(Object.hasOwn(record, key), false);
     assert.equal(p.civ.project, '');
     assert.equal(p.civ.projectWork, 0);
     assert.match(p.civ.message, /cancelled without compensation/);
-    assert.equal(e.supply().projectWorkers, 0);
+    assert.equal(e.supply().laborers, 0);
     assert.equal(e.supply().overseerWorkers, 0);
     assert.equal(e.supply().laborUsed, original.civ.actions.gather.workers + e.supply().councilWorkers);
     const expected={...original.civ.actions.gather};delete expected.cookingBonus;assert.deepEqual(p.civ.actions.gather, expected);
@@ -70,7 +70,7 @@ test('retiring fishing leaves unrelated paid construction intact', t => {
     assert.equal(result.ok, true, result.error);
     assert.equal(result.value.civ.project, 'water-storage');
     assert.equal(result.value.civ.projectWork, raw.civ.projectWork);
-    assert.equal(result.value.civ.projectWorkers, raw.civ.projectWorkers);
+    assert.equal(result.value.civ.laborers, raw.civ.projectWorkers);
 });
 
 test('malformed retired fishing fields reject atomically before any live replacement', t => {

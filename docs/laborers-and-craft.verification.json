@@ -1,0 +1,62 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "source_revision": "9c36a7a958431de549db2cdd1a455b1657b7a2ca",
+  "parent_pr": 52,
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/prepare.md": "64ee006ee55d6ef2b3ca3a9f7fe04872c22548e266fc57921f23dad8e32f3c4f",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/agent-workflows/implement.md": "9bd4392a297021de951c2df0d4bcb7ec51ceb6fced7a44b08e68992a852466ca",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3",
+    "docs/documentation-first-planning.md": "a21dcb680594f66625b453d245edd764f451e805361fb466eae69ccc51ebc7e2"
+  },
+  "project_documents": {
+    "AGENTS.md": "02d51338297155dc23c4d4f8881c863e98b2e178596fc072bd269ffe13f0aafa",
+    ".orcha/repository.json": "eef0cc43ef8e89fc062f9497b482e53c7c45bbe4e92cbbfe6e8c41299cd41745",
+    "README.md": "46a5f90fbb49b574c97512e778beb609391a793368c4f49a2a589968776b045f",
+    "docs/developer-guide.md": "9b1ef4dc7bf2e531b53e9bfd10296c1dc9b7da9fb91386aa7cea7af04f97b753",
+    "docs/!general-info.md": "9e9625f33ffcaf916ed77780d1bae8345e0da3c7dad37f9986a3aac5b20ae95f",
+    "docs/progression-ideas.md": "032b1edec319c118769f7f89d95151411e9eb233ff5438ff2459b41780f7675b",
+    "docs/civilization.md": "e37bd1046f0a879b0fe1ed8aa1f69c4784463b3f62be0f9753ad1d3c2ff8214b",
+    "docs/milestones/KNOW01.md": "41f38d13e6945894ddc7c386ceee5fc13323d2cc1d6742da9b7b9297c760c63c",
+    "js/civilization.js": "d225282be48c20ad643a08267880fb44e5a716e05fdd07cc80656d403e264101",
+    "js/components.js": "37511be0c8fe02da44873159d0ad52367af496fa10758f7e23d1748db4a482d8"
+  },
+  "implementation_base": "a9c75357ff84e0aa890d140e3eb8b9f5a6845a34",
+  "scope": [
+    "Apply the Council cap to Water collectors and Laborers",
+    "Rename the buyable workforce and migrate saved assignments and purchases",
+    "Cap and scroll Craft help",
+    "Keep classrooms and Work queue capacity unchanged"
+  ],
+  "checks": {
+    "static": [
+      "npm run build",
+      "ESLint changed JS",
+      "tsc --project jsconfig.json",
+      "git diff --check"
+    ],
+    "rules": {
+      "passed": 152,
+      "command": "node --test --test-reporter=spec tests/rules/worker-scaling.test.cjs tests/rules/council-of-elders.test.cjs tests/rules/communal-work.test.cjs tests/rules/manual-water.test.cjs tests/rules/work-orders.test.cjs tests/rules/knowledge.test.cjs tests/rules/school.test.cjs tests/rules/civ-saves.test.cjs tests/rules/save-migration-modes.test.cjs tests/rules/civilization.test.cjs tests/rules/cooks.test.cjs tests/rules/craft-buyables.test.cjs tests/rules/energy-craft-compatibility.test.cjs tests/rules/material-prices.test.cjs tests/rules/remove-fishing.test.cjs tests/rules/survival.test.cjs"
+    },
+    "browser": {
+      "passed": 32,
+      "local": "Playwright Chromium using the local static build",
+      "selection": "interface-density civilization.spec classroom-progress-prestige persistent-construction manual-water knowledge-schools shared-jobs resource-trackers -g \"Craft prestige help|Craft help accepts|header work and growth|prestige reset help|long prestige help|an open tooltip|population row keeps|Communal labor purchases|primary resource prestiges|Council scales Laborers|Water collectors, yokes|assigned Laborers|Knowledge in school panels|Civic Charter|Writing late components|tracker details|shared queues|caravans, expeditions|Shelter separates|classroom progress\""
+    },
+    "ci": "Paused by owner"
+  },
+  "observations": [
+    "Zero, one, two and four elders permit 5, 7, 10 and 20 per role. Previously both roles stopped at five. Active Water trips retain their paid crew. Laborers trim without discarding work.",
+    "1.11 saves preserve upgraded Laborers and construction tools through dev and prod ingress. Original names remain in migration inputs and historical evidence.",
+    "Craft help respects available space, 320px and 45% of viewport height. Checked wheel, keyboard, touch and short-screen prestige placement."
+  ]
+}

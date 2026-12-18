@@ -12,7 +12,7 @@ function getStartPlayer(now = effects.Date.now()) {
 }
 
 function saveCodec(now = effects.Date.now()) {
-	return saveDefaults.createSaveCodec({ defaults: saveCommands.getStartPlayer(now), layerDefinitions: layerRegistry.layers, version: modRules.VERSION, modId: modRules.modInfo.id, migrationMode: modRules.saveMigrationMode, migratePlayer: modRules.migratePlayerData, validatePlayer: modRules.validatePlayerData });
+	return saveDefaults.createSaveCodec({ defaults: saveCommands.getStartPlayer(now), layerDefinitions: layerRegistry.layers, version: modRules.VERSION, modId: modRules.modInfo.id, migrationMode: modRules.saveMigrationMode, renameFields: modRules.renameSaveFields, migratePlayer: modRules.migratePlayerData, validatePlayer: modRules.validatePlayerData });
 }
 
 function reportSaveStatus(state, message) {
@@ -114,13 +114,34 @@ function newSave() {
 	return true;
 }
 
+// Start from the latest live balances so time spent in the dialog is preserved.
+function saveResourceEdits(changes) {
+	const collection = saveCommands.currentSaveCollection();
+	if (!collection) return saveStatus.message;
+	const codec = saveCommands.saveCodec();
+	const draft = codec.decodePlayer(saveState.player);
+	if (!draft.ok) return draft.error;
+	const problem = modRules.civilization.editResources(draft.value, changes);
+	if (problem) return problem;
+	const checked = codec.decodePlayer(draft.value);
+	if (!checked.ok) {
+		if (checked.error === "Overcommitted workers") return "Release assigned workers before lowering Population that far.";
+		if (/discovery/.test(checked.error)) return "Knowledge is too low for existing discoveries.";
+		return checked.error;
+	}
+	collection[collection.set] = checked.value;
+	if (!saveCommands.persistSaveCollection(collection)) return saveStatus.message;
+	effects.window.location.reload();
+	return "";
+}
+
 /** Restart only the selected settlement. Persist before replacing live state. */
 function restartSettlement(organizationMilestones = 0) {
 	if (![0, 7].includes(organizationMilestones)) return false;
 	let candidate = saveCommands.currentSaveCollection();
 	if (!candidate) return false;
 	const milestoneText = organizationMilestones === 7 ? "7 Organization milestones" : "0 Organization milestones";
-	if (!effects.confirm("Restart this settlement at " + milestoneText + "? Its progress will be replaced with 5 Population, 10 Food and 10 Water. Materials and equipment start unpurchased. Other settlements are kept.")) return false;
+	if (!effects.confirm("Restart this settlement at " + milestoneText + "? Its progress will be replaced with " + modRules.civilization.startingSettlement.population + " Population, " + modRules.civilization.startingSettlement.shelter + " housing, 10 Food and 10 Water. Materials and equipment start unpurchased. Other settlements are kept.")) return false;
 	const replacement = saveCommands.getStartPlayer();
 	if (organizationMilestones === 7) {
 		for (const field of ["points", "best", "total"]) replacement.organization[field] = new Decimal(7);
@@ -316,6 +337,7 @@ const saveCommands = {
  promptSaveName,
  newSave,
  restartSettlement,
+ saveResourceEdits,
  renameSave,
  deleteSave,
  moveSave,

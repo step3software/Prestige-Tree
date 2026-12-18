@@ -24,6 +24,49 @@ test('the actual tenth Organization prestige automatically reveals both nodes, w
     assert.equal(e.node('culture').unlocked, false);
 });
 
+function visibleBranches(e) {
+    return e.summary().nodes.map(node => node.id).filter(id => id === 'money' || id === 'freeTime');
+}
+
+for (const selected of ['money', 'freeTime']) {
+    test('balances alone cannot keep ' + selected + ' open below milestone ten', t => {
+        const {engine, p, e, D} = game(t);
+        p.organization.points = new D(10);
+        p.money.points = new D(7);
+        e.advance(1);
+        const time = p.freeTime.points.toNumber();
+        assert.ok(time > 0 && time < 1);
+        p.tab = selected;
+        assert.ok(e.buyUpgrade('laborerCrews'));
+        assert.equal(p.organization.points.toNumber(), 9);
+        assert.deepEqual(visibleBranches(e), []);
+        assert.equal(p.tab, 'food');
+        const loaded = game(t, engine.exportPlayer());
+        assert.deepEqual(visibleBranches(loaded.e), []);
+        loaded.p.organization.points = new loaded.D(10);
+        assert.deepEqual(visibleBranches(loaded.e), ['money', 'freeTime']);
+        assert.equal(loaded.p.money.points.toNumber(), 7);
+        assert.equal(loaded.p.freeTime.points.toNumber(), time);
+    });
+}
+
+test('only the active branch remains visible during rebuilding', t => {
+    const {p, e, D} = game(t);
+    p.organization.points = new D(10);
+    p.food.points = new D(300);
+    assert.ok(e.sendCaravan());
+    p.tab = 'money';
+    assert.ok(e.buyUpgrade('laborerCrews'));
+    assert.deepEqual(visibleBranches(e), ['money']);
+    e.advance(30);
+    assert.ok(p.money.points.gt(0));
+    assert.deepEqual(visibleBranches(e), []);
+    assert.equal(p.tab, 'food');
+    p.organization.points = new D(10);
+    assert.ok(e.startFestivalChallenge('spring'));
+    assert.deepEqual(visibleBranches(e), ['freeTime']);
+});
+
 for (const first of ['money', 'freeTime']) {
     test(`${first} prestige relocks both actions while retained progress remains visible`, t => {
         const {engine, p, e, D} = game(t);
@@ -34,6 +77,8 @@ for (const first of ['money', 'freeTime']) {
         p.points = new D(12);
         assert.equal(e.prestige('craft'), true);
         p.money.points = new D(20);
+        p.civ.festival.runs = 1;
+        p.civ.festival.levels.spring = 1;
         p.freeTime.points = new D(4);
         assert.equal(e.buySupply('speed'), true);
         const other = first === 'money' ? 'freeTime' : 'money';
@@ -65,7 +110,7 @@ for (const first of ['money', 'freeTime']) {
         assert.equal(loaded.e.prestige(other), true);
         for (const id of ['money', 'freeTime']) assert.equal(loaded.e.node(id).runAvailable, false);
         assert.equal(loaded.p.civ.trade.runs, 1);
-        assert.equal(loaded.p.civ.festival.runs, 1);
+        assert.equal(loaded.p.civ.festival.runs, 2);
         assert.equal(Object.hasOwn(loaded.p.civ, 'tierThreeChoice'), false);
     });
 }
@@ -75,7 +120,7 @@ test('historical saves require milestone ten for actions and retain prestiged no
     const base = JSON.parse(Buffer.from(engine.exportPlayer(), 'base64').toString());
     for (const migrationMode of ['dev', 'prod']) for (const source of ['earned', 'money', 'freeTime', 'unprestiged']) {
         const raw = structuredClone(base);
-        raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version = '0.98';raw.civ.trade.repeat=false;
+        raw.shelter.points=String(Number(raw.shelter.points)-2+8);raw.version = '0.98';raw.civ.trade.repeat=false;
         raw.civ.tierThreeChoice = source === 'earned' ? '' : source === 'unprestiged' ? 'money' : source;
         raw.civ.tierThreeUnlocked = {money: ['money', 'unprestiged'].includes(source), freeTime: source === 'freeTime'};
         raw.money.unlocked = source === 'money';
@@ -98,7 +143,7 @@ test('hidden historical balances do not unlock early and malformed current disco
     const {engine, p} = game(t);
     const before = engine.exportPlayer();
     const raw = JSON.parse(Buffer.from(before, 'base64').toString());
-    raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version = '0.97';raw.civ.trade.repeat=false;
+    raw.shelter.points=String(Number(raw.shelter.points)-2+8);raw.version = '0.97';raw.civ.trade.repeat=false;
     delete raw.civ.tierThreeUnlocked;
     raw.money.points = '50';
     raw.money.unlocked = true;
@@ -114,21 +159,18 @@ test('hidden historical balances do not unlock early and malformed current disco
     assert.equal(engine.exportPlayer(), before);
 });
 
-test('challenges require a first Festival without consuming Time on rejected entry', t => {
+test('Spring is available immediately and unprepared Festivals cannot spend Time', t => {
     const {p, e, D} = game(t);
     p.organization.points = p.organization.best = p.organization.total = new D(9);
     p.points = new D(44);
     e.prestige('organization');
     p.freeTime.points = new D(4);
     const before = JSON.stringify(p);
-    assert.equal(e.startFestivalChallenge('spring'), false);
+    assert.equal(e.prestige('freeTime'), false);
+    assert.equal(e.summary().festival.nextEffects.growth, 1);
     assert.equal(JSON.stringify(p), before);
-    assert.equal(e.summary().festival.targets[0].requirement, 'Hold a first Festival');
-    assert.equal(e.prestige('freeTime'), true);
-    assert.equal(e.startFestivalChallenge('spring'), false);
-    assert.equal(e.summary().festival.targets[0].requirement, 'Reach Organization milestone 10');
-    p.organization.points = p.organization.best = new D(10);
     assert.equal(e.startFestivalChallenge('spring'), true);
+    assert.equal(e.summary().festival.targets[0].requirement, 'Reach Organization milestone 10');
     assert.equal(e.node('freeTime').runAvailable, false);
     const locked = JSON.stringify(p);
     assert.equal(e.startFestivalChallenge('spring'), false);

@@ -21,7 +21,7 @@ test('Time uses truly free workers once and excludes all actual caravan labor', 
     assert.ok(Math.abs(p.freeTime.points.toNumber()-before-available/60)<1e-10);
 });
 test('Festival consumes every held Time, replaces bonus, preserves Money and clears all lower progress', t=>{
-    const {p,D,e}=game(t);p.freeTime.points=new D(400);
+    const {p,D,e}=game(t);p.civ.festival.runs=1;p.freeTime.points=new D(400);
     p.civ.trade.runs=1;p.money.unlocked=true;p.money.points=new D(77);p.civ.trade.active={depot: 0, food: 0, water: 0, retention: 0, slots: 2, speed: 1};p.civ.trade.pending={depot: 0, food: 0, water: 0, retention: 0, slots: 1, speed: 0};
     assert.equal(e.festivalMultiplier(100),2);assert.equal(e.festivalMultiplier(400),3);
     assert.equal(e.prestigePreview('freeTime').spent,400);assert.equal(e.prestige('freeTime'),true);
@@ -33,13 +33,16 @@ test('Festival consumes every held Time, replaces bonus, preserves Money and cle
     p.food.points=new D(0);const population=p.points.toNumber();e.advance(1);assert.equal(p.points.toNumber(),population,'bonus cannot bypass supplies');
 });
 test('challenge start clears Time/lower layers, seasonal completion rewards once and rejects replay', t=>{
-    const {p,D,e}=game(t);p.freeTime.points=new D(400);e.prestige('freeTime');p.freeTime.points=new D(400);
+    const {p,D,e}=game(t);p.freeTime.points=new D(400);
     regainMilestoneTen(p,D);
     assert.equal(e.startFestivalChallenge('summer'),false);assert.equal(e.startFestivalChallenge('spring'),true);
-    assert.equal(p.freeTime.points.toNumber(),0);assert.equal(p.organization.best.toNumber(),0);assert.equal(p.civ.festival.bonus,3);
+    assert.equal(p.freeTime.points.toNumber(),0);assert.equal(p.organization.best.toNumber(),0);assert.equal(p.civ.festival.bonus,1);
     const requirement=e.summary().festival.target.required;
     assert.equal(e.node('freeTime').runAvailable,false);regainMilestoneTen(p,D);
-    p.freeTime.points=new D(requirement);p.civ.festival.earned=requirement;p.civ.festival.elapsed=900;
+    p.freeTime.points=new D(requirement);
+    assert.equal(e.prestige('freeTime'),false,'banked Time cannot grant the first Festival');
+    assert.equal(p.freeTime.points.toNumber(),requirement);
+    p.civ.festival.earned=requirement;p.civ.festival.elapsed=900;
     assert.equal(e.summary().festival.qualifies,true);assert.equal(e.prestige('freeTime'),true);
     assert.equal(p.civ.festival.levels.spring,1);assert.equal(p.civ.festival.challenge,'');
     const bonus=p.civ.festival.bonus;assert.equal(e.prestige('freeTime'),false);assert.equal(p.civ.festival.bonus,bonus);
@@ -48,7 +51,7 @@ test('challenge start clears Time/lower layers, seasonal completion rewards once
     assert.equal(e.summary().festival.targets.find(row=>row.id==='summer').canStart,true);
 });
 test('either tier-three prestige restarts attempt clocks and banked Time cannot qualify', t=>{
-    const {p,D,e}=game(t);p.civ.trade.runs=1;p.money.unlocked=true;p.freeTime.points=new D(1);e.prestige('freeTime');regainMilestoneTen(p,D);e.startFestivalChallenge('spring');p.freeTime.points=new D(80);p.civ.festival.earned=40;p.civ.festival.elapsed=20;
+    const {p,D,e}=game(t);p.civ.trade.runs=1;p.money.unlocked=true;p.civ.festival.runs=1;regainMilestoneTen(p,D);e.startFestivalChallenge('spring');p.freeTime.points=new D(80);p.civ.festival.earned=40;p.civ.festival.elapsed=20;
     regainMilestoneTen(p,D);
     p.money.points=new D(10);e.buySupply('speed');
     assert.equal(e.prestige('money'),true);assert.equal(p.freeTime.points.toNumber(),80);
@@ -60,7 +63,6 @@ test('either tier-three prestige restarts attempt clocks and banked Time cannot 
 
 test('seasons apply relevant constraints, award permanent effects and have no deadline', t => {
     const {p, D, e, engine} = game(t);
-    p.civ.festival.runs = 1;
     const baselineFood = e.actionDefinition('gather').reward;
     const baselineWater = e.actionDefinition('water').reward;
     const baselineDuration = e.actionDefinition('gather').duration;
@@ -96,8 +98,8 @@ test('seasons apply relevant constraints, award permanent effects and have no de
         assert.equal(e.actionDefinition('gather').duration, baselineDuration, 'Winter speed returns to normal');
     }
     assert.equal(e.supply().storage.food, 102);
-    assert.ok(Math.abs(e.supply().consumption.water - 5 / 1.01) < 1e-10);
-    assert.ok(Math.abs(e.supply().consumption.food - 5 / 1.01) < 1e-10);
+    assert.ok(Math.abs(e.supply().consumption.water - 2 / 1.01) < 1e-10);
+    assert.ok(Math.abs(e.supply().consumption.food - 2 / 1.01) < 1e-10);
     assert.equal(e.festivalMultiplier(100), 2, 'seasonal rewards do not also award calendar growth');
     const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
     assert.deepEqual(loaded.player.civ.festival.levels, p.civ.festival.levels);
@@ -105,7 +107,7 @@ test('seasons apply relevant constraints, award permanent effects and have no de
 });
 test('Second target resolves on saved one-second boundary, and lower resets do not restart a clock', t=>{
     const {p,D,e}=game(t);
-    p.freeTime.points=new D(1);e.prestige('freeTime');
+    p.civ.festival.runs=1;
     for(const id of ['year','month','week','day','hour','minute'])p.civ.festival.levels[id]=1;
     regainMilestoneTen(p,D);e.startFestivalChallenge('second');regainMilestoneTen(p,D);p.points=new D(60);e.advance(.5);assert.equal(p.civ.festival.elapsed,0);e.advance(.5);
     assert.equal(p.civ.festival.elapsed,1);assert.equal(e.summary().festival.qualifies,true);e.prestige('freeTime');assert.equal(p.civ.festival.levels.second,1);
@@ -197,10 +199,6 @@ test('starting reveals the successor but one completion is required to start it,
     const {p, D, e, engine} = game(t);
     const visible = rules => rules.summary().festival.targets.filter(row => row.visible).map(row => row.id);
     assert.deepEqual(visible(e), ['spring']);
-    const before = JSON.stringify(p);
-    assert.equal(e.startFestivalChallenge('spring'), false, 'first Festival still required');
-    assert.equal(JSON.stringify(p), before);
-    p.civ.festival.runs = 1;
     for (const chain of [['spring', 'summer', 'autumn', 'winter', 'year', 'month', 'week', 'day', 'hour', 'minute', 'second']]) {
         for (let index = 0; index < chain.length; index++) {
             regainMilestoneTen(p, D);
@@ -307,7 +305,7 @@ test('retained calendar history stays visible without granting Winter completion
 
 test('Spring doubles the Festival growth bonus without accelerating construction and survives lower resets', t => {
     const {p,D,e,engine}=game(t);
-    p.organization.points=new D(1); p.shelter.homes=2;p.shelter.points=new D(8);p.food.points=p.water.points=new D(50);
+    p.organization.points=new D(1); p.shelter.homes=2;p.shelter.points=new D(10);p.food.points=p.water.points=new D(50);
     p.civ.festival.runs=1;p.civ.festival.bonus=1.5; p.civ.festival.levels.spring=1;
     assert.equal(e.startProject('shelter-home'),true);
     assert.equal(p.civ.projectRequiredWork,16*Math.pow(1.35,2));

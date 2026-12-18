@@ -114,8 +114,8 @@ test('Craft sells materials while Water equipment repeats and resets its display
  await expect(baskets).toContainText('Tightly woven baskets: 2/3');await expect(baskets).toContainText('1 Craft');
  await expect(page.locator('.action-stats').filter({hasText:/34 Water/})).toBeVisible();await expect(page.locator('.storage-line')).toContainText('/ 90');
  await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(48);});await node(page,'Organization').click();
- await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Tightly woven baskets');page.once('dialog',dialog=>dialog.accept());
- await page.getByRole('button',{name:'Develop Organization',exact:true}).click();await node(page,'Water').click();
+ await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Tightly woven baskets');await page.getByRole('button',{name:'Develop Organization',exact:true}).click();
+ await page.getByRole('button',{name:'Confirm development',exact:true}).click();await node(page,'Water').click();
  await expect(baskets).toContainText('Tightly woven baskets: 0/3');await expect(baskets).toContainText('1 Craft');await expect(page.locator('.action-stats').filter({hasText:/14 Water/})).toBeVisible();
  await page.evaluate(()=>gameUI.commands.save());await page.reload();await expect(baskets).toContainText('Tightly woven baskets: 0/3');expect(errors).toEqual([]);
 });
@@ -153,6 +153,8 @@ test('equipment families stay as resource stacks and material knowledge never up
  await expect(sickles).toContainText('3 Fire');
  await node(page,'Energy').click();const vessels=page.getByTestId('cooking-vessels');await expect(vessels.getByRole('button')).toHaveCount(2);
  const clay=page.getByTestId('buyable-clayPots');await expect(clay).toBeEnabled();await expect(clay).toContainText('2 Craft');
+ await expect(clay.locator('.project-cost')).toContainText('work');
+ await expect(vessels).not.toContainText('Laborer');
  for(let i=0;i<3;i++){await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=10;});await clay.press('Enter');await page.evaluate(()=>gameUI.session.advance(30));}
  await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=3;});
  const copper=vessels.getByRole('button',{name:/^Copper pots/});await expect(copper).toBeEnabled();
@@ -171,20 +173,20 @@ test('housing advances through three work-only, three thatched and three brick h
    await page.evaluate(()=>gameUI.session.advance(Math.ceil(gameUI.session.saveState.player.civ.projectRequiredWork/2.5)+1));
   }
  };
- await node(page,'Shelter').click();await expect(page.getByTestId('shelter-buyables')).toContainText('Work only');
- await buildThree('Build a new hut');expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(12);
+ await node(page,'Shelter').click();await expect(page.getByTestId('buyable-shelter-home').locator('.project-cost')).toHaveText(/^\d+ work$/);
+ await buildThree('Build a new hut');expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(14);
  const thatch=page.getByTestId('buyable-shelter-home');await expect(thatch).toBeDisabled();await expect(thatch).toContainText('Basic huts: 3/3');await expect(thatch).toContainText('Maxed');await expect(thatch).not.toContainText('Learn');
  await node(page,'Craft').click();await page.getByTestId('material-crafting').locator('.material-unlock').click();
- expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(12);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(14);
  await node(page,'Shelter').click();await expect(thatch).toContainText('1 Craft');await buildThree('Build a thatched hut');
- expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(27);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(29);
  await node(page,'Craft').click();await learnMaterial(page,'clay');
- expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(27);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(29);
  await node(page,'Shelter').click();await buildThree('Build a brick hut');
  const brick=page.getByTestId('buyable-shelter-home');await expect(brick).toBeDisabled();await expect(brick).toContainText('Brick huts: 3/3');await expect(brick).toContainText('Maxed');
- expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(45);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(47);
  await page.evaluate(()=>gameUI.commands.save());await page.reload();await expect(brick).toBeDisabled();
- expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(45);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(47);
  await page.setViewportSize({width:390,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.screenshot({path:'test-results/housing-stacks-390.png',fullPage:true});expect(errors).toEqual([]);
 });

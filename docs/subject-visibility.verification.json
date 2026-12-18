@@ -1,0 +1,46 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "source_revision": "9c36a7a958431de549db2cdd1a455b1657b7a2ca",
+  "parent_pr": 52,
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/prepare.md": "64ee006ee55d6ef2b3ca3a9f7fe04872c22548e266fc57921f23dad8e32f3c4f",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/agent-workflows/implement.md": "9bd4392a297021de951c2df0d4bcb7ec51ceb6fced7a44b08e68992a852466ca",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3",
+    "docs/documentation-first-planning.md": "a21dcb680594f66625b453d245edd764f451e805361fb466eae69ccc51ebc7e2"
+  },
+  "project_documents": {
+    "AGENTS.md": "02d51338297155dc23c4d4f8881c863e98b2e178596fc072bd269ffe13f0aafa",
+    ".orcha/repository.json": "eef0cc43ef8e89fc062f9497b482e53c7c45bbe4e92cbbfe6e8c41299cd41745",
+    "README.md": "aca4d5745a25908c5eec92b7b7e015efcc274b785b1064fea4fce521538e66d2",
+    "docs/developer-guide.md": "16e772176efa03daebed3bb674b22c8354b71cafa84ff479c22e69acb143c3b9",
+    "docs/!general-info.md": "9e9625f33ffcaf916ed77780d1bae8345e0da3c7dad37f9986a3aac5b20ae95f",
+    "docs/progression-ideas.md": "59b2de40ed92fa45be2f77a5079342e52f053796d501087dbb65cad74d81267a",
+    "docs/civilization.md": "5900649c45ad5b7cfc7f4ecdf24be69406961e1369cf9f0ecbca683549029e97",
+    "docs/milestones/KNOW01.md": "740d54f6513df081984b02a4f7da05559ed1a8e08fd987285888ff78cb8a3297",
+    "js/civilization.js": "2dfca1c0e1ed230dca12b096d3ae6ebf15b4b6e35d0e5777feacc35b388b8ddf",
+    "js/components.js": "e1d3f3e9ac75b6508df86d5dc3ee7eb9fd67b905d1e59741b64267e9386b11cd"
+  },
+  "implementation_base": "749cdef283c07c532a516cb3b08b956703cf8f5c",
+  "checks": {
+    "rules": "node --test --test-reporter=spec tests/rules/school.test.cjs tests/rules/knowledge.test.cjs tests/rules/current-milestones.test.cjs tests/rules/milestone-ten-unlocks.test.cjs",
+    "passed_rules": 43,
+    "browser": "Playwright Chromium knowledge-nodes school.spec knowledge-schools classroom-progress-prestige against local dist",
+    "passed_browser": 16,
+    "static": [
+      "ESLint js/civilization.js",
+      "tsc --project jsconfig.json",
+      "npm run build"
+    ],
+    "ci": "Paused by owner"
+  },
+  "result": "Each node stays visible independently after founding or earning Knowledge. Owned scrolls preserve access after spending. Verified first prestige for each subject, milestone loss and recovery, reload and bonuses."
+}

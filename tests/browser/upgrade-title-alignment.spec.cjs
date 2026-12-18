@@ -42,7 +42,7 @@ for (const width of [1280, 320]) {
             expect(bounds.fits).toBe(true);
         }
 
-        const expectedNames = {Water: ['Carrying yokes', 'Gravity-fed spring', 'Emergency cistern'], Energy: ['Dancing firelight', 'Shared hearths'], Shelter: ['Wattle and daub', 'Dry stone walls', 'Chimneys', 'Worker crews', 'Timber frames', 'Work songs', 'Work queue'], Craft: ['Crafting', 'Clay', 'Copper working', 'Masonry']};
+        const expectedNames = {Water: ['Carrying yokes', 'Gravity-fed spring', 'Emergency cistern'], Energy: ['Dancing firelight', 'Shared hearths'], Shelter: ['Wattle and daub', 'Dry stone walls', 'Chimneys', 'Laborers', 'Timber frames', 'Work songs', 'Work queue'], Craft: ['Crafting', 'Clay', 'Copper working', 'Masonry']};
         for (const resource of ['Water', 'Energy', 'Shelter', 'Craft']) {
             await page.getByRole('button', { name: new RegExp('^' + resource + ',') }).click();
             const titles = page.locator('.project-button.upg strong');

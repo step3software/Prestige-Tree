@@ -1,5 +1,31 @@
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
+for(const width of [1280,320])test(`Crafting Guild purchase and live rate at ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:900});
+    await installPausedClock(page);
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player;
+        s.runtimeServices.gameRuntime.stop();
+        p.organization.points=p.organization.best=new Decimal(10);
+        p.points=new Decimal(48);
+        p.money.points=new Decimal(1500);
+    });
+    await page.getByRole('button',{name:/^Money,/}).click();
+    const group=page.locator('.upgrades').filter({has:page.getByRole('heading',{name:'Administrative upgrades'})});
+    const guild=group.getByRole('button',{name:/^Crafting Guild/});
+    await expect(guild).toContainText('1500 Money');
+    await guild.press('Enter');
+    await expect(guild).toContainText('Owned');
+    await page.getByRole('button',{name:/^Craft,/}).click();
+    await expect(page.getByText('Crafting Guild · +0.25 Craft/s')).toBeVisible();
+    await page.evaluate(()=>gameUI.session.advance(1));
+    await expect(page.locator('.resource-total')).toContainText('0.25');
+    await expect(page.getByTestId('population')).toHaveText('48');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
 for(const width of [1280,320])test(`Civic purchase, multi-gain confirmation and next-run depot caps at ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:900});await installPausedClock(page);
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
@@ -15,9 +41,14 @@ for(const width of [1280,320])test(`Civic purchase, multi-gain confirmation and 
     await expect(page.getByRole('heading',{name:'Prestige · Gain 3 Organization',exact:true})).toBeVisible();
     const develop=page.getByRole('button',{name:'Develop Organization',exact:true});await develop.scrollIntoViewIfNeeded();await develop.hover();const bounds=await develop.boundingBox();
     const before=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
-    page.once('dialog',d=>{expect(d.message()).toContain('Gain 3 Organization');return d.dismiss();});await develop.click();
-    expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(before);expect(await develop.boundingBox()).toEqual(bounds);
-    page.once('dialog',d=>d.accept());await develop.press('Enter');
+    await develop.click();
+    await expect(page.getByRole('dialog')).toContainText('Gain 3 Organization');
+    await page.getByRole('button',{name:'Cancel',exact:true}).click();
+    expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(before);
+    await develop.hover();
+    expect(await develop.boundingBox()).toEqual(bounds);
+    await develop.press('Enter');
+    await page.getByRole('button',{name:'Confirm development',exact:true}).click();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(13);
     await page.getByRole('button',{name:/^Money,/}).click();
     await page.evaluate(()=>{gameUI.session.saveState.player.money.points=new Decimal(10000);});

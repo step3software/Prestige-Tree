@@ -1,0 +1,52 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "source_revision": "5684c37a5a6ccc1f8bea48e926e1eebd987539d4",
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/prepare.md": "64ee006ee55d6ef2b3ca3a9f7fe04872c22548e266fc57921f23dad8e32f3c4f",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/agent-workflows/implement.md": "9bd4392a297021de951c2df0d4bcb7ec51ceb6fced7a44b08e68992a852466ca",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3",
+    "docs/documentation-first-planning.md": "a21dcb680594f66625b453d245edd764f451e805361fb466eae69ccc51ebc7e2"
+  },
+  "project_documents": {
+    "AGENTS.md": "b6c71f9ba0d7fa44445a94718839b1e1e8fab68fd2d565f4f8510dff9198aab9",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "5bb9329fb500ec44ce1ba7de136423afc7b60a6a5b790de1d8ac192dd25f8a50",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/developer-guide.md": "7ed29d2dd5e7f07124f9fe92ce8113c3b9cb55b8434499e130ff17d0f121eb2f",
+    "docs/civilization.md": "ba7db6e8b6412181b1bc5356417f0d885d349bc31b5165d3c7635a4f9717d18c",
+    "docs/balance-testing.md": "5a7c7b1660e18f916deabe773e73dfcde90f50be94b2496757dc38d32a5572f4",
+    "js/components.js": "f316ac7900305f342ff46219c0a3a357c7e1b13929d9b5668d8335d3bd11a62a",
+    "js/civilization.js": "81648002b5522f8d281a2252d3ba04b0d151bbb45d57a832ae9c34157fa0078b"
+  },
+  "implementation_base": "c56d52e20b85dc9b7877930db223eed78db31b04",
+  "source_documents": {
+    "AGENTS.md": "b6c71f9ba0d7fa44445a94718839b1e1e8fab68fd2d565f4f8510dff9198aab9",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "f95074a8166c9ec575a0bc489ea5b77f68170821cbc6aad7a46a304c0953f57b",
+    "docs/developer-guide.md": "c5a9309ee14b7f8303c68eecf237b1cfe749d7a1d95702bc00d5002e60a0fbfc",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "8120105883f88c1e1d17b5dd870690150a210135d181e0130694426e8f3a1b35",
+    "docs/milestones/TIER01.md": "a9b0932adfa9ea5b8ec6bd6b014c5d4d4121e0224bcc0e1b954d1849c1b7c41d"
+  },
+  "checks": {
+    "rules": "28 passed: shared-hearths, fire, food-storage, storage-overflow",
+    "balance": "1 passed: earn hearths with active and regular play",
+    "browser": "3 passed: Shared hearths purchase and resource trackers at 1280 and 320 pixels",
+    "static": [
+      "build",
+      "ESLint",
+      "tsc",
+      "git diff --check"
+    ],
+    "ci": "Paused by owner"
+  }
+}

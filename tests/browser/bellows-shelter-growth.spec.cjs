@@ -4,9 +4,9 @@ test.use({hasTouch:true});
 for(const width of [1280,320])test(`bellows purchase and Festival help remain usable at ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:900});await installPausedClock(page);
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
-    await page.goto('/');await expect(page.getByTestId('population')).toHaveText('5');
+    await page.goto('/');await expect(page.locator('#population-title')).toHaveText('Population 2/ 2');
     await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
-    expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(0);
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(2);
     await page.getByLabel('Growth',{exact:true}).focus();
     await expect(page.getByRole('tooltip').filter({hasText:'Shelter limits growth.'})).toBeVisible();await page.keyboard.press('Escape');
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=p.organization.best=new Decimal(4);p.craft.points=new Decimal(10);p.food.points=p.water.points=new Decimal(50);});

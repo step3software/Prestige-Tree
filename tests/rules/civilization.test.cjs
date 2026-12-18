@@ -112,7 +112,7 @@ test('reservoir release protects household reserves and boosts Farming only',t=>
 test('Shelter buyables add housing and retired domestic improvements cannot reserve labor',t=>{
     const r=game(t);
     assert.equal(r.run('e.startProject("shelter-home")'),true);
-    assert.equal(r.run('e.supply().projectWorkers'),1);
+    assert.equal(r.run('e.supply().laborers'),1);
     assert.equal(r.run('e.startProject("shelter-comfort")'),false);
     r.run('s.advance(16)');
     assert.equal(r.run('p.shelter.points.toNumber()'),4);
