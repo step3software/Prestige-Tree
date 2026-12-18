@@ -7,7 +7,7 @@ function game(t, save, migrationMode = 'prod') {
     if (!save) { p.organization.points = p.organization.best = new D(10); p.points = new D(8); }
     return {engine, p, D, rules};
 }
-const upgrades = [['market-contacts',25],['bigger-wagons',50],['mapped-trade-routes',250],['trade-delegation',100],['civic-administration',500],['caravan-office',1000]];
+const upgrades = [['market-contacts',25],['bigger-wagons',50],['mapped-trade-routes',250],['trade-delegation',75],['civic-administration',500],['caravan-office',1000]];
 test('Money upgrades charge once at exact affordability and survive resets and reload', t => {
     const {engine,p,D,rules} = game(t);
     for (const [id,cost] of upgrades) {
@@ -46,7 +46,7 @@ test('caravan quotes combine upgrades, preserve paid contracts and pay once', t 
     loaded = game(t,engine.exportPlayer()); assert.equal(loaded.p.civ.trade.caravan.duration,24);
 });
 
-test('Trade delegation scales to five Merchants and preserves the paid crew quote', t => {
+test('Trade delegation scales beyond five Merchants and preserves the paid crew quote', t => {
     const {engine,p,D,rules} = game(t);
     p.money.points = new D(200);
     p.food.points = new D(2000);
@@ -57,25 +57,42 @@ test('Trade delegation scales to five Merchants and preserves the paid crew quot
     assert.equal(game(t,engine.exportPlayer()).p.civ.trade.caravan.reward,15);
     rules.recallCaravan();
     assert.ok(rules.setCouncilScale(2));
-    for (const [size, reward] of [[1,5],[2,12],[3,21],[4,32],[5,45],[6,54]]) {
+    for (const [size, reward] of [[1,5],[2,11],[3,18],[4,26],[5,35],[6,45],[10,95]]) {
         assert.ok(rules.setMerchants(size));
         const quote=rules.summary().trade.caravan;
         assert.equal(quote.nextReward,reward);
         assert.equal(quote.cost,100*size);
-        assert.equal(quote.nextDuration,[0,30,54,77,99,120,140][size]);
+        assert.equal(quote.nextDuration,({1:30,2:54,3:77,4:99,5:120,6:140,10:217})[size]);
     }
     rules.setMerchants(3);
     assert.ok(rules.sendCaravan());
     assert.ok(rules.setMerchants(1));
     assert.ok(rules.buyUpgrade('bigger-wagons'));
     const loaded=game(t,engine.exportPlayer());
-    assert.equal(loaded.p.civ.trade.caravan.reward,21);
+    assert.equal(loaded.p.civ.trade.caravan.reward,18);
     loaded.rules.advance(90);
-    assert.equal(loaded.p.money.points.toNumber(),71);
+    assert.equal(loaded.p.money.points.toNumber(),93);
     loaded.rules.setMerchants(3);
-    assert.equal(loaded.rules.summary().trade.caravan.nextReward,42);
+    assert.equal(loaded.rules.summary().trade.caravan.nextReward,36);
     assert.ok(loaded.rules.buyUpgrade('market-contacts'));
-    assert.equal(loaded.rules.summary().trade.caravan.nextReward,54);
+    assert.equal(loaded.rules.summary().trade.caravan.nextReward,48);
+});
+
+test('even crews save whole payouts and earlier paid trips keep their original bonus', t => {
+    const {engine,p,D,rules}=game(t);
+    p.money.points=new D(200);
+    p.food.points=new D(500);
+    assert.ok(rules.buyUpgrade('trade-delegation'));
+    rules.setMerchants(4);
+    assert.ok(rules.sendCaravan());
+    const raw=JSON.parse(atob(engine.exportPlayer()));
+    assert.equal(game(t,engine.exportPlayer()).p.civ.trade.caravan.reward,26);
+    raw.civ.trade.caravan.reward=32;
+    const loaded=game(t,btoa(JSON.stringify(raw)));
+    assert.equal(loaded.p.civ.trade.caravan.reward,32);
+    assert.equal(loaded.rules.summary().trade.caravan.nextReward,26);
+    raw.civ.trade.caravan.reward=27;
+    assert.equal(engine.session.saveCommands.saveCodec().decodePlayer(raw).ok,false);
 });
 
 test('a fast mapped delegation reloads with the original departure time and reward', t => {
@@ -92,7 +109,7 @@ test('a fast mapped delegation reloads with the original departure time and rewa
     assert.ok(rules.sendCaravan());
     const loaded = game(t,engine.exportPlayer());
     assert.equal(loaded.p.civ.trade.caravan.duration,44/3.5);
-    assert.equal(loaded.p.civ.trade.caravan.reward,24);
+    assert.equal(loaded.p.civ.trade.caravan.reward,22);
 });
 
 test('Caravan office waits, uses selected crew, stops without losing a paid trip, and recalls safely', t => {

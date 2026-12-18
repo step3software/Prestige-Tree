@@ -245,13 +245,13 @@ Money divides permanent purchases into Trade upgrades, Administrative upgrades a
 | --- | --- | --- |
 | 25 Money | Market contacts | Add `floor(current held Organization / 5)` to the base 5 Money per Merchant. |
 | 50 Money | Bigger wagons | Double Food provisions and the whole Money reward per Merchant, including Market contacts. |
-| 100 Money | Trade delegation | Each Merchant earns 1 extra Money per other Merchant, capped at +4 each before Bigger wagons. Food and travel time are unchanged. |
+| 75 Money | Trade delegation | Each Merchant earns 0.5 extra Money per other Merchant before Bigger wagons, with no cap. Food and travel time are unchanged. |
 | 250 Money | Mapped trade routes | Use 24 seconds instead of 30 in the travel formula. |
 | 1,000 Money | Caravan office | Queue up to five caravan departures. |
 
 **Administrative upgrades.** Civil administration costs 500 Money and grants the maximum available Organization on each prestige. Organization milestone 20 opens Math, Writing, and Science. Tier 4 prestige converts Study into Knowledge and clears Money and Time upgrades and rewards along with lower-layer progress. [School rules](progression-ideas.md#school-tier)
 
-With Trade delegation, Market contacts and Bigger wagons at 10 Organization, three Merchants return 54 Money and five return 110. Larger Council crews keep the maximum bonus of 4 per Merchant before doubling.
+With Trade delegation, Market contacts and Bigger wagons at 10 Organization, three Merchants return 48 Money, five return 90 and ten return 230. Each distinct pair earns one extra Money before doubling, so the total is always a whole number.
 
 At 10 held Organization, Market contacts and Bigger wagons quote 200 Food and 14 Money per Merchant. At 15 Organization they quote 16 Money. Supply level ten costs 1,000,000,000 Money; all ten levels together cost 1,111,111,111. Existing supply effects, activation and Food/Water costs per level stay unchanged.
 
