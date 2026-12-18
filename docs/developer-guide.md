@@ -79,6 +79,7 @@ and `npx playwright test tests/browser/school.spec.cjs` for both layouts.
 | Deterministic advancement | `advanceGame(session,seconds)` -> `js/game.js` -> Food layer update -> civilization rules | Economy/runtime suites |
 | Saved defaults, validation and hydration | `js/save-codec.js` -> content validation in `civilization.validateData` | Save suite |
 | Atomic persistence and recovery | `js/saves.js` -> `js/save-storage.js`; only storage adapter reads/writes | Save suite and Chromium recovery journey |
+| Prestige confirmations | Settings in `index.html` → per-settlement `prestigeConfirmations` defaults in `js/save-codec.js` → `needsConfirmation` in `js/components.js`. All derives from the individual flags. Only explicit false skips a warning. | `tests/browser/prestige-confirmations.spec.cjs` |
 | Edit current settlement resources | Settings → Save editor in `index.html` and `js/components.js` → `saveResourceEdits` in `js/saves.js` → `editResources` in `js/civilization.js`. Apply edited fields to a detached copy of the latest player, validate, persist and reload. Time edits cannot increase challenge credit. | `tests/rules/save-editor.test.cjs`, `tests/browser/save-editor.spec.cjs` |
 | Restart selected settlement at zero/seven Organization milestones | Settings -> `reset(milestones)` in `js/components.js` -> `saveCommands.restartSettlement()` in `js/saves.js`; existing hard reset delegates to zero | `node --test tests/rules/restart-settlement.test.cjs` and `npx playwright test tests/browser/restart-settlement.spec.cjs` |
 | Clock, offline bank, timers and disposal | `js/game-runtime.js` | Runtime suite |
@@ -205,7 +206,7 @@ For Craft and Organization prestige, keep the gain, Population requirement and
 Develop action visible. Omit redundant numeric examples of the displayed formula.
 The complete, state-dependent Restart/Keep inventory belongs to the Develop
 button's existing hover/focus/tap help, not a permanent description block. The
-in-game confirmation repeats that same prospective plan before any reset; cancel
+in-game confirmation repeats that same prospective plan when enabled. Cancel
 must preserve the settlement. Here, "before commitment" includes this confirmation
 step, not a requirement to display the entire inventory throughout normal play.
 Current blockers still stay visible. Use `prestigePreview()` as the shared owner

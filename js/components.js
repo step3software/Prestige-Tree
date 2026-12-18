@@ -418,6 +418,14 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             if (slider.draft?.id === id) slider.draft = null;
         } else slider.draft = {id, value};
     }
+    const confirmationLabels = {
+        craft: 'Craft', organization: 'Organization', money: 'Money (expeditions)',
+        freeTime: 'Time (festivals)', festivalChallenge: 'Festival challenges',
+        writing: 'Writing', math: 'Math', science: 'Science',
+    };
+    function needsConfirmation(id) {
+        return binding.player.prestigeConfirmations[id] !== false;
+    }
     const previewCommands = {
         merchants: (rules, value) => rules.setMerchants(value),
         'fire-tenders': (rules, value) => rules.setFireTenders(value),
@@ -440,6 +448,9 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         return command();
     }
     const computed = {
+        confirmationLabels() { return confirmationLabels; },
+        allConfirmed() { return Object.keys(confirmationLabels).every(needsConfirmation); },
+        someConfirmed() { return Object.keys(confirmationLabels).some(needsConfirmation); },
         version() { return modRules.VERSION; },
         saveFeedback() { return saveCommands.saveStatus; },
         workHelp() {
@@ -594,6 +605,9 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             }
             editor.error = saveCommands.saveResourceEdits(changes);
         },
+        setAllConfirmations(enabled) {
+            for (const id of Object.keys(confirmationLabels)) binding.player.prestigeConfirmations[id] = enabled;
+        },
         toggleSettings() {
             ui.settings = !ui.settings;
             if (ui.settings) this.$nextTick(() => effects.document.getElementById('settings')?.scrollIntoView({block: 'start'}));
@@ -674,7 +688,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const rules = modRules.civilization, plan = rules.schoolPrestigePreview(id);
             if (gameRules.tickFaulted || !plan.canPrestige) return false;
             const gains = plan.gain + ' Study → ' + plan.gain + ' ' + field + ' Knowledge';
-            if (!effects.confirm(gains + '\n\n' + plan.resetText + '\n' + plan.keepText + this.lemmaWarning)) return false;
+            if (needsConfirmation(id) && !effects.confirm(gains + '\n\n' + plan.resetText + '\n' + plan.keepText + this.lemmaWarning)) return false;
             const changed = actionable(() => rules.prestigeSubject(id));
             if (changed) ui.supplyQuantities = {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0};
             return changed;
@@ -707,13 +721,18 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const keep = modRules.civilization.scrollKeep();
             const message = 'Start or retry ' + id + '? Lose current Time, lower-layer upgrades, milestones, equipment, huts and unfinished jobs except listed Keeps. ' +
                 'Population returns to ' + this.civ.start.population + ', housing starts at ' + this.civ.start.shelter + ', Food/Water to 10. Keep the previous Festival bonus and the other branch. Recall caravans without payout.';
-            if (!effects.confirm(message + (keep.text ? '\nKeep ' + keep.text : ''))) return false;
+            if (needsConfirmation('festivalChallenge') && !effects.confirm(message + (keep.text ? '\nKeep ' + keep.text : ''))) return false;
             return actionable(() => modRules.civilization.startFestivalChallenge(id));
         },
-        confirmDevelopment() {
+        develop() {
             const dialog = this.$refs.development;
-            if (!dialog?.open || this.frozen || !this.selected.canPrestige) return;
-            if (actionable(() => modRules.civilization.prestige(this.selected.id))) dialog.close();
+            const {id, canPrestige} = this.selected;
+            if (!dialog || this.frozen || !canPrestige) return;
+            if (needsConfirmation(id) && !dialog.open) {
+                dialog.showModal();
+                return;
+            }
+            if (actionable(() => modRules.civilization.prestige(id)) && dialog.open) dialog.close();
         },
         prestige(id) {
             const plan = id === 'money' ? modRules.civilization.tierThreePreview('money', ui.supplyQuantities) : modRules.civilization.prestigePreview(id);
@@ -726,7 +745,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             }
             else if (id === 'freeTime') title = plan.title + '? Spend all remaining Time.';
             else return false;
-            if (!effects.confirm(title + ' Restart ' + plan.resetText + '. Keep ' + plan.keepText + '.' + this.lemmaWarning)) return false;
+            if (needsConfirmation(id) && !effects.confirm(title + ' Restart ' + plan.resetText + '. Keep ' + plan.keepText + '.' + this.lemmaWarning)) return false;
             const changed = actionable(() => modRules.civilization.prestige(id, ui.supplyQuantities));
             if (changed && id === 'money') ui.supplyQuantities = {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0};
             return changed;

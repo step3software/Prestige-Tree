@@ -235,6 +235,10 @@ function startPlayerBase(now) {
 		tab: treeLayout.layoutInfo.startTab,
 		navTab: (treeLayout.layoutInfo.showTree ? "tree-tab" : "none"),
 		time: now,
+		prestigeConfirmations: {
+			craft: true, organization: true, money: true, freeTime: true,
+			festivalChallenge: true, writing: true, math: true, science: true,
+		},
 		autosave: true,
 		notify: {},
 		msDisplay: "always",
