@@ -505,6 +505,21 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             return apply ? rules.previewSelection(draft => apply(draft, value)) : null;
         },
         staffing() { return this.selectionPreview?.civ ?? this.player.civ; },
+        festivalCards() {
+            const festival = this.civ.festival;
+            const credit = Math.min(festival.time, festival.earned);
+            return festival.targets.filter(target => target.visible).map(target => {
+                let state = target.canStart ? 'Available' : 'Locked';
+                if (target.completed) state = 'Completed';
+                if (target.active) {
+                    state = 'Active';
+                    if (festival.qualifies) state = 'Ready to finish';
+                    else if (target.deadline !== null && festival.elapsed > target.deadline + 1e-9) state = 'Deadline missed';
+                }
+                const percent = festival.qualifies ? 100 : Math.min(100, Math.floor(100 * credit / target.required));
+                return {...target, state, credit, percent: target.active ? percent : 0};
+            });
+        },
         civ() { return this.selectionPreview?.summary ?? (binding.player && modRules.civilization.summary()); },
         selected() { return this.selectionPreview?.summary.nodes.find(node => node.id === binding.player.tab) ?? modRules.civilization.node(binding.player.tab); },
         writing() { return modRules.civilization.writingView(ui.scrollSelection); },

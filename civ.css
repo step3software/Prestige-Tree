@@ -379,7 +379,7 @@ article.classroom { position: relative; isolation: isolate; overflow: hidden; }
 .festival-card p { font-size: 13px; }
 .festival-card .festival-level { font-size: 12px; }
 .festival-card .festival-action { min-height: 44px; width: 224px; max-width: 100%; border: 3px solid #0007; border-radius: 8px; padding: 7px 12px; font-size: 14px; color: #101010; background: #64d4f0; cursor: pointer; }
-.festival-card .festival-action:hover:enabled { background: #a3eafa; }
+.festival-card:where(:not(.time-card)) .festival-action:hover:enabled { background: #a3eafa; }
 .festival-card .festival-action:focus-visible { outline: 3px solid #101010; outline-offset: 3px; }
 .festival-card .festival-action:disabled { cursor: not-allowed; color: #252525; background: #aaa; }
 .festival-card .festival-status { display: flex; flex-direction: column; justify-content: center; min-height: 54px; font-size: 12px; }
@@ -387,7 +387,42 @@ article.classroom { position: relative; isolation: isolate; overflow: hidden; }
 .festival-card.running { border-color: #64d4f0; }
 .festival-card.canComplete { background: #ffbf00; border-color: #a77d00; }
 .festival-card.locked { background: #b3a4a4; border-color: #706767; }
-.festival-card.missed { border-style: dashed; border-color: #f3aaaa; }
+.time-card.hChallenge {
+    display: grid;
+    grid-template-rows: 20px 48px 72px 44px 48px;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: 7px;
+    padding: 16px 22px;
+    color: #fff;
+    background: #28696f;
+    border-color: #62d7df;
+    --state-color: #a4fcff;
+}
+.time-card .festival-state { color: var(--state-color); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
+.time-card p { line-height: 1.25; }
+.time-card .festival-status { min-height: 0; max-width: 210px; }
+.time-card .festival-action { width: 210px; height: 44px; }
+.time-card .festival-action:focus-visible { outline-color: #fff; }
+.time-card.canComplete .festival-action:focus-visible, .time-card.missed .festival-action:focus-visible { outline-color: #101010; }
+.time-card .festival-action:hover:enabled { filter: brightness(1.15); }
+.time-card.locked { background: #292929; border: 2px solid #666; color: #bbb; --state-color: #bbb; }
+.time-card.locked .festival-action { background: #404040; color: #bbb; }
+.time-card.running {
+    background: linear-gradient(to top, #245b96 var(--progress), #16375d var(--progress));
+    border-color: #68e9ff;
+    box-shadow: 0 0 17px #47dfff88;
+    --state-color: #92f4ff;
+}
+.time-card.running .festival-action { background: #152f4a; color: #dcf9ff; border: 2px solid #7eeaff; }
+.time-card.canComplete { background: #ffbf00; border-color: #ffe282; color: #251a00; --state-color: #503100; box-shadow: 0 0 16px #ffbf0066; }
+.time-card.canComplete .festival-action { background: #302005; border-color: #302005; color: #ffdf74; }
+.time-card.done { background: #77bf5f; border-color: #456f37; color: #11290d; --state-color: #143d0e; }
+.time-card.done .festival-action { background: #ffffff25; border-color: #244b1b55; color: #20451a; }
+.time-card.missed { background: #803e42; border: 4px dashed #ff9999; --state-color: #ffd2d2; box-shadow: none; }
+.time-card.missed .festival-action { background: #ffb2ad; border-color: #0005; color: #101010; }
+.festival-card:where(:not(.time-card)).missed { border-style: dashed; border-color: #f3aaaa; }
 @media (max-width: 600px) {
     .festival-grid { grid-template-columns: minmax(0, 300px); }
     .festival-card.hChallenge { width: 100%; }

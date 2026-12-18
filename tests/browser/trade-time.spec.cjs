@@ -88,6 +88,7 @@ for(const width of [1280,390,320]){
         await expect(summer).toHaveCount(0);
         await expect(page.locator('.festival-card')).toHaveCount(1);
         await expect(hold).toHaveCount(0);
+        await expect(spring.locator('.festival-state')).toHaveText('Available');
         await expect(spring.locator('.festival-action')).toBeEnabled();
         await page.evaluate(()=>{gameUI.session.saveState.player.freeTime.points=new Decimal(400);});
         await expect(hold).toHaveCount(0);
@@ -114,17 +115,28 @@ for(const width of [1280,390,320]){
         await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=gameUI.session.saveState.player.organization.best=new Decimal(10);});
         await expect(page.getByTestId('challenge-progress')).toContainText('Game 0s · Festival 0 / 1 Time');
         await expect(spring).toHaveClass(/running/);
+        await expect(summer.locator('.festival-state')).toHaveText('Locked');
         await expect(summer.locator('.festival-action')).toBeDisabled();
         await expect(summer).toContainText('Complete a level of Spring');
         await page.screenshot({path:`test-results/time-revealed-locked-${width}.png`,fullPage:true});
         const actionBefore=await spring.locator('.festival-action').boundingBox();
         const cardBefore=await spring.boundingBox();
+        await page.evaluate(() => {
+            const p = gameUI.session.saveState.player;
+            p.freeTime.points = new Decimal(2);
+            p.civ.festival.earned = 0.6;
+        });
+        await expect(spring.locator('.festival-state')).toHaveText('Active');
+        await expect(spring).toContainText('60% of goal');
+        await expect(spring).toHaveCSS('background-image', /linear-gradient.*60%/);
+        await spring.screenshot({path: 'test-results/active-spring-' + width + '.png'});
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.festival.elapsed=901;});
-        await expect(spring).toContainText('Running');
+        await expect(spring).toHaveAttribute('data-state','Active');
         await expect(spring).not.toHaveClass(/missed/);
         expect(await spring.locator('.festival-action').boundingBox()).toEqual(actionBefore);
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.freeTime.points=new Decimal(1);p.civ.festival.earned=1;});
         await expect(spring).toHaveClass(/canComplete/);
+        await expect(spring.locator('.festival-state')).toHaveText('Ready to finish');
         const finish=page.getByRole('button',{name:'Finish Spring festival',exact:true});
         await expect(spring).toContainText('Spend 1 Time → 1.2× growth');
         await expect(hold).toHaveCount(0);
@@ -139,6 +151,7 @@ for(const width of [1280,390,320]){
         await expect(page.getByTestId('festival-bonus')).toContainText('Growth 1.2×');
         await expect(hold).toBeVisible();
         await expect(spring).toContainText('Festival growth bonus ×2');
+        await expect(spring.locator('.festival-state')).toHaveText('Completed');
         await expect(spring).toHaveClass(/done/);
         await expect(summer.locator('.festival-action')).toBeEnabled();
         page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Summer festival preparation',exact:true}).tap();
@@ -239,6 +252,7 @@ for(const width of [1280,390,320]){
             p.civ.festival.elapsed = 30 * 86400 + 1;
             p.freeTime.points = new Decimal(1); p.civ.festival.earned = 1;
         });
+        await expect(month.locator('.festival-state')).toHaveText('Deadline missed');
         await expect(month).toHaveClass(/missed/);
         expect(await month.getByRole('button').boundingBox()).toEqual(bounds);
         await page.evaluate(() => { gameUI.session.saveState.player.civ.festival.elapsed--; });
@@ -251,6 +265,7 @@ for(const width of [1280,390,320]){
             p.organization.points = p.organization.best = new Decimal(10);
         });
         await expect(week.getByRole('button')).toBeEnabled();
+        await expect(month.locator('.festival-state')).toHaveText('Available');
         await expect(month).toContainText('Festival: 4 Time');
         page.once('dialog', dialog => dialog.accept()); await month.getByRole('button').tap();
         await page.evaluate(() => {
