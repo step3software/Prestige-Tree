@@ -29,6 +29,7 @@ test('holding or spending Craft never changes expedition yields or gravity flow'
 
 test('Food sliders reject invalid targets atomically and share one dedicated Overseer',t=>{
     const {p,e}=game(t);
+    p.points=new Decimal(5);
     assert.equal(e.setRepeat('gather',1),false);
     p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);
     for(const [id,target] of [['water',1],['missing',1],['gather',-1],['gather',6],['gather',1.5],['gather',NaN],['farm',1]]){
@@ -74,6 +75,7 @@ test('five queued Food repeats decrement once per successful start and stop at z
 
 test('overfilled stores, missing crews and active manual jobs never consume queued Food repeats',t=>{
     const {engine,p,e}=game(t);
+    p.points=new Decimal(5);
     p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);p.food.points=new Decimal(101);
     e.setRepeat('hunt',5);engine.advance(1);
     assert.equal(p.civ.actions.hunt.repeat,5,'Hunts wait above capacity');
@@ -145,7 +147,7 @@ test('shortages preserve hut batch work and never overcommit managers or crews',
 
 test('0.6 purchases, trips and repeat orders migrate once without starting huts or duplicating jobs',t=>{
     const {engine}=game(t);
-    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='5';
+    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points='8';raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='5';
     raw.civ.improvements.waterOrders=true;raw.civ.improvements.overseer=true;
     for(const action of Object.values(raw.civ.actions)){delete action.jobs;action.repeat=false;}
     raw.civ.actions.water.repeat=true;
@@ -169,7 +171,7 @@ test('0.6 purchases, trips and repeat orders migrate once without starting huts 
 
 test('migration pauses orders if the new Overseer cannot fit, preserving active crews',t=>{
     const {engine}=game(t);
-    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='1';raw.organization.points='3';
+    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points='8';raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='1';raw.organization.points='3';
     raw.civ.improvements.overseer=true;
     for(const action of Object.values(raw.civ.actions)){delete action.jobs;action.repeat=false;}
     Object.assign(raw.civ.actions.gather,{remaining:5,duration:10,workers:1,reward:6,repeat:true});

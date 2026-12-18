@@ -178,6 +178,7 @@ test('1.11 saves keep Laborers and upgrade ownership before either mode cleans u
     p.points = new D(10);
     const raw = JSON.parse(atob(engine.exportPlayer()));
     raw.version = '1.11';
+    raw.shelter.points = '0';
     const upgrades = raw.civ.improvements;
     delete raw.civ.laborers;
     delete upgrades.laborerCrews;

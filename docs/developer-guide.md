@@ -364,7 +364,7 @@ works while idle. Reassignment, lower Council limits, workforce loss and
 prestige can release Laborers. `buyProject()` owns start-or-queue card behavior;
 `projectViews()` exposes `canBuild`/`willQueue`, while `startProject()` and
 `queueProject()` remain explicit commands. The existing FIFO keeps its five
-unpaid pending entries and pays only at job start. Targeted checks:
+unpaid pending entries and pays only at job start. `staffQueueHead()` reserves one available worker for an unstaffed head. `queueHeadPaused` remembers a manual zero until reassignment, head removal or reset. Active projects pause directly at zero. Targeted checks:
 `node --test tests/rules/communal-work.test.cjs tests/rules/work-orders.test.cjs`
 and `npx playwright test tests/browser/persistent-construction.spec.cjs`.
 

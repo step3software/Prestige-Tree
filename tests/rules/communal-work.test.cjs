@@ -10,6 +10,7 @@ function setup(t, save) {
 
 test('Communal labor upgrades spend Organization and multiply the work of assigned workers', t => {
     const {game, p, D, rules} = setup(t);
+    p.points = new D(5);
     p.organization.points = p.organization.best = new D(7);
     for (const id of ['workSongs', 'laborerCrews', 'workQueue']) assert.equal(rules.buyUpgrade(id), false);
     p.organization.points = p.organization.best = new D(8);
@@ -135,7 +136,7 @@ test('assigned Laborers stay reserved while idle, through queued jobs, completio
     assert.equal(loaded.rules.supply().availableWorkers, loaded.p.points.toNumber());
 });
 
-test('main buyable queue stays FIFO, does not pay early, and waits with zero assigned Laborers', t => {
+test('main buyable queue stays FIFO, does not pay early, and respects a manual pause before payment', t => {
     const {game, p, D, rules} = setup(t);
     p.organization.points = new D(16);p.civ.improvements.crafting = true;
     rules.buyUpgrade('laborerCrews');rules.buyUpgrade('workQueue');rules.setLaborers(0);
@@ -144,6 +145,8 @@ test('main buyable queue stays FIFO, does not pay early, and waits with zero ass
     assert.equal(rules.buyProject('digging'), true);
     assert.equal(p.craft.points.toNumber(), 0);
     game.advance(1);assert.equal(p.civ.project, '');
+    assert.equal(p.civ.laborers,1);
+    assert.ok(rules.setLaborers(0));
     p.craft.points = new D(2);game.advance(1);assert.equal(p.civ.project, '', 'Zero workers keeps the queue waiting');
     rules.setLaborers(2);game.advance(1);
     assert.equal(p.civ.project, 'hunting');assert.equal(p.craft.points.toNumber(), 1);
@@ -153,11 +156,59 @@ test('main buyable queue stays FIFO, does not pay early, and waits with zero ass
     assert.equal(p.craft.points.toNumber(), 0);assert.equal(p.civ.laborers, 2);
 });
 
+test('a queued job takes one returning worker and a paused active job stays paused until canceled', t => {
+    const {game, p, D, rules} = setup(t);
+    p.organization.points = new D(16);
+    rules.buyUpgrade('laborerCrews');
+    rules.buyUpgrade('workQueue');
+    rules.setLaborers(0);
+    assert.ok(rules.setWaterWorkers(2));
+    assert.ok(rules.dispatch('water'));
+    assert.ok(rules.buyProject('shelter-home'));
+    game.advance(1);
+    assert.equal(p.civ.laborers, 0);
+    assert.equal(p.civ.project, '');
+    game.advance(9);
+    assert.equal(p.civ.project, 'shelter-home');
+    assert.equal(p.civ.laborers, 1);
+    assert.ok(rules.setLaborers(0));
+    assert.ok(rules.buyProject('shelter-home'));
+    game.advance(2);
+    assert.equal(p.civ.projectWork, 0);
+    assert.equal(p.civ.laborers, 0);
+    rules.cancelProject();
+    game.advance(1);
+    assert.equal(p.civ.project, 'shelter-home');
+    assert.equal(p.civ.laborers, 1);
+});
+
+test('a manual zero follows the unpaid queue head across reload, even with identical jobs', t => {
+    const {game, p, D, rules} = setup(t);
+    p.organization.points = new D(16);
+    rules.buyUpgrade('laborerCrews');
+    rules.buyUpgrade('workQueue');
+    rules.setLaborers(0);
+    assert.ok(rules.queueProject('shelter-home'));
+    assert.equal(p.civ.laborers, 1);
+    assert.ok(rules.setLaborers(0));
+    assert.ok(rules.queueProject('shelter-home'));
+    assert.ok(rules.queueProject('shelter-home'));
+    assert.ok(rules.removeQueuedProject(2));
+    const loaded = setup(t, game.exportPlayer());
+    loaded.game.advance(2);
+    assert.equal(loaded.p.civ.project, '');
+    assert.equal(loaded.p.civ.laborers, 0);
+    assert.ok(loaded.rules.removeQueuedProject(0));
+    assert.equal(loaded.p.civ.laborers, 1);
+    loaded.game.advance(1);
+    assert.equal(loaded.p.civ.project, 'shelter-home');
+});
+
 test('1.08 idle placeholders migrate without stealing workers from paid jobs; active Laborers survive', t => {
     const {game, p, D, rules} = setup(t);
     p.points = new D(1);p.civ.improvements.laborerCrews = true;p.civ.laborers = 0;
     rules.dispatch('water');
-    const raw = JSON.parse(atob(game.exportPlayer()));raw.version = '1.08';raw.civ.laborers = 1;
+    const raw = JSON.parse(atob(game.exportPlayer()));raw.version = '1.08';raw.shelter.points = '0';raw.civ.laborers = 1;
     const loaded = setup(t, btoa(JSON.stringify(raw)));
     assert.equal(loaded.p.civ.laborers, 0);
     assert.equal(loaded.p.civ.actions.water.workers, 1);
@@ -167,7 +218,7 @@ test('1.08 idle placeholders migrate without stealing workers from paid jobs; ac
     const active = setup(t);active.p.points = new active.D(3);active.p.organization.points = new active.D(16);
     active.p.civ.improvements.laborerCrews = true;active.p.civ.laborers = 3;
     active.rules.startProject('shelter-home');
-    const paid = JSON.parse(atob(active.game.exportPlayer()));paid.version = '1.08';
+    const paid = JSON.parse(atob(active.game.exportPlayer()));paid.version = '1.08';paid.shelter.points = '0';
     const restored = setup(t, btoa(JSON.stringify(paid)));
     assert.equal(restored.p.civ.laborers, 3);
     assert.equal(restored.p.civ.projectRequiredWork, active.p.civ.projectRequiredWork);

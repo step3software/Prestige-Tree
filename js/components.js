@@ -206,7 +206,7 @@ function hutRows(view) {
         workSpeedRows(s, factor);
     }
     if (hut) note(hut.description);
-    note('One active buyable at a time. Work queue lets the card queue unpaid jobs while busy; they pay at start. Assigned Laborers stay reserved between jobs. Cancellation loses paid resources.');
+    note('One active buyable at a time. Work queue lets the card queue unpaid jobs while busy; they pay at start. An unstaffed job takes one free Laborer. Set zero to pause this job. Laborers stay assigned between jobs. Cancellation loses paid resources.');
     return rows;
 }
 

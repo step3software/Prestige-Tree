@@ -28,6 +28,34 @@ for(const width of [1280,320])test('assigned Laborers persist and the main buyab
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
+test('clicking off the automatic Laborer pauses only this job', async ({page}) => {
+    await installPausedClock(page);
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(() => {
+        const s = gameUI.session;
+        s.runtimeServices.gameRuntime.stop();
+        s.saveState.player.organization.points = new Decimal(16);
+        s.modRules.civilization.buyUpgrade('laborerCrews');
+        s.modRules.civilization.buyUpgrade('workQueue');
+    });
+    await page.getByRole('button', {name: /^Shelter,/}).click();
+    const worker = page.getByRole('checkbox', {name: 'Laborers: set 1', exact: true});
+    const hut = page.getByTestId('buyable-shelter-home');
+    await worker.uncheck();
+    await hut.click();
+    await expect(worker).toBeChecked();
+    await worker.uncheck();
+    await hut.click();
+    await page.evaluate(() => gameUI.session.advance(5));
+    await expect(worker).not.toBeChecked();
+    expect(await page.evaluate(() => gameUI.session.saveState.player.civ.projectWork)).toBe(0);
+    await page.getByRole('button', {name: 'Cancel project', exact: true}).click();
+    await page.evaluate(() => gameUI.session.advance(2));
+    await expect(worker).toBeChecked();
+    expect(await page.evaluate(() => gameUI.session.saveState.player.civ.projectWork)).toBeGreaterThan(0);
+});
+
 for (const width of [320,1280]) test('Council scales Laborers and Water collectors at '+width+'px', async ({page}) => {
     await page.setViewportSize({width,height:900});
     await installPausedClock(page);
