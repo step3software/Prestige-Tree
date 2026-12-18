@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f0f0f">
-<meta name="description" content="Grow a civilization from five people. Balance Food, Water and Shelter, then discover what shared work makes possible.">
+<meta name="description" content="Grow a civilization from two people. Balance Food, Water and Shelter, then discover what shared work makes possible.">
 <title>Civ Prestige Tree</title>
 <link id="styleStuff" rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="interface.css">
@@ -92,7 +92,7 @@
             </form>
         </dialog>
         <h3>Restart this settlement</h3>
-        <p>Start again with 5 Population, 10 Food and 10 Water. The 7-milestone start grants 7 Organization and its milestone unlocks. Materials and equipment start unpurchased.</p>
+        <p>Start again with {{civ.start.population}} Population, {{civ.start.shelter}} housing, 10 Food and 10 Water. The 7-milestone start grants 7 Organization and its milestone unlocks. Materials and equipment start unpurchased.</p>
         <div class="actions"><button class="danger" @click="reset(0)">Restart at 0 Organization milestones</button><button class="danger" @click="reset(7)">Restart at 7 Organization milestones</button></div>
     </section>
     <main :inert="frozen">

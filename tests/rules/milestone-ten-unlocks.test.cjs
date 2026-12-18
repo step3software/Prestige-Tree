@@ -120,7 +120,7 @@ test('historical saves require milestone ten for actions and retain prestiged no
     const base = JSON.parse(Buffer.from(engine.exportPlayer(), 'base64').toString());
     for (const migrationMode of ['dev', 'prod']) for (const source of ['earned', 'money', 'freeTime', 'unprestiged']) {
         const raw = structuredClone(base);
-        raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version = '0.98';raw.civ.trade.repeat=false;
+        raw.shelter.points=String(Number(raw.shelter.points)-2+8);raw.version = '0.98';raw.civ.trade.repeat=false;
         raw.civ.tierThreeChoice = source === 'earned' ? '' : source === 'unprestiged' ? 'money' : source;
         raw.civ.tierThreeUnlocked = {money: ['money', 'unprestiged'].includes(source), freeTime: source === 'freeTime'};
         raw.money.unlocked = source === 'money';
@@ -143,7 +143,7 @@ test('hidden historical balances do not unlock early and malformed current disco
     const {engine, p} = game(t);
     const before = engine.exportPlayer();
     const raw = JSON.parse(Buffer.from(before, 'base64').toString());
-    raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version = '0.97';raw.civ.trade.repeat=false;
+    raw.shelter.points=String(Number(raw.shelter.points)-2+8);raw.version = '0.97';raw.civ.trade.repeat=false;
     delete raw.civ.tierThreeUnlocked;
     raw.money.points = '50';
     raw.money.unlocked = true;

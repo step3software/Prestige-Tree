@@ -98,8 +98,8 @@ test('seasons apply relevant constraints, award permanent effects and have no de
         assert.equal(e.actionDefinition('gather').duration, baselineDuration, 'Winter speed returns to normal');
     }
     assert.equal(e.supply().storage.food, 102);
-    assert.ok(Math.abs(e.supply().consumption.water - 5 / 1.01) < 1e-10);
-    assert.ok(Math.abs(e.supply().consumption.food - 5 / 1.01) < 1e-10);
+    assert.ok(Math.abs(e.supply().consumption.water - 2 / 1.01) < 1e-10);
+    assert.ok(Math.abs(e.supply().consumption.food - 2 / 1.01) < 1e-10);
     assert.equal(e.festivalMultiplier(100), 2, 'seasonal rewards do not also award calendar growth');
     const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
     assert.deepEqual(loaded.player.civ.festival.levels, p.civ.festival.levels);
@@ -305,7 +305,7 @@ test('retained calendar history stays visible without granting Winter completion
 
 test('Spring doubles the Festival growth bonus without accelerating construction and survives lower resets', t => {
     const {p,D,e,engine}=game(t);
-    p.organization.points=new D(1); p.shelter.homes=2;p.shelter.points=new D(8);p.food.points=p.water.points=new D(50);
+    p.organization.points=new D(1); p.shelter.homes=2;p.shelter.points=new D(10);p.food.points=p.water.points=new D(50);
     p.civ.festival.runs=1;p.civ.festival.bonus=1.5; p.civ.festival.levels.spring=1;
     assert.equal(e.startProject('shelter-home'),true);
     assert.equal(p.civ.projectRequiredWork,16*Math.pow(1.35,2));

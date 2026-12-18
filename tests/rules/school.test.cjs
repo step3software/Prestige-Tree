@@ -191,7 +191,8 @@ test('Tier 4 clears Money, Time, rewards and lower progress', t => {
     assert.deepEqual(schoolNodes(rules), ['school','writing']);
     assert.equal(rules.node('school').classrooms[0].remaining, 0);
     assert.equal(rules.node('school').canBuild, false);
-    assert.equal(p.points.toNumber(), 5);
+    assert.equal(p.points.toNumber(), 2);
+    assert.equal(p.shelter.points.toNumber(), 2);
     assert.equal(p.food.points.toNumber(), 10);
     assert.equal(p.organization.points.toNumber(), 0);
     for (const currency of [p.money, p.freeTime]) {
@@ -219,7 +220,7 @@ test('lower prestiges preserve Study and classrooms while releasing running clas
     assert.equal(rules.prestige('craft'), true);
     assert.equal(rules.node('school').classrooms[0].remaining, 0);
     assert.equal(p.civ.school.study, 5);
-    assert.equal(rules.startClass('school', '1'), false, 'only five Population are available');
+    assert.equal(rules.startClass('school', '1'), false, 'only two Population are available');
 
     p.points = new D(6);
     assert.equal(rules.startClass('school', '1'), true);
@@ -234,6 +235,7 @@ test('earlier School of Math ownership migrates without giving access below Orga
     const {engine} = game(t);
     const raw = JSON.parse(atob(engine.exportPlayer()));
     raw.version = '1.08';
+    raw.shelter.points = '0';
     raw.civ.school = {math: true};
     raw.civ.trade.upgrades['school-administration'] = true;
     for (const migrationMode of ['dev', 'prod']) {

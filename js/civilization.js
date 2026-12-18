@@ -34,7 +34,7 @@ function createCivilizationRules({ saveState }) {
         freeTime: "M12 7v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z",
         education: "M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2V4Zm9 2v15",
         culture: "M12 3c-6 0-10 4-10 10s5 9 8 9c3 0 1-5 4-5h3c6 0 6-14-5-14ZM7 8h.01M13 6h.01M18 10h.01M6 14h.01"};
-    const startingSettlement = Object.freeze({population: 5, food: 10, water: 10, shelter: 0});
+    const startingSettlement = Object.freeze({population: 2, food: 10, water: 10, shelter: 2});
     // Each input has its own cap/range/shape. Bonuses add to normal growth;
     // using baseline fill time avoids a feedback loop between their curves.
     const growthSettings = Object.freeze({
@@ -134,8 +134,9 @@ function createCivilizationRules({ saveState }) {
     const materialItem = id => materialFor(id) || materialDefinitions.some(row => row.id === id);
     // Roof and brick counts are completed huts of that tier, not improvements
     // applied to every hut. Learning a material never changes completed housing.
-    const housingCapacity = (homes, equipment) => 4 * homes + equipment.roofs + 2 * equipment.bricks +
+    const buildingHousing = (homes, equipment) => 4 * homes + equipment.roofs + 2 * equipment.bricks +
         houseIds.reduce((total, id) => total + houses[id] * (equipment[id] || 0), 0);
+    const housingCapacity = (homes, equipment) => startingSettlement.shelter + buildingHousing(homes, equipment);
     const basicHuts = (homes, equipment) => homes - equipment.roofs - equipment.bricks;
     function updateHousing() { player().shelter.points = new Decimal(housingCapacity(player().shelter.homes, player().civ.equipment)); }
     const personUpkeep = () => 1 / (1 + amount("organization") * 0.06 + amount("culture") * 0.04);
@@ -896,7 +897,7 @@ function createCivilizationRules({ saveState }) {
         const keep = scrollKeep();
         return {gain: canPrestige ? 1 : 0, canPrestige, keep, title: isMoney ? "Fund expedition" : "Hold festival", spent: amount(id),
             incoming: isMoney ? incoming : festival.bonus, incomingText: supplyManifestText(incoming), resourceCosts, startingSettlement: start, price: isMoney ? price : 0, festival,
-            resetText: "all lower-layer progress: Population to 5, Food to " + start.food + ", Water to " + start.water + ", " + (keep.text ? "clear housing, milestones, upgrades and equipment except listed Keeps" : "housing to 0, upgrades, materials, milestones, equipment and huts cleared") + "; Craft/Organization amounts, best/total, construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart" +
+            resetText: "all lower-layer progress: Population to " + start.population + ", Food to " + start.food + ", Water to " + start.water + ", " + (keep.text ? "keep base housing, clear buildings, milestones, upgrades and equipment except listed Keeps" : "housing to " + start.shelter + ", upgrades, materials, milestones, equipment and huts cleared") + "; Craft/Organization amounts, best/total, construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart" +
                 (activeClasses(p).length ? "; running classes end without Study" : ""),
             keepText: "supply unlocks, active supplies, the other branch's currency and active bonus, completed challenge levels" +
                 (p.civ.school.founded ? ", School, classrooms, Study and Knowledge" : "") +
@@ -1905,7 +1906,7 @@ function createCivilizationRules({ saveState }) {
         if (recalledActions.length) reset.push(recalledActions.map(action => actionNames[action]).join(", ") + " trips return without yield");
         const keep = ["material knowledge and permanent upgrades", "Craft, Organization and later resources"];
         if (writingKeep.text) keep.push(writingKeep.text);
-        if (retainedHuts > 0) keep.push(retainedHuts + " built huts (" + housingCapacity(retainedHuts, {...retainedEquipment, longhouse: 0, roundhouse: 0, domus: 0}) + " housing)");
+        if (retainedHuts > 0) keep.push(retainedHuts + " built huts (" + buildingHousing(retainedHuts, {...retainedEquipment, longhouse: 0, roundhouse: 0, domus: 0}) + " housing)");
         if (retentionLevel) keep.push("retention supplies: up to " + retentionLevel + " of each buyable tier and route" + (owns("dryStone") || owns("joinery") ? ", plus Shelter upgrades" : ""));
         // The supply floor already describes ordinary retained copies. Only
         // list stronger milestone protection instead of repeating that inventory.
@@ -2046,7 +2047,7 @@ function createCivilizationRules({ saveState }) {
     function summary() {
         const p = player(), s = supply(), project = projectDefinition(p.civ.project);
         const next = s.bottleneck.startsWith("Water") ? "water" : s.bottleneck.startsWith("Food") || s.bottleneck === "Production" ? "food" : "shelter";
-        return {...s, tracker: trackerFacts(s), trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, activeText: supplyManifestText(p.civ.trade.active), pendingText: supplyManifestText(p.civ.trade.pending), supplies: Object.keys(supplyDefinitions).filter(supplyUnlocked).map(id => supplyPurchase(id, 0)), speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), councilWorkerCap: councilWorkerCap(), councilMultiplier: workerMultiplier(councilAvailable() && p.civ.councilScale <= councilWorkerCap() ? p.civ.councilScale : 0), workerLimit: workerLimit(), cookingVessels: projectViews("fire"), fireUpgrades: upgrades("fire"), materialRows: materialRows(), shortage: shortageStatus(), irrigation: p.civ.irrigation, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: resourceMilestoneAvailable("organization", 15) && owns("farming"), housing: housing(), growth: p.civ.growth, nodes: visibleNodes(),
+        return {...s, start: startingSettlement, tracker: trackerFacts(s), trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, activeText: supplyManifestText(p.civ.trade.active), pendingText: supplyManifestText(p.civ.trade.pending), supplies: Object.keys(supplyDefinitions).filter(supplyUnlocked).map(id => supplyPurchase(id, 0)), speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), councilWorkerCap: councilWorkerCap(), councilMultiplier: workerMultiplier(councilAvailable() && p.civ.councilScale <= councilWorkerCap() ? p.civ.councilScale : 0), workerLimit: workerLimit(), cookingVessels: projectViews("fire"), fireUpgrades: upgrades("fire"), materialRows: materialRows(), shortage: shortageStatus(), irrigation: p.civ.irrigation, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: resourceMilestoneAvailable("organization", 15) && owns("farming"), housing: housing(), growth: p.civ.growth, nodes: visibleNodes(),
             construction: {crewAvailable: owns("laborerCrews"), queueAvailable: owns("workQueue"), workerLimit: workerLimit(), queueLimit: workQueueLimit, queue: p.civ.projectQueue.map(id => buyableNames[id])},
             project: project ? {...project, jobs: p.civ.projectJobs, workers: p.civ.laborers, paused: p.civ.laborers === 0, progress: Math.min(1, p.civ.projectWork / project.work)} : null,
             next, advice: s.growing ? "Your supplies and housing support another person." :
@@ -2542,10 +2543,11 @@ function createCivilizationRules({ saveState }) {
             delete data.civ.expeditionMultipliers;
         }
         migrateCookStaffingData(data);
-        if (Number(data.version || 0) < 1.08 && data.civ?.equipment && data.shelter) {
-            const capacity = housingCapacity(data.shelter.homes, data.civ.equipment);
-            if (!new Decimal(data.shelter.points).eq(capacity + 8)) throw new Error("Invalid historical housing capacity");
-            data.shelter.points = String(capacity);
+        if (Number(data.version || 0) < 1.14 && data.civ?.equipment && data.shelter) {
+            const buildings = buildingHousing(data.shelter.homes, data.civ.equipment);
+            const oldBase = Number(data.version || 0) < 1.08 ? 8 : 0;
+            if (!new Decimal(data.shelter.points).eq(buildings + oldBase)) throw new Error("Invalid historical housing capacity");
+            data.shelter.points = String(buildings + startingSettlement.shelter);
         }
         // Before 1.09 the idle value of one was a placeholder, not a labor assignment.
         // Preserve every active paid crew; old idle upgraded Laborers start unassigned.

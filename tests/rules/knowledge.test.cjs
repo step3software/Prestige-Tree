@@ -114,6 +114,7 @@ test('Science checks concurrent stocks once, keeps resources, never uses pre-res
 test('old school saves default cleanly and inconsistent grants reject in both modes', t => {
     const {engine}=game(t);
     const raw=JSON.parse(atob(engine.exportPlayer()));
+    raw.shelter.points='0';
     raw.version='1.09';
     for (const id of ['math','writing','science']) raw.civ.school[id]={knowledge:40};
     for(const mode of ['dev','prod']) {
@@ -294,7 +295,7 @@ test('material Keeps add after supply and House allowances and rebuild only owne
     c.trade.active.retention=1;
     Object.assign(c.equipment,{pipes:3,copperPipes:3,copperAxes:1,bricks:3,roofs:3,roundhouse:2});
     p.shelter.homes=9;
-    p.shelter.points=new state.D(65);
+    p.shelter.points=new state.D(67);
     const plan=r.prestigePreview('craft');
     assert.equal(plan.retainedEquipment.pipes,2);
     assert.equal(plan.retainedEquipment.copperPipes,2);
@@ -316,7 +317,7 @@ test('material Keeps add after supply and House allowances and rebuild only owne
     assert.equal(next.equipment.roundhouse,1);
     assert.equal(next.equipment.roofs,0);
     assert.equal(loaded.p.shelter.homes,1);
-    assert.equal(loaded.p.shelter.points.toNumber(),16);
+    assert.equal(loaded.p.shelter.points.toNumber(),18);
     assert.equal(loaded.rules.canStartProject('copperPipes'),false);
 });
 test('live bonuses use paid hut tier and additive writing speed, then multiply external effects',t=>{
@@ -327,7 +328,7 @@ test('live bonuses use paid hut tier and additive writing speed, then multiply e
     const c=p.civ;
     Object.assign(c.improvements,{crafting:true,clay:true,copper:true});
     c.equipment.longhouse=3;
-    p.shelter.points=new state.D(24);
+    p.shelter.points=new state.D(26);
     c.fire=20;
     assert.ok(r.startProject('roundhouse'));
     const rate=()=>r.summary().tracker.buildingRate;
@@ -341,7 +342,7 @@ test('live bonuses use paid hut tier and additive writing speed, then multiply e
     close(rate(),base*1.08);
     r.cancelProject();
     p.shelter.homes=3;
-    p.shelter.points=new state.D(36);
+    p.shelter.points=new state.D(38);
     assert.ok(r.startProject('shelter-home'));
     assert.equal(c.projectTier,'roofs');
     r.equipScroll('36');
@@ -379,6 +380,7 @@ test('1.10 library maps old pair IDs without replaying a prestige or losing paid
     p.food.points=new D(150);
     assert.ok(r.sendCaravan());
     const raw=JSON.parse(atob(engine.exportPlayer()));
+    raw.shelter.points='0';
     raw.version='1.10';
     raw.organization.points=raw.organization.best='0';
     const w=raw.civ.school.writing;

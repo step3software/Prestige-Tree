@@ -10,7 +10,7 @@ for (const width of [1280, 320]) test('edit, cancel and reload settlement resour
     const field = name => dialog.getByRole('spinbutton', {name, exact:true});
     await button('Settings').click();
     await button('Save editor').click();
-    await expect(field('Population')).toHaveValue('5');
+    await expect(field('Population')).toHaveValue('2');
     await field('Food').fill('300');
     await button('Cancel').click();
     await button('Save editor').click();
@@ -22,7 +22,7 @@ for (const width of [1280, 320]) test('edit, cancel and reload settlement resour
     await field('Longhouses').fill('1');
     await field('Written Knowledge').fill('20');
     await field('Food').fill('400');
-    await expect(dialog).toContainText('8 housing');
+    await expect(dialog).toContainText('10 housing');
     expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await page.screenshot({path:'test-results/editor-' + width + '.png'});
     await Promise.all([page.waitForEvent('load'), button('Apply and reload').click()]);

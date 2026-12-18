@@ -311,13 +311,14 @@ function trackerRows(view, id) {
     function housing() {
         const cap = trade.cap;
         heading('Housing', n(s.housing));
+        line('Base shelter', signed(s.start.shelter));
         for (const [label, owned, places, unlocked] of [['Basic',facts.basic,4,true],['Thatched',eq.roofs,5,owns.crafting],['Brick',eq.bricks,6,owns.clay]]) {
             if (unlocked || owned) line(label + ' · ' + owned + '/' + cap + ' × ' + places, signed(owned * places));
         }
         line('Occupied', n(Math.min(s.population, s.housing)));
         line(s.population > s.housing ? 'Housing deficit' : 'Free places', n(Math.abs(s.housing - s.population)));
         if (trade.active.slots) line('Equipment slots per tier', signed(trade.active.slots));
-        line('Unlocked potential', n(cap * (4 + (owns.crafting ? 5 : 0) + (owns.clay ? 6 : 0))));
+        line('Unlocked potential', n(s.start.shelter + cap * (4 + (owns.crafting ? 5 : 0) + (owns.clay ? 6 : 0))));
         heading('Kept on prestige');
         if (trade.active.retention) line('Retention supplies', trade.active.retention + ' per tier');
         if (owns.dryStone) line('Dry stone walls', '1 per 4 Org');
@@ -346,7 +347,7 @@ function trackerRows(view, id) {
         }
         if (owns.rationing) line('Emergency rations', '20s grace');
         if (owns.waterReserves) line('Emergency cistern', '20s grace');
-        note('Prestige restarts with 5 people.');
+        note('Prestige restarts with ' + s.start.population + ' people.');
     }
     function prestigeResource() {
         if (id === 'craft') {
@@ -710,7 +711,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             if (gameRules.tickFaulted) return false;
             const keep = modRules.civilization.scrollKeep();
             const message = 'Start or retry ' + id + '? Lose current Time, lower-layer upgrades, milestones, equipment, huts and unfinished jobs except listed Keeps. ' +
-                'Population returns to 5, Food/Water to 10. Keep the previous Festival bonus and the other branch. Recall caravans without payout.';
+                'Population returns to ' + this.civ.start.population + ', housing starts at ' + this.civ.start.shelter + ', Food/Water to 10. Keep the previous Festival bonus and the other branch. Recall caravans without payout.';
             if (!effects.confirm(message + (keep.text ? '\nKeep ' + keep.text : ''))) return false;
             return actionable(() => modRules.civilization.startFestivalChallenge(id));
         },

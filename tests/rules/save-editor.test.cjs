@@ -31,7 +31,7 @@ test('editor updates only the current settlement and preserves unrelated progres
     assert.equal(p.food.points, '71');
     assert.equal(p.organization.best, '20');
     assert.equal(p.organization.total, '20');
-    assert.equal(p.shelter.points, '49');
+    assert.equal(p.shelter.points, '51');
     assert.equal(p.civ.school.founded, true);
     assert.equal(p.civ.festival.earned, 1);
     assert.equal(p.civ.improvements.crafting, true);
@@ -49,7 +49,7 @@ test('invalid changes and failed writes leave the live game and storage untouche
     }
     r.io.storageError = true;
     assert.ok(r.run('commands.saveResourceEdits({population:100})'));
-    assert.equal(r.run('p === s.saveState.player && p.points.eq(5) && p.food.points.eq(10)'), true);
+    assert.equal(r.run('p === s.saveState.player && p.points.eq(2) && p.food.points.eq(10)'), true);
     assert.equal(r.io.reloads, 0);
     assert.equal(r.data.get('civ-prestige-tree'), bytes);
 });

@@ -28,7 +28,7 @@ test('Houses use their own paid stack and preserve paid progress when Organizati
     loaded.advance(90);
     assert.equal(loaded.player.civ.equipment.longhouse, 1);
     assert.equal(loaded.player.shelter.homes, 0);
-    assert.equal(loaded.player.shelter.points.toNumber(), 8);
+    assert.equal(loaded.player.shelter.points.toNumber(), 10);
 });
 
 test('Masonry requires Copper and irrigation unlocks at fifteen held Organization', t => {
@@ -60,7 +60,7 @@ test('Dry stone walls protects huts and Timber frames independently protects Hou
     p.points = new D(12);
     p.shelter.homes = 4;
     p.civ.equipment.longhouse = 3;
-    p.shelter.points = new D(40);
+    p.shelter.points = new D(42);
     p.civ.improvements.crafting = p.civ.improvements.dryStone = true;
     assert.equal(e.prestigePreview('craft').retainedHuts, 2);
     assert.equal(e.prestigePreview('craft').retainedEquipment.longhouse, 0);
@@ -69,7 +69,7 @@ test('Dry stone walls protects huts and Timber frames independently protects Hou
     assert.equal(e.prestige('craft'), true);
     assert.equal(p.shelter.homes, 2);
     assert.equal(p.civ.equipment.longhouse, 2);
-    assert.equal(p.shelter.points.toNumber(), 24);
+    assert.equal(p.shelter.points.toNumber(), 26);
 });
 
 test('Roundhouse and Domus require completed earlier tiers and their own materials', t => {
@@ -83,13 +83,13 @@ test('Roundhouse and Domus require completed earlier tiers and their own materia
     p.civ.improvements.crafting = p.civ.improvements.copper = true;
     assert.equal(e.startProject('roundhouse'), false);
     p.civ.equipment.longhouse = 3;
-    p.shelter.points = new D(24);
+    p.shelter.points = new D(26);
     assert.equal(e.startProject('roundhouse'), true);
     assert.equal(p.organization.points.toNumber(), 10);
     assert.equal(p.craft.points.toNumber(), 34);
     e.cancelProject();
     p.civ.equipment.roundhouse = 3;
-    p.shelter.points = new D(54);
+    p.shelter.points = new D(56);
     assert.equal(e.startProject('domus'), false);
     p.civ.improvements.masonry = true;
     assert.equal(e.startProject('domus'), true);
@@ -98,7 +98,7 @@ test('Roundhouse and Domus require completed earlier tiers and their own materia
     p.food.points = p.water.points = new D(100);
     game.advance(100);
     assert.equal(p.civ.equipment.domus, 1);
-    assert.equal(p.shelter.points.toNumber(), 66);
+    assert.equal(p.shelter.points.toNumber(), 68);
 });
 
 test('Copper axes double construction speed per copy for both Huts and Houses', t => {

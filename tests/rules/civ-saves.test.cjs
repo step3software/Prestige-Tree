@@ -24,7 +24,7 @@ test('invalid content, foreign saves and negative supplies cannot replace durabl
         r.run(`var candidate=JSON.parse(atob(s.saveCommands.saveCodec().encodePlayer(p).text));${mutation};var result=s.saveCommands.saveCodec().decodePlayer(candidate);`);
         assert.equal(r.run('result.ok'),false,mutation);
         assert.equal(r.data.get(key),durable);
-        assert.equal(r.run('p.points.toNumber()'),5);
+        assert.equal(r.run('p.points.toNumber()'),2);
     }
 });
 test('storage denial preserves prior durable data and saving recovers when restored', t => {
@@ -57,7 +57,7 @@ test('export/import round trip retains the simulation remainder and building pro
 
 test('active crews and repeat orders survive a codec round trip without duplicate yield',t=>{
     const r=open(t);
-    r.run('p.craft.points=new Decimal(1);p.organization.points=new Decimal(1);p.organization.total=new Decimal(7);p.organization.points=new Decimal(7);p.food.points=new Decimal(30);e.buyUpgrade("overseer");e.setRepeat("gather",1);e.dispatch("gather");e.dispatch("water");s.advance(3);var encoded=s.saveCommands.saveCodec().encodePlayer(p).text');
+    r.run('p.points=new Decimal(3);p.craft.points=new Decimal(1);p.organization.points=new Decimal(1);p.organization.total=new Decimal(7);p.organization.points=new Decimal(7);p.food.points=new Decimal(30);e.buyUpgrade("overseer");e.setRepeat("gather",1);e.dispatch("gather");e.dispatch("water");s.advance(3);var encoded=s.saveCommands.saveCodec().encodePlayer(p).text');
     const target=open(t);target.io.prompt=r.run('encoded');
     assert.equal(target.run('gameUI.commands.importSave()'),true);
     target.run('p=s.saveState.player');
@@ -71,7 +71,7 @@ test('active crews and repeat orders survive a codec round trip without duplicat
 
 test('0.1 Civ saves acquire current action defaults while retaining infrastructure and construction',t=>{
     const r=open(t);
-    r.run(`p.craft.points=new Decimal(1);e.startProject('water-storage');s.advance(2);var raw=JSON.parse(atob(s.saveCommands.saveCodec().encodePlayer(p).text));raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.1';raw.civ.trade.repeat=false; delete raw.civ.equipment;delete raw.food.routes;delete raw.shelter.comfort;for(var key of ['actions','improvements','laborers','irrigation','autoIrrigate'])delete raw.civ[key];var result=s.saveCommands.saveCodec().decodePlayer(raw);`);
+    r.run(`p.craft.points=new Decimal(1);e.startProject('water-storage');s.advance(2);var raw=JSON.parse(atob(s.saveCommands.saveCodec().encodePlayer(p).text));raw.shelter.points=String(Number(raw.shelter.points)-2+8);raw.version='0.1';raw.civ.trade.repeat=false; delete raw.civ.equipment;delete raw.food.routes;delete raw.shelter.comfort;for(var key of ['actions','improvements','laborers','irrigation','autoIrrigate'])delete raw.civ[key];var result=s.saveCommands.saveCodec().decodePlayer(raw);`);
     assert.equal(r.run('result.ok'),true);
     assert.equal(r.run('result.value.civ.project'),'water-storage');
     assert.equal(r.run('result.value.civ.projectWork'),r.run('raw.civ.projectWork'));
@@ -90,7 +90,7 @@ test('malformed action contracts and overcommitted crews are rejected before act
     ]){
         r.run('var raw=JSON.parse(atob(s.saveCommands.saveCodec().encodePlayer(p).text));'+mutation+';var result=s.saveCommands.saveCodec().decodePlayer(raw)');
         assert.equal(r.run('result.ok'),false,mutation);
-        assert.equal(r.run('p.points.toNumber()'),5);
+        assert.equal(r.run('p.points.toNumber()'),2);
     }
 });
 

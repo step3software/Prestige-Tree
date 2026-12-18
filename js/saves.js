@@ -141,7 +141,7 @@ function restartSettlement(organizationMilestones = 0) {
 	let candidate = saveCommands.currentSaveCollection();
 	if (!candidate) return false;
 	const milestoneText = organizationMilestones === 7 ? "7 Organization milestones" : "0 Organization milestones";
-	if (!effects.confirm("Restart this settlement at " + milestoneText + "? Its progress will be replaced with 5 Population, 10 Food and 10 Water. Materials and equipment start unpurchased. Other settlements are kept.")) return false;
+	if (!effects.confirm("Restart this settlement at " + milestoneText + "? Its progress will be replaced with " + modRules.civilization.startingSettlement.population + " Population, " + modRules.civilization.startingSettlement.shelter + " housing, 10 Food and 10 Water. Materials and equipment start unpurchased. Other settlements are kept.")) return false;
 	const replacement = saveCommands.getStartPlayer();
 	if (organizationMilestones === 7) {
 		for (const field of ["points", "best", "total"]) replacement.organization[field] = new Decimal(7);
