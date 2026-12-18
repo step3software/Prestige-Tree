@@ -101,7 +101,7 @@ for(const width of [1280,390,320]){
         await speed.nth(1).focus();await page.keyboard.press('Space');
         await expect(fund).toHaveText('Fund expedition · 11 Money');
         await expect(fund).toBeDisabled();
-        await expect(page.getByText('Incoming: Worker speed 1.5×. Replaces active supplies.',{exact:true})).toBeVisible();
+        await expect(suppliesHeading.locator('..')).toContainText('Incoming: Worker speed 1.5×. Replaces active supplies.');
         await speed.first().tap();
         await expect(fund).toHaveText('Fund expedition · 1 Money');
         await speed.first().tap();

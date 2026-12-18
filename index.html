@@ -221,14 +221,13 @@
                         <p v-if="civ.trade.activeText !== 'None'" data-testid="active-supplies">Active supplies: {{civ.trade.activeText}}</p>
                         <p v-if="!selected.runAvailable && civ.trade.pendingText !== 'None'" data-testid="pending-supplies">Next-run supplies: {{civ.trade.pendingText}}</p>
                         <template v-if="selected.runAvailable">
-                        <div class="tier-prestige"><h3>Fund expedition</h3><p>Incoming: {{expeditionFunding.incomingText}}. Replaces active supplies.</p>
+                        <div class="tier-prestige"><h3>Fund expedition</h3>
                             <help-tip class="prestige-action" label="Fund expedition" :text="fundingHelp"><button class="reset primary prestige-button" :disabled="frozen || !expeditionFunding.canPrestige" @click="prestige('money')">Fund expedition · {{number(expeditionFunding.price)}} Money<span v-if="expeditionFunding.resourceCosts.food"> · {{number(expeditionFunding.resourceCosts.food)}} Food</span><span v-if="expeditionFunding.resourceCosts.water"> · {{number(expeditionFunding.resourceCosts.water)}} Water</span></button></help-tip>
                         </div>
-                        <div class="section-heading"><h3>Next-run supplies</h3><span><span class="active-key">Gold ring</span> active now · White dot selected</span></div>
+                        <div class="section-heading"><h3>Next-run supplies</h3><span>Incoming: {{expeditionFunding.incomingText}}. Replaces active supplies.</span></div>
                         <div v-for="supply in civ.trade.supplies" :key="supply.id" class="supply-row">
-                            <help-tip :label="supply.name" :text="supply.description + ' Pending supplies have no effect until Fund expedition.'"><strong>{{supply.name}}</strong></help-tip>
-                            <span class="supply-status"><span v-if="supply.max - supply.pending > 7 || supply.active > supply.max - supply.pending">Active {{supply.active}} · </span>Pending {{supply.pending}} / {{supply.max}}</span>
-                            <div class="supply-quantity"><span class="supply-selection">Selected {{supplySelection[supply.id]}}</span><range-control :id="'supply-' + supply.id" :label="supply.name + ': ' + supplySelection[supply.id]" :active-levels="supply.active" :value="supplySelection[supply.id]" :max="supply.max - supply.pending" :disabled="frozen" @change="setSupplyQuantity(supply.id,$event)"></range-control></div>
+                            <help-tip :label="supply.name" :text="supply.description + ' Gold rings show current levels. White dots show your next purchase. Prepaid levels: ' + supply.pending + '. Supplies take effect on Fund expedition.'"><strong>{{supply.name}}</strong></help-tip>
+                            <range-control :id="'supply-' + supply.id" :label="supply.name + ': ' + supplySelection[supply.id]" :active-levels="supply.active" :value="supplySelection[supply.id]" :max="supply.max - supply.pending" :disabled="frozen" @change="setSupplyQuantity(supply.id,$event)"></range-control>
                         </div>
                         <p class="tier-feedback" role="status">{{ui.tierFeedback}}</p>
                         </template>
