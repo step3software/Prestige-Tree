@@ -296,7 +296,8 @@ function createCivilizationRules({ saveState }) {
         "civic-administration": {name: "Civil administration", administrative: true, effect: "Maximum available Organization per prestige", description: "Gain the maximum available Organization on each prestige.", cost: 500},
         "market-contacts": {name: "Market contacts", effect: "+1 Money / 5 Organization / Merchant", description: "Each five currently held Organization adds 1 to the base 5 Money per Merchant on future departures. Bigger wagons doubles the total. Paid trips keep their quoted reward. Survives all prestiges.", cost: 25},
         "bigger-wagons": {name: "Bigger wagons", effect: "Caravan Food cost and Money ×2", description: "Future departures cost 200 Food per Merchant and return twice the Money. Travel time and staffing stay unchanged. Survives all prestiges.", cost: 50},
-        "mapped-trade-routes": {name: "Mapped trade routes", effect: "24 base seconds per Merchant", description: "Future caravan trips take 24 base seconds per Merchant instead of 30, before active worker speed. Paid trips keep their timing. Survives all prestiges.", cost: 250},
+        "trade-delegation": {name: "Trade delegation", effect: "+1 Money per other Merchant, up to +4 each", description: "Each Merchant earns 1 extra Money for every other Merchant on the trip, up to 4 extra each. Bigger wagons doubles this bonus. Food and travel time stay the same.", cost: 100},
+        "mapped-trade-routes": {name: "Mapped trade routes", effect: "24s base travel time", description: "Reduce the base travel time from 30 to 24 seconds before crew size and worker speed. Paid trips keep their timing.", cost: 250},
         "caravan-office": {name: "Caravan office", effect: "Caravan repeats: 5", description: "Queue up to 5 caravans using the selected Merchants. Each successful automatic departure uses one repeat. Waits for Organization 10, free workers and Food. Zero lets a paid trip finish; Recall cancels it and clears the queue. Survives all prestiges.", cost: 1000},
     };
     function emptyTradeUpgrades() { return Object.fromEntries(Object.keys(tradeUpgradeDefinitions).map(id => [id, false])); }
@@ -334,19 +335,27 @@ function createCivilizationRules({ saveState }) {
     }
     function workerSpeed() { return (1 + 0.25 * player().civ.trade.active.speed) * seasonalEffects().workSpeed; }
     function equipmentCap() { return 3 + player().civ.trade.active.slots; }
+    function delegationBonus(upgrades, merchants) {
+        return upgrades["trade-delegation"] ? Math.min(4, Math.max(0, merchants - 1)) : 0;
+    }
+    function caravanTravelSeconds(baseSeconds, merchants) {
+        return Math.round(baseSeconds * merchants ** 0.95);
+    }
     function caravanView() {
         const p = player(), trade = p.civ.trade, trip = trade.caravan;
         const wagonMultiplier = trade.upgrades["bigger-wagons"] ? 2 : 1;
         const foodPerMerchant = 100 * wagonMultiplier;
         const marketBonus = trade.upgrades["market-contacts"] ? Math.floor(p.organization.points.toNumber() / 5) : 0;
-        const moneyPerMerchant = (5 + marketBonus) * wagonMultiplier;
+        const crewBonus = delegationBonus(trade.upgrades, trade.merchants);
+        const moneyPerMerchant = (5 + marketBonus + crewBonus) * wagonMultiplier;
         const nextReward = moneyPerMerchant * trade.merchants;
-        const baseSecondsPerMerchant = trade.upgrades["mapped-trade-routes"] ? 24 : 30;
+        const baseSeconds = trade.upgrades["mapped-trade-routes"] ? 24 : 30;
+        const travelSeconds = caravanTravelSeconds(baseSeconds, trade.merchants);
         const cost = foodPerMerchant * trade.merchants;
         const problem = !resourceAvailable("money") ? "Reach Organization milestone 10." : trip.remaining > 0 ? "Caravan already traveling." :
             trade.merchants === 0 ? "Select at least one Merchant." : trade.merchants > workerLimit() ? "Merchant selection exceeds the current Council worker limit." : !Number.isSafeInteger(nextReward) ? "Caravan reward is too large." : occupiedWorkers().availableWorkers < trade.merchants ?
                 "Needs free workers. Choose fewer Merchants." : p.food.points.lt(cost) ? "Needs " + cost + " Food provisions." : "";
-        return {...trip, merchants: trade.merchants, cost, foodPerMerchant, moneyPerMerchant, baseSecondsPerMerchant, repeatAvailable: trade.upgrades["caravan-office"], repeat: trade.repeat, nextDuration: baseSecondsPerMerchant * trade.merchants / workerSpeed(), nextReward, canSend: !problem, problem};
+        return {...trip, merchants: trade.merchants, cost, foodPerMerchant, moneyPerMerchant, crewBonus, baseSeconds, travelSeconds, repeatAvailable: trade.upgrades["caravan-office"], repeat: trade.repeat, nextDuration: travelSeconds / workerSpeed(), nextReward, canSend: !problem, problem};
     }
     function setMerchants(value) {
         if (!resourceAvailable("money") || !Number.isSafeInteger(value) || value < 0 || value > workerLimit()) return false;
@@ -1534,13 +1543,15 @@ function createCivilizationRules({ saveState }) {
         const prefix = id.split("-")[0];
         return equipmentIds.includes(id) ? project.resource : Object.hasOwn(actionBase, prefix) ? actionBase[prefix].resource : prefix;
     }
+    function remainingProjectLevels(project) {
+        return project.remaining ?? Math.max(0, equipmentCap() - project.level);
+    }
     function canQueueProject(project) {
         const p = player();
         if (!owns("workQueue") || p.civ.projectQueue.length >= workQueueLimit || project.available === false) return false;
         const reserved = p.civ.projectQueue.filter(id => id === project.id).length +
             (p.civ.project === project.id ? p.civ.projectJobs : 0);
-        const remaining = project.remaining ?? (equipmentIds.includes(project.id) ? equipmentCap() - project.level : Infinity);
-        return reserved < remaining;
+        return reserved < remainingProjectLevels(project);
     }
     function staffQueueHead() {
         const c = player().civ;
@@ -1761,6 +1772,13 @@ function createCivilizationRules({ saveState }) {
     function automaticOrders() {
         const p = player();
         if (p.civ.autoIrrigate && owns("sluice")) irrigate();
+        // Older queues can contain excess copies. Never skip a payable job just
+        // because its materials, workers or milestone are temporarily unavailable.
+        while (!p.civ.project && p.civ.projectQueue.length &&
+            remainingProjectLevels(projectDefinition(p.civ.projectQueue[0])) === 0) {
+            p.civ.projectQueue.shift();
+            p.civ.queueHeadPaused = false;
+        }
         // Construction reserves its Laborer before Food takes remaining workers.
         if (!p.civ.project && (p.civ.projectQueue.length || p.civ.hutRepeat > 0) && !shortageStatus().active) {
             const next = p.civ.projectQueue[0];
@@ -2622,12 +2640,15 @@ function createCivilizationRules({ saveState }) {
         const rewardPerMerchant = trip.workers ? trip.reward / trip.workers : 0;
         // Market contacts scales with held Organization at departure, which can
         // change before this paid snapshot is saved or completed.
+        // A paid trip may predate either purchase. Validate against its dispatched crew.
+        const withDelegation = 5 + delegationBonus(trade.upgrades, trip.workers);
         const validReward = Number.isSafeInteger(trip.reward) && Number.isSafeInteger(rewardPerMerchant) &&
             (trade.upgrades["market-contacts"] ? rewardPerMerchant >= 5 :
-                rewardPerMerchant === 5 || (trade.upgrades["bigger-wagons"] && rewardPerMerchant === 10));
+                rewardPerMerchant === 5 || rewardPerMerchant === withDelegation ||
+                (trade.upgrades["bigger-wagons"] && (rewardPerMerchant === 10 || rewardPerMerchant === 2 * withDelegation)));
         const baseSeconds = trade.upgrades["mapped-trade-routes"] ? 24 : 30;
         // Old paid contracts and pre-upgrade snapshots keep their original terms.
-        const minimumDuration = Math.min(15, baseSeconds * trip.workers / (1 + 0.25 * Math.max(10, trade.active.speed)));
+        const minimumDuration = Math.min(15, caravanTravelSeconds(baseSeconds, trip.workers) / (1 + 0.25 * Math.max(10, trade.active.speed)));
         // The player may have unequipped Tradition after paying for this trip.
         const ownsTradition = Object.keys(scrolls).some(id => id.includes("4") && civ.school.writing.library[id]);
         const retainedCaravanAccess = resourceAvailable("money", data) || data.organization.best.gte(10) || trade.runs > 0 || ownsTradition;

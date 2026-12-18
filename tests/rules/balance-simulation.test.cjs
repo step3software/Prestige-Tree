@@ -751,6 +751,46 @@ test('earned caravan income unlocks the five base supply types and retention sur
 });
 
 
+test('Trade delegation reduces time to 1,000 Money including its purchase price', t => {
+    // Constructed trade settlement. Earn all Money through departures, including
+    // provisions replenished by the same expedition orders in each comparison.
+    function timeToThousand(crew, buyDelegation) {
+        const engine = createBalanceEngine();
+        t.after(engine.dispose);
+        const p = engine.player, D = p.points.constructor, rules = engine.session.modRules.civilization;
+        p.organization.points = p.organization.best = new D(10);
+        p.points = new D(16);
+        p.civ.trade.active.slots = 2;
+        p.civ.trade.runs = 1;
+        p.civ.trade.unlocks.slots = true;
+        for (const id of ['crafting','clay','copper','farming','gravity']) p.civ.improvements[id] = true;
+        for (const id of ['foodBaskets','foodJars','copperFoodVessels','water-storage','jars','digging','hunting']) p.civ.equipment[id] = 5;
+        p.food.points = new D(1300);
+        p.water.points = new D(350);
+        const order = ['market-contacts','bigger-wagons'];
+        if (buyDelegation) order.push('trade-delegation');
+        order.push('mapped-trade-routes');
+        assert.ok(rules.setMerchants(crew));
+        for (let seconds = 0; seconds < 12000; seconds += 5) {
+            if (p.money.points.gte(1000)) {
+                assert.equal(p.civ.trade.upgrades['trade-delegation'],buyDelegation);
+                return seconds;
+            }
+            const next = order.find(id => !p.civ.trade.upgrades[id]);
+            if (next) rules.buyUpgrade(next);
+            rules.sendCaravan();
+            for (const id of ['water','gather','hunt','farm']) rules.dispatch(id);
+            engine.advance(5);
+        }
+        assert.fail('Caravans did not reach 1,000 Money');
+    }
+    for (const crew of [2,3,5]) {
+        const baseline = timeToThousand(crew,false), upgraded = timeToThousand(crew,true);
+        assert.ok(upgraded < baseline);
+        console.log(crew + ' Merchants to 1,000 Money, seconds without/with Trade delegation',baseline,upgraded);
+    }
+});
+
 test('earned caravan upgrades progress at active and regular cadence with fixed/rough and reload parity', t => {
  // Constructed entry: Organization 10, eight people, full 460/230 stores,
  // completed containers/tools, farming and a spring. Staffed jobs replenish trade provisions.

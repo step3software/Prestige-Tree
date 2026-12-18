@@ -141,8 +141,10 @@ function jobRows(view, job, problem) {
         const trip = s.trade.caravan, org = view.player.organization.points.toNumber();
         line('Base per Merchant', '5 Money');
         if (state.trade.upgrades['market-contacts']) line('Market contacts', signed(Math.floor(org / 5)) + ' per Merchant');
+        if (state.trade.upgrades['trade-delegation']) line('Trade delegation', signed(trip.crewBonus) + ' per Merchant');
         if (state.trade.upgrades['bigger-wagons']) line('Bigger wagons', '×2 payout and cost');
-        line(state.trade.upgrades['mapped-trade-routes'] ? 'Mapped trade routes' : 'Base travel per Merchant', trip.baseSecondsPerMerchant + 's');
+        line(state.trade.upgrades['mapped-trade-routes'] ? 'Mapped trade routes' : 'Base travel time', trip.baseSeconds + 's');
+        if (trip.merchants > 1) line('Travel with ' + trip.merchants + ' Merchants', trip.travelSeconds + 's before speed');
         line('Provisions', '−' + n(trip.cost) + ' Food');
         if (trip.repeatAvailable) line('Caravan office', trip.repeat + ' queued');
     } else {

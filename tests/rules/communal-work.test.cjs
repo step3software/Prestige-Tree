@@ -64,6 +64,39 @@ test('the buyable queue survives reload, waits for payment and starts in order',
     assert.equal(loaded.p.civ.projectQueue.length, 0);
 });
 
+test('route upgrades reserve active and queued levels up to the current cap', t => {
+    for (const id of ['gather-tools','hunt-tools']) {
+        const {p, D, rules} = setup(t);
+        p.organization.points = new D(12);
+        assert.ok(rules.buyUpgrade('workQueue'));
+        assert.ok(rules.buyProject(id));
+        assert.ok(rules.buyProject(id));
+        assert.ok(rules.buyProject(id));
+        assert.equal(rules.buyProject(id), false);
+        assert.equal(rules.node('food').projects.find(item => item.id === id).canBuild, false);
+        assert.deepEqual([...p.civ.projectQueue], [id,id]);
+    }
+});
+
+test('stale capped entries in a saved queue cannot block the next valid job', t => {
+    const {game,p,D,rules} = setup(t);
+    p.organization.points = p.organization.best = new D(12);
+    assert.ok(rules.buyUpgrade('laborerCrews'));
+    assert.ok(rules.buyUpgrade('workQueue'));
+    p.civ.improvements.crafting = true;
+    p.food.routes.gather = 3;
+    p.civ.equipment['water-storage'] = 3;
+    p.civ.projectQueue = ['gather-tools','gather-tools','water-storage','shelter-home'];
+    assert.ok(rules.setLaborers(0));
+    const loaded = setup(t, game.exportPlayer());
+    loaded.game.advance(1);
+    assert.equal(loaded.p.civ.project, 'shelter-home');
+    assert.equal(loaded.p.civ.laborers, 1);
+    assert.equal(loaded.p.food.routes.gather, 3);
+    assert.equal(loaded.p.civ.equipment['water-storage'], 3);
+    assert.equal(loaded.p.civ.projectQueue.length, 0);
+});
+
 test('pending buyables respect the five-job limit and clear without charging on prestige', t => {
     const {p, D, rules} = setup(t);
     p.organization.points = p.organization.best = new D(8);
