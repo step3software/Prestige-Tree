@@ -27,17 +27,15 @@ test('Dry stone walls previews exact retained huts and cancel, confirm and reloa
  await expect(page.getByText('11 Organization held',{exact:true})).toBeVisible();
  await expect(page.getByText(/Coordination/)).toHaveCount(0);
  await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('6 built huts (27 housing)');
- await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('housing capacity becomes 27');
- page.once('dialog',async dialog=>{
-  expect(dialog.message()).toContain('6 built huts (27 housing)');
-  await dialog.dismiss();
- });
+ await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('housing capacity becomes 29');
  await page.getByRole('button',{name:'Develop Organization',exact:true}).click();
+ await expect(page.getByRole('dialog')).toContainText('6 built huts (27 housing)');
+ await page.getByRole('button',{name:'Cancel',exact:true}).click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.homes)).toBe(9);
- page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Develop Organization',exact:true}).click();
+ await page.getByRole('button',{name:'Confirm development',exact:true}).click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.homes)).toBe(6);
- expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(27);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.points.toNumber())).toBe(29);
  await page.evaluate(()=>gameUI.commands.save());await page.reload();
  await expect(page.getByRole('heading',{name:'Population',exact:false})).toBeVisible();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.homes)).toBe(6);
@@ -261,19 +259,21 @@ test('construction and timely supply crews grow a settlement without exhausting 
 });
 
 test('prestige preview, cancellation and confirmation match retained game state',async({page})=>{
+    await page.addInitScript(() => { window.confirm = () => false; });
     const errors=await open(page);
     // Synthetic prepared economy isolates the destructive-action UI contract.
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=new Decimal(0);p.points=new Decimal(12);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.food.routes.gather=2;p.shelter.homes=1;p.shelter.points=new Decimal(4);});
     await node(page,'Craft').click();
     await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Explore farther afield');
     await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('permanent upgrades; Craft, Organization');
-    page.once('dialog',dialog=>dialog.dismiss());
     await page.getByRole('button',{name:'Develop Craft',exact:true}).click();
+    await page.getByRole('button',{name:'Cancel',exact:true}).click();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber())).toBe(50);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.food.routes.gather)).toBe(2);
-    page.once('dialog',async dialog=>{expect(dialog.message()).toContain('Population returns to 5');await dialog.accept();});
     await page.getByRole('button',{name:'Develop Craft',exact:true}).click();
-    expect(await page.evaluate(()=>gameUI.session.saveState.player.points.toNumber())).toBe(5);
+    await expect(page.getByRole('dialog')).toContainText('Population returns to 2');
+    await page.getByRole('button',{name:'Confirm development',exact:true}).click();
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.points.toNumber())).toBe(2);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber())).toBe(10);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.food.routes.gather)).toBe(0);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.homes)).toBe(0);
@@ -282,6 +282,7 @@ test('prestige preview, cancellation and confirmation match retained game state'
 });
 
 test('Organization previews exact buyable protection earned by the next milestone',async({page})=>{
+    await page.addInitScript(() => { window.confirm = () => false; });
     const errors=await open(page);
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(32);p.shelter.homes=6;p.shelter.points=new Decimal(24);p.food.routes.gather=2;p.civ.equipment["water-storage"]=2;p.organization.total=new Decimal(6);p.organization.points=new Decimal(6);p.food.points=new Decimal(50);p.water.points=new Decimal(50);});
     await node(page,'Organization').click();
@@ -290,8 +291,8 @@ test('Organization previews exact buyable protection earned by the next mileston
     await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).not.toContainText('Well improvements');
     await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Explore farther afield');
     await expect(page.getByText('7 Organization · Abundance · Locked',{exact:true})).toBeVisible();
-    page.once('dialog',dialog=>dialog.accept());
     await page.getByRole('button',{name:'Develop Organization',exact:true}).click();
+    await page.getByRole('button',{name:'Confirm development',exact:true}).click();
     await expect(page.getByText('7 Organization · Abundance · Active',{exact:true})).toBeVisible();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.equipment["water-storage"])).toBe(0);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.water.sites)).toBe(0);
@@ -480,9 +481,9 @@ test('Hut foreman replaces Water keeper and repeats staffed construction with ke
     expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().foremanWorkers)).toBe(0);
     await node(page,'Craft').click();
     await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Food and hut repeat orders switch off');
-    page.once('dialog',dialog=>dialog.accept());
     await page.getByRole('button',{name:'Develop Craft',exact:true}).click();
-    await expect(page.getByTestId('population')).toHaveText('5');
+    await page.getByRole('button',{name:'Confirm development',exact:true}).click();
+    await expect(page.getByTestId('population')).toHaveText('2');
     expect(errors).toEqual([]);
 });
 
@@ -532,8 +533,9 @@ test('Organization uses Population in its requirement, eligibility and exact nex
     await expect(page.getByText(/8 Population; gain exactly 1 Organization/)).toBeVisible();
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(8);p.shelter.homes=0;p.shelter.points=new Decimal(0);gameUI.session.derivedState.updateTemp();});
     await expect(develop).toBeEnabled();
-    page.once('dialog',dialog=>dialog.accept());await develop.click();
-    await expect(page.getByTestId('population')).toHaveText('5');
+    await develop.click();
+    await page.getByRole('button',{name:'Confirm development',exact:true}).click();
+    await expect(page.getByTestId('population')).toHaveText('2');
     await expect(page.getByText(/12 Population; gain exactly 1 Organization/)).toBeVisible();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.total.toNumber())).toBe(3);
     expect(errors).toEqual([]);

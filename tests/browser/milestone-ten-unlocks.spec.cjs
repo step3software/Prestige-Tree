@@ -14,8 +14,8 @@ test('the tenth Organization prestige reveals both nodes without selection contr
     await expect(page.getByRole('button', {name: /^Money,/})).toHaveCount(0);
     await expect(page.getByRole('button', {name: /^Time,/})).toHaveCount(0);
     await page.getByRole('button', {name: /^Organization,/}).click();
-    page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button', {name: 'Develop Organization', exact: true}).click();
+    await page.getByRole('button',{name:'Confirm development',exact:true}).click();
     for (const width of [1280, 390, 320]) {
         await page.setViewportSize({width, height: width === 1280 ? 800 : 844});
         await expect(page.getByRole('button', {name: /^choose/i})).toHaveCount(0);
@@ -108,8 +108,8 @@ for (const [first, id, other, otherId] of [['Money', 'money', 'Time', 'freeTime'
             p.points = new Decimal(44);
         });
         await page.getByRole('button', {name: /^Organization,/}).click();
-        page.once('dialog', dialog => dialog.accept());
         await page.getByRole('button', {name: 'Develop Organization', exact: true}).click();
+        await page.getByRole('button',{name:'Confirm development',exact:true}).click();
         await page.getByRole('button', {name: new RegExp(`^${other},`)}).click();
         page.once('dialog', dialog => dialog.accept());
         await page.getByRole('button', {name: otherId === 'money' ? /^Fund expedition ·/ : 'Hold festival · all Time', exact: true}).click();

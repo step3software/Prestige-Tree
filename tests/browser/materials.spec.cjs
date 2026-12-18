@@ -114,8 +114,8 @@ test('Craft sells materials while Water equipment repeats and resets its display
  await expect(baskets).toContainText('Tightly woven baskets: 2/3');await expect(baskets).toContainText('1 Craft');
  await expect(page.locator('.action-stats').filter({hasText:/34 Water/})).toBeVisible();await expect(page.locator('.storage-line')).toContainText('/ 90');
  await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(48);});await node(page,'Organization').click();
- await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Tightly woven baskets');page.once('dialog',dialog=>dialog.accept());
- await page.getByRole('button',{name:'Develop Organization',exact:true}).click();await node(page,'Water').click();
+ await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Tightly woven baskets');await page.getByRole('button',{name:'Develop Organization',exact:true}).click();
+ await page.getByRole('button',{name:'Confirm development',exact:true}).click();await node(page,'Water').click();
  await expect(baskets).toContainText('Tightly woven baskets: 0/3');await expect(baskets).toContainText('1 Craft');await expect(page.locator('.action-stats').filter({hasText:/14 Water/})).toBeVisible();
  await page.evaluate(()=>gameUI.commands.save());await page.reload();await expect(baskets).toContainText('Tightly woven baskets: 0/3');expect(errors).toEqual([]);
 });

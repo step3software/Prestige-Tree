@@ -710,16 +710,22 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             if (!effects.confirm(message + (keep.text ? '\nKeep ' + keep.text : ''))) return false;
             return actionable(() => modRules.civilization.startFestivalChallenge(id));
         },
+        confirmDevelopment() {
+            const dialog = this.$refs.development;
+            if (!dialog?.open || this.frozen || !this.selected.canPrestige) return;
+            if (actionable(() => modRules.civilization.prestige(this.selected.id))) dialog.close();
+        },
         prestige(id) {
             const plan = id === 'money' ? modRules.civilization.tierThreePreview('money', ui.supplyQuantities) : modRules.civilization.prestigePreview(id);
             if (gameRules.tickFaulted || !plan.gain) return false;
-            let title = 'Gain ' + plan.gain + ' ' + modRules.civilization.node(id).name + '?';
+            let title;
             if (id === 'money') {
                 const resourcePayments = Object.entries(plan.resourceCosts).filter(([, cost]) => cost > 0)
                     .map(([resource, cost]) => ' · ' + cost + ' ' + modRules.civilization.node(resource).name).join('');
                 title = plan.title + ' for ' + plan.price + ' Money' + resourcePayments + '? Spend all remaining Money.';
             }
             else if (id === 'freeTime') title = plan.title + '? Spend all remaining Time.';
+            else return false;
             if (!effects.confirm(title + ' Restart ' + plan.resetText + '. Keep ' + plan.keepText + '.' + this.lemmaWarning)) return false;
             const changed = actionable(() => modRules.civilization.prestige(id, ui.supplyQuantities));
             if (changed && id === 'money') ui.supplyQuantities = {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0};

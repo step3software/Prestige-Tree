@@ -315,8 +315,19 @@
                             <h3>Prestige · Gain {{selected.prestigeGain}} {{selected.id === 'craft' ? 'Craft' : 'Organization'}}</h3>
                             <help-tip :label="selected.name" :text="selected.id === 'craft' ? 'Craft is spent on upgrades and construction. Holding Craft does not increase production.' : 'Held Organization reduces upkeep and speeds construction. Kept milestones stay active even below their requirement until the next higher reset.'"><p>{{selected.requirement}}</p></help-tip>
                             <help-tip class="prestige-action" data-testid="prestige-preview" :label="'Develop ' + selected.name" :text="prestigeHelp">
-                                <button class="reset primary prestige-button" :class="{can:selected.canPrestige,locked:!selected.canPrestige}" :style="{backgroundColor:selected.canPrestige ? selected.color : undefined}" :disabled="!selected.canPrestige" @click="prestige(selected.id)">Develop {{selected.name}}</button>
+                                <button class="reset primary prestige-button" :class="{can:selected.canPrestige,locked:!selected.canPrestige}" :style="{backgroundColor:selected.canPrestige ? selected.color : undefined}" :disabled="!selected.canPrestige" @click="$refs.development.showModal()">Develop {{selected.name}}</button>
                             </help-tip>
+                            <dialog ref="development" class="development-dialog" aria-labelledby="development-title">
+                                <h2 id="development-title">Gain {{selected.prestigeGain}} {{selected.name}}?</h2>
+                                <p><strong>Restart</strong> {{selected.prestigePreview.resetText}}.</p>
+                                <p><strong>Keep</strong> {{selected.prestigePreview.keepText}}.</p>
+                                <p v-if="lemmaWarning">{{lemmaWarning}}</p>
+                                <p v-if="!selected.canPrestige">Population has fallen below the requirement.</p>
+                                <div class="actions">
+                                    <button autofocus @click="$refs.development.close()">Cancel</button>
+                                    <button :disabled="frozen || !selected.canPrestige" :style="{backgroundColor:selected.color, color:'black'}" @click="confirmDevelopment">Confirm development</button>
+                                </div>
+                            </dialog>
                         </div>
                     </template>
                     <div v-if="selected.id === 'craft'" class="material-rows" data-testid="material-rows"><div class="section-heading"><h3>Materials</h3><p class="section-description">Learn materials to unlock new equipment.</p></div><section v-for="row in civ.materialRows" :key="row.id" class="material-row" :data-testid="'material-' + row.id"><help-tip :label="row.name" :text="row.description"><button class="upg project-button material-unlock" :style="{'--purchase-color':selected.color}" :class="{can:row.canBuy,locked:!row.canBuy && !row.owned,bought:row.owned}" :disabled="!row.canBuy" @click="buyUpgrade(row.id)"><strong>{{row.name}}{{row.owned ? ' · Learned' : ''}}</strong><span><span v-for="(effect, index) in effectLines(row.effect)" :key="index" class="effect-line">{{effect}}</span></span><span v-if="!row.owned" class="project-cost">{{row.costText}}</span></button></help-tip></section></div>

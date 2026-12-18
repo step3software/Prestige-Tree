@@ -229,10 +229,11 @@ test('long prestige help leaves Develop clickable through scroll, resize and con
     await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.active.retention=3;});
     await expect(tip).toContainText('retention supplies');
     await checkPlacement();
-    const dialog=page.waitForEvent('dialog');
-    const click=action.click({timeout:2000});
-    await (await dialog).dismiss();
-    await click;
+    await action.click({timeout:2000});
+    const dialog=page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
     expect(errors).toEqual([]);
 });
 

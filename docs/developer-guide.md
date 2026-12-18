@@ -121,7 +121,7 @@ For Timber frames: `prestigePreview()` first protects up to X completed huts per
 
 For Wattle and daub: README → Shelter rules → improvementDefinitions.wattleDaub → buyUpgrade() → housingProject() in js/civilization.js. It reduces base hut work before scaling, while paid projectRequiredWork snapshots stay fixed. The wattle-daub rules and browser journeys check purchases, construction and reload. The balance policy records its work-reduction checkpoint. Historical research and prior growth behavior remain documented in wattle-daub.verification.md.
 
-For prestige retention: follow `organizationRewards` -> `organizationMilestones()` (current held balance, including the prospective gain) -> `prestigePreview()` -> `prestige()`. The node panel and native confirmation consume that same plan. Retention keys are exact buyable/project IDs. The economy suite covers exact earning thresholds, spending, the two-person restart, seeded supplies, crew safety and protected/unprotected construction; the browser suite exercises preview, cancellation, confirmation and earned milestone display.
+For prestige retention: follow `organizationRewards` -> `organizationMilestones()` (current held balance, including the prospective gain) -> `prestigePreview()` -> `prestige()`. The node panel and in-game confirmation consume that same plan. Retention keys are exact buyable/project IDs. The economy suite covers exact earning thresholds, spending, the two-person restart, seeded supplies, crew safety and protected/unprotected construction; the browser suite exercises preview, cancellation, confirmation and earned milestone display.
 
 For abundance: automatic milestone-7 benefit in `organizationRewards` -> `milestoneBenefitAvailable()` -> `growthSettings` -> `abundanceCurve()` / `growthAbundance()` -> `supply().abundance` -> `advanceGrowth()` is the shared simulation/UI path. The component ranges, weights and exponents are source settings; the UI derives their live contributions. `tests/rules/abundance-growth.test.cjs` covers boundaries, independence, a source-only 28x tuning experiment, paused growth and chunk/save parity. The legal starvation/repeat-order recovery scenario lives in the balance suite. See [the curve contract](civilization.md#abundance-growth-curves).
 
@@ -205,7 +205,7 @@ For Craft and Organization prestige, keep the gain, Population requirement and
 Develop action visible. Omit redundant numeric examples of the displayed formula.
 The complete, state-dependent Restart/Keep inventory belongs to the Develop
 button's existing hover/focus/tap help, not a permanent description block. The
-native confirmation repeats that same prospective plan before any reset; cancel
+in-game confirmation repeats that same prospective plan before any reset; cancel
 must preserve the settlement. Here, "before commitment" includes this confirmation
 step, not a requirement to display the entire inventory throughout normal play.
 Current blockers still stay visible. Use `prestigePreview()` as the shared owner

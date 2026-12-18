@@ -15,9 +15,14 @@ for(const width of [1280,320])test(`Civic purchase, multi-gain confirmation and 
     await expect(page.getByRole('heading',{name:'Prestige · Gain 3 Organization',exact:true})).toBeVisible();
     const develop=page.getByRole('button',{name:'Develop Organization',exact:true});await develop.scrollIntoViewIfNeeded();await develop.hover();const bounds=await develop.boundingBox();
     const before=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
-    page.once('dialog',d=>{expect(d.message()).toContain('Gain 3 Organization');return d.dismiss();});await develop.click();
-    expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(before);expect(await develop.boundingBox()).toEqual(bounds);
-    page.once('dialog',d=>d.accept());await develop.press('Enter');
+    await develop.click();
+    await expect(page.getByRole('dialog')).toContainText('Gain 3 Organization');
+    await page.getByRole('button',{name:'Cancel',exact:true}).click();
+    expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(before);
+    await develop.hover();
+    expect(await develop.boundingBox()).toEqual(bounds);
+    await develop.press('Enter');
+    await page.getByRole('button',{name:'Confirm development',exact:true}).click();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(13);
     await page.getByRole('button',{name:/^Money,/}).click();
     await page.evaluate(()=>{gameUI.session.saveState.player.money.points=new Decimal(10000);});
