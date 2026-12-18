@@ -366,6 +366,20 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 /* One square action for every resource prestige, including Study conversion. */
 .reset.primary.prestige-button { display: block; flex: 0 0 140px; width: 140px; min-width: 140px; max-width: 140px; height: 140px; min-height: 140px; margin: 8px auto 0; padding: 8px; border-radius: 4px; text-align: center; line-height: 1.35; overflow-wrap: anywhere; }
 .prestige-button span { text-align: center; }
+.reset.primary.fund-expedition {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    color: #141414;
+    background: #ffd34e;
+    border-color: #cba93e;
+}
+.reset.primary.fund-expedition:disabled { opacity: 1; color: #f1f1f1; background: #383838; border-color: #797979; }
+.fund-expedition > b { margin: 0; font-size: 12px; white-space: nowrap; text-align: center; }
+.fund-expedition > b::after { content: ""; display: block; width: 76%; margin: 10px auto; border-top: 1px solid currentColor; opacity: .4; }
+.fund-expedition > span { margin: 0; max-width: 100%; line-height: 1.45; }
 .school-panel > .reset.primary.prestige-button { margin-block: 0 16px; }
 /* Timer-derived background fill never changes card or control geometry. */
 article.classroom { position: relative; isolation: isolate; overflow: hidden; }

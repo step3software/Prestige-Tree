@@ -222,7 +222,14 @@
                         <p v-if="!selected.runAvailable && civ.trade.pendingText !== 'None'" data-testid="pending-supplies">Next-run supplies: {{civ.trade.pendingText}}</p>
                         <template v-if="selected.runAvailable">
                         <div class="tier-prestige"><h3>Fund expedition</h3>
-                            <help-tip class="prestige-action" label="Fund expedition" :text="fundingHelp"><button class="reset primary prestige-button" :disabled="frozen || !expeditionFunding.canPrestige" @click="prestige('money')">Fund expedition · {{number(expeditionFunding.price)}} Money<span v-if="expeditionFunding.resourceCosts.food"> · {{number(expeditionFunding.resourceCosts.food)}} Food</span><span v-if="expeditionFunding.resourceCosts.water"> · {{number(expeditionFunding.resourceCosts.water)}} Water</span></button></help-tip>
+                            <help-tip class="prestige-action" label="Fund expedition" :text="fundingHelp">
+                                <button class="reset primary prestige-button fund-expedition" :disabled="frozen || !expeditionFunding.canPrestige" @click="prestige('money')">
+                                    <b>Fund expedition</b>
+                                    <span><span class="sr-only"> · </span>{{number(expeditionFunding.price)}} Money</span>
+                                    <span v-if="expeditionFunding.resourceCosts.food"><span class="sr-only"> · </span>{{number(expeditionFunding.resourceCosts.food)}} Food</span>
+                                    <span v-if="expeditionFunding.resourceCosts.water"><span class="sr-only"> · </span>{{number(expeditionFunding.resourceCosts.water)}} Water</span>
+                                </button>
+                            </help-tip>
                         </div>
                         <div class="section-heading"><h3>Next-run supplies</h3><span>Incoming: {{expeditionFunding.incomingText}}. Replaces active supplies.</span></div>
                         <div v-for="supply in civ.trade.supplies" :key="supply.id" class="supply-row">
