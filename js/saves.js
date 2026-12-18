@@ -126,7 +126,7 @@ function saveResourceEdits(changes) {
 	const checked = codec.decodePlayer(draft.value);
 	if (!checked.ok) {
 		if (checked.error === "Overcommitted workers") return "Release assigned workers before lowering Population that far.";
-		if (/proof|lemma|discovery/.test(checked.error)) return "Knowledge is too low for existing proofs, lemmas or discoveries.";
+		if (/discovery/.test(checked.error)) return "Knowledge is too low for existing discoveries.";
 		return checked.error;
 	}
 	collection[collection.set] = checked.value;

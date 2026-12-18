@@ -1,0 +1,54 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "source_revision": "5684c37a5a6ccc1f8bea48e926e1eebd987539d4",
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/prepare.md": "64ee006ee55d6ef2b3ca3a9f7fe04872c22548e266fc57921f23dad8e32f3c4f",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/agent-workflows/implement.md": "9bd4392a297021de951c2df0d4bcb7ec51ceb6fced7a44b08e68992a852466ca",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3",
+    "docs/documentation-first-planning.md": "a21dcb680594f66625b453d245edd764f451e805361fb466eae69ccc51ebc7e2"
+  },
+  "project_documents": {
+    "AGENTS.md": "b6c71f9ba0d7fa44445a94718839b1e1e8fab68fd2d565f4f8510dff9198aab9",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "f27702d45b40982852e42520864eda1ed22e9a48253a64d568a42df1a11baa7d",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/developer-guide.md": "9b74dc66ecfb9f35c035623ad570a29a882dcf1a6d2fa3b06ec21883ae6f92b7",
+    "docs/civilization.md": "b2f256cf0d457df5bd384ebf6a69bb0e52a909d4b18b7ff7a8b837cb81aa54d6",
+    "docs/milestones/KNOW01.md": "e36239da033dcfff4305621f5d4ad7fe43936e19decc1d2a411c994266166941",
+    "docs/progression-ideas.md": "7cd0937bcc015c348bc762478e4f2e4721327f12d54e48f27b62bbfbff1904ac",
+    "js/civilization.js": "dfe16d5c63c0008d314c6664a04397d4e5806e314c50241ad7c08a1ed293f1df",
+    "js/components.js": "9fa735a7009bf6e4b0e0a99eca45c9fd0ab7169505dbab25876701a1a78caa24",
+    "index.html": "0ef6ced5b8b66e5bb1491ddf6a437e34410e2373fc4bae9cee08acd2fa3d319c"
+  },
+  "implementation_base": "8deeef8cb165c58994d8f271a8ba2c28555cf88a",
+  "source_documents": {
+    "AGENTS.md": "b6c71f9ba0d7fa44445a94718839b1e1e8fab68fd2d565f4f8510dff9198aab9",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "f95074a8166c9ec575a0bc489ea5b77f68170821cbc6aad7a46a304c0953f57b",
+    "docs/developer-guide.md": "c5a9309ee14b7f8303c68eecf237b1cfe749d7a1d95702bc00d5002e60a0fbfc",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "8120105883f88c1e1d17b5dd870690150a210135d181e0130694426e8f3a1b35",
+    "docs/milestones/TIER01.md": "a9b0932adfa9ea5b8ec6bd6b014c5d4d4121e0224bcc0e1b954d1849c1b7c41d"
+  },
+  "checks": {
+    "rules": "78 passed across knowledge, school, festival, caravan-upgrades, civic-administration and trade",
+    "browser": "12 passed across knowledge-schools, knowledge-nodes and civic-administration including 1280, 390 and 320px",
+    "balance": "Knowledge section passed at 5s and 20s cadences",
+    "static": [
+      "build",
+      "ESLint on changed runtime JS",
+      "tsc",
+      "git diff --check"
+    ],
+    "ci": "Paused by owner"
+  }
+}

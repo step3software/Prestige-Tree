@@ -137,7 +137,7 @@ test('real 1.06 depot saves retire only the old dev unlock and preserve paid man
     assert.equal(p.civ.trade.upgrades['civic-administration'],false);assert.equal(Object.hasOwn(p.civ.trade.upgrades,'supply-depots'),false);
     assert.equal(p.civ.trade.unlocks.depot,false);assert.equal(p.civ.trade.active.depot,0);
     assert.equal(p.civ.trade.active.speed,10);assert.equal(r.supplyPurchase('speed',0).max,5);
-    assert.deepEqual(p.civ.trade.caravan,original.civ.trade.caravan);
+    assert.deepEqual(p.civ.trade.caravan,{...original.civ.trade.caravan,economics:0});
     const loaded=game(t,engine.exportPlayer());assert.equal(loaded.engine.exportPlayer(),engine.exportPlayer());
     const codec=loaded.engine.session.saveCommands.saveCodec(),before=loaded.engine.exportPlayer();
     assert.equal(codec.decodePlayer(original).ok,false,'Prod has no invented conversion for retired paid upgrade');assert.equal(loaded.engine.exportPlayer(),before);

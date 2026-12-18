@@ -951,7 +951,7 @@ test('partial-class semester pays the same Study at active and regular decision 
  }
 });
 
-test('Knowledge section uses scrolls, proves both theorems and earns Steam Power at both cadences',t=>{
+test('Knowledge section uses scrolls, invests in Geometry and earns Steam Power at both cadences',t=>{
  const {createKnowledgePolicy}=require('../../scripts/balance/policy.cjs');
  const {sections}=require('../../scripts/balance/sections.cjs');
  const {roughSchedule}=require('../../scripts/balance/rough.cjs');
@@ -980,7 +980,7 @@ test('Knowledge section uses scrolls, proves both theorems and earns Steam Power
  p.water.points=new D(990);
  p.civ.fire=49;
  const scienceStart=seed.exportPlayer();
- for(const [goal,start] of [['proof-conservation',mathStart],['discovery-steam',scienceStart]]){
+ for(const [goal,start] of [['math-invested',mathStart],['discovery-steam',scienceStart]]){
   const checkpoint=sections.find(section=>section.id===goal);
   for(const cadence of [5,20]){
    const results=[];
@@ -1000,11 +1000,10 @@ test('Knowledge section uses scrolls, proves both theorems and earns Steam Power
     const {writing,math,science}=engine.player.civ.school;
     assert.equal(writing.equipped,'01');
     assert.equal(writing.knowledge,20);
-    if(goal==='proof-conservation'){
-     assert.ok(math.proven.sufficiency&&math.established.supply&&math.established.reserves);
-     assert.equal(math.knowledge,40);
-     assert.equal(engine.player.civ.equipment['water-storage'],2);
-     assert.equal(engine.session.modRules.civilization.completeProof('conservation'),false);
+    if(goal==='math-invested'){
+     assert.equal(math.spent.geometry,40);
+     assert.equal(math.knowledge,0);
+     assert.equal(engine.session.modRules.civilization.investMath('geometry','All'),false);
     }else{
      assert.ok(science.earned.combustion&&science.earned.hydraulics);
      assert.ok(engine.player.water.points.gte(1000)&&engine.player.civ.fire>=50);

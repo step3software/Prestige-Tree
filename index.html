@@ -168,36 +168,35 @@
                                     @click="equipScroll(book.equipped ? '' : book.id)">{{book.equipped ? 'Unequip' : player.civ.school.writing.equipped ? 'Swap in' : 'Equip'}}</button>
                             </div>
                         </section>
-                        <section v-else-if="selected.id === 'math'" class="knowledge organization-milestones">
-                            <template v-if="math.proof">
-                                <h3>Lemmas <small>{{math.tasks.filter(task=>task.done).length}} / 2 established</small></h3>
-                                <div v-for="task in math.tasks.filter(task=>task.done)" :key="task.id" class="milestone milestoneDone">
-                                    <strong>{{task.name}} · Established</strong>{{task.goal}} {{task.unit}} · {{task.rule}}
+                        <section v-else-if="selected.id === 'math'" class="knowledge math-disciplines">
+                            <h3>Applied Mathematics</h3>
+                            <p class="math-note">Unlock for +5%. Invest a share of your remaining Knowledge. All bonuses are permanent.</p>
+                            <article v-for="row in math" :key="row.id" :aria-labelledby="'math-' + row.id" :class="{learned:row.unlocked}">
+                                <header>
+                                    <h4 :id="'math-' + row.id">{{row.name}}</h4>
+                                    <small v-if="row.unlocked">{{number(row.invested,0)}} invested</small>
+                                    <small>+{{number(row.rate / 10,1)}}% per Knowledge</small>
+                                </header>
+                                <div v-if="row.unlocked" class="math-shares">
+                                    <button v-for="share in row.shares" :key="share.label" :disabled="frozen || !share.amount"
+                                        :aria-label="row.name + ' · ' + share.label + ' · Invest ' + share.amount + ' Knowledge'"
+                                        @mouseenter="ui.mathPreview = row.id + share.label" @mouseleave="ui.mathPreview = ''"
+                                        @focus="ui.mathPreview = row.id + share.label" @blur="ui.mathPreview = ''"
+                                        @click="investMath(row.id,share.label)">{{share.label}}</button>
                                 </div>
-                                <div class="festival-grid">
-                                    <article v-for="task in math.tasks.filter(task=>!task.done)" :key="task.id" class="festival-card hChallenge"
-                                        :class="{running:task.active,missed:task.failed,locked:!task.active && task.problem}">
-                                        <h4>{{task.name}}</h4>
-                                        <p>{{task.rule}}</p>
-                                        <p>{{task.unit}} · {{task.active ? number(Math.floor(player.civ.school.math.progress)) : 0}} / {{task.goal}}</p>
-                                        <p v-if="task.active">Breaking the rule ends this attempt.</p>
-                                        <p v-else-if="task.problem">{{task.problem}}</p>
-                                        <button class="festival-action" :disabled="frozen || (!task.active && !!task.problem)"
-                                            :aria-label="(task.active ? 'Cancel ' : task.failed ? 'Retry ' : 'Start ') + task.name + ' lemma'"
-                                            @click="task.active ? cancelLemma() : startLemma(task.id)">{{task.active ? 'Cancel attempt' : task.failed ? 'Retry lemma' : 'Start lemma'}}</button>
-                                    </article>
+                                <div class="math-effect">
+                                    <span>{{row.effect}}</span>
+                                    <strong v-if="row.unlocked">+{{number(row.percent,1)}}%</strong>
+                                    <button v-else :disabled="frozen || !row.canUnlock" :aria-label="'Unlock ' + row.name + ' · ' + row.cost + ' Knowledge'"
+                                        @click="investMath(row.id,'Unlock')">Unlock · {{row.cost}} Knowledge</button>
                                 </div>
-                            </template>
-                            <h3>Proofs <small v-if="math.proof">{{math.proof.required}} Mathematical Knowledge required</small></h3>
-                            <div v-for="proof in math.completed" :key="proof.id" class="milestone milestoneDone">
-                                <strong>Theorem of {{proof.name}} · Proven</strong>{{proof.reward}}
-                            </div>
-                            <template v-if="math.proof">
-                                <div class="milestone"><strong>Theorem of {{math.proof.name}}</strong>{{math.proof.reward}}</div>
-                                <button class="reset primary semester-start" :disabled="frozen || !math.ready" @click="completeProof(math.proof.id)">
-                                    {{math.ready ? 'Complete proof' : 'Needs ' + math.tasks.filter(task=>!task.done).map(task=>task.name).join(' + ')}}
-                                </button>
-                            </template>
+                                <p v-if="row.unlocked" class="math-quote">
+                                    <template v-if="row.preview">Spend {{number(row.preview.amount,0)}} Knowledge → +{{number(row.preview.percent,1)}}%</template>
+                                    <template v-else-if="row.id === 'numberTheory'">{{number(player.civ.school.math.carry / 1000,3)}} / 1 Organization carried</template>
+                                    <template v-else-if="row.id === 'calculus'">Water, Fire, Time and Crafting Guild</template>
+                                    <template v-else>{{number(selected.knowledge)}} Knowledge available</template>
+                                </p>
+                            </article>
                         </section>
                         <section v-else class="knowledge organization-milestones">
                             <h3>Science milestones <small>{{discoveries.filter(item=>item.earned).length}} / {{discoveries.length}} earned</small></h3>
@@ -340,7 +339,8 @@
                         <div class="prestige-box">
                             <h3>Prestige · Gain {{selected.prestigeGain}} {{selected.id === 'craft' ? 'Craft' : 'Organization'}}</h3>
                             <help-tip :label="selected.name" :text="selected.id === 'craft' ? 'Craft is spent on upgrades and construction. Holding Craft does not increase production.' : 'Held Organization reduces upkeep and speeds construction. Kept milestones stay active even below their requirement until the next higher reset.'"><p>{{selected.requirement}}</p></help-tip>
-                            <p v-if="selected.guildRate">Crafting Guild · +{{number(selected.guildRate,2)}} Craft/s</p>
+                            <p v-if="selected.id === 'organization' && player.civ.school.math.spent.numberTheory">Number Theory · {{number(player.civ.school.math.carry / 1000,3)}} / 1 carried</p>
+                            <p v-if="selected.guildRate">Crafting Guild · +{{number(selected.guildRate,5)}} Craft/s</p>
                             <help-tip class="prestige-action" data-testid="prestige-preview" :label="'Develop ' + selected.name" :text="prestigeHelp">
                                 <button class="reset primary prestige-button" :class="{can:selected.canPrestige,locked:!selected.canPrestige}" :style="{backgroundColor:selected.canPrestige ? selected.color : undefined}" :disabled="!selected.canPrestige" @click="develop">Develop {{selected.name}}</button>
                             </help-tip>
@@ -348,7 +348,6 @@
                                 <h2 id="development-title">Gain {{selected.prestigeGain}} {{selected.name}}?</h2>
                                 <p><strong>Restart</strong> {{selected.prestigePreview.resetText}}.</p>
                                 <p><strong>Keep</strong> {{selected.prestigePreview.keepText}}.</p>
-                                <p v-if="lemmaWarning">{{lemmaWarning}}</p>
                                 <p v-if="!selected.canPrestige">Population has fallen below the requirement.</p>
                                 <div class="actions">
                                     <button autofocus @click="$refs.development.close()">Cancel</button>

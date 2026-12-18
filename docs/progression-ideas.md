@@ -45,16 +45,15 @@ School shows banked Study. Each subject node shows its own Knowledge. The active
 - **Writing** combines two distinct components for 20 Written Knowledge.
   Start with five components. Owning 2, 4 and 6 scrolls unlocks the remaining four.
   Equip one of 36 scrolls at a time. Swapping is free and changes future rates.
-- **Math** checks 10 or 30 Mathematical Knowledge. Start one lemma at a time.
-  Construction and Supply prove Sufficiency. Reuse Supply with Reserves to
-  prove Conservation. Complete each proof manually.
+- **Math** spends Mathematical Knowledge to unlock seven independent bonuses.
+  Each starts at +5%. Invest one point or a fraction of the remaining balance
+  to raise the bonus permanently. [See costs and rates](milestones/KNOW01.md#applied-mathematics).
 - **Science** reveals discoveries at 10, 20 and 40 Scientific Knowledge.
   Hold 50 Fire, 1,000 Water, or both together respectively. Nothing is spent.
 
 Milestone scrolls keep their named active Organization milestone and the upgrades already purchased under it. Civic Charter keeps up to 3 held Organization. Spending it can deactivate milestones. Swapping scrolls leaves the kept milestones in place until the next such reset. Council capacity, payments and scaling still use held Organization.
 
-Prestige ends active attempts. It keeps scrolls, the equipped selection, established
-lemmas, completed proofs and discoveries. See [KNOW01](milestones/KNOW01.md)
+Prestige keeps scrolls, the equipped selection, Math investments and discoveries. See [KNOW01](milestones/KNOW01.md)
 for requirements, effects and screenshots.
 
 ## Following tier

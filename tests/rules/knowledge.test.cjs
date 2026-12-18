@@ -50,34 +50,48 @@ test('scrolls debit once, activate only when equipped, swap both rates and persi
     close(loaded.rules.fireStatus().consumption,fire.consumption);
 });
 
-test('attempts reject paid work, fail only on committed violations and persist across ticks and reload', t => {
-    const {p,math:m,rules:r,engine} = game(t);
-    p.civ.improvements.laborerCrews = true;
-    p.civ.improvements.gravity = true;
-    assert.ok(r.startProject('shelter-home'));
-    assert.equal(r.startLemma('construction'),false);
-    r.cancelProject();
-    assert.ok(r.startLemma('construction'));
-    assert.equal(r.setLaborers(8),false);
-    assert.equal(m.active,'construction');
-    assert.ok(r.setLaborers(3));
-    assert.equal(m.failed,'construction');
-    assert.ok(r.startLemma('supply'));
-    assert.equal(r.startLemma('construction'),false);
-    assert.equal(r.completeProof('sufficiency'),false);
-    engine.advance(5);
-    close(m.progress,r.supply().passiveProduction.water*5/60);
-    const loaded = game(t,engine.exportPlayer());
-    close(loaded.math.progress,m.progress);
-    assert.ok(loaded.rules.dispatch('water'));
-    assert.equal(loaded.math.progress,0);
-    assert.equal(loaded.math.failed,'supply');
-    assert.equal(loaded.rules.startLemma('supply'),false);
-    loaded.rules.recall('water');
-    assert.ok(loaded.rules.startLemma('supply'));
-    loaded.engine.advance(1800);
-    assert.ok(loaded.math.established.supply);
-    assert.equal(loaded.math.knowledge,40);
+test('Math prices once and quotes each share against the remaining whole balance',t=>{
+    const {math,rules:r,engine,p,D}=game(t);
+    const buy=label=>r.investMath('arithmetic',label);
+    math.knowledge=4;
+    assert.equal(buy('Unlock'),false);
+    math.knowledge=40;
+    assert.equal(buy('All'),false);
+    assert.equal(r.investMath(['arithmetic'],'Unlock'),false);
+    assert.equal(buy('Unlock'),true);
+    assert.equal(buy('Unlock'),false);
+    assert.equal(buy('100%'),false);
+    assert.equal(r.mathView()[0].percent,5);
+    assert.deepEqual(Array.from(r.mathView()[0].shares,x=>x.amount),[1,3,8,17,35]);
+    for(const [label,left] of [['10%',32],['25%',24],['50%',12],['+1',11],['All',0]]) {
+        assert.ok(buy(label));
+        assert.equal(math.knowledge,left);
+    }
+    assert.equal(buy('All'),false);
+    assert.equal(r.mathView()[0].percent,40);
+    close(r.prestigeGain('craft'),15.4);
+    p.organization.points=new D(0);
+    const loaded=game(t,engine.exportPlayer());
+    assert.ok(loaded.rules.summary().nodes.some(n=>n.id==='math'));
+    assert.equal(loaded.math.spent.arithmetic,40);
+    assert.ok(loaded.rules.prestige('craft'));
+    close(loaded.p.craft.points.toNumber(),115.4);
+});
+
+test('Math remains spendable during a rebuild and survives another subject prestige',t=>{
+    const {p,D,rules:r,engine}=game(t);
+    p.civ.school.study=5;
+    assert.ok(r.prestigeSubject('math'));
+    assert.equal(r.node('math').available,false);
+    assert.ok(r.investMath('arithmetic','Unlock'));
+    assert.ok(r.investMath('arithmetic','All'));
+    p.organization.points=new D(20);
+    p.civ.school.study=5;
+    assert.ok(r.prestigeSubject('writing'));
+    const loaded=game(t,engine.exportPlayer());
+    assert.equal(loaded.math.knowledge,0);
+    assert.equal(loaded.rules.mathView()[0].percent,45);
+    assert.ok(loaded.rules.summary().nodes.some(n=>n.id==='math'));
 });
 
 test('Science checks concurrent stocks once, keeps resources, never uses pre-reset stocks for new gates', t => {
@@ -125,67 +139,74 @@ test('old school saves default cleanly and inconsistent grants reject in both mo
         invalid.civ.school.writing.equipped='12';
         assert.throws(()=>game(t,btoa(JSON.stringify(invalid)),mode));
         invalid.civ.school.writing.equipped='';
-        invalid.civ.school.math.proven.conservation=true;
+        invalid.civ.school.math.spent.geometry=1;
         assert.throws(()=>game(t,btoa(JSON.stringify(invalid)),mode));
     }
 });
 
-test('queued construction counts at completion and prestige keeps rewards while ending the attempt',t=>{
-    const {p,rules:r,engine,math,writing,science}=game(t);
-    p.civ.improvements.workQueue=true;
-    assert.ok(r.composeScroll('01'));
-    assert.ok(r.equipScroll('01'));
-    assert.ok(r.queueProject('shelter-home'));
-    assert.ok(r.queueProject('shelter-home'));
-    assert.ok(r.startLemma('construction'));
-    assert.equal(math.progress,0);
-    engine.advance(30);
-    assert.ok(math.established.construction);
-    assert.ok(r.startLemma('supply'));
+test('Geometry and Calculus multiply live work and passive rates, Algebra multiplies growth',t=>{
+    const {math,rules:r,p,D}=game(t);
+    math.knowledge=200;
     p.civ.improvements.gravity=true;
-    engine.advance(1);
-    assert.ok(math.progress>0);
-    p.civ.festival.runs=1;
-    assert.equal(r.startFestivalChallenge('year'),false);
-    p.civ.school.study=1;
-    p.civ.fire=52;
-    engine.advance(1);
-    assert.ok(science.earned.combustion);
-    assert.ok(r.prestigeSubject('science'));
-    assert.equal(p.civ.school.math.active,'');
-    assert.equal(p.civ.school.math.progress,0);
-    assert.ok(p.civ.school.math.established.construction);
-    assert.ok(p.civ.school.science.earned.combustion);
-    assert.equal(p.civ.school.writing.equipped,writing.equipped);
-    const loaded=game(t,engine.exportPlayer());
-    assert.equal(loaded.writing.equipped,'01');
-    assert.ok(loaded.math.established.construction);
+    p.civ.trade.upgrades['crafting-guild']=true;
+    p.points=new D(8);
+    p.shelter.homes=2;
+    p.shelter.points=new D(10);
+    assert.ok(r.setFireTenders(2));
+    assert.ok(r.startProject('shelter-home'));
+    const before=r.summary(),fire=r.fireStatus().gain;
+    assert.ok(before.tracker.growthRate>0 && before.tracker.buildingRate>0 && fire>0);
+    for(const id of ['geometry','algebra','calculus']) {
+        assert.ok(r.investMath(id,'Unlock'));
+        assert.ok(r.investMath(id,'+1'));
+    }
+    const after=r.summary();
+    close(after.tracker.buildingRate,before.tracker.buildingRate*1.06);
+    close(after.tracker.growthRate,before.tracker.growthRate*1.055);
+    close(after.passiveProduction.water,before.passiveProduction.water*1.055);
+    close(after.festival.rate,before.festival.rate*1.055);
+    close(r.fireStatus().gain,fire*1.055);
+    close(r.node('craft').guildRate,0.05*1.055);
 });
 
-test('Math gates, conservation upkeep and housing-only speed stack with scroll effects',t=>{
-    const {p,rules:r,math}=game(t);
-    math.knowledge=9;
-    assert.equal(r.startLemma('supply'),false);
-    math.knowledge=10;
-    math.established.supply=math.established.construction=true;
-    assert.ok(r.startProject('shelter-home'));
-    const work=r.summary().tracker.buildingRate;
-    assert.ok(r.completeProof('sufficiency'));
-    assert.equal(r.completeProof('sufficiency'),false);
-    assert.ok(r.composeScroll('01'));
-    assert.ok(r.equipScroll('01'));
-    close(r.summary().tracker.buildingRate,work*1.1*1.03);
-    r.cancelProject();
-    assert.equal(r.startLemma('reserves'),false);
-    math.knowledge=30;
-    p.civ.equipment['water-storage']=2;
-    assert.equal(r.startLemma('reserves'),false);
-    const upkeep=r.supply().consumption.water;
-    math.established.reserves=true;
-    assert.ok(r.completeProof('conservation'));
-    close(r.supply().consumption.water,upkeep*0.9);
-    close(r.summary().tracker.buildingRate,work*1.03);
-    assert.equal(math.knowledge,30);
+test('Statistics and Economics leave paid trips intact across save and reload',t=>{
+    const {rules:r,p,D,engine}=game(t);
+    p.food.points=new D(1000);
+    assert.ok(r.setMerchants(2));
+    assert.ok(r.investMath('economics','Unlock'));
+    assert.ok(r.sendCaravan());
+    assert.ok(r.dispatch('water'));
+    const rewards=['gather','hunt','farm','water'].map(id=>[id,r.actionDefinition(id).reward]);
+    assert.ok(r.investMath('economics','+1'));
+    assert.ok(r.investMath('statistics','Unlock'));
+    assert.ok(r.investMath('statistics','All'));
+    const loaded=game(t,engine.exportPlayer());
+    close(loaded.p.civ.actions.water.reward,rewards[3][1]);
+    close(loaded.p.civ.trade.caravan.reward,10.5);
+    close(loaded.rules.summary().trade.caravan.nextReward,10.55);
+    for(const [id,reward] of rewards) close(loaded.rules.actionDefinition(id).reward,reward*1.09);
+});
+
+test('Number Theory banks fractions only when the Organization reset succeeds',t=>{
+    const {rules:r,p,D,math,engine}=game(t);
+    math.knowledge=200;
+    assert.ok(r.investMath('numberTheory','Unlock'));
+    assert.ok(r.investMath('numberTheory','All'));
+    p.organization.points=new D(0);
+    p.points=new D(40);
+    p.civ.trade.upgrades['civic-administration']=true;
+    assert.equal(r.prestigePreview('organization').gain,12);
+    assert.equal(r.prestigeGain('organization'),12);
+    assert.equal(math.carry,0);
+    assert.ok(r.prestige('organization'));
+    assert.equal(p.organization.points.toNumber(),12);
+    assert.equal(r.prestige('organization'),false);
+    const loaded=game(t,engine.exportPlayer());
+    assert.equal(loaded.math.carry,650);
+    loaded.p.points=new loaded.D(56);
+    assert.ok(loaded.rules.prestige('organization'));
+    assert.equal(loaded.p.organization.points.toNumber(),16);
+    assert.equal(loaded.math.carry,100);
 });
 
 test('all 36 pairs require distinct subjects and unlock at 2, 4 and 6 real purchases',t=>{

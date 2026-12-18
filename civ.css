@@ -452,6 +452,28 @@ article.classroom { position: relative; isolation: isolate; overflow: hidden; }
 .knowledge small { font-size: 12px; }
 .knowledge .milestone { color: #181313; line-height: 1.5; }
 .knowledge .milestone strong { display: block; font-size: 14px; }
+.math-disciplines { --math: #88acff; text-align: left; }
+.math-disciplines .math-note { color: #ccc; font-size: 13px; line-height: 1.45; }
+.math-disciplines article { border-top: 1px solid #555; padding: 14px 0; margin-top: 6px; }
+.math-disciplines header, .math-effect { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; }
+.math-disciplines h4 { margin: 0; font-size: 18px; color: var(--math); }
+.math-disciplines small { color: #ccc; }
+.math-disciplines small:last-child { margin-left: auto; }
+.math-disciplines button { text-align: center; cursor: pointer; min-height: 36px; padding: 5px 8px; margin: 0; font-size: 13px; color: #101421; background: var(--math); border: 2px solid #536fae; border-radius: 6px; }
+.math-disciplines button:hover:enabled { background: #b8ceff; }
+.math-disciplines button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.math-disciplines button:disabled { cursor: not-allowed; background: #343434; border-color: #555; color: #ccc; }
+.math-shares { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; margin-top: 10px; }
+.math-shares button { padding-inline: 0; }
+.math-effect { justify-content: space-between; margin-top: 8px; font-size: 14px; }
+.learned .math-effect { background: #1a2842; border-left: 3px solid var(--math); padding: 8px 10px; }
+.math-effect strong { color: #abc6ff; font-size: 16px; }
+.math-disciplines .math-quote { margin: 0; padding: 5px 10px; color: #bfd1f8; font-size: 12px; background: #121b2c; text-align: left; }
+@media (max-width: 480px) {
+    .math-disciplines small:last-child { flex-basis: 100%; }
+    .math-effect button { width: 100%; }
+    .math-shares button { min-height: 42px; }
+}
 .knowledge .festival-grid { margin-top: 10px; }
 .writing-library { max-width: 640px; }
 .composer { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }

@@ -44,14 +44,14 @@ permissions, timeout and failure artifacts remain unchanged.
 ## Owning modules
 
 From the README School link, follow `organizationRewards` and `schoolNode()` in
-`js/civilization.js` to School and the three subject panels. `resourceVisible()` checks each node independently during rebuilding. School stays visible after founding. Subjects stay visible with Knowledge or owned scrolls. `syncResourceAccess()` redirects an open subject that becomes hidden to School. The rules own the
+`js/civilization.js` to School and the three subject panels. `resourceVisible()` checks each node independently during rebuilding. School stays visible after founding. Subjects stay visible with Knowledge, owned scrolls or Math investments. `syncResourceAccess()` redirects an open subject that becomes hidden to School. The rules own the
 quotes for `foundSchool()`, `buildClassroom()`, `classQuote()`, `semesterPreview()`, and
 `startSemester()`. The semester quote checks all selected idle rooms before any
 charge or reservation. `startClass()` is the single-room command used by the
 existing balance policy and delegates to the same semester transaction.
 `player.civ.school` owns the shared classrooms, timers, founding flag and Study. Math, Writing and Science each own Knowledge and their subject rewards.
 Follow `writingView`, `mathView`, `scienceView` and `knowledgeFactors` in
-`js/civilization.js`. `recordLemma` counts completed work and gross passive Water.
+`js/civilization.js`. `mathView` and `investMath` share the same purchase calculation. Each spent total includes the unlock fee. Zero means locked. The saved Organization remainder is in thousandths. Only a successful Organization prestige updates it. Caravans store the Economics rate at departure.
 `awardDiscoveries` checks settled stocks after each tick, reset and load.
 `validateKnowledge` checks references on the detached save candidate.
 See [Knowledge](milestones/KNOW01.md) and the focused `knowledge.test.cjs`,
