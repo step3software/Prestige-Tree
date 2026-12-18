@@ -97,7 +97,7 @@ function createCivilizationRules({ saveState }) {
         autonomousFood: {effect: "Food crews: 0 workers", resource: "food", name: "Autonomous food production", description: "All Food crews become worker-free. Repeat orders keep production running.", costs: {money: 120, freeTime: 10, craft: 12, education: 8}},
         jars: {effect: "+40 water storage per jar · first adds +40 carrying capacity", resource: "water", name: "Earthenware jars", description: "Each jar adds +40 Water storage.", costs: {craft: 2, fire: 2}},
         copperWaterVessels: {effect: "+" + containerCapacity.copperWaterVessels + " Water storage per vessel", resource: "water", name: "Copper vessels", description: "Each vessel adds " + containerCapacity.copperWaterVessels + " Water storage. The first also adds " + containerCapacity.copperWaterVessels + " to each worker’s manual collection.", costs: {craft: 3, fire: 3}},
-        hearth: {effect: "+50 Food storage & up to +4 Food per min per 10 people", resource: "fire", name: "Shared hearths", description: "Every 10 current Population adds +50 Food storage and up to +4 Food/min, scaled by Fire fullness. Income is outside Cooking.", costs: {fire: 3}},
+        hearth: {effect: "+10% Fire gain per hut, +10% growth per Fire", resource: "fire", name: "Shared hearths", description: "Each completed hut adds 10% to Fire tending. Each unit of current Fire adds 10% to Population growth.", costs: {fire: 3}},
         wattleDaub: {effect: "Base hut work −20%", resource: "shelter", name: "Wattle and daub", description: "Reduce base hut work from 16 to 12.8 before per-hut scaling. Existing paid construction keeps its quoted work.", costs: {craft: 1}},
         dryStone: {effect: "Keep 1 hut per 2 Organization", resource: "shelter", name: "Dry stone walls", description: "Keep 1 built hut per 2 current Organization, rounded down, on Craft and Organization resets. Count Organization gained by this reset. Adds to retention supplies.", costs: {craft: 2}},
         joinery: {effect: "Keep 1 House per 2 Organization", resource: "shelter", name: "Timber frames", description: "Keep a completed House per 2 current Organization, rounded down, on Craft and Organization resets. Count Organization gained by this reset. Adds to retention supplies.", costs: {craft: 3, organization: 1}},
@@ -153,7 +153,7 @@ function createCivilizationRules({ saveState }) {
     const organizationRewards = [
         {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["wattleDaub", "dryStone"], retains: "", reward: "Build basic huts. Unlock Wattle and daub (1 Craft): base hut work −20%; Dry stone walls (2 Craft): keep 1 hut per 2 Organization; Crafting unlocks material improvements."},
         {id: "hunting", requirement: 2, name: "Hunting", upgrades: [], retains: "", reward: "Unlock Hunt, Explore farther afield and Hunt bigger game. Each new route level requires 2 + its current level in held Organization, without spending it."},
-        {id: "reservoir-records", requirement: 3, name: "Fire", upgrades: ["hearth", "dancingFirelight", "chimneys"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking divides Food upkeep by 1–5; expedition yields stay unchanged. Unlock Shared hearths (3 Fire) and Chimneys (3 Craft + 1 Fire, growth +20% × √huts), and Dancing firelight (1 Fire, growth +20% × √current Fire)."},
+        {id: "reservoir-records", requirement: 3, name: "Fire", upgrades: ["hearth", "dancingFirelight", "chimneys"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking divides Food upkeep by 1–5; expedition yields stay unchanged. Unlock Shared hearths (3 Fire, +10% Fire gain per hut and +10% growth per Fire) and Chimneys (3 Craft + 1 Fire, growth +20% × √huts), and Dancing firelight (1 Fire, growth +20% × √current Fire)."},
         {id: "overseers", requirement: 4, name: "Overseers", upgrades: [], benefits: ["preparedMaterials", "workRosters"], retains: "", reward: "Queue Food expeditions and huts. Automatically gain Prepared materials (automatic hut work −25%) and Work rosters (assign more overseers)."},
         {id: "storehouse-records", requirement: 5, name: "Gravity-fed spring", upgrades: ["gravity", "waterReserves"], retains: "", reward: "Unlock Gravity-fed spring and Emergency cistern."},
         {id: "well-records", requirement: 6, name: "Farming", upgrades: ["farming"], retains: "", reward: "Unlock Cultivated fields. Equipment levels reset on prestige unless protected by active retention supplies."},
@@ -994,11 +994,11 @@ function createCivilizationRules({ saveState }) {
         return fireAvailable(data) && data.civ.cooks <= workerLimit(5, data) ? data.civ.cooks : 0;
     }
     const fireCapacity = () => 10 + 2 * player().shelter.homes;
-    function fireStatus() {
+    function fireStatus(hearth = hearthBenefits()) {
         const p = player(), maximum = fireCapacity(), fill = Math.min(1, p.civ.fire / maximum);
         const tenders = activeFireTenders(p);
         const factors = knowledgeFactors(p);
-        const gain = tenders * (0.5 + 1.5 * fill * fill) * (1 + 0.25 * equipmentLevel("bellows")) * factors.hearth;
+        const gain = tenders * (0.5 + 1.5 * fill * fill) * (1 + 0.25 * equipmentLevel("bellows")) * factors.hearth * hearth.fireGain;
         const baseFoodDemand = p.points.toNumber() * personUpkeep() * seasonalEffects().foodConsumption;
         const level = workerMultiplier(activeCooks(p));
         const consumption = 0.2 * Math.pow(level - 1, 2) * baseFoodDemand / 30 * vesselDiscount();
@@ -1038,14 +1038,14 @@ function createCivilizationRules({ saveState }) {
         p.civ.fire = available - consumed;
     }
     function hearthBenefits() {
-        const groups = owns("hearth") ? Math.floor(player().points.toNumber() / 10) : 0;
-        const fill = Math.min(1, player().civ.fire / fireCapacity());
-        return {foodStorage: groups * 50, foodProduction: groups * 4 * fill};
+        const enabled = owns("hearth");
+        return {enabled, fireGain: enabled ? 1 + 0.1 * player().shelter.homes : 1,
+            growth: enabled ? 1 + 0.1 * player().civ.fire : 1};
     }
     const storageBase = {food: 100, water: 50};
     const containerStorage = id => containerCapacity[id] * equipmentLevel(id);
     const storageCapacity = () => ({food: (storageBase.food + containerStorage("foodBaskets") + containerStorage("foodJars") +
-        containerStorage("copperFoodVessels") + hearthBenefits().foodStorage) * seasonalEffects().foodStorage,
+        containerStorage("copperFoodVessels")) * seasonalEffects().foodStorage,
         water: storageBase.water + containerStorage("water-storage") + containerStorage("jars") + containerStorage("copperWaterVessels")});
     function missingSurvivalSupplies(data) {
         return ["food", "water"].filter(id => data[id].points.lte(0));
@@ -1363,9 +1363,9 @@ function createCivilizationRules({ saveState }) {
         const spoilage = {food: Math.max(0, amount("food") - storage.food), water: Math.max(0, amount("water") - storage.water)};
         const hearth = hearthBenefits();
         const season = seasonalEffects();
-        const passiveProduction = {food: hearth.foodProduction * season.foodProduction, water: owns("gravity") ? waterFlow() * season.waterProduction * knowledgeFactors(p).waterworks : 0};
+        const passiveProduction = {food: 0, water: owns("gravity") ? waterFlow() * season.waterProduction * knowledgeFactors(p).waterworks : 0};
         const production = {...passiveProduction};
-        const fire = fireStatus();
+        const fire = fireStatus(hearth);
         for (const [id, state] of Object.entries(p.civ.actions)) {
             if (state.remaining > 0) production[actionBase[id].resource] += state.reward / state.duration * 60;
         }
@@ -1752,7 +1752,7 @@ function createCivilizationRules({ saveState }) {
     }
     /** Spend only eligible growth time. Birth boundaries recheck the curves and
      * limits, so later tuning can exceed one person per simulation second. */
-    const growthRate = growth => growth.abundance.multiplier * growth.hutGrowth.multiplier * growth.firelightGrowth.multiplier * growth.festivalGrowth * knowledgeFactors(player()).growth / growthSettings.secondsPerPerson;
+    const growthRate = growth => growth.abundance.multiplier * growth.hutGrowth.multiplier * growth.firelightGrowth.multiplier * growth.hearth.growth * growth.festivalGrowth * knowledgeFactors(player()).growth / growthSettings.secondsPerPerson;
     function advanceGrowth(seconds) {
         const p = player();
         let remaining = seconds;

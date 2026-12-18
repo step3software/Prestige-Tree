@@ -79,7 +79,7 @@ test('overflow and paid returns survive reload with exact fractional and offline
     assert.equal(outcomes[0],outcomes[1]);assert.equal(outcomes[1],outcomes[2]);
 });
 
-test('pipes, hearths and Fire tending continue above capacity and retain their overflow through reload',t=>{
+test('pipes and Fire tending continue above capacity and retain their overflow through reload',t=>{
     const {engine,p,e,D}=game(t);
     p.points=new D(20);p.civ.improvements.gravity=p.civ.improvements.hearth=true;
     p.civ.improvements.crafting=p.civ.improvements.clay=true;p.civ.equipment.pipes=3;
@@ -94,7 +94,8 @@ test('pipes, hearths and Fire tending continue above capacity and retain their o
     assert.ok(p.civ.fire>10,'Continuous tending can cross the displayed Fire capacity');
     for(const id of ['food','water']) {
         assert.ok(p[id].points.gt(cap[id]));
-        assert.ok(p[id].total.toNumber()>totals[id],'Passive production is credited above capacity');
+        if (id === 'water') assert.ok(p.water.total.toNumber() > totals.water);
+        else assert.equal(p.food.total.toNumber(), totals.food);
     }
     const loaded=game(t,engine.exportPlayer());
     assert.equal(loaded.p.civ.fire,p.civ.fire);

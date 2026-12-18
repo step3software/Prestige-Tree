@@ -234,25 +234,18 @@ function trackerRows(view, id) {
     }
     function stock(food) {
         const flow = facts.flows[id], cap = s.storage[id], overflow = s.spoilage[id];
-        const passiveName = food ? 'Shared hearths' : 'Gravity-fed spring';
         heading('Net change', rate(flow.net));
         heading('Automated production', rate(flow.passive));
-        if (food ? owns.hearth : owns.gravity) {
-            gain(passiveName, flow.passive);
-            factor('Challenge · output', food ? season.foodProduction : season.waterProduction);
-            if (food) {
-                line('Groups of 10 people', n(Math.floor(s.population / 10)));
-                line('Each group at full Fire', '4/min');
-                line('Fire fullness', n(s.fire.fill * 100) + '%');
-            } else {
-                line('Base spring', '8/min');
-                factor('Waterworks · output', facts.schoolFactors.waterworks);
-                factor('Upkeep scaling', s.upkeep);
-                factor('Education · base spring', facts.knowledge);
-                if (eq.pipes || eq.copperPipes) factor('Hydraulics · pipes', facts.schoolFactors.pipes);
-                if (eq.pipes) gain(eq.pipes + ' × clay pipes', 5 * eq.pipes);
-                if (eq.copperPipes) gain(eq.copperPipes + ' × copper pipes', 10 * eq.copperPipes);
-            }
+        if (!food && owns.gravity) {
+            gain('Gravity-fed spring', flow.passive);
+            factor('Challenge · output', season.waterProduction);
+            line('Base spring', '8/min');
+            factor('Waterworks · output', facts.schoolFactors.waterworks);
+            factor('Upkeep scaling', s.upkeep);
+            factor('Education · base spring', facts.knowledge);
+            if (eq.pipes || eq.copperPipes) factor('Hydraulics · pipes', facts.schoolFactors.pipes);
+            if (eq.pipes) gain(eq.pipes + ' × clay pipes', 5 * eq.pipes);
+            if (eq.copperPipes) gain(eq.copperPipes + ' × copper pipes', 10 * eq.copperPipes);
         }
         heading('Consumption', rate(-s.consumption[id] - overflow));
         upkeep(food);
@@ -265,7 +258,6 @@ function trackerRows(view, id) {
             const key = containers[index];
             copies(label, eq[key], facts.containers[key]);
         }
-        if (food && owns.hearth) line('Shared hearths · capacity', signed(s.hearth.foodStorage));
         if (food) factor('Autumn Festival · storage', season.foodStorage);
         line(overflow ? 'Above capacity' : 'Available space', n(Math.abs(flow.room)));
         if (overflow) note('Excess is lost per minute. The loss slows as the excess falls.');
@@ -286,6 +278,7 @@ function trackerRows(view, id) {
         line('Tending · ' + f.tenders + (f.tenders === 1 ? ' worker' : ' workers'), rate(f.gain, 3), 'gain');
         line('Fire fullness', n(f.fill * 100) + '%');
         line('Base per tender', n(0.5 + 1.5 * f.fill ** 2, 3) + '/min');
+        factor('Shared hearths · tending', s.hearth.fireGain);
         factor('Hearth Lore · tending', facts.schoolFactors.hearth);
         factor('Leather bellows', 1 + eq.bellows * 0.25);
         if (f.net - facts.fireNet > 1e-8) line('Capacity · unused', n(f.net - facts.fireNet, 3) + '/min');
@@ -337,6 +330,7 @@ function trackerRows(view, id) {
         factor('Abundance', s.abundance.multiplier);
         factor('Civic Charter · growth', facts.schoolFactors.growth);
         factor('Chimneys', s.hutGrowth.multiplier);
+        factor('Shared hearths · growth', s.hearth.growth);
         factor('Dancing firelight', s.firelightGrowth.multiplier);
         factor(state.festival.levels.spring ? 'Festival with Spring' : 'Festival', s.festivalGrowth);
         line('Free places', n(s.abundance.shelter.freePlaces));
@@ -472,6 +466,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const firelight = this.civ.firelightGrowth;
             const lines = [status];
             if (this.civ.festivalGrowth > 1) lines.push('Festival: ' + this.number(this.civ.festivalGrowth, 2) + '× growth');
+            if (this.civ.hearth.enabled) lines.push('Shared hearths: ' + this.number(this.civ.hearth.growth, 2) + '× growth');
             if (firelight.enabled) lines.push('Dancing firelight: ' + this.number(firelight.multiplier, 2) + '× growth');
             if (huts.enabled) lines.push('Chimneys: ' + this.number(huts.multiplier, 2) + '× growth');
             if (!abundance.enabled) return lines.join('\n');

@@ -392,7 +392,7 @@ test('abundance rebuilds legally reached high shelter after actual starvation wi
   }
   assert.equal(p.points.toNumber(),target);
   assert.ok(recoverySeconds<baselineMinimum/3,'Recovery is materially quicker than even uninterrupted old growth');
-  assert.ok(peak>1&&peak<=4, "Larger hearth storage changes fullness; recovery still must beat one-third of unbuffed time");
+  assert.ok(peak>1&&peak<=4, "Recovery must beat one-third of unbuffed time");
   assert.ok(p.food.points.gt(0)&&p.water.points.gt(0));
   console.log(strategy+' actual-starvation recovery: 1 -> '+target+' in '+recoverySeconds+'s after '+orders+' repeat orders; old unbuffed minimum '+baselineMinimum+'s; peak '+peak.toFixed(2)+'x (synthetic).');
  }
@@ -437,7 +437,7 @@ test('legal active and regular play drain Food queues and stop hut orders at the
  }
 });
 
-test('legal active and regular play earn hearths and scale their Food benefits to twenty people',t=>{
+test('legal active and regular play earn hearths and grow to twenty people',t=>{
  for(const strategy of ['active-balanced','regular']){
   const engine=createBalanceEngine();t.after(engine.dispose);
   const p=engine.player,e=engine.session.modRules.civilization;
@@ -453,7 +453,7 @@ test('legal active and regular play earn hearths and scale their Food benefits t
   for(const id of ['hearth'])assert.equal(p.civ.improvements[id],true, 'Fire upgrades are bought through real commands');
   const enteredAt=time;
   // Keep this earned settlement instead of prestiging: build housing and send
-  // real crews at the same manual cadence to measure the next Food threshold.
+  // real crews at the same manual cadence to check growth with Shared hearths.
   for(;time<enteredAt+1800;time+=cadence){
    if(!p.civ.project && e.supply().support<24)e.startProject('shelter-home');
    for(const id of ['water','gather','hunt','farm'])e.dispatch(id);
@@ -461,19 +461,20 @@ test('legal active and regular play earn hearths and scale their Food benefits t
    if(p.points.gte(20))break;
   }
   assert.ok(p.points.gte(20));
-  // Faster housing growth may cross another ten-person threshold between
-  // checks. Hearths must follow actual Population at that observation.
-  const groups=Math.floor(p.points.toNumber()/10);
-  assert.equal(e.supply().hearth.foodStorage,50*groups);
-  assert.ok(Math.abs(e.supply().passiveProduction.food-4*groups*e.fireStatus().fill)<1e-8);
-  assert.ok(e.supply().passiveProduction.food<e.supply().demand,'Hearths supplement staffed Food routes');
+  const {hearth, passiveProduction}=e.supply();
+  assert.equal(hearth.fireGain, 1 + 0.1 * p.shelter.homes);
+  assert.equal(hearth.growth, 1 + 0.1 * p.civ.fire);
+  assert.equal(passiveProduction.food, 0);
   assert.ok(p.food.points.gt(0)&&p.water.points.gt(0));
   assert.ok(p.civ.actions.gather.completed>0);
   engine.assertIsolated();
-  console.log(strategy+' legal hearths: ten people by '+enteredAt+'s, at least twenty by '+(time+cadence)+'s; observed '+p.points.toNumber()+' people, +'+50*groups+' storage/up to +'+4*groups+' Food per minute with Fire fullness.');
+  console.log(strategy+' legal hearths: ten people by '+enteredAt+'s, twenty by '+(time+cadence)+'s.');
   // Use this legally earned settlement to staff Cooks through real commands.
   for(const id of ['water','gather','hunt','farm'])e.recall(id);
   e.setHutRepeat(0);e.cancelProject();e.setFireTenders(0);
+  for (const id of ['gather','hunt','farm']) e.setRepeat(id,0);
+  // A completed trip can leave excess stock. Wait for upkeep before another dispatch.
+  for (let seconds=0; seconds<300 && p.food.points.gt(e.supply().storage.food); seconds++) engine.advance(1);
   assert.equal(e.setCooks(5),true);assert.equal(e.setFireTenders(3),true);assert.equal(e.dispatch('gather'),true);
   assert.equal(e.supply().cooks,5);assert.ok(e.supply().laborUsed<=p.points.toNumber());
   const demand=e.supply().consumption.food;engine.advance(1);assert.ok(demand<e.supply().demand);assert.equal(p.civ.actions.gather.reward,e.actionDefinition("gather").reward);

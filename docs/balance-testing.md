@@ -190,11 +190,7 @@ The abundance recovery scenario disables orders and waits for actual starvation 
 
 ## Shared hearths observations
 
-A legal scenario purchases hearths, reaches ten people, then holds the settlement instead of prestiging and builds ordinary huts toward twenty. Active reaches ten by 255s and twenty by 300s; regular reaches ten by 300s and twenty by 360s. Both have positive Food/Water at twenty, with +10 storage and +2 Food/min. No workers, currencies or unlocks are granted.
-
-At base upkeep the passive rate covers at most 10% of Food consumption; Organization's actual upkeep reduction increases that fraction. A base Gather route produces 36 Food/min versus +1 hearth Food/min at ten people. A basket still adds 40 capacity versus hearths' +5 at ten people. The old flat +25 capacity is matched at fifty people, trading some early burst buffer for recurring income. Price remains 20 Food, 15 Water and 1 Craft. Hearth income has no extra worker/tool/irrigation multiplier and never supplies housing.
-
-Combined regression: the Food abundance curve uses hearth-adjusted capacity, while Water and Shelter contributions stay independent at a fixed population/progress state. Passive income cannot count as an already stored reserve or bypass the existing shortage/growth gate. Tests exercise actual threshold crossings, staffing losses, prestige resets, batch payouts, codec reloads and deterministic online/offline chunks. The economic interaction is verified; long-run strategy optimality and enjoyment remain unmeasured.
+The active and regular scenarios purchase Shared hearths for 3 Fire and grow to twenty people. They check the live Fire gain factor against completed huts, the growth factor against current Fire and zero passive Food. Food comes from expeditions. The scenario waits for excess Food to fall to capacity before dispatching another Gather crew.
 
 Finite queues are deliberately not unattended infinite production. The measured idle window and opening remain viable, but players must replenish counters for continued work. Craft balances, costs and active snapshots remain intact; changing a Craft balance does not alter new expedition yields or gravity flow.
 
@@ -222,7 +218,7 @@ The bounded section in `balance-simulation.test.cjs` grants MS4, eight people, f
 
 ## Material prices and Food capacity follow-up
 
-The owner restored per-copy prices by material (Crafting 0, Clay 2, Copper 3), and doubled every Food capacity source (100 base, 20/40 containers, 50 hearth storage per ten people). The legal policy banks a 28-Craft reserve before beginning ordinary equipment: 24 covers three Clay pots and one of each other priced family required by its endpoint, and four remains for the next Clay builds. It still uses real commands and actual affordability guards. Housing capacity/work and the Food-consumption formula are unchanged. The existing active/regular reachability, fixed/rough calibration, stored-load, Food-container and growth scenarios measure the combined change; no new pacing target is accepted.
+An earlier balance pass restored per-copy prices by material (Crafting 0, Clay 2, Copper 3), and doubled every Food capacity source (100 base, 20/40 containers, 50 hearth storage per ten people). The legal policy banks a 28-Craft reserve before beginning ordinary equipment: 24 covers three Clay pots and one of each other priced family required by its endpoint, and four remains for the next Clay builds. It still uses real commands and actual affordability guards. Housing capacity/work and the Food-consumption formula are unchanged. The existing active/regular reachability, fixed/rough calibration, stored-load, Food-container and growth scenarios measure the combined change; no new pacing target is accepted.
 
 
 ## Automatic milestone benefits (0.97)
