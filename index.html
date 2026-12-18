@@ -220,16 +220,17 @@
                         <p v-if="selected.runAvailable || civ.trade.caravan.remaining" class="tier-feedback" role="status">{{civ.trade.caravan.remaining ? 'Caravan traveling' + (civ.trade.caravan.merchants !== civ.trade.caravan.workers ? ' · Next: ' + civ.trade.caravan.cost + ' Food' : '') : civ.trade.caravan.problem}}</p>
                         <p v-if="civ.trade.activeText !== 'None'" data-testid="active-supplies">Active supplies: {{civ.trade.activeText}}</p>
                         <p v-if="!selected.runAvailable && civ.trade.pendingText !== 'None'" data-testid="pending-supplies">Next-run supplies: {{civ.trade.pendingText}}</p>
-                        <template v-if="selected.runAvailable"><div class="section-heading"><h3>Next-run supplies</h3><span>Activate on Fund expedition</span></div>
+                        <template v-if="selected.runAvailable">
+                        <div class="tier-prestige"><h3>Fund expedition</h3><p>Incoming: {{expeditionFunding.incomingText}}. Replaces active supplies.</p>
+                            <help-tip class="prestige-action" label="Fund expedition" :text="fundingHelp"><button class="reset primary prestige-button" :disabled="frozen || !expeditionFunding.canPrestige" @click="prestige('money')">Fund expedition · {{number(expeditionFunding.price)}} Money<span v-if="expeditionFunding.resourceCosts.food"> · {{number(expeditionFunding.resourceCosts.food)}} Food</span><span v-if="expeditionFunding.resourceCosts.water"> · {{number(expeditionFunding.resourceCosts.water)}} Water</span></button></help-tip>
+                        </div>
+                        <div class="section-heading"><h3>Next-run supplies</h3><span>Activate on Fund expedition</span></div>
                         <div v-for="supply in civ.trade.supplies" :key="supply.id" class="supply-row">
                             <help-tip :label="supply.name" :text="supply.description + ' Pending supplies have no effect until Fund expedition.'"><strong>{{supply.name}}</strong></help-tip>
                             <span class="supply-status">Active {{supply.active}} · Pending {{supply.pending}} / {{supply.max}}</span>
                             <div class="supply-quantity"><span class="supply-selection">Selected {{supplySelection[supply.id]}}</span><range-control :id="'supply-' + supply.id" :label="supply.name + ': ' + supplySelection[supply.id]" :value="supplySelection[supply.id]" :max="supply.max - supply.pending" :disabled="frozen" @change="setSupplyQuantity(supply.id,$event)"></range-control></div>
                         </div>
                         <p class="tier-feedback" role="status">{{ui.tierFeedback}}</p>
-                        <div class="tier-prestige"><h3>Fund expedition</h3><p>Incoming: {{expeditionFunding.incomingText}}. Replaces active supplies.</p>
-                            <help-tip class="prestige-action" label="Fund expedition" :text="fundingHelp"><button class="reset primary prestige-button" :disabled="frozen || !expeditionFunding.canPrestige" @click="prestige('money')">Fund expedition · {{number(expeditionFunding.price)}} Money<span v-if="expeditionFunding.resourceCosts.food"> · {{number(expeditionFunding.resourceCosts.food)}} Food</span><span v-if="expeditionFunding.resourceCosts.water"> · {{number(expeditionFunding.resourceCosts.water)}} Water</span></button></help-tip>
-                        </div>
                         </template>
                     </section>
                     <section v-if="selected.id === 'freeTime'" class="tier-three" aria-label="Time runs">

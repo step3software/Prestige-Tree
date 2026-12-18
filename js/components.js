@@ -417,7 +417,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let app;
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({mathPreview: "", editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", supplyQuantities: {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0}});
+    const ui = effects.observe({mathPreview: "", editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", supplyQuantities: {}});
     const slider = effects.observe({draft: null});
     function previewRange(id, value) {
         if (value === null) {
@@ -443,8 +443,13 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         'overseer-workers-shelter': (rules, value) => rules.setOverseers('huts', value),
         'repeat-huts': (rules, value) => rules.setHutRepeat(value),
     };
+    let supplyOwner;
     function bind() {
         if (binding.player !== saveState.player) { ui.classroomSelections = {}; ui.scrollSelection = "01"; }
+        if (supplyOwner !== saveState.player) {
+            supplyOwner = saveState.player;
+            ui.supplyQuantities = {};
+        }
         binding.player = saveState.player;
         binding.allSaves = saveState.allSaves;
         binding.tmp = derivedState.tmp;
@@ -592,9 +597,16 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
         rows() { return [0,1,2,3].map(tier => this.civ.nodes.filter(node => node.tier === tier)); },
         frozen() { return binding.ruleStatus.gameEnded || gameRules.tickFaulted; },
+        supplyOrder() {
+            // Pending levels are already paid. Only order the difference by default.
+            return Object.fromEntries(this.civ.trade.supplies.map(({id, active, pending, max}) => {
+                const requested = ui.supplyQuantities[id] ?? active - pending;
+                return [id, Math.max(0, Math.min(requested, max - pending))];
+            }));
+        },
         supplySelection() {
             const draft = slider.draft;
-            return draft?.id.startsWith('supply-') ? {...ui.supplyQuantities, [draft.id.slice('supply-'.length)]: draft.value} : ui.supplyQuantities;
+            return draft?.id.startsWith('supply-') ? {...this.supplyOrder, [draft.id.slice('supply-'.length)]: draft.value} : this.supplyOrder;
         },
         expeditionFunding() { return modRules.civilization.tierThreePreview('money', this.supplySelection); },
     };
@@ -723,7 +735,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const gains = plan.gain + ' Study → ' + plan.gain + ' ' + field + ' Knowledge';
             if (needsConfirmation(id) && !effects.confirm(gains + '\n\n' + plan.resetText + '\n' + plan.keepText)) return false;
             const changed = actionable(() => rules.prestigeSubject(id));
-            if (changed) ui.supplyQuantities = {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0};
+            if (changed) ui.supplyQuantities = {};
             return changed;
         },
         setMerchants(value) { return actionable(() => modRules.civilization.setMerchants(value)); },
@@ -768,7 +780,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             if (actionable(() => modRules.civilization.prestige(id)) && dialog.open) dialog.close();
         },
         prestige(id) {
-            const plan = id === 'money' ? modRules.civilization.tierThreePreview('money', ui.supplyQuantities) : modRules.civilization.prestigePreview(id);
+            const order = id === 'money' ? this.supplyOrder : undefined;
+            const plan = id === 'money' ? modRules.civilization.tierThreePreview('money', order) : modRules.civilization.prestigePreview(id);
             if (gameRules.tickFaulted || !plan.gain) return false;
             let title;
             if (id === 'money') {
@@ -779,8 +792,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             else if (id === 'freeTime') title = plan.title + '? Spend all remaining Time.';
             else return false;
             if (needsConfirmation(id) && !effects.confirm(title + ' Restart ' + plan.resetText + '. Keep ' + plan.keepText + '.')) return false;
-            const changed = actionable(() => modRules.civilization.prestige(id, ui.supplyQuantities));
-            if (changed && id === 'money') ui.supplyQuantities = {food: 0, water: 0, retention: 0, slots: 0, speed: 0, depot: 0};
+            const changed = actionable(() => modRules.civilization.prestige(id, order));
+            if (changed && id === 'money') ui.supplyQuantities = {};
             return changed;
         },
         setPriority(event) { return actionable(() => { binding.player.civ.priority = event.target.value; }); },

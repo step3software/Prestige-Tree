@@ -13,6 +13,32 @@ async function open(page, branch){
     await page.getByRole('button',{name:new RegExp(`^${branch},`)}).tap();
     return errors;
 }
+test('Next expedition matches active levels, credits pending supplies and honors a zero override',async({page})=>{
+    const errors=await open(page,'Money');
+    await page.evaluate(()=>{
+        const p=gameUI.session.saveState.player;
+        p.civ.trade.runs=1;
+        Object.assign(p.civ.trade.active,{speed:2,slots:1});
+        p.civ.trade.pending.speed=1;
+        p.money.points=new Decimal(100);
+    });
+    const active=page.getByTestId('active-supplies');
+    const fund=page.getByRole('button',{name:/^Fund expedition ·/});
+    const heading=page.getByRole('heading',{name:'Next-run supplies'});
+    expect((await active.boundingBox()).y).toBeLessThan((await fund.boundingBox()).y);
+    expect((await fund.boundingBox()).y).toBeLessThan((await heading.boundingBox()).y);
+    await expect(page.locator('#supply-speed input:checked')).toHaveCount(1);
+    await expect(fund).toHaveText('Fund expedition · 11 Money');
+    await page.locator('#supply-speed input').first().tap();
+    await expect(fund).toHaveText('Fund expedition · 1 Money');
+    await expect(active).toContainText('Worker speed 1.5×');
+    page.once('dialog',dialog=>dialog.accept());
+    await fund.tap();
+    await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=new Decimal(10);});
+    await expect(page.locator('#supply-speed input:checked')).toHaveCount(1);
+    await expect(fund).toHaveText('Fund expedition · 2 Money');
+    expect(errors).toEqual([]);
+});
 for(const width of [1280,390,320]){
     test(`Money supply selection prices funding, cancel, full prestige and reload at ${width}px`,async({page})=>{
         await page.setViewportSize({width,height:width===1280?800:844});const errors=await open(page,'Money');
@@ -20,11 +46,12 @@ for(const width of [1280,390,320]){
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.merchants=5;});
         await expect(send).toHaveText('Send caravan · 500 Food');
         await expect(send).toBeDisabled();
-        await expect(page.locator('[data-job=caravan] .action-stats')).toContainText('150s');
+        await expect(page.locator('[data-job=caravan] .action-stats')).toContainText('30s');
         const box=await send.boundingBox();expect(box.y).toBeGreaterThanOrEqual(0);expect(box.y+box.height).toBeLessThan(width===1280?800:844);
         const suppliesHeading=page.getByRole('heading',{name:'Next-run supplies',exact:true});
         const headingBefore=await suppliesHeading.boundingBox();
-        await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(1);});
+        // Keep growth paused so only the caravan warning changes layout.
+        await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(4);});
         await expect(page.getByRole('status').filter({hasText:'Needs free workers. Choose fewer Merchants.'})).toBeVisible();
         expect(await suppliesHeading.boundingBox()).toEqual(headingBefore);
         expect(await send.boundingBox()).toEqual(box);
@@ -78,6 +105,9 @@ for(const width of [1280,390,320]){
         await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);
         await expect(page.getByTestId('active-supplies')).toContainText('Worker speed 1.25×');
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+        await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=new Decimal(10);});
+        await expect(page.locator('#supply-speed input:checked')).toHaveCount(1);
+        await expect(fund).toHaveText('Fund expedition · 1 Money');
         await page.screenshot({path:`test-results/trade-run-${width}.png`,fullPage:true});expect(errors).toEqual([]);
     });
     test(`Time spends entire balance, starts fresh leveled challenge and keeps feedback fixed at ${width}px`,async({page})=>{
