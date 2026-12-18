@@ -27,7 +27,7 @@ test('historical earnings and discovery flags cannot activate any current milest
 });
 test('lost roster access clears orders and keeps paid crews',t=>{
     const {engine,p,e,D}=game(t);
-    p.organization.points=new D(7);p.civ.improvements.crafting=true;p.shelter.homes=2;p.shelter.points=new D(8);
+    p.points=new D(5);p.organization.points=new D(7);p.civ.improvements.crafting=true;p.shelter.homes=2;p.shelter.points=new D(10);
     assert.equal(e.setRepeat('gather',5),true);assert.equal(e.setHutRepeat(5),true);assert.equal(e.dispatch('hunt'),true);
     const trip=structuredClone(p.civ.actions.hunt);p.organization.points=new D(2);
     assert.equal(e.summary().foodOrdersAvailable,false);assert.equal(e.supply().overseerWorkers,0);

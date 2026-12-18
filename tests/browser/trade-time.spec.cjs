@@ -133,7 +133,7 @@ for(const width of [1280,390,320]){
         await page.screenshot({path:`test-results/trade-run-${width}.png`,fullPage:true});expect(errors).toEqual([]);
     });
     test(`Time spends entire balance, starts fresh leveled challenge and keeps feedback fixed at ${width}px`,async({page})=>{
-        await page.setViewportSize({width,height:width===1280?800:844});const errors=await open(page,'Time');
+        await installPausedClock(page);await page.setViewportSize({width,height:width===1280?800:844});const errors=await open(page,'Time');
         const hold=page.getByRole('button',{name:'Hold festival · all Time',exact:true});
         const spring=page.getByRole('article',{name:'Prepare for Spring festival',exact:true});
         const summer=page.getByRole('article',{name:'Prepare for Summer festival',exact:true});

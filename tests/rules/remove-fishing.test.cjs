@@ -52,7 +52,7 @@ test('v0.91 cancels fishing and paid trap work without compensation and preserve
     assert.equal(e.supply().laborUsed, original.civ.actions.gather.workers + e.supply().councilWorkers);
     const expected={...original.civ.actions.gather};delete expected.cookingBonus;assert.deepEqual(p.civ.actions.gather, expected);
     for (const id of ['food', 'water', 'craft', 'organization', 'shelter']) {
-        for (const field of ['points', 'best', 'total']) assert.equal(p[id][field].toString(), id === 'shelter' && field === 'points' ? String(Number(original[id][field])-8) : original[id][field], id + '.' + field);
+        for (const field of ['points', 'best', 'total']) assert.equal(p[id][field].toString(), id === 'shelter' && field === 'points' ? String(Number(original[id][field])-6) : original[id][field], id + '.' + field);
     }
     assert.equal(p.points.toString(), original.points);
     const encoded = engine.exportPlayer();

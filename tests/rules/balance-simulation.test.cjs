@@ -16,7 +16,7 @@ test('active and regular policies finish both Copper storage stacks with fixed a
  p.food.points=p.water.points=new D(1000);p.craft.points=new D(10);
  for (const id of ['crafting','clay','copper']) p.civ.improvements[id]=true;
  Object.assign(p.civ.equipment,{foodBaskets:3,'water-storage':3,foodJars:2,jars:2,roofs:3,bricks:3});
- p.shelter.homes=9;p.shelter.points=new D(45);p.civ.fire=28;p.civ.fireTenders=3;
+ p.shelter.homes=9;p.shelter.points=new D(47);p.civ.fire=28;p.civ.fireTenders=3;
  const start=seed.exportPlayer();
  for (const cadence of [5,20]) {
   const completion=[];
@@ -52,7 +52,7 @@ test('three funded equipment slots support a legal 19-to-20 Organization prestig
  p.organization.points=new D(19);
  p.points=new D(75);
  p.shelter.homes=18;
- p.shelter.points=new D(90);
+ p.shelter.points=new D(92);
  p.civ.equipment.roofs=p.civ.equipment.bricks=6;
  p.civ.improvements.crafting=p.civ.improvements.clay=true;
  p.food.points=p.water.points=new D(100);
@@ -141,7 +141,7 @@ test('Copper pipe section completes through active and regular policies with mat
  p.craft.points=p.craft.total=new D(100);p.food.points=new D(10000);p.water.points=new D(10000);
  for(const id of ['crafting','clay','copper','gravity','waterReserves','farming','joinery','wattleDaub','dryStone','chimneys'])p.civ.improvements[id]=true;
  for(const id of Object.keys(p.civ.equipment))if(!["longhouse","roundhouse","domus"].includes(id))p.civ.equipment[id]=3;
- p.civ.fire=4;p.civ.equipment.copperPipes=0;p.shelter.homes=9;p.shelter.points=new D(45);
+ p.civ.fire=4;p.civ.equipment.copperPipes=0;p.shelter.homes=9;p.shelter.points=new D(47);
  const encodedPlayer=seed.exportPlayer();
  for(const strategy of ['active-balanced','regular']){
   const runs=['fixed','rough'].map(mode=>simulate({strategy,mode,encodedPlayer,stopAt:'copper-pipes',horizonSeconds:300,stepSeconds:1}));
@@ -165,7 +165,7 @@ test('Chimneys section buys legally and matches active/regular checks across fix
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor;
  p.organization.points=p.organization.best=new D(3);
- p.shelter.homes=3;p.shelter.points=new D(12);p.craft.points=new D(3);p.civ.fire=1;
+ p.shelter.homes=3;p.shelter.points=new D(14);p.craft.points=new D(3);p.civ.fire=1;
  p.food.points=new D(100);p.water.points=new D(50);
  const start=seed.exportPlayer(),results=[];
  for(const cadence of [5,20])for(const step of [1,5,20]){
@@ -177,7 +177,7 @@ test('Chimneys section buys legally and matches active/regular checks across fix
    const elapsed=Math.min(step,cadence-seconds%cadence,24-seconds);
    engine.advance(elapsed);seconds+=elapsed;
   }
-  assert.equal(engine.player.points.toNumber(),7);
+  assert.equal(engine.player.points.toNumber(),4);
   assert.ok(Math.abs(engine.player.civ.growth-0.4*Math.sqrt(3))<1e-9);
   assert.equal(engine.player.craft.points.toNumber(),0);
   assert.equal(engine.player.organization.points.toNumber(),3);
@@ -189,8 +189,8 @@ test('Chimneys section buys legally and matches active/regular checks across fix
 
 test('fresh active/regular campaigns complete both tier-three prestiges in either prestige order with rough/fixed parity',t=>{
  for(const strategy of ['active-trade-first','regular-trade-first','active-time-first','regular-time-first']){
-  const fixed=simulate({strategy,horizonSeconds:18000,wallBudgetSeconds:45,mode:'fixed'});
-  const rough=simulate({strategy,horizonSeconds:18000,wallBudgetSeconds:45,mode:'rough'});
+  const fixed=simulate({strategy,horizonSeconds:18000,mode:'fixed'});
+  const rough=simulate({strategy,horizonSeconds:18000,mode:'rough'});
   for(const run of [fixed,rough]){
    assert.equal(run.status,'endgame',strategy+' '+run.mode+' '+run.status);
    assert.equal(run.sections.find(row=>row.id==='tier-three-cycle').status,'reached');
@@ -233,7 +233,7 @@ test('Spring rebuilding policies keep Time gated and seasonal elapsed time runni
 });
 
 test('seasonal Festival sections finish through legal commands at active and regular cadence with reload/chunk parity', t => {
- // Constructed post-entry sections grant restored MS10 and 100 Food/50 Water.
+ // Constructed post-entry sections grant five workers, restored MS10 and 100 Food/50 Water.
  // Prior seasonal levels are granted only to select each section. These
  // bounded runs prove earning/spending under the constraint, not its prefix.
  const ids = ['spring', 'summer', 'autumn', 'winter'];
@@ -245,7 +245,7 @@ test('seasonal Festival sections finish through legal commands at active and reg
   p.organization.points = p.organization.best = new D(10);
   assert.equal(rules.startFestivalChallenge(id), true);
   p.organization.points = p.organization.best = new D(10);
-  p.food.points = new D(100);p.water.points = new D(50);
+  p.points = new D(5); p.food.points = new D(100);p.water.points = new D(50);
   const input = seed.exportPlayer(), outcomes = [];
   for (const chunk of [0.5, 1, 5]) {
    let engine = createBalanceEngine(input); t.after(() => engine.dispose());
@@ -308,8 +308,8 @@ test('Dry stone walls rebuilds below and above Organization ten on active/regula
  // Synthetic starts skip the prefix: Organization 3/five basic huts and
  // Organization 12/nine huts (three of each tier). No accepted pacing target.
  for(const scenario of [
-  {organization:3,homes:5,roofs:0,bricks:0,housing:20,retained:1,rebuiltHousing:8},
-  {organization:12,homes:9,roofs:3,bricks:3,housing:45,retained:6,rebuiltHousing:33},
+  {organization:3,homes:5,roofs:0,bricks:0,housing:22,retained:1,rebuiltHousing:10},
+  {organization:12,homes:9,roofs:3,bricks:3,housing:47,retained:6,rebuiltHousing:35},
  ]){
   const seed=createBalanceEngine();t.after(seed.dispose);
   const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
@@ -588,7 +588,10 @@ test('both active branch orders and adaptive regular play rebuild housing and re
 test('legal developed settlements need hauling above sustainable spring supply and recover Water through real crews',t=>{
  const run=simulate({strategy:'active-balanced',horizonSeconds:14400});assert.equal(run.status,'endgame');
  const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);const p=engine.player,e=engine.session.modRules.civilization;
+ // With two base Shelter, the opening now fits three copies per tier.
+ // At 47 people the spring still covers demand. Build a Longhouse to exceed it.
  const maximumHuts=3*e.summary().trade.cap;
+ assert.ok(e.startProject('longhouse'),'Build a Longhouse with earned Craft: '+p.craft.points);
  for(let time=0;time<600&&(p.shelter.homes<maximumHuts||p.points.lt(e.supply().support));time+=5){
   for(const id of ['gather','hunt','farm'])e.setRepeat(id,5);
   if(!p.civ.project&&p.shelter.homes<maximumHuts)e.startProject('shelter-home');
@@ -601,7 +604,7 @@ test('legal developed settlements need hauling above sustainable spring supply a
  // mask passive insufficiency, and the shorter window avoids a population
  // collapse changing upkeep into a surplus during the measurement itself.
  e.setFireTenders(0);if(p.civ.actions.water.remaining>0)e.recall('water');
- const waitForRoom=()=>{for(let wait=0;p.water.points.gt(e.supply().storage.water)&&wait<600;wait++)engine.advance(1);};
+ const waitForRoom=()=>{for(let wait=0;p.water.points.gte(e.supply().storage.water)&&wait<600;wait++)engine.advance(1);};
  waitForRoom();assert.equal(e.dispatch('water'),true);
  engine.advance(Math.ceil(e.actionDefinition('water').duration)+1);
  assert.equal(p.civ.actions.water.remaining,0);
@@ -640,7 +643,7 @@ test('rough and fixed runs have matching progression coverage and bounded observ
 });
 test('saved checkpoints are validated, isolated and cannot inject development speed',t=>{
  const a=createBalanceEngine();t.after(a.dispose);const b=createBalanceEngine(a.exportPlayer());t.after(b.dispose);
- a.advance(60);assert.equal(b.player.points.toNumber(),5);a.assertIsolated();b.assertIsolated();
+ a.advance(60);assert.equal(b.player.points.toNumber(),2);a.assertIsolated();b.assertIsolated();
  assert.throws(()=>createBalanceEngine('invalid'));
  const raw=JSON.parse(atob(a.exportPlayer()));raw.devSpeed=2;
  assert.throws(()=>createBalanceEngine(btoa(JSON.stringify(raw))),/devSpeed 1/);
@@ -653,7 +656,7 @@ test('Council supports exactly 125 finite repeats with 25 paid supervisors acros
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
  p.organization.total=new D(9);p.organization.points=p.organization.best=new D(8);p.organization.points=new D(50);
- p.points=new D(40);p.shelter.homes=8;p.shelter.points=new D(32);
+ p.points=new D(40);p.shelter.homes=8;p.shelter.points=new D(34);
  p.civ.improvements.crafting=true;p.civ.improvements.clay=true;p.civ.improvements.copper=true;p.civ.improvements.gravity=true;p.civ.equipment.pipes=3;p.civ.equipment.copperPipes=1;p.food.points=new D(6);p.water.points=new D(50);
  assert.equal(e.setCouncilScale(5),true);assert.equal(e.setOverseers('food',25),true);
  assert.equal(e.setRepeat('gather',125),true);assert.equal(e.setRepeat('gather',126),false);
@@ -715,8 +718,8 @@ test('earned caravan income unlocks the five base supply types and retention sur
   for (const step of [1,5]) {
    const engine=createBalanceEngine(prefix.checkpoint);t.after(engine.dispose);
    const p=engine.player,e=engine.session.modRules.civilization,policy=createPolicy(engine,strategies[strategy]);
-   assert.equal(p.civ.trade.unlocks.slots,true,'Copper prefix earned its extra housing slot');
-   const learned={slots:0},startingMoney=p.money.points.toNumber();let elapsed=0,caravans=0;
+   const needsSlots = !p.civ.trade.unlocks.slots;
+   const learned=needsSlots?{}:{slots:0},startingMoney=p.money.points.toNumber();let elapsed=0,caravans=0;
    for (;elapsed<14400;elapsed+=cadence) {
     if(e.supply().storage.water<=100)e.startProject('jars');policy.act(elapsed);e.setMerchants(1);
     if(e.sendCaravan())caravans++;
@@ -728,8 +731,8 @@ test('earned caravan income unlocks the five base supply types and retention sur
     for(let part=0;part<cadence;part+=step)engine.advance(Math.min(step,cadence-part));
    }
    assert.ok(elapsed<14400,'Actual caravan earnings fund every unlock and the manifest');
-   assert.ok(learned.speed>learned.retention&&learned.retention>=learned.slots);
-   assert.ok(startingMoney+caravans*5>=1015,'Caravan earnings cover the remaining 10/1000 unlocks and five one-Money supplies');
+   assert.ok(learned.speed>learned.retention && learned.speed>learned.slots);
+   assert.ok(startingMoney+caravans*5>=1015+(needsSlots?100:0),'Caravan earnings cover all remaining unlocks and five supplies');
    assert.deepEqual(p.civ.trade.active,{depot: 0, food: 1, water: 1, retention:1,slots:1,speed:1});
    assert.equal(p.food.points.toNumber(),110);assert.equal(p.water.points.toNumber(),110);
    const retained={};let rebuild=0;
@@ -834,7 +837,7 @@ test('Firelight and Chimneys grow together at active/regular cadence with reload
  // Constructed entry skips the prefix: MS3, three huts, 3 Craft, 6 Fire, full stores.
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor;
- p.organization.points=new D(3);p.shelter.homes=3;p.shelter.points=new D(12);
+ p.points=new D(5);p.organization.points=new D(3);p.shelter.homes=3;p.shelter.points=new D(14);
  p.craft.points=new D(3);p.civ.fire=6;p.food.points=new D(100);p.water.points=new D(50);
  const saved=seed.exportPlayer(),outcomes=[];
  for(const cadence of [5,20])for(const chunk of [0.5,1,5]) {

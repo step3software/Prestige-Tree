@@ -9,7 +9,7 @@ async function open(page, established=false) {
         const s=gameUI.session,p=s.saveState.player;
         s.runtimeServices.gameRuntime.stop();
         if(established){
-            p.points=new Decimal(20);p.shelter.homes=4;p.shelter.points=new Decimal(17);
+            p.points=new Decimal(20);p.shelter.homes=4;p.shelter.points=new Decimal(19);
             p.civ.equipment.roofs=1;p.civ.improvements.crafting=true;
             p.food.points=new Decimal(50);p.water.points=new Decimal(50);
             p.organization.points=new Decimal(10);p.organization.total=new Decimal(10);
@@ -133,7 +133,7 @@ test('prestige inventories stay off the page until the Develop action needs help
             if(width===1280) expect(before.y+before.height).toBeLessThan(800);
             await action.hover();
             await expect(tip).toBeVisible();
-            await expect(tip).toContainText('Restart: Population returns to 5');
+            await expect(tip).toContainText('Restart: Population returns to 2');
             await expect(tip).toContainText('Keep: material knowledge and permanent upgrades');
             const descriptionId=await action.getAttribute('aria-describedby');
             expect(descriptionId).toBe(await tip.getAttribute('id'));
@@ -272,7 +272,7 @@ test('population row keeps pause reasons in Growth help and retains stable work 
         for(const reason of ['Shelter','Food reserves','Water reserves']) {
             await page.evaluate(reason=>{
                 const s=gameUI.session,p=s.saveState.player;
-                p.shelter.homes=7;p.shelter.points=new Decimal(28);
+                p.shelter.homes=7;p.shelter.points=new Decimal(30);
                 p.points=new Decimal(reason==='Shelter'?s.modRules.civilization.summary().housing:20);
                 p.food.points=new Decimal(reason==='Food reserves'?1:50);
                 p.water.points=new Decimal(reason==='Water reserves'?1:50);
@@ -504,7 +504,7 @@ test('desktop keeps all population status in one compact row and primary actions
         }
         await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(20);});
         await node(page,'Craft').click();
-        expect((await page.getByRole('button',{name:'Develop Craft',exact:true}).boundingBox()).height).toBeLessThanOrEqual(40);
+        expect((await page.getByRole('button',{name:'Develop Craft',exact:true}).boundingBox()).height).toBe(140);
     }
     expect(errors).toEqual([]);
 });

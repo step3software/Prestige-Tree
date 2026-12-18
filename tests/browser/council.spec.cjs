@@ -8,7 +8,7 @@ async function open(page){
 }
 async function stage(page){await page.evaluate(()=>{
  const p=gameUI.session.saveState.player;p.organization.total=new Decimal(9);p.organization.points=p.organization.best=new Decimal(8);p.organization.points=new Decimal(25);
- p.points=new Decimal(100);p.shelter.homes=23;p.shelter.points=new Decimal(92);
+ p.points=new Decimal(100);p.shelter.homes=23;p.shelter.points=new Decimal(94);
  p.civ.improvements.crafting=true;
  });}
 const resource=(page,name)=>page.getByRole('button',{name:new RegExp('^'+name+',')});
@@ -87,7 +87,7 @@ test('Council and hut controls show effects in help and Laborers need explicit R
  const errors=await open(page);await stage(page);
  await page.evaluate(()=>{
   const s=gameUI.session,p=s.saveState.player;
-  p.shelter.homes=2;p.shelter.points=new Decimal(8);p.points=new Decimal(4);
+  p.shelter.homes=2;p.shelter.points=new Decimal(10);p.points=new Decimal(4);
   const e=s.modRules.civilization;
   e.startProject('shelter-home');e.dispatch('hunt');
   p.food.points=new Decimal(0);p.civ.shortage.elapsed=9;s.advance(1);

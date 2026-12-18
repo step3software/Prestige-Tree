@@ -13,7 +13,7 @@ async function openFundedGame(page, width) {
         p.points = new Decimal(24);
         p.craft.points = new Decimal(100);
         p.money.points = new Decimal(1000000000);
-        p.freeTime.points = new Decimal(50000);
+        p.civ.festival.runs=1; p.freeTime.points = new Decimal(50000);
         p.food.points = p.water.points = new Decimal(100);
         p.civ.fire = 10;
         s.modRules.civilization.foundSchool('school');

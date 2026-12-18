@@ -114,7 +114,7 @@ test('Water buyables cap at three completed purchases, with a single carrying bo
 test('pre-0.96 bonuses fold into paid snapshots once; historical paid Water copies remain valid', t => {
     const {engine, p, rules} = game(t);
     p.civ.improvements.crafting = true; rules.dispatch('gather');
-    const raw = JSON.parse(atob(engine.exportPlayer())); raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version = '0.95';raw.civ.trade.repeat=false;
+    const raw = JSON.parse(atob(engine.exportPlayer())); raw.shelter.points=String(Number(raw.shelter.points)+6);raw.version = '0.95';raw.civ.trade.repeat=false;
     raw.civ.actions.gather.cookingBonus = 3; raw.civ.equipment['water-storage'] = 5;
     const migrated = game(t, btoa(JSON.stringify(raw)));
     assert.equal(migrated.p.civ.actions.gather.reward, 9);

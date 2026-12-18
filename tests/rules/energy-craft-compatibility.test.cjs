@@ -8,7 +8,7 @@ for(const name of ['energy','craft'])test('actual '+name+' 0.93 save migrates on
  const engine=createBalanceEngine(fixtures[name].encoded, {migrationMode:'prod'});t.after(engine.dispose);const p=engine.player,e=engine.session.modRules.civilization,D=p.points.constructor;
  assert.equal(p.version,engine.session.modRules.VERSION.num);assert.equal(Object.hasOwn(p.civ,'fireBuyables'),false);assert.equal(Object.hasOwn(p.civ,'cookingLevel'),false);
  assert.equal(Object.hasOwn(p.civ.improvements,'cooking'),false);assert.equal(p.points.toString(),String(raw.points));
- for(const id of ['gather','water']){const expected={...raw.civ.actions[id],reward:raw.civ.actions[id].reward+(raw.civ.actions[id].cookingBonus||0)};delete expected.cookingBonus;assert.deepEqual(p.civ.actions[id],expected);}assert.equal(p.shelter.points.toString(),String(Number(raw.shelter.points)-8));
+ for(const id of ['gather','water']){const expected={...raw.civ.actions[id],reward:raw.civ.actions[id].reward+(raw.civ.actions[id].cookingBonus||0)};delete expected.cookingBonus;assert.deepEqual(p.civ.actions[id],expected);}assert.equal(p.shelter.points.toString(),String(Number(raw.shelter.points)-6));
  assert.equal(p.food.points.toString(),String(raw.food.points));assert.equal(p.water.points.toString(),String(raw.water.points));
  assert.equal(p.civ.equipment.copperFoodVessels,0);assert.equal(p.civ.equipment.copperWaterVessels,0);
  if(name==='energy'){

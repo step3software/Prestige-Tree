@@ -20,12 +20,12 @@ test('Abundance activates at milestone seven without a purchase or currency paym
 test('stock and housing cannot accelerate growth until its Abundance milestone is earned',t=>{
     const {engine,p,e}=game(t);
     p.civ.improvements.hearth=true;p.civ.improvements.crafting=true;p.civ.equipment["water-storage"]=2;p.food.points=new Decimal(260);p.water.points=new Decimal(130);
-    p.shelter.homes=11;p.shelter.points=new Decimal(44);
+    p.shelter.homes=11;p.shelter.points=new Decimal(46);
     assert.equal(e.supply().abundance.enabled,false);assert.equal(e.supply().abundance.multiplier,1);
-    engine.advance(12);assert.equal(p.points.toNumber(),6);
+    engine.advance(12);assert.equal(p.points.toNumber(),3);
     p.organization.total=new Decimal(8);p.organization.points=new Decimal(8);assert.equal(e.supply().abundance.enabled,true);
     assert.equal(e.supply().abundance.multiplier,4);
-    engine.advance(12);assert.equal(p.points.toNumber(),10);
+    engine.advance(12);assert.equal(p.points.toNumber(),7);
     assert.equal(e.prestige('craft'),true);
     assert.equal(e.supply().abundance.enabled,true);
 });
@@ -40,7 +40,7 @@ test('both overseers unlock with milestone four without an extra purchase',t=>{
 test('actual v0.6 save loads into v0.9 without losing stocks, paid construction or active crews',t=>{
     const {engine,p,e}=game(t,fixtures.v06);
     const original=JSON.parse(atob(fixtures.v06));
-    assert.equal(p.version,'1.08');assert.equal(p.points.toString(),original.points);
+    assert.equal(p.version,'1.14');assert.equal(p.points.toString(),original.points);
     assert.equal(p.craft.points.toString(),original.craft.points);
     assert.equal(p.civ.project,'water-storage');assert.equal(p.civ.projectWork,original.civ.projectWork);
     assert.equal(Object.hasOwn(p.civ.actions),false,'Retired trips are cancelled without compensation');
@@ -54,7 +54,7 @@ test('actual v0.6 save loads into v0.9 without losing stocks, paid construction 
 test('v0.7 save keeps the paid trip and clears unsupported orders through reload',t=>{
     const {engine,p}=game(t,fixtures.v07);
     const original=JSON.parse(atob(fixtures.v07));
-    assert.equal(p.version,'1.08');
+    assert.equal(p.version,'1.14');
     assert.equal(original.civ.actions.gather.repeat,4);
     assert.equal(p.organization.points.toNumber(),1);
     assert.equal(p.civ.overseers.food,0);

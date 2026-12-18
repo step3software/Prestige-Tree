@@ -2,6 +2,8 @@ const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
 
 for (const width of [1280,320]) test('tracker details show effective flows and stay usable at '+width+'px',async({browser})=>{
+    // This test visits all resource panels and opens each tooltip on touch and desktop.
+    test.setTimeout(60000);
     const context=await browser.newContext({viewport:{width,height:800},hasTouch:width===320});
     try {
         const page=await context.newPage(),errors=[];

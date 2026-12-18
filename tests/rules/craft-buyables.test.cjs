@@ -39,12 +39,12 @@ test('both prestiges reset every equipment cost even at milestone ten, then surv
     for (const prestige of ['craft','organization']) {
         const g=game(t); fund(g);
         for (const id of equipment) g.p.civ.equipment[id]=3;
-        g.p.civ.improvements.dryStone=true;g.p.shelter.homes=9;g.p.shelter.points=new g.D(45);g.p.points=new g.D(48);
+        g.p.civ.improvements.dryStone=true;g.p.shelter.homes=9;g.p.shelter.points=new g.D(47);g.p.points=new g.D(48);
         const plan=g.e.prestigePreview(prestige);
         assert.ok(equipment.filter(id=>!['roofs','bricks'].includes(id)).every(id=>plan.resetBuyables.includes(id)),prestige);
         assert.ok(equipment.every(id=>!plan.kept[id]),prestige);
         assert.equal(g.e.prestige(prestige),true);
-        assert.equal(g.p.shelter.homes,5);assert.equal(g.p.shelter.points.toNumber(),22);
+        assert.equal(g.p.shelter.homes,5);assert.equal(g.p.shelter.points.toNumber(),24);
         assert.ok(equipment.filter(id=>!['roofs','bricks'].includes(id)).every(id=>g.p.civ.equipment[id]===0));
         const loaded=game(t,g.engine.exportPlayer());
         assert.deepEqual(loaded.e.equipmentProjects(true).map(item=>item.craftCost),[4,1,1,2,1,1,1,2,3]);
@@ -114,7 +114,7 @@ test('retired base and Fire purchases migrate once, refund known Craft and prese
     const fixture=require('../fixtures/civ-pre-repeatables-v091.json');const g=game(t,fixture.player);
     assert.equal(g.p.version,g.engine.session.modRules.VERSION.num);assert.equal(g.p.craft.points.toNumber(),29);
     assert.equal(g.p.civ.equipment['water-storage'],2);assert.equal(g.p.civ.equipment.jars,1);
-    assert.equal(g.e.supply().storage.water,130);assert.equal(g.p.shelter.points.toNumber(),6);
+    assert.equal(g.e.supply().storage.water,130);assert.equal(g.p.shelter.points.toNumber(),8);
     assert.equal(g.p.civ.equipment.roofs,0);assert.equal(g.p.civ.equipment.bricks,1);
     assert.equal(g.p.civ.fire,12);assert.equal(g.p.civ.project,'');assert.equal(Object.hasOwn(g.p.civ,'fireBuyables'),false);
     for(const resource of ['water','food']) {assert.equal(g.p[resource].sites,0);assert.equal(g.p[resource].storage,0);}
@@ -143,7 +143,7 @@ test('the published fishing-free 0.92 model migrates into repeatable equipment w
 });
 test('repeatable tools, housing, pipes and vessels apply real effects after construction',t=>{
     const g=game(t);fund(g);
-    finish(g,'shelter-home');assert.equal(g.p.shelter.points.toNumber(),4);
+    finish(g,'shelter-home');assert.equal(g.p.shelter.points.toNumber(),6);
     for(let i=0;i<3;i++)finish(g,'water-storage');assert.equal(g.e.supply().storage.water,110);finish(g,'jars');assert.equal(g.e.supply().storage.water,150);
     const flow=g.e.supply().passiveProduction.water;finish(g,'pipes');assert.ok(Math.abs(g.e.supply().passiveProduction.water-flow-5)<1e-8);
     for(let i=0;i<3;i++)finish(g,'digging');

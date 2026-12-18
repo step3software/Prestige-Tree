@@ -10,7 +10,7 @@ for (const width of [1280, 320]) test(`zero staffing, Organization cap and maxed
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();
         p.organization.points=new Decimal(10);p.points=new Decimal(20);
-        p.shelter.homes=6;p.civ.equipment.roofs=3;p.shelter.points=new Decimal(27);
+        p.shelter.homes=6;p.civ.equipment.roofs=3;p.shelter.points=new Decimal(29);
         p.civ.improvements.crafting=true;p.civ.equipment.foodBaskets=3;
         p.civ.fire=10;
     });

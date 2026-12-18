@@ -36,7 +36,7 @@ test('Organization payment deactivates Council and re-earning current nine resto
 test('paid work survives a falling threshold while lower staffing and queues persist on reload', t => {
     const {engine,p,e,D}=game(t);
     p.organization.points=p.organization.best=new D(10);p.organization.total=new D(100);
-    p.points=new D(60);p.craft.points=new D(10);p.shelter.homes=3;p.shelter.points=new D(12);
+    p.points=new D(60);p.craft.points=new D(10);p.shelter.homes=3;p.shelter.points=new D(14);
     assert.equal(e.setCouncilScale(2),true);
     assert.equal(e.setOverseers('food',10),true);
     assert.equal(e.setRepeat('gather',50),true);
@@ -60,7 +60,7 @@ test('automatic benefits, Fire, orders and prospective hut retention follow curr
     p.organization.points=new D(2);p.organization.best=p.organization.total=new D(10);
     p.civ.improvements.dryStone=true;p.civ.improvements.crafting=true;
     p.civ.equipment.jars=1;p.civ.improvements.clay=true;
-    p.shelter.homes=4;p.shelter.points=new D(16);
+    p.shelter.homes=4;p.shelter.points=new D(18);
     p.points=new D(16);
     p.civ.routeLevels.gather=0;p.civ.overseers.food=5;p.civ.actions.gather.repeat=25;
     p.civ.fireTenders=2;p.civ.cooks=2;p.civ.fire=5;

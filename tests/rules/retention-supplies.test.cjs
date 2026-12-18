@@ -18,7 +18,7 @@ function built(g,{organization=1,timber=false}={}) {
  for(const id of ['crafting','clay','copper','farming'])p.civ.improvements[id]=true;
  p.civ.improvements.dryStone=timber;
  for(const id of Object.keys(p.civ.equipment).filter(id=>!["longhouse","roundhouse","domus"].includes(id)))p.civ.equipment[id]=3;
- p.shelter.homes=9;p.shelter.points=new D(45);p.food.routes.gather=p.food.routes.hunt=3;
+ p.shelter.homes=9;p.shelter.points=new D(47);p.food.routes.gather=p.food.routes.hunt=3;
  p.food.points=p.water.points=new D(1000);
 }
 test('retention unlock costs ten, is inactive while pending and uses the five-level Money curve',t=>{
@@ -44,7 +44,7 @@ test('each active retention level keeps up to X completed copies of every tier a
   if(owned===6) {
    p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=5;
    for(const id of Object.keys(p.civ.equipment).filter(id=>!["longhouse","roundhouse","domus"].includes(id)))p.civ.equipment[id]=owned;
-   p.shelter.homes=3*owned;p.shelter.points=new D(15*owned);p.food.routes.gather=p.food.routes.hunt=owned;
+   p.shelter.homes=3*owned;p.shelter.points=new D(2+15*owned);p.food.routes.gather=p.food.routes.hunt=owned;
   }
   const expected=Math.min(level,owned),before=engine.exportPlayer();
   const plan=e.prestigePreview(prestige);assert.equal(engine.exportPlayer(),before,'Preview is pure');
@@ -53,7 +53,7 @@ test('each active retention level keeps up to X completed copies of every tier a
   assert.equal(e.prestige(prestige),true);
   for(const [id,count] of Object.entries(p.civ.equipment))assert.equal(count,["longhouse","roundhouse","domus"].includes(id)?0:expected,id);
   assert.equal(p.food.routes.gather,expected);assert.equal(p.food.routes.hunt,expected);
-  assert.equal(p.shelter.homes,3*expected);assert.equal(p.shelter.points.toNumber(),15*expected);
+  assert.equal(p.shelter.homes,3*expected);assert.equal(p.shelter.points.toNumber(),2+15*expected);
   assert.equal(p.civ.trade.active.retention,level);assert.equal(p.civ.trade.unlocks.retention,true);
   const saved=engine.exportPlayer(),loaded=game(t,saved);assert.equal(loaded.engine.exportPlayer(),saved);
  }
@@ -65,9 +65,9 @@ test('Dry stone walls adds its prospective Organization allowance after per-tier
   const expected=Math.min(9,supplyHuts+timber),plan=e.prestigePreview(prestige);
   assert.equal(plan.retainedHuts,expected);assert.equal(e.prestige(prestige),true);assert.equal(p.shelter.homes,expected);
   assert.equal(p.civ.equipment.roofs,plan.retainedEquipment.roofs);assert.equal(p.civ.equipment.bricks,plan.retainedEquipment.bricks);
-  assert.equal(p.shelter.points.toNumber(),4*expected+p.civ.equipment.roofs+2*p.civ.equipment.bricks);
+  assert.equal(p.shelter.points.toNumber(),2+4*expected+p.civ.equipment.roofs+2*p.civ.equipment.bricks);
  }
- const g=funded(t,5);built(g,{organization:10,timber:true});g.p.shelter.homes=1;g.p.civ.equipment.roofs=g.p.civ.equipment.bricks=0;g.p.shelter.points=new g.D(4);
+ const g=funded(t,5);built(g,{organization:10,timber:true});g.p.shelter.homes=1;g.p.civ.equipment.roofs=g.p.civ.equipment.bricks=0;g.p.shelter.points=new g.D(6);
  assert.equal(g.e.prestige('craft'),true);assert.equal(g.p.shelter.homes,1,'No unbuilt hut is created');
 });
 test('milestone route protection can retain more than supplies and still uses the prospective held balance',t=>{

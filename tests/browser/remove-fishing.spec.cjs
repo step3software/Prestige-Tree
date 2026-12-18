@@ -24,7 +24,7 @@ test('migrated Food has no fishing controls, releases workers and saves the curr
     await expect(page.getByTestId('population')).toHaveText('12');
     await expect(page.getByRole('status').filter({hasText: 'Removed construction cancelled without compensation'})).toBeVisible();
     await page.getByLabel('Activity', {exact: true}).focus();
-    await expect(page.getByRole('tooltip').filter({hasText: 'Removed construction cancelled without compensation. Its workers are available again.'})).toBeVisible();
+    await expect(page.getByRole('tooltip').filter({hasText: 'Removed construction cancelled without compensation. Its Laborers are available again.'})).toBeVisible();
     await page.keyboard.press('Escape');
     const state = await page.evaluate(() => {
         const p = gameUI.session.saveState.player;
@@ -33,7 +33,7 @@ test('migrated Food has no fishing controls, releases workers and saves the curr
             food: p.food.points.toString(), craft: p.craft.points.toString()};
     });
     // Nine Organization reveals Council, but its first worker requires ten.
-    expect(state).toMatchObject({version: '1.08', project: '', workers: 11});
+    expect(state).toMatchObject({version: '1.14', project: '', workers: 11});
     expect(state.actions).not.toContain('fish');
     const original = JSON.parse(atob(fixture.save));
     expect(state.food).toBe(original.food.points);
@@ -54,7 +54,7 @@ test('migrated Food has no fishing controls, releases workers and saves the curr
         const collection = JSON.parse(atob(localStorage.getItem('civ-prestige-tree')));
         return collection[collection.set];
     });
-    expect(saved.version).toBe('1.08');
+    expect(saved.version).toBe('1.14');
     expect(saved.food.routes).not.toHaveProperty('fish');
     expect(saved.civ.actions).not.toHaveProperty('fish');
     await page.reload();

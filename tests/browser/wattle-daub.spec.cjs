@@ -34,9 +34,9 @@ for (const width of [1280,390]) {
         const build = page.getByTestId('buyable-shelter-home');
         await build.click();
         await page.evaluate(() => gameUI.session.advance(20));
-        expect(await page.evaluate(() => gameUI.session.saveState.player.shelter.points.toNumber())).toBe(4);
+        expect(await page.evaluate(() => gameUI.session.saveState.player.shelter.points.toNumber())).toBe(6);
         await build.click();await page.evaluate(() => gameUI.session.advance(20));
-        expect(await page.evaluate(() => gameUI.session.saveState.player.shelter.points.toNumber())).toBe(8);
+        expect(await page.evaluate(() => gameUI.session.saveState.player.shelter.points.toNumber())).toBe(10);
         await page.evaluate(() => {
             const p = gameUI.session.saveState.player;
             p.organization.points = new Decimal(3); p.craft.points = new Decimal(3); p.civ.fire = 6;

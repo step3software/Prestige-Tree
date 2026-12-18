@@ -7,7 +7,7 @@ async function open(page){
  await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
  await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());return errors;
 }
-async function stage(page,total=4){await page.evaluate(total=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(total);p.organization.points=new Decimal(total);p.points=new Decimal(12);p.shelter.homes=2;p.shelter.points=new Decimal(8);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(10);},total);await page.getByRole('button',{name:/^Energy,/}).click();}
+async function stage(page,total=4){await page.evaluate(total=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(total);p.organization.points=new Decimal(total);p.points=new Decimal(12);p.shelter.homes=2;p.shelter.points=new Decimal(10);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(10);},total);await page.getByRole('button',{name:/^Energy,/}).click();}
 
 test('a starving sole survivor is released from Fire tending and can gather after reload', async ({page}) => {
     const errors = await open(page);
@@ -161,7 +161,7 @@ test('Energy displays quadratic burnout at 30 Fire and consumes the quoted amoun
  const errors=await open(page);await stage(page,3);
  await page.evaluate(()=>{
   const p=gameUI.session.saveState.player;
-  p.shelter.homes=18;p.civ.equipment.roofs=p.civ.equipment.bricks=6;p.shelter.points=new Decimal(90);
+  p.shelter.homes=18;p.civ.equipment.roofs=p.civ.equipment.bricks=6;p.shelter.points=new Decimal(92);
   p.civ.improvements.crafting=p.civ.improvements.clay=true;
   p.civ.trade.runs=1;p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=3;
   p.civ.fire=30;

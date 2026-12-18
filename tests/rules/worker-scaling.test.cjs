@@ -100,7 +100,7 @@ test('Council scales every staffed job and preserves paid Merchants when limits 
     assert.equal(rules.fireStatus().level,10);
     assert.equal(rules.sendCaravan(),true);
     const paid = {...p.civ.trade.caravan};
-    assert.equal(paid.workers,10); assert.equal(paid.reward,50); assert.equal(paid.duration,300);
+    assert.equal(paid.workers,10); assert.equal(paid.reward,50); assert.equal(paid.duration,30);
     assert.equal(rules.setCouncilScale(1),true);
     assert.equal(p.civ.trade.merchants,7);
     p.organization.points = new D(9);

@@ -26,7 +26,7 @@ for(const width of [1280,390,320])test(`retention supply adds to Dry stone walls
   await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=new Decimal(3);p.points=new Decimal(60);p.food.points=p.water.points=new Decimal(1000);
    for(const id of ['crafting','clay','copper','farming','dryStone'])p.civ.improvements[id]=true;
    for(const id of Object.keys(p.civ.equipment).filter(id=>!["longhouse","roundhouse","domus"].includes(id)))p.civ.equipment[id]=3;
-   p.shelter.homes=9;p.shelter.points=new Decimal(45);p.food.routes.gather=p.food.routes.hunt=3;
+   p.shelter.homes=9;p.shelter.points=new Decimal(47);p.food.routes.gather=p.food.routes.hunt=3;
   });
   await page.getByRole('button',{name:new RegExp('^'+prestige+',')}).click();
   const develop=page.getByRole('button',{name:'Develop '+prestige,exact:true});

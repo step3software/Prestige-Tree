@@ -79,7 +79,7 @@ test('one to five collectors deliver their full quoted loads with exact shared l
 });
 
 test('yokes are visible at one Craft and double every collector including container bonuses',t=>{
-    const {p,e,D}=game(t);p.craft.points=new D(0);
+    const {p,e,D}=game(t);p.points=new D(3);p.craft.points=new D(0);
     const card=e.upgrades('water').find(u=>u.id==='buckets');
     assert.ok(card);assert.equal(card.costText,'1 Craft');assert.equal(card.canBuy,false);
     assert.equal(e.buyUpgrade('buckets'),false);p.craft.points=new D(1);
@@ -94,7 +94,7 @@ test('yokes are visible at one Craft and double every collector including contai
 });
 
 test('crew selection rejects invalid values and overstaffed trips without changing active contracts',t=>{
-    const {engine,p,e,D}=game(t);
+    const {engine,p,e,D}=game(t);p.points=new D(5);
     for(const value of [0,6,1.5,NaN,'2',null])assert.equal(e.setWaterWorkers(value),false);
     assert.equal(p.civ.waterWorkers,1);
     assert.equal(e.setWaterWorkers(5),true);assert.equal(e.dispatch('gather'),true);
