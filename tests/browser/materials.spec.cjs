@@ -153,6 +153,8 @@ test('equipment families stay as resource stacks and material knowledge never up
  await expect(sickles).toContainText('3 Fire');
  await node(page,'Energy').click();const vessels=page.getByTestId('cooking-vessels');await expect(vessels.getByRole('button')).toHaveCount(2);
  const clay=page.getByTestId('buyable-clayPots');await expect(clay).toBeEnabled();await expect(clay).toContainText('2 Craft');
+ await expect(clay.locator('.project-cost')).toContainText('work');
+ await expect(vessels).not.toContainText('Laborer');
  for(let i=0;i<3;i++){await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=10;});await clay.press('Enter');await page.evaluate(()=>gameUI.session.advance(30));}
  await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=3;});
  const copper=vessels.getByRole('button',{name:/^Copper pots/});await expect(copper).toBeEnabled();

@@ -15,6 +15,8 @@ for(const width of [1280,320])test('assigned Laborers persist and the main buyab
     await workers.getByRole('checkbox',{name:'Laborers: set 3',exact:true}).press('Space');
     await expect(workers.getByRole('checkbox',{checked:true})).toHaveCount(3);
     const hut=page.getByTestId('buyable-shelter-home');
+    await expect(hut.locator('.project-cost')).toContainText('work');
+    await expect(hut).not.toContainText('Laborer');
     await expect(hut).toBeEnabled();await hut.click();
     await expect(hut).toBeEnabled();await expect(hut).toContainText('Queue');
     await hut.click();await expect(page.getByTestId('construction-queue')).toContainText('Work queue 1 / 5');
