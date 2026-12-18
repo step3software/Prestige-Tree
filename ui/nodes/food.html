@@ -1,0 +1,28 @@
+<section class="expeditions" aria-labelledby="expeditions-title">
+    <div class="section-heading">
+        <h3 id="expeditions-title">Expeditions</h3>
+    </div>
+    <div v-if="civ.rostersAvailable && civ.foodOrdersAvailable" class="order-controls">
+        <div class="staffing-row">
+            <help-tip :label="overseerStaffing.name" :text="overseerStaffing.help">
+                <range-control
+                    :id="'overseer-workers-' + selected.id"
+                    :label="overseerStaffing.name"
+                    :value="overseerStaffing.workers"
+                    :max="overseerStaffing.max"
+                    :color="selected.color"
+                    :disabled="frozen"
+                    @change="setOverseers(overseerStaffing.kind, $event)"></range-control>
+            </help-tip>
+        </div>
+    </div>
+    <!-- @include shared/expeditions.html -->
+</section>
+
+<!-- @include shared/buyables.html -->
+
+<!-- @include shared/upgrades.html -->
+
+<div v-if="civ.foodOrdersAvailable" class="automation-controls">
+    <label for="priority">Order priority <select id="priority" :value="player.civ.priority" @change="setPriority"><option value="balanced">Short trips first</option><option value="food">Large harvests first</option></select></label>
+</div>

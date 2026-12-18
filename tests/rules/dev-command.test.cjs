@@ -13,7 +13,7 @@ test('dev watches every packaged input, nested JS and build tooling without watc
   assert.ok(args.includes('--watch'));
   assert.ok(args.includes('--watch-preserve-output'));
   const watched = args.filter(arg => arg.startsWith('--watch-path=')).map(arg => arg.slice('--watch-path='.length));
-  for (const input of [...assets, 'package.json', 'package-lock.json', 'scripts/build.cjs', 'scripts/serve.cjs', 'scripts/dev-server.cjs']) {
+  for (const input of [...assets, 'ui', 'scripts/assemble-ui.cjs', 'package.json', 'package-lock.json', 'scripts/build.cjs', 'scripts/serve.cjs', 'scripts/dev-server.cjs']) {
     assert.ok(watched.includes(path.join(root, input)), input);
   }
   assert.ok(!watched.includes(root), 'Watching the entire checkout would rebuild on dist writes');

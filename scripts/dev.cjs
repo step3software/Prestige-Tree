@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 /** Watch only build inputs and tooling, excluding generated dist and saves.
  * Node's foreground watch process owns restarts and child shutdown. */
 function watchArguments() {
-  const inputs = [...assets, 'package.json', 'package-lock.json',
+  const inputs = [...assets, 'ui', 'scripts/assemble-ui.cjs', 'package.json', 'package-lock.json',
     'scripts/build.cjs', 'scripts/serve.cjs', 'scripts/dev-server.cjs'];
   return ['--watch', '--watch-preserve-output',
     ...inputs.map(file => '--watch-path=' + path.join(root, file)),

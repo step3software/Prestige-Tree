@@ -1,0 +1,16 @@
+<button v-if="!selected.founded" class="reset primary prestige-button" @click="select('school')">Go to School</button>
+
+<template v-else>
+    <!-- @include shared/subject-prestige.html -->
+    <section class="knowledge organization-milestones">
+        <h3>Science milestones <small>{{discoveries.filter(item=>item.earned).length}} / {{discoveries.length}} earned</small></h3>
+        <div v-for="item in discoveries" :key="item.id" class="milestone" :class="{milestoneDone:item.earned}"><strong>{{item.required}} Knowledge · {{item.name}} · {{item.earned ? 'Earned' : 'Locked'}}</strong>
+            <template v-if="!item.earned">
+                <div v-if="item.fire">{{number(Math.floor(player.civ.fire))}} / {{number(item.fire)}} Fire held</div>
+                <div v-if="item.water">{{number(player.water.points.floor())}} / {{number(item.water)}} Water held</div>
+            </template>
+            {{item.reward}}
+        </div>
+        <p class="section-description">{{discoveries.length ? 'Hold all required resources together. Nothing is spent.' : 'Gain Scientific Knowledge to reveal milestones.'}}</p>
+    </section>
+</template>

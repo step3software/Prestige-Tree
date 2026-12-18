@@ -1,0 +1,109 @@
+<div v-if="!civ.fire.available" class="unlock-note" data-testid="energy-locked">
+    <h3>{{selected.requirement}}</h3>
+</div>
+
+<section v-if="civ.fire.available" class="fire-panel" aria-labelledby="fire-title" data-testid="fire-panel">
+    <help-tip
+        class="tracker-help fire-tracker"
+        label="Fire details"
+        :text="resourceHelp"
+        data-testid="resource-tracker">
+        <h2 id="fire-title">Fire: {{number(civ.fire.current,3)}} / {{number(civ.fire.maximum)}}</h2>
+    </help-tip>
+    <progress
+        class="fire-bar"
+        :value="civ.fire.current"
+        :max="civ.fire.maximum"
+        :aria-label="'Fire: ' + number(civ.fire.current,3) + ' / ' + number(civ.fire.maximum)"></progress>
+    <div class="section-heading">
+        <h3>Staffing</h3>
+    </div>
+    <div class="fire-controls">
+        <help-tip
+            label="Fire tenders"
+            text="Tenders share workers with trips, construction, Cooks and Council. Lower limits release excess workers. A starving sole survivor stays available for recovery. Zero releases workers; stored Fire burns out faster when full and slower when low.">
+            <range-control
+                id="fire-tenders"
+                label="Fire tenders"
+                :value="civ.fire.tenders"
+                :max="Math.max(civ.fire.tenders,civ.workerLimit)"
+                color="#e34b42"
+                :disabled="frozen || !civ.fire.tenderLimit"
+                @change="setFireTenders($event)"></range-control>
+        </help-tip>
+        <help-tip class="control-feedback" label="Fire tending needs free workers" :text="ui.fireFeedback">
+            <span role="status">{{ui.fireFeedback ? 'Needs free workers' : ''}}</span>
+        </help-tip>
+        <help-tip
+            v-if="civ.fire.cookingAvailable"
+            label="Cooks"
+            text="0 is off. Council raises the Cook limit. Lower limits release excess workers. Fueled Cooking divides Food upkeep by the staffed multiplier. They share workers, pause first after Population loss, and reset on prestige. Cooking uses fuel even between expeditions. Without fuel, upkeep returns to normal; trip yields never change.">
+            <range-control
+                id="cooks"
+                label="Cooks"
+                :value="staffing.cooks"
+                :max="Math.max(staffing.cooks,civ.workerLimit)"
+                color="#e34b42"
+                :disabled="frozen"
+                @change="setCooks($event)"></range-control>
+        </help-tip>
+        <help-tip class="control-feedback" label="Cooks need free workers" :text="ui.cooksFeedback">
+            <span role="status">{{ui.cooksFeedback ? 'Needs free workers' : ''}}</span>
+        </help-tip>
+    </div>
+    <span v-if="civ.fire.cookingAvailable" class="cooking-status" data-testid="cooking-status">Food upkeep ÷{{number(civ.fire.cookingMultiplier)}} · Cooking fuel {{number(civ.fire.actualConsumption,3)}}/min<span v-if="civ.fire.fuelLimited"> · Fuel limited</span></span>
+    <div class="fire-upgrades">
+        <div class="section-heading">
+            <h3>Upgrades</h3>
+        </div>
+        <help-tip
+            v-for="upgrade in civ.fireUpgrades"
+            :key="upgrade.id"
+            :label="upgrade.name"
+            :text="upgrade.description">
+            <button
+                class="upg project-button"
+                :class="{can:upgrade.canBuy,locked:!upgrade.canBuy && !upgrade.owned,bought:upgrade.owned}"
+                :disabled="!upgrade.canBuy"
+                @click="buyUpgrade(upgrade.id)">
+                <strong>{{upgrade.name}}{{upgrade.owned ? ' · Owned' : ''}}</strong>
+                <span>
+                    <span v-for="(effect, index) in effectLines(upgrade.effect)" :key="index" class="effect-line">{{effect}}</span>
+                </span>
+                <span v-if="!upgrade.owned" class="project-cost">{{upgrade.costText}}</span>
+            </button>
+        </help-tip>
+    </div>
+    <div v-if="civ.cookingVessels.length" class="fire-upgrades cooking-vessels" data-testid="cooking-vessels">
+        <div class="section-heading">
+            <h3>Buyables</h3>
+        </div>
+        <template v-for="project in civ.cookingVessels" :key="project.id">
+            <help-tip
+                :label="project.name"
+                :text="project.description + ' Payments are made at start; canceling does not refund them.'">
+                <button
+                    :data-testid="'buyable-' + project.id"
+                    class="buyable project-button"
+                    :disabled="frozen || !project.canBuild"
+                    :class="{can:project.canBuild,locked:!project.canBuild}"
+                    @click="build(project.id)">
+                    <span>
+                        <strong>{{project.name}}{{project.id !== 'shelter-home' ? ': ' + project.level + '/' + project.maxLevel : ''}}{{project.completed ? ' · Maxed' : project.willQueue && project.canQueue ? ' · Queue' : ''}}</strong>
+                        <small>
+                            <span v-for="(effect, index) in effectLines(project.effect)" :key="index" class="effect-line">{{effect}}</span>
+                        </small>
+                        <small v-if="project.tierCounts">{{project.tierCounts}}</small>
+                    </span>
+                    <span v-if="project.available !== false" class="project-cost">{{number(project.work,1)}} work<span v-if="project.craftCost"> · {{project.craftCost}} Craft</span><span v-if="project.fireCost"> · {{number(project.fireCost,3)}} Fire</span></span>
+                </button>
+                <button
+                    v-if="civ.construction.queueAvailable"
+                    class="text-button construction-queue-button"
+                    :disabled="frozen || !project.canQueue"
+                    :aria-label="'Queue ' + project.name"
+                    @click="queueProject(project.id)">Queue</button>
+            </help-tip>
+        </template>
+    </div>
+</section>

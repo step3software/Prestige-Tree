@@ -1,0 +1,11 @@
+<button
+    class="reset primary prestige-button"
+    :disabled="frozen || !selected.canPrestige"
+    @click="prestigeSubject">Tier 4 prestige<br>+{{number(selected.study)}} {{selected.field}} Knowledge</button>
+
+<div class="section-heading school-balances">
+    <span>{{number(selected.study)}} Study</span>
+    <span>{{number(selected.knowledge)}} {{selected.field}} Knowledge</span>
+</div>
+
+<p class="section-description">{{selected.available ? 'Spend all Study on ' + selected.name + ' at 1:1.' : selected.requirement}}</p>

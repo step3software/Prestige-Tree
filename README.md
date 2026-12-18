@@ -41,6 +41,7 @@ Run `npm test` for package integrity, syntax, lexical/type boundaries, sensitivi
 - [School and subjects](docs/progression-ideas.md#school-tier) unlock at 20 Organization. Classrooms earn shared Study. Prestige in Math, Writing or Science to convert all Study into that subject’s Knowledge at 1:1.
 - [Craft materials and Water implementation plan](docs/milestones/MAT01.md): material rows, costs, research and migration; see the verification companion for implementation evidence.
 - [Civilization design](docs/civilization.md): resource relationships, pacing coefficients, reset consequences and save isolation.
+- [Edit a node layout](docs/developer-guide.md#edit-a-node-layout) for links to each resource panel and its shared controls.
 - [Developer guide](docs/developer-guide.md): actual owners, commands and focused checks.
 - [CIV01 delivery scope](docs/milestones/CIV01.md), [preparation](docs/milestones/CIV01.preparation.json) and [verification](docs/milestones/CIV01.verification.md).
 - [Agent instructions](AGENTS.md), [Orcha manifest](.orcha/repository.json) and [engine feature reference](docs/!general-info.md).

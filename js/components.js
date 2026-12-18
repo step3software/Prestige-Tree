@@ -562,7 +562,9 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 this.schoolClassrooms.map(({id, teachers, students}) => ({id, teachers, students})));
         },
         upgradeGroups() {
-            const upgrades = this.selected.upgrades;
+            const upgrades = this.selected.id === 'money' && !this.selected.runAvailable
+                ? this.selected.upgrades.filter(upgrade => upgrade.owned)
+                : this.selected.upgrades;
             if (this.selected.id === 'shelter') {
                 const workIds = new Set(modRules.civilization.workUpgradeIds);
                 return [
