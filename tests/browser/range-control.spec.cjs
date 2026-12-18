@@ -130,14 +130,14 @@ test('dragging previews costs, active jobs and staffing without committing until
     await tab('Money');
     const caravan=page.locator('[data-job=caravan]');
     await drag('merchants',0.99);
-    await expect(caravan.locator('.action-stats')).toHaveText('217s · 50 Money');
+    await expect(caravan.locator('.action-stats')).toHaveText('30s · 50 Money');
     await expect(caravan.getByRole('button',{name:/Send caravan/})).toContainText('1000 Food');
     const merchants=()=>page.evaluate(()=>gameUI.session.saveState.player.civ.trade.merchants);
     expect(await merchants()).toBe(1);
     await page.mouse.up();expect(await merchants()).toBe(10);
     await caravan.getByRole('button',{name:/Send caravan/}).click();
     await drag('merchants',0.5);
-    await expect(caravan.locator('.action-stats')).toHaveText('10 > 5 workers · 217 > 120s · 50 > 25 Money');
+    await expect(caravan.locator('.action-stats')).toHaveText('10 > 5 workers · 30s · 50 > 25 Money');
     await expect(page.getByText(/Caravan traveling/)).toContainText('500 Food');
     expect(await merchants()).toBe(10);
     await page.mouse.up();expect(await merchants()).toBe(5);

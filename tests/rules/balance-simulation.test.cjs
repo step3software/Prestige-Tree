@@ -751,10 +751,10 @@ test('earned caravan income unlocks the five base supply types and retention sur
 });
 
 
-test('Trade delegation reduces time to 1,000 Money including its purchase price', t => {
+test('Trade delegation ownership leaves time to 1,000 Money unchanged while disabled', t => {
     // Constructed trade settlement. Earn all Money through departures, including
     // provisions replenished by the same expedition orders in each comparison.
-    function timeToThousand(crew, buyDelegation) {
+    function timeToThousand(crew, ownsDelegation) {
         const engine = createBalanceEngine();
         t.after(engine.dispose);
         const p = engine.player, D = p.points.constructor, rules = engine.session.modRules.civilization;
@@ -768,12 +768,12 @@ test('Trade delegation reduces time to 1,000 Money including its purchase price'
         p.food.points = new D(1300);
         p.water.points = new D(350);
         const order = ['market-contacts','bigger-wagons'];
-        if (buyDelegation) order.push('trade-delegation');
+        p.civ.trade.upgrades['trade-delegation'] = ownsDelegation;
         order.push('mapped-trade-routes');
         assert.ok(rules.setMerchants(crew));
         for (let seconds = 0; seconds < 12000; seconds += 5) {
             if (p.money.points.gte(1000)) {
-                assert.equal(p.civ.trade.upgrades['trade-delegation'],buyDelegation);
+                assert.equal(p.civ.trade.upgrades['trade-delegation'],ownsDelegation);
                 return seconds;
             }
             const next = order.find(id => !p.civ.trade.upgrades[id]);
@@ -786,7 +786,7 @@ test('Trade delegation reduces time to 1,000 Money including its purchase price'
     }
     for (const crew of [2,3,5]) {
         const baseline = timeToThousand(crew,false), upgraded = timeToThousand(crew,true);
-        assert.ok(upgraded < baseline);
+        assert.equal(upgraded,baseline);
         console.log(crew + ' Merchants to 1,000 Money, seconds without/with Trade delegation',baseline,upgraded);
     }
 });

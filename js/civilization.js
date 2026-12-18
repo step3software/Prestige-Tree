@@ -296,13 +296,15 @@ function createCivilizationRules({ saveState }) {
         "civic-administration": {name: "Civil administration", administrative: true, effect: "Maximum available Organization per prestige", description: "Gain the maximum available Organization on each prestige.", cost: 500},
         "market-contacts": {name: "Market contacts", effect: "+1 Money / 5 Organization / Merchant", description: "Each five currently held Organization adds 1 to the base 5 Money per Merchant on future departures. Bigger wagons doubles the total. Paid trips keep their quoted reward. Survives all prestiges.", cost: 25},
         "bigger-wagons": {name: "Bigger wagons", effect: "Caravan Food cost and Money ×2", description: "Future departures cost 200 Food per Merchant and return twice the Money. Travel time and staffing stay unchanged. Survives all prestiges.", cost: 50},
-        "trade-delegation": {name: "Trade delegation", effect: "+0.5 Money per other Merchant", description: "Every pair of Merchants earns 1 extra Money, with no cap. Five Merchants earn 10 extra Money. Bigger wagons doubles this bonus. Food and travel time stay the same.", cost: 75},
-        "mapped-trade-routes": {name: "Mapped trade routes", effect: "24s base travel time", description: "Reduce the base travel time from 30 to 24 seconds before crew size and worker speed. Paid trips keep their timing.", cost: 250},
+        "trade-delegation": {disabled: true, name: "Trade delegation", effect: "+0.5 Money per other Merchant", description: "Every pair of Merchants earns 1 extra Money, with no cap. Five Merchants earn 10 extra Money. Bigger wagons doubles this bonus. Food and travel time stay the same.", cost: 75},
+        "mapped-trade-routes": {name: "Mapped trade routes", effect: "24s base travel time", description: "Reduce the base travel time from 30 to 24 seconds before worker speed effects. Paid trips keep their timing.", cost: 250},
         "caravan-office": {name: "Caravan office", effect: "Caravan repeats: 5", description: "Queue up to 5 caravans using the selected Merchants. Each successful automatic departure uses one repeat. Waits for Organization 10, free workers and Food. Zero lets a paid trip finish; Recall cancels it and clears the queue. Survives all prestiges.", cost: 1000},
     };
     function emptyTradeUpgrades() { return Object.fromEntries(Object.keys(tradeUpgradeDefinitions).map(id => [id, false])); }
     function tradeUpgradeView(id) {
         const definition = tradeUpgradeDefinitions[id], owned = player().civ.trade.upgrades[id];
+        if (definition.disabled) return {id, ...definition, owned, canBuy: false, effect: "Temporarily disabled",
+            description: "Purchases and bonuses are paused. Existing ownership is saved.", costText: ""};
         return {id, ...definition, owned, canBuy: !owned && resourceAvailable("money") && player().money.points.gte(definition.cost), costText: definition.cost + " Money"};
     }
     function supplyMaximum(id, data = player()) {
@@ -338,24 +340,24 @@ function createCivilizationRules({ saveState }) {
     function delegationBonus(upgrades, merchants) {
         return upgrades["trade-delegation"] ? Math.max(0, merchants - 1) / 2 : 0;
     }
-    function caravanTravelSeconds(baseSeconds, merchants) {
-        return Math.round(baseSeconds * merchants ** 0.86);
+    function caravanBaseSeconds(upgrades) {
+        return upgrades["mapped-trade-routes"] ? 24 : 30;
     }
     function caravanView() {
         const p = player(), trade = p.civ.trade, trip = trade.caravan;
         const wagonMultiplier = trade.upgrades["bigger-wagons"] ? 2 : 1;
         const foodPerMerchant = 100 * wagonMultiplier;
         const marketBonus = trade.upgrades["market-contacts"] ? Math.floor(p.organization.points.toNumber() / 5) : 0;
-        const crewBonus = delegationBonus(trade.upgrades, trade.merchants);
+        // Historical paid trips still use delegationBonus during save validation.
+        const crewBonus = tradeUpgradeDefinitions["trade-delegation"].disabled ? 0 : delegationBonus(trade.upgrades, trade.merchants);
         const moneyPerMerchant = (5 + marketBonus + crewBonus) * wagonMultiplier;
         const nextReward = moneyPerMerchant * trade.merchants;
-        const baseSeconds = trade.upgrades["mapped-trade-routes"] ? 24 : 30;
-        const travelSeconds = caravanTravelSeconds(baseSeconds, trade.merchants);
+        const baseSeconds = caravanBaseSeconds(trade.upgrades);
         const cost = foodPerMerchant * trade.merchants;
         const problem = !resourceAvailable("money") ? "Reach Organization milestone 10." : trip.remaining > 0 ? "Caravan already traveling." :
             trade.merchants === 0 ? "Select at least one Merchant." : trade.merchants > workerLimit() ? "Merchant selection exceeds the current Council worker limit." : !Number.isSafeInteger(nextReward) ? "Caravan reward is too large." : occupiedWorkers().availableWorkers < trade.merchants ?
                 "Needs free workers. Choose fewer Merchants." : p.food.points.lt(cost) ? "Needs " + cost + " Food provisions." : "";
-        return {...trip, merchants: trade.merchants, cost, foodPerMerchant, moneyPerMerchant, crewBonus, baseSeconds, travelSeconds, repeatAvailable: trade.upgrades["caravan-office"], repeat: trade.repeat, nextDuration: travelSeconds / workerSpeed(), nextReward, canSend: !problem, problem};
+        return {...trip, merchants: trade.merchants, cost, foodPerMerchant, moneyPerMerchant, crewBonus, baseSeconds, repeatAvailable: trade.upgrades["caravan-office"], repeat: trade.repeat, nextDuration: baseSeconds / workerSpeed(), nextReward, canSend: !problem, problem};
     }
     function setMerchants(value) {
         if (!resourceAvailable("money") || !Number.isSafeInteger(value) || value < 0 || value > workerLimit()) return false;
@@ -2633,7 +2635,7 @@ function createCivilizationRules({ saveState }) {
                 !Object.entries(supplyDefinitions).every(([id]) => count(manifest[id]) && manifest[id] <= maximumPaidSupplyLevels)) throw new Error("Invalid expedition supplies");
             if (["retention", "slots", "speed", "depot"].some(id => manifest[id] > 0 && !trade.unlocks[id])) throw new Error("Locked expedition supplies");
         }
-        // Previously paid fixed-duration trips remain valid; new starts scale by crew.
+        // Previously paid trips may have longer durations based on crew size.
         const trip = trade.caravan;
         // An already-paid snapshot may outlive its current milestone; history
         // validates that contract only and never permits another dispatch.
@@ -2649,9 +2651,9 @@ function createCivilizationRules({ saveState }) {
             if (trade.upgrades["market-contacts"] && Number.isSafeInteger(base) && base >= 5) return true;
             return base === 5 || (trade.upgrades["bigger-wagons"] && rewardPerMerchant === 2 * (5 + bonus));
         });
-        const baseSeconds = trade.upgrades["mapped-trade-routes"] ? 24 : 30;
+        const baseSeconds = caravanBaseSeconds(trade.upgrades);
         // Old paid contracts and pre-upgrade snapshots keep their original terms.
-        const minimumDuration = Math.min(15, caravanTravelSeconds(baseSeconds, trip.workers) / (1 + 0.25 * Math.max(10, trade.active.speed)));
+        const minimumDuration = Math.min(15, baseSeconds / (1 + 0.25 * Math.max(10, trade.active.speed)));
         // The player may have unequipped Tradition after paying for this trip.
         const ownsTradition = Object.keys(scrolls).some(id => id.includes("4") && civ.school.writing.library[id]);
         const retainedCaravanAccess = resourceAvailable("money", data) || data.organization.best.gte(10) || trade.runs > 0 || ownsTradition;

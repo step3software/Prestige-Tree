@@ -47,13 +47,13 @@ test('caravan pays Food once, snapshots actual crew and returns Money exactly on
     const before = JSON.stringify(p);
     assert.equal(e.sendCaravan(), false); assert.equal(JSON.stringify(p), before);
     e.setMerchants(5); assert.equal(p.civ.trade.caravan.workers, 2);
-    e.advance(53); assert.equal(p.money.points.toNumber(), 0);
+    e.advance(29); assert.equal(p.money.points.toNumber(), 0);
     e.advance(1); assert.equal(p.money.points.toNumber(), 10);
     assert.equal(e.supply().merchants, 0);
     e.advance(30); assert.equal(p.money.points.toNumber(), 10);
 });
 
-test('each Merchant costs 100 Food and larger crews travel faster per Merchant; one Food short never launches', t => {
+test('each Merchant costs 100 Food and all crews take the same time; one Food short never launches', t => {
     for (const merchants of [1, 2, 3, 4, 5]) {
         const {engine, p, D, e} = game(t);
         p.points = new D(8);
@@ -62,17 +62,17 @@ test('each Merchant costs 100 Food and larger crews travel faster per Merchant; 
         p.food.points = new D(cost - 1);
         const before = JSON.stringify(p);
         assert.equal(e.summary().trade.caravan.cost, cost);
-        assert.equal(e.summary().trade.caravan.nextDuration, [0,30,54,77,99,120][merchants]);
+        assert.equal(e.summary().trade.caravan.nextDuration, 30);
         assert.equal(e.sendCaravan(), false);
         assert.equal(JSON.stringify(p), before);
         p.food.points = new D(cost);
         assert.equal(e.sendCaravan(), true);
         assert.equal(p.food.points.toNumber(), 0);
-        assert.equal(p.civ.trade.caravan.duration, [0,30,54,77,99,120][merchants]);
+        assert.equal(p.civ.trade.caravan.duration, 30);
         assert.equal(p.civ.trade.caravan.workers, merchants);
         const loaded = createBalanceEngine(engine.exportPlayer());
         t.after(loaded.dispose);
-        assert.equal(loaded.player.civ.trade.caravan.duration, [0,30,54,77,99,120][merchants]);
+        assert.equal(loaded.player.civ.trade.caravan.duration, 30);
     }
     const {p, D, e} = game(t);
     p.money.points = new D(5);
@@ -81,24 +81,24 @@ test('each Merchant costs 100 Food and larger crews travel faster per Merchant; 
     p.organization.points=p.organization.best = new D(10);
     p.food.points = new D(300);
     e.setMerchants(2);
-    assert.equal(e.summary().trade.caravan.nextDuration, 43.2);
+    assert.equal(e.summary().trade.caravan.nextDuration, 24);
     assert.equal(e.sendCaravan(), true);
     e.setMerchants(1);
-    assert.equal(p.civ.trade.caravan.duration, 43.2, 'changing the next crew does not reprice the trip');
+    assert.equal(p.civ.trade.caravan.duration, 24, 'changing the next crew does not reprice the trip');
 });
 
-test('a previously paid fixed-duration caravan keeps its saved contract after reload', t => {
+test('a previously paid crew-scaled caravan keeps its saved contract after reload', t => {
     const {engine, p, D, e} = game(t);
     p.food.points = new D(300);
     e.setMerchants(2);
     assert.equal(e.sendCaravan(), true);
-    // Construct the old two-Merchant, 30-second contract; its provisions are paid.
-    p.civ.trade.caravan.duration = p.civ.trade.caravan.remaining = 30;
+    // Construct the old two-Merchant, 54-second contract; its provisions are paid.
+    p.civ.trade.caravan.duration = p.civ.trade.caravan.remaining = 54;
     const loaded = createBalanceEngine(engine.exportPlayer());
     t.after(loaded.dispose);
-    assert.equal(loaded.player.civ.trade.caravan.duration, 30);
+    assert.equal(loaded.player.civ.trade.caravan.duration, 54);
     assert.equal(loaded.player.food.points.toNumber(), 100, 'loading never charges provisions again');
-    loaded.advance(29);
+    loaded.advance(53);
     assert.equal(loaded.player.money.points.toNumber(), 0);
     loaded.advance(1);
     assert.equal(loaded.player.money.points.toNumber(), 10);
