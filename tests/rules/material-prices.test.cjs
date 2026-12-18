@@ -15,7 +15,7 @@ test('all three copies cost their material price, even the initial buyable in a 
     const groups = [
         [1, ['foodBaskets', 'water-storage', 'hunting', 'digging']],
         [2, ['foodJars', 'jars', 'clayPots', 'pipes']],
-        [3, ['copperPots', 'copperPipes', 'copperAxes', 'butchery', 'sickles']],
+        [3, ['copperPots', 'copperPipes', 'copperAxes', 'butchery', 'sickles', 'copperFoodVessels', 'copperWaterVessels']],
     ];
     for (const [price, ids] of groups) for (const id of ids) {
         const {engine, p, D, rules} = game(t);
@@ -25,6 +25,8 @@ test('all three copies cost their material price, even the initial buyable in a 
         if (id === 'jars') p.civ.equipment['water-storage'] = 3;
         if (id === 'copperPots') p.civ.equipment.clayPots = 3;
         if (id === 'copperPipes') p.civ.equipment.pipes = 3;
+        if (id === 'copperFoodVessels') p.civ.equipment.foodBaskets = p.civ.equipment.foodJars = 3;
+        if (id === 'copperWaterVessels') p.civ.equipment['water-storage'] = p.civ.equipment.jars = 3;
         for (let copy = 1; copy <= 3; copy++) {
             p.civ.fire = 10;
             const firePrice = price >= 2 ? price : 0;
@@ -59,7 +61,7 @@ test('all three copies cost their material price, even the initial buyable in a 
 
 test('housing follows material prices while preserving 4/5/6 capacity and existing paid work', t => {
     const {engine, p, D, rules} = game(t);
-    for (const [price, expectedHousing] of [[0, 12], [1, 27], [2, 45]]) {
+    for (const [price, expectedHousing] of [[0, 14], [1, 29], [2, 47]]) {
         for (let copy = 0; copy < 3; copy++) {
             p.craft.points = new D(price); p.civ.fire = price === 2 ? 2 : 0;
             assert.equal(rules.projects('shelter')[0].craftCost, price);
@@ -88,7 +90,7 @@ test('each Fired-clay pipe pays two Fire once, rejects shortages atomically and 
         const before = engine.exportPlayer();
         assert.equal(rules.canStartProject('pipes'), false);
         assert.equal(rules.startProject('pipes'), false);
-        assert.equal(engine.exportPlayer(), before, 'Insufficient Fire spends nothing and reserves no builder');
+        assert.equal(engine.exportPlayer(), before, 'Insufficient Fire spends nothing and reserves no Laborer');
         p.civ.fire = 2;
         const craft = p.craft.points.toNumber();
         assert.equal(rules.startProject('pipes'), true);

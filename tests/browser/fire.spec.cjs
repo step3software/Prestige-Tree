@@ -7,7 +7,31 @@ async function open(page){
  await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
  await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());return errors;
 }
-async function stage(page,total=4){await page.evaluate(total=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(total);p.organization.points=new Decimal(total);p.points=new Decimal(12);p.shelter.homes=2;p.shelter.points=new Decimal(8);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(10);},total);await page.getByRole('button',{name:/^Energy,/}).click();}
+async function stage(page,total=4){await page.evaluate(total=>{const p=gameUI.session.saveState.player;p.organization.total=new Decimal(total);p.organization.points=new Decimal(total);p.points=new Decimal(12);p.shelter.homes=2;p.shelter.points=new Decimal(10);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.craft.points=new Decimal(10);},total);await page.getByRole('button',{name:/^Energy,/}).click();}
+
+test('a starving sole survivor is released from Fire tending and can gather after reload', async ({page}) => {
+    const errors = await open(page);
+    await stage(page);
+    await page.evaluate(() => {
+        const session = gameUI.session, p = session.saveState.player;
+        session.modRules.civilization.setFireTenders(1);
+        p.points = new Decimal(1);
+        p.food.points = new Decimal(0);
+    });
+    const tender = page.getByRole('checkbox', {name: 'Fire tenders: set 1'});
+    await expect(tender).toBeDisabled();
+    await expect(tender).not.toBeChecked();
+    await expect(page.getByTestId('available-workers')).toHaveText('1 workers available');
+    await page.evaluate(() => gameUI.commands.save());
+    await page.reload();
+    await page.evaluate(() => gameUI.session.runtimeServices.gameRuntime.stop());
+    await expect(tender).toBeDisabled();
+    expect(await page.evaluate(() => gameUI.session.saveState.player.civ.fireTenders)).toBe(0);
+    await page.getByRole('button', {name: /^Food,/}).click();
+    await expect(page.getByRole('button', {name: 'Send Gather', exact: true})).toBeEnabled();
+    await page.getByRole('button', {name: 'Send Gather', exact: true}).click();
+    expect(errors).toEqual([]);
+});
 
 test('Fire has separate keyboard tending and Cooking controls that persist with expedition settings',async({page})=>{
  // Exact codec comparisons exclude wall-clock offline work while reloading.
@@ -43,7 +67,7 @@ test('Fire has separate keyboard tending and Cooking controls that persist with 
  expect(errors).toEqual([]);
 });
 
-test('Clay jars are repeatable Craft equipment with upfront Fire and a builder',async({page})=>{
+test('Clay jars are repeatable Craft equipment with upfront Fire and a Laborer',async({page})=>{
  const errors=await open(page);await stage(page);await page.evaluate(()=>{
   const p=gameUI.session.saveState.player;p.civ.improvements.crafting=true;p.civ.improvements.clay=true;
   p.civ.equipment['water-storage']=3;p.civ.fire=10;
@@ -69,7 +93,8 @@ test('empty Fire leaves Food running, rejected staffing restores the indicators 
  await expect(page.locator('.event-log')).toContainText('needs available workers');
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(28);});await page.getByRole('button',{name:/^Organization,/}).click();
  await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Fire tenders and Cooks released (0 assigned)');
- page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Develop Organization'}).click();
+ await page.getByRole('button',{name:'Develop Organization'}).click();
+ await page.getByRole('button',{name:'Confirm development',exact:true}).click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(0);expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.cooks)).toBe(0);
  await page.getByRole('button',{name:/^Energy,/}).click();
  const cooks=page.locator('#cooks');await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(0);
@@ -136,7 +161,7 @@ test('Energy displays quadratic burnout at 30 Fire and consumes the quoted amoun
  const errors=await open(page);await stage(page,3);
  await page.evaluate(()=>{
   const p=gameUI.session.saveState.player;
-  p.shelter.homes=18;p.civ.equipment.roofs=p.civ.equipment.bricks=6;p.shelter.points=new Decimal(90);
+  p.shelter.homes=18;p.civ.equipment.roofs=p.civ.equipment.bricks=6;p.shelter.points=new Decimal(92);
   p.civ.improvements.crafting=p.civ.improvements.clay=true;
   p.civ.trade.runs=1;p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=3;
   p.civ.fire=30;

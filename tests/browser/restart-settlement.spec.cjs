@@ -14,7 +14,7 @@ test('Settings restarts at zero or seven milestones through confirmation, persis
     await Promise.all([page.waitForEvent('load'),page.keyboard.press('Enter')]);
     await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
     const state=await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;return {population:p.points.toNumber(),food:p.food.points.toNumber(),water:p.water.points.toNumber(),organization:p.organization.points.toNumber(),milestones:s.modRules.civilization.organizationMilestones().filter(m=>m.earned).length,craft:p.craft.points.toNumber(),equipment:Object.values(p.civ.equipment),overseer:p.civ.improvements.overseer};});
-    expect(state).toMatchObject({population:5,organization:7,milestones:7,craft:0,overseer:true});
+    expect(state).toMatchObject({population:2,organization:7,milestones:7,craft:0,overseer:true});
     expect(state.food).toBeGreaterThan(9);expect(state.water).toBeGreaterThan(9);expect(state.equipment.every(count=>count===0)).toBe(true);
     await page.getByRole('button',{name:'Settings',exact:true}).click();page.once('dialog',dialog=>dialog.accept());
     await Promise.all([page.waitForEvent('load'),page.getByRole('button',{name:'Restart at 0 Organization milestones',exact:true}).click()]);

@@ -4,7 +4,7 @@ for(const width of [1280,320])test(`Water collectors, yokes and first-copy text 
     await installPausedClock(page);await page.setViewportSize({width,height:900});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
-    await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
+    await page.evaluate(()=>{gameUI.session.runtimeServices.gameRuntime.stop();gameUI.session.saveState.player.points=new Decimal(5);});
     await page.getByRole('button',{name:/^Water,/}).click();
     const crew=page.locator('#water-workers'),send=page.getByRole('button',{name:'Collect water',exact:true});
     await expect(crew).toBeVisible();
@@ -18,7 +18,9 @@ for(const width of [1280,320])test(`Water collectors, yokes and first-copy text 
     await expect(page.locator('.action-stats')).toContainText('5 > 1 workers');
     await page.evaluate(()=>gameUI.session.advance(9));
     await expect(page.getByRole('button',{name:'Recall Collect water',exact:true})).toBeVisible();
-    await page.evaluate(()=>gameUI.session.advance(1));await expect(send).toBeDisabled();await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Seepage');await page.keyboard.press('Escape');
+    await page.evaluate(()=>gameUI.session.advance(1));
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.water.points.toNumber())).toBeGreaterThan(65);
+    await expect(send).toBeDisabled();await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Seepage');await page.keyboard.press('Escape');
     await page.evaluate(()=>{gameUI.session.saveState.player.craft.points=new Decimal(1);});
     await yokes.click();await expect(yokes).toContainText('Owned');await expect(yokes).toBeDisabled();
     await expect(page.locator('.action-stats')).toHaveText('10s · 28 Water');

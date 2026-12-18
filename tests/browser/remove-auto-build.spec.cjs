@@ -1,6 +1,6 @@
 const {test, expect} = require('@playwright/test');
 
-test('milestone ten has manual equipment controls after reloading an old enabled auto-builder', async ({page}) => {
+test('milestone ten has manual equipment controls after reloading the old automatic equipment setting', async ({page}) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/');

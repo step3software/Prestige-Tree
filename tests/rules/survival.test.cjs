@@ -89,8 +89,33 @@ test('the last survivor can gather after tending Fire, while a solo delivery sta
     }
 });
 
+test('a starving sole survivor stays free from Fire tending across commands and reload', t => {
+    for (const missing of ['food', 'water']) {
+        const {engine, p, e} = game(t);
+        shortage(p, missing, 1);
+        assert.equal(e.setFireTenders(1), false);
+        assert.equal(e.supply().availableWorkers, 1);
+
+        const raw = JSON.parse(atob(engine.exportPlayer()));
+        raw.civ.fireTenders = 1;
+        const loaded = createBalanceEngine(btoa(JSON.stringify(raw)));
+        t.after(loaded.dispose);
+        const rules = loaded.session.modRules.civilization;
+        assert.equal(loaded.player.civ.fireTenders, 0);
+        assert.equal(rules.supply().availableWorkers, 1);
+        assert.equal(rules.dispatch(missing === 'food' ? 'gather' : 'water'), true);
+
+        p[missing].points = new Decimal(20);
+        assert.equal(e.setFireTenders(1), true);
+        p[missing].points = new Decimal(0);
+        engine.advance(1);
+        assert.equal(p.civ.fireTenders, 0);
+        assert.equal(e.supply().availableWorkers, 1);
+    }
+});
+
 test('one survivor retains solo recovery actions and can grow again',t=>{
-    const {engine,p,e}=game(t);p.shelter.homes=2;p.shelter.points=new (p.points.constructor)(8);shortage(p,'both');
+    const {engine,p,e}=game(t);p.shelter.homes=2;p.shelter.points=new (p.points.constructor)(10);shortage(p,'both');
     engine.advance(120);
     assert.equal(p.points.toNumber(),1);
     assert.equal(e.supply().availableWorkers,1);
@@ -114,22 +139,23 @@ test('population losses pause construction without losing work until explicitly 
     engine.advance(9);const work=p.civ.projectWork;
     engine.advance(1);
     assert.equal(p.points.toNumber(),3);
-    assert.equal(p.civ.projectWorkers,0);
+    assert.equal(p.civ.laborers,0);
     assert.equal(p.civ.projectWork,work);
     assert.ok(e.supply().laborUsed<=3);
     p.food.points=new Decimal(50);p.water.points=new Decimal(50);
     assert.equal(e.resumeConstruction(),false);
     e.recall('hunt');engine.advance(1);
-    assert.equal(p.civ.projectWorkers,0);
+    assert.equal(p.civ.laborers,0);
     assert.equal(e.resumeConstruction(),true);
-    assert.equal(p.civ.projectWorkers,1);
+    assert.equal(p.civ.laborers,1);
     assert.equal(p.civ.projectWork,work);
     engine.advance(1);assert.ok(p.civ.projectWork>work);
 });
 
 test('Overseer reserves one worker for all enabled Food sliders and cannot overbook',t=>{
     const {engine,p,e}=game(t);
-    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);p.food.points=new Decimal(100);
+    p.points=new Decimal(5);
+    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);p.food.points=new Decimal(101); // Keep orders waiting above capacity.
     assert.equal(e.setRepeat('gather',5),true);
     assert.equal(e.supply().overseerWorkers,1);
     assert.equal(e.supply().availableWorkers,4);
@@ -140,7 +166,11 @@ test('Overseer reserves one worker for all enabled Food sliders and cannot overb
     assert.equal(e.supply().overseerWorkers,1);
     assert.equal(e.setRepeat('hunt',0),true);
     assert.equal(e.supply().overseerWorkers,0);
-    e.dispatch('hunt');e.dispatch('gather');p.craft.points=new Decimal(1);e.startProject('water-storage');
+    p.food.points=new Decimal(99);
+    assert.ok(e.dispatch('hunt'));
+    assert.ok(e.dispatch('gather'));
+    p.craft.points=new Decimal(1);
+    assert.ok(e.startProject('water-storage'));
     assert.equal(e.setRepeat('gather',1),false);
 });
 
@@ -156,20 +186,21 @@ test('a shortage releases the Overseer before recalling a critical Food crew',t=
     assert.ok(e.supply().laborUsed<=4);
 });
 
-test('both prestiges reset Population to five, seed ten supplies and switch Food and hut orders off',t=>{
+test('both prestiges reset Population to two, seed ten supplies and switch Food and hut orders off',t=>{
     for(const id of ['craft','organization']){
         const {engine,p,e}=game(t);
         p.points=new Decimal(52);p.food.points=new Decimal(0);p.water.points=new Decimal(0);
-        p.shelter.homes=11;p.shelter.points=new Decimal(44);
+        p.shelter.homes=11;p.shelter.points=new Decimal(46);
         p.organization.total=new Decimal(10);p.organization.points=new Decimal(10);
         p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(3);p.civ.actions.gather.repeat=1;p.civ.improvements.hutForeman=true;p.organization.points=p.organization.points.max(3);p.civ.hutRepeat=1;
         p.civ.shortage={elapsed:9,losses:2};p.civ.growth=0.5;
         assert.equal(e.prestige(id),true);
-        assert.equal(p.points.toNumber(),5);
+        assert.equal(p.points.toNumber(),2);
+        assert.equal(p.shelter.points.toNumber(),2);
         assert.equal(p.food.points.toNumber(),10);assert.equal(p.water.points.toNumber(),10);
         assert.equal(p.civ.actions.gather.repeat,0);assert.equal(p.civ.hutRepeat,0);
         assert.deepEqual(p.civ.shortage,{elapsed:0,losses:0});
-        assert.equal(e.prestigeGain('craft'),3);
+        assert.equal(e.prestigeGain('craft'),2);
         assert.equal(e.prestige('organization'),false);
         assert.equal(engine.session.saveCommands.saveCodec().encodePlayer(p).ok,true);
     }
@@ -177,7 +208,7 @@ test('both prestiges reset Population to five, seed ten supplies and switch Food
 
 test('Craft grants one plus one per two Population, including the founding settlement',t=>{
     const {p,e}=game(t);p.food.points=new Decimal(0);p.water.points=new Decimal(0);
-    for(const [population,gain] of [[1,1],[5,3],[11,6],[12,7],[13,7],[14,8],[15,8],[16,9],[20,11]]){
+    for(const [population,gain] of [[1,1],[2,2],[5,3],[11,6],[12,7],[13,7],[14,8],[15,8],[16,9],[20,11]]){
         p.points=new Decimal(population);assert.equal(e.prestigeGain('craft'),gain);
     }
 });
@@ -188,9 +219,9 @@ test('Organization requires only Population, scales with currently held Organiza
         p.organization.points=new Decimal(earned);
         const required=4*earned;
         assert.equal(e.organizationPopulationRequirement(),required);
-        p.shelter.homes=248;p.shelter.points=new Decimal(992);
+        p.shelter.homes=248;p.shelter.points=new Decimal(994);
         if(required>0){p.points=new Decimal(required-1);assert.equal(e.prestigeGain('organization'),0);}
-        p.shelter.homes=0;p.shelter.points=new Decimal(0);
+        p.shelter.homes=0;p.shelter.points=new Decimal(2);
         p.points=new Decimal(Math.max(1,required));assert.equal(e.prestigeGain('organization'),1);
         p.points=new Decimal(1000);assert.equal(e.prestigeGain('organization'),1);
         assert.equal(e.prestige('organization'),true);
@@ -203,7 +234,7 @@ test('shortage countdown and paused construction survive the current codec',t=>{
     const {engine,p,e}=game(t);shortage(p,'food',4);
     p.civ.equipment["water-storage"]=2;p.craft.points=new Decimal(16);e.startProject('water-storage');e.dispatch('hunt');engine.advance(10);
     const restored=createBalanceEngine(engine.exportPlayer());t.after(restored.dispose);
-    assert.equal(restored.player.civ.projectWorkers,0);
+    assert.equal(restored.player.civ.laborers,0);
     assert.equal(restored.player.civ.projectWork,p.civ.projectWork);
     assert.deepEqual(restored.player.civ.shortage,p.civ.shortage);
     const second=game(t);shortage(second.p);second.engine.advance(9);
@@ -214,7 +245,7 @@ test('shortage countdown and paused construction survive the current codec',t=>{
 test('historical Water keeper purchases become Hut foreman without starting new jobs',t=>{
     const {engine}=game(t);
     engine.session.modRules.saveMigrationMode='prod';
-    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='5';
+    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points=String(Number(raw.shelter.points)-2+8);raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='5';
     raw.civ.improvements.waterOrders=true;raw.civ.actions.water.repeat=true;
     raw.civ.actions.hunt={remaining:15,duration:25,workers:3,reward:24,completed:0,repeat:false};
     raw.civ.actions.gather={remaining:5,duration:10,workers:1,reward:6,completed:0,repeat:false};
@@ -225,7 +256,7 @@ test('historical Water keeper purchases become Hut foreman without starting new 
     assert.equal(engine.player.civ.actions.water.repeat,0);
     assert.equal(engine.player.civ.actions.hunt.remaining,15);
     assert.equal(engine.player.civ.actions.hunt.jobs,1);
-    raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.7';raw.civ.trade.repeat=false; delete raw.civ.equipment;
+    raw.shelter.points=String(Number(raw.shelter.points)-2+8);raw.version='0.7';raw.civ.trade.repeat=false; delete raw.civ.equipment;
     assert.equal(engine.session.loadPlayer(btoa(JSON.stringify(raw))).ok,false);
     assert.equal(engine.player.civ.actions.hunt.remaining,15);
 });
@@ -239,5 +270,5 @@ test('one-second shortage simulation is identical across online and offline-like
     assert.deepEqual(a.p.civ.shortage,b.p.civ.shortage);
     assert.deepEqual(a.p.civ.actions,b.p.civ.actions);
     assert.equal(a.p.civ.projectWork,b.p.civ.projectWork);
-    assert.equal(a.p.civ.projectWorkers,b.p.civ.projectWorkers);
+    assert.equal(a.p.civ.laborers,b.p.civ.laborers);
 });

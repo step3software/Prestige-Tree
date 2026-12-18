@@ -13,6 +13,63 @@ function funds(g,money=1e15) {
 }
 const supplies=['food','water','retention','slots','speed','depot'];
 
+test('Crafting Guild pays the live Craft prestige rate without resetting or interrupting work',t=>{
+    const {p,D,r,engine}=game(t);
+    p.money.points=new D(1499);
+    assert.equal(r.buyUpgrade('crafting-guild'),false);
+    p.money.points=new D(1500);
+    p.organization.points=new D(9);
+    assert.equal(r.buyUpgrade('crafting-guild'),false);
+    r.advance(1);
+    assert.ok(p.craft.points.eq(0));
+    p.organization.points=new D(10);
+    assert.ok(r.buyUpgrade('crafting-guild'));
+    assert.ok(p.money.points.eq(0));
+    assert.ok(r.startProject('shelter-home'));
+    r.advance(1);
+    assert.equal(r.node('craft').guildRate,0.05);
+    assert.ok(p.craft.points.eq(0.05));
+    assert.equal(p.civ.project,'shelter-home');
+    assert.ok(p.civ.projectWork>0);
+    assert.ok(p.points.eq(8));
+    p.points=new D(48);
+    r.advance(1);
+    assert.equal(r.node('craft').guildRate,0.25);
+    for(const field of ['points','best','total'])assert.ok(p.craft[field].eq(0.3));
+    const loaded=game(t,engine.exportPlayer());
+    assert.ok(loaded.p.craft.points.eq(0.3));
+    assert.ok(loaded.p.civ.trade.upgrades['crafting-guild']);
+    loaded.p.money.points=new D(1500);
+    assert.equal(loaded.r.buyUpgrade('crafting-guild'),false);
+    assert.ok(loaded.r.prestige('craft'));
+    assert.ok(loaded.p.craft.points.eq(25.3));
+    assert.equal(loaded.r.node('craft').guildRate,0.02);
+});
+
+test('Crafting Guild matches offline and split ticks after a Festival, then clears on subject prestige',t=>{
+    const {p,D,r,engine}=game(t);
+    p.money.points=new D(1500);
+    assert.ok(r.buyUpgrade('crafting-guild'));
+    p.civ.festival.runs=1;
+    p.civ.festival.levels.spring=1;
+    p.freeTime.points=new D(1);
+    assert.ok(r.prestige('freeTime'));
+    assert.ok(p.organization.points.eq(0));
+    const other=game(t,engine.exportPlayer());
+    engine.advance(100);
+    for(let i=0;i<200;i++)other.engine.advance(0.5);
+    assert.ok(p.craft.points.eq(2));
+    assert.ok(other.p.craft.points.eq(p.craft.points));
+    p.organization.points=new D(20);
+    p.money.points=new D(10000);
+    assert.ok(r.foundSchool('school'));
+    p.civ.school.study=1;
+    assert.ok(r.prestigeSubject('writing'));
+    r.advance(10);
+    assert.equal(p.civ.trade.upgrades['crafting-guild'],false);
+    assert.ok(p.craft.points.eq(0));
+});
+
 test('Civic administration keeps current thresholds and applies one prospective multi-gain reset',t=>{
     const g=game(t),{p,D,r,engine}=g;
     p.money.points=new D(499);const before=engine.exportPlayer();
@@ -23,12 +80,13 @@ test('Civic administration keeps current thresholds and applies one prospective 
     for(const [population,gain] of [[39,0],[40,1],[43,1],[44,2],[48,3]]){p.points=new D(population);assert.equal(r.prestigeGain('organization'),gain);assert.equal(r.prestigePreview('organization').gain,gain);}
     p.organization.points=new D(3);p.points=new D(36);p.shelter.homes=6;p.shelter.points=new D(27);p.civ.equipment.roofs=3;
     p.civ.improvements.joinery=p.civ.improvements.dryStone=p.civ.improvements.crafting=true;
-    const plan=r.prestigePreview('organization');assert.equal(plan.gain,7);assert.equal(plan.retainedHuts,6);
-    assert.equal(r.prestige('organization'),true);assert.equal(p.organization.points.toNumber(),10);assert.equal(p.points.toNumber(),5);
-    assert.equal(p.shelter.homes,6);assert.equal(r.organizationPopulationRequirement(),40);
-    assert.ok(r.organizationMilestones().every(row=>row.earned));assert.equal(r.summary().councilWorkerCap,2);
+    const plan=r.prestigePreview('organization');assert.equal(plan.gain,7);assert.equal(plan.retainedHuts,5);
+    assert.equal(r.prestige('organization'),true);assert.equal(p.organization.points.toNumber(),10);assert.equal(p.points.toNumber(),2);
+    assert.equal(p.shelter.homes,5);assert.equal(r.organizationPopulationRequirement(),40);
+    assert.ok(r.organizationMilestones().filter(row=>row.requirement<=10).every(row=>row.earned));assert.equal(r.summary().councilWorkerCap,2);
     assert.equal(r.node('money').runAvailable,true);assert.equal(r.node('freeTime').runAvailable,true);
     const loaded=game(t,engine.exportPlayer());assert.equal(loaded.p.civ.trade.upgrades['civic-administration'],true);
+    p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
     p.freeTime.points=new D(1);assert.equal(r.prestige('freeTime'),true);assert.equal(p.civ.trade.upgrades['civic-administration'],true);
     assert.equal(r.prestige('craft'),true);assert.equal(p.civ.trade.upgrades['civic-administration'],true);
 });
@@ -54,6 +112,7 @@ test('Supply depots unlock only; consecutive funded manifests extend all six cap
     p.food.points=new D(100);assert.equal(r.dispatch('gather'),true);const expedition={...p.civ.actions.gather};
     assert.equal(r.buySupply('depot',2),true);assert.deepEqual(p.civ.trade.caravan,paid);assert.deepEqual(p.civ.actions.gather,expedition);
     loaded=game(t,engine.exportPlayer());assert.deepEqual(loaded.p.civ.trade.caravan,paid);assert.deepEqual(loaded.p.civ.actions.gather,expedition);
+    p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
     p.freeTime.points=new D(1);assert.equal(r.prestige('freeTime'),true);assert.equal(p.civ.trade.active.depot,1);assert.equal(p.civ.trade.pending.depot,2);
     assert.equal(r.prestige('craft'),true);assert.equal(p.civ.trade.active.depot,1);
     funds(g);assert.equal(r.prestige('money',{food:1}),true);assert.equal(p.civ.trade.active.depot,2,'Already-paid pending depots join the replacement manifest');
@@ -74,11 +133,11 @@ test('extreme supply quotes are finite and invalid or unaffordable funding is at
 
 test('real 1.06 depot saves retire only the old dev unlock and preserve paid manifests and trips',t=>{
     const fixture=require('../fixtures/civic-parent-v106.json');const original=JSON.parse(atob(fixture.save));
-    const {engine,p,r}=game(t,fixture.save,'dev');assert.equal(p.version,'1.08');
+    const {engine,p,r}=game(t,fixture.save,'dev');assert.equal(p.version,engine.session.modRules.VERSION.num);
     assert.equal(p.civ.trade.upgrades['civic-administration'],false);assert.equal(Object.hasOwn(p.civ.trade.upgrades,'supply-depots'),false);
     assert.equal(p.civ.trade.unlocks.depot,false);assert.equal(p.civ.trade.active.depot,0);
     assert.equal(p.civ.trade.active.speed,10);assert.equal(r.supplyPurchase('speed',0).max,5);
-    assert.deepEqual(p.civ.trade.caravan,original.civ.trade.caravan);
+    assert.deepEqual(p.civ.trade.caravan,{...original.civ.trade.caravan,economics:0});
     const loaded=game(t,engine.exportPlayer());assert.equal(loaded.engine.exportPlayer(),engine.exportPlayer());
     const codec=loaded.engine.session.saveCommands.saveCodec(),before=loaded.engine.exportPlayer();
     assert.equal(codec.decodePlayer(original).ok,false,'Prod has no invented conversion for retired paid upgrade');assert.equal(loaded.engine.exportPlayer(),before);

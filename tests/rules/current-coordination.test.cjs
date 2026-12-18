@@ -13,7 +13,7 @@ test('spending lowers the next Population requirement and deactivates current th
     assert.equal(p.organization.points.toNumber(),7);
     assert.equal(p.organization.total.toNumber(),50);
     assert.equal(e.organizationPopulationRequirement(),28);
-    assert.deepEqual(e.organizationMilestones().map(m=>m.earned),[true,true,true,true,true,true,true,false,false,false]);
+    assert.deepEqual(e.organizationMilestones().map(m=>m.earned),[true,true,true,true,true,true,true,false,false,false,false,false]);
     const loaded=game(t,engine.exportPlayer());
     assert.equal(loaded.e.organizationMilestones()[7].earned,false);
     assert.equal(loaded.p.civ.improvements.joinery,true);
@@ -27,7 +27,7 @@ test('historical earnings and discovery flags cannot activate any current milest
 });
 test('lost roster access clears orders and keeps paid crews',t=>{
     const {engine,p,e,D}=game(t);
-    p.organization.points=new D(7);p.civ.improvements.crafting=true;p.shelter.homes=2;p.shelter.points=new D(8);
+    p.points=new D(5);p.organization.points=new D(7);p.civ.improvements.crafting=true;p.shelter.homes=2;p.shelter.points=new D(10);
     assert.equal(e.setRepeat('gather',5),true);assert.equal(e.setHutRepeat(5),true);assert.equal(e.dispatch('hunt'),true);
     const trip=structuredClone(p.civ.actions.hunt);p.organization.points=new D(2);
     assert.equal(e.summary().foodOrdersAvailable,false);assert.equal(e.supply().overseerWorkers,0);
@@ -39,7 +39,7 @@ test('lost roster access clears orders and keeps paid crews',t=>{
 });
 test('permanent upgrade guards require the current milestone and every price, then spend once',t=>{
     for(const [id,resource,milestone,cost,currencies] of [
-        ['waterReserves','water',5,1,{water:100,craft:2}],['joinery','shelter',1,1,{craft:3}],['farming','food',6,2,{food:45,water:25,craft:3}],
+        ['waterReserves','water',5,1,{water:100,craft:2}],['joinery','shelter',8,1,{craft:3}],['farming','food',6,2,{food:45,water:25,craft:3}],
     ]){
         const {engine,p,e,D}=game(t);p.organization.best=new D(100);p.organization.total=new D(100);
         p.organization.points=new D(milestone-1);p.food.points=p.water.points=p.craft.points=new D(50);

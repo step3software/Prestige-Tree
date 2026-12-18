@@ -132,7 +132,7 @@ test('both route buyables require held Organization without spending and keep wo
 test('larger hunting crews round-trip, retain active contracts and wait safely on repeat', t => {
     const {engine, p, e} = game(t);
     p.points = new Decimal(12);
-    p.shelter.homes = 1; p.shelter.points = new Decimal(4);
+    p.shelter.homes = 1; p.shelter.points = new Decimal(6);
     p.food.points = new Decimal(50); p.water.points = new Decimal(50);
     p.organization.total=new Decimal(7);p.organization.points=new Decimal(7);
     p.food.routes.hunt = 1;
@@ -165,7 +165,7 @@ test('larger hunting crews round-trip, retain active contracts and wait safely o
 
 test('Hunt is a permanent Organization-two unlock, independent of Craft and discovery flags', t => {
     const {engine,p,e} = game(t);
-    p.organization.points = new Decimal(1); p.organization.best = new Decimal(1);
+    p.points=new Decimal(5);p.organization.points = new Decimal(1); p.organization.best = new Decimal(1);
     p.organization.total = new Decimal(100); p.craft.points = new Decimal(0);
     p.civ.features.hunting = true; p.civ.equipment.hunting = 1;
     assert.equal(e.actionDefinition('hunt').unlocked,false);
@@ -187,7 +187,7 @@ test('Hunt is a permanent Organization-two unlock, independent of Craft and disc
 
 test('Wooden spears compound speed and reduce rounded crews without changing yield or active snapshots', t => {
     const {engine,p,e}=game(t);
-    p.food.points=new Decimal(50);p.water.points=new Decimal(50);
+    p.points=new Decimal(5);p.food.points=new Decimal(50);p.water.points=new Decimal(50);
     assert.equal(e.dispatch('hunt'),true);
     const snapshot=JSON.stringify(p.civ.actions.hunt);
     for(let copies=1;copies<=3;copies++) {

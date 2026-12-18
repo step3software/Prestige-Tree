@@ -16,9 +16,9 @@ function funded(t,level) {
 function built(g,{organization=1,timber=false}={}) {
  const {p,D}=g;p.organization.points=new D(organization);p.points=new D(60);
  for(const id of ['crafting','clay','copper','farming'])p.civ.improvements[id]=true;
- p.civ.improvements.joinery=timber;
- for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=3;
- p.shelter.homes=9;p.shelter.points=new D(45);p.food.routes.gather=p.food.routes.hunt=3;
+ p.civ.improvements.dryStone=timber;
+ for(const id of Object.keys(p.civ.equipment).filter(id=>!["longhouse","roundhouse","domus"].includes(id)))p.civ.equipment[id]=3;
+ p.shelter.homes=9;p.shelter.points=new D(47);p.food.routes.gather=p.food.routes.hunt=3;
  p.food.points=p.water.points=new D(1000);
 }
 test('retention unlock costs ten, is inactive while pending and uses the five-level Money curve',t=>{
@@ -43,31 +43,31 @@ test('each active retention level keeps up to X completed copies of every tier a
   const owned=level===5?6:3;
   if(owned===6) {
    p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=5;
-   for(const id of Object.keys(p.civ.equipment))p.civ.equipment[id]=owned;
-   p.shelter.homes=3*owned;p.shelter.points=new D(15*owned);p.food.routes.gather=p.food.routes.hunt=owned;
+   for(const id of Object.keys(p.civ.equipment).filter(id=>!["longhouse","roundhouse","domus"].includes(id)))p.civ.equipment[id]=owned;
+   p.shelter.homes=3*owned;p.shelter.points=new D(2+15*owned);p.food.routes.gather=p.food.routes.hunt=owned;
   }
   const expected=Math.min(level,owned),before=engine.exportPlayer();
   const plan=e.prestigePreview(prestige);assert.equal(engine.exportPlayer(),before,'Preview is pure');
   assert.equal(plan.retainedHuts,3*expected);assert.equal(plan.retainedEquipment.roofs,expected);assert.equal(plan.retainedEquipment.bricks,expected);
   assert.ok(plan.keepText.includes('up to '+level+' of each buyable'));
   assert.equal(e.prestige(prestige),true);
-  for(const [id,count] of Object.entries(p.civ.equipment))assert.equal(count,expected,id);
+  for(const [id,count] of Object.entries(p.civ.equipment))assert.equal(count,["longhouse","roundhouse","domus"].includes(id)?0:expected,id);
   assert.equal(p.food.routes.gather,expected);assert.equal(p.food.routes.hunt,expected);
-  assert.equal(p.shelter.homes,3*expected);assert.equal(p.shelter.points.toNumber(),15*expected);
+  assert.equal(p.shelter.homes,3*expected);assert.equal(p.shelter.points.toNumber(),2+15*expected);
   assert.equal(p.civ.trade.active.retention,level);assert.equal(p.civ.trade.unlocks.retention,true);
   const saved=engine.exportPlayer(),loaded=game(t,saved);assert.equal(loaded.engine.exportPlayer(),saved);
  }
 });
-test('Timber frames adds its prospective Organization allowance after per-tier retention, capped by real huts',t=>{
+test('Dry stone walls adds its prospective Organization allowance after per-tier retention, capped by real huts',t=>{
  for(const prestige of ['craft','organization'])for(const level of [1,2,5]) {
   const g=funded(t,level),{p,e}=g;built(g,{organization:7,timber:true});
   const supplyHuts=3*Math.min(level,3),timber=Math.floor((7+(prestige==='organization'?1:0))/2);
   const expected=Math.min(9,supplyHuts+timber),plan=e.prestigePreview(prestige);
   assert.equal(plan.retainedHuts,expected);assert.equal(e.prestige(prestige),true);assert.equal(p.shelter.homes,expected);
   assert.equal(p.civ.equipment.roofs,plan.retainedEquipment.roofs);assert.equal(p.civ.equipment.bricks,plan.retainedEquipment.bricks);
-  assert.equal(p.shelter.points.toNumber(),4*expected+p.civ.equipment.roofs+2*p.civ.equipment.bricks);
+  assert.equal(p.shelter.points.toNumber(),2+4*expected+p.civ.equipment.roofs+2*p.civ.equipment.bricks);
  }
- const g=funded(t,5);built(g,{organization:10,timber:true});g.p.shelter.homes=1;g.p.civ.equipment.roofs=g.p.civ.equipment.bricks=0;g.p.shelter.points=new g.D(4);
+ const g=funded(t,5);built(g,{organization:10,timber:true});g.p.shelter.homes=1;g.p.civ.equipment.roofs=g.p.civ.equipment.bricks=0;g.p.shelter.points=new g.D(6);
  assert.equal(g.e.prestige('craft'),true);assert.equal(g.p.shelter.homes,1,'No unbuilt hut is created');
 });
 test('milestone route protection can retain more than supplies and still uses the prospective held balance',t=>{
@@ -93,7 +93,8 @@ test('retention cannot protect lower inventory from Money, Time or challenge res
  for(const higher of ['money','freeTime','challenge']) {
   const g=funded(t,2),{engine,p,e,D}=g;built(g,{organization:10,timber:true});
   if(higher==='money'){p.money.points=new D(1);assert.equal(e.prestige('money',{retention:1}),true);}
-  else if(higher==='freeTime'){p.freeTime.points=new D(1);assert.equal(e.prestige('freeTime'),true);}
+  else if(higher==='freeTime'){p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
+    p.freeTime.points=new D(1);assert.equal(e.prestige('freeTime'),true);}
   else {p.civ.festival.runs=1;assert.equal(e.startFestivalChallenge('spring'),true);}
   assert.equal(p.shelter.homes,0);assert.ok(Object.values(p.civ.equipment).every(count=>count===0));assert.equal(p.food.routes.gather,0);
   assert.equal(p.civ.trade.unlocks.retention,true);assert.equal(p.civ.trade.active.retention,higher==='money'?1:2);
@@ -103,7 +104,7 @@ test('retention cannot protect lower inventory from Money, Time or challenge res
 test('actual 1.0 codec migrates with retention unowned and zero, preserves paid state and rejects malformed new values',t=>{
  const raw=JSON.parse(atob(previous.encoded));assert.equal(raw.version,'1.0');assert.equal(Object.hasOwn(raw.civ.trade.active,'retention'),false);
  for(const mode of ['dev','prod']) {
-  const {engine,p}=game(t,previous.encoded,mode);assert.equal(p.version,'1.08');
+  const {engine,p}=game(t,previous.encoded,mode);assert.equal(p.version,engine.session.modRules.VERSION.num);
   assert.deepEqual(p.civ.trade.unlocks,{depot: false, retention: false,slots:true,speed:true});
   assert.equal(p.civ.trade.active.retention,0);assert.equal(p.civ.trade.pending.retention,0);
   for(const id of ['money','food','water','craft'])assert.equal(p[id].points.toString(),String(raw[id].points));

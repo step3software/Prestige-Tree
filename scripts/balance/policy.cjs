@@ -83,7 +83,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
       const targetHousing=p.organization.points.lt(10)?Math.max(12,economy.organizationPopulationRequirement(),p.craft.points.lt(nextMaterial)?24:0):24;
       // Save for permanent knowledge before optional physical equipment, which
       // resets on prestige. After milestone ten build one of each family.
-      const equipment=economy.equipmentProjects().find(item=>(item.level<1||['foodBaskets','water-storage','clayPots','pipes','hunting','digging'].includes(item.id)&&item.level<slotCap)&&economy.canStartProject(item.id));
+      const equipment=economy.equipmentProjects().find(item=>!item.organizationCost&&(item.level<1||['foodBaskets','water-storage','clayPots','pipes','hunting','digging'].includes(item.id)&&item.level<slotCap)&&economy.canStartProject(item.id));
       // The equipment checkpoint needs a brick hut; rebuild its predecessors
       // after prestige instead of relying on the removed milestone-ten retention.
       const needsBrickHut=p.organization.points.gte(10)&&p.civ.improvements.clay&&p.civ.equipment.bricks<1;
@@ -122,7 +122,11 @@ function createPolicy(engine,settings,onAction=()=>{}){
         if(economy.buySupply('food',1))record('supplies','money',time);
         if(economy.prestige('money'))record('tier-prestige','money',time);
       }
-      if(canFestival&&economy.resourceAvailable('freeTime')&&p.civ.festival.runs===0&&economy.prestige('freeTime'))record('tier-prestige','freeTime',time);
+      if (canFestival && economy.resourceAvailable('freeTime') && !p.civ.festival.runs) {
+        if (!p.civ.festival.challenge) {
+          if (economy.startFestivalChallenge('spring')) record('challenge', 'spring', time);
+        } else if (economy.prestige('freeTime')) record('tier-prestige', 'freeTime', time);
+      }
     }
     engine.refresh();
   }
@@ -150,4 +154,46 @@ function createDepotPolicy(engine) {
     if(p.civ.trade.unlocks.depot && p.civ.trade.active.depot===0)economy.prestige('money',{depot:3});
   }};
 }
-module.exports={strategies,createPolicy,createCaravanUpgradePolicy,createDepotPolicy};
+function createSchoolPolicy(engine) {
+  const economy = engine.session.modRules.civilization;
+  const p = engine.player;
+  return {act() {
+    if (p.civ.school.study) return;
+    economy.foundSchool('school');
+    if (Object.keys(p.civ.school.classrooms).length < 2) economy.buildClassroom('school');
+    const school = economy.node('school');
+    if (school.classrooms.length === 2) economy.startClass('school', '1');
+    const needMoney = !school.founded || school.classrooms.length < 2 ||
+      (!school.classrooms[0].remaining && p.money.points.lt(school.startCost.money));
+    if (needMoney) {
+      economy.setMerchants(1);
+      economy.sendCaravan();
+    }
+    if (p.food.points.lt(25)) economy.dispatch('gather');
+    if (p.water.points.lt(25)) economy.dispatch('water');
+  }};
+}
+function createCopperStoragePolicy(engine) {
+  const economy = engine.session.modRules.civilization;
+  const p = engine.player;
+  return {act() {
+    const unfinished = [['copperFoodVessels', 'Food storage'], ['copperWaterVessels', 'Water containers']]
+      .find(([id]) => !p.civ.equipment[id]);
+    if (!unfinished) return;
+    const next = economy.equipmentProjects().find(project => project.stackName === unfinished[1]);
+    if (next) economy.startProject(next.id);
+  }};
+}
+function createKnowledgePolicy(engine) {
+  const rules = engine.session.modRules.civilization;
+  const {writing, math} = engine.player.civ.school;
+  return {act() {
+    if (!writing.library['01']) rules.composeScroll('01');
+    if (!writing.equipped) rules.equipScroll('01');
+    rules.setCouncilScale(3);
+    rules.setFireTenders(14);
+    if (!math.spent.geometry) rules.investMath('geometry','Unlock');
+    else if (math.knowledge) rules.investMath('geometry','All');
+  }};
+}
+module.exports={createKnowledgePolicy,strategies,createPolicy,createCaravanUpgradePolicy,createDepotPolicy,createSchoolPolicy,createCopperStoragePolicy};

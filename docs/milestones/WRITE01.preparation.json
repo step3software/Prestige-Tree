@@ -1,0 +1,46 @@
+{
+  "milestone_id": "step3software/Prestige-Tree#WRITE01",
+  "revision": "9fa21a331f20eee90336dda62a1a60e336638d08",
+  "files": {
+    "rules": [
+      "js/civilization.js",
+      "js/mod.js"
+    ],
+    "ui": [
+      "js/components.js",
+      "civ.css",
+      "index.html"
+    ],
+    "tests": [
+      "tests/rules/knowledge.test.cjs",
+      "tests/browser/knowledge-schools.spec.cjs",
+      "tests/rules/balance-simulation.test.cjs",
+      "scripts/balance/policy.cjs",
+      "scripts/balance/sections.cjs"
+    ],
+    "docs": [
+      "README.md",
+      "docs/progression-ideas.md",
+      "docs/civilization.md",
+      "docs/developer-guide.md",
+      "docs/milestones/WRITE01.md",
+      "docs/milestones/WRITE01.plan.json",
+      "docs/milestones/WRITE01.evidence.json",
+      "docs/mockups/knowledge/live-Writing.png"
+    ]
+  },
+  "authorization": "Owner requested implementation of the full proposal including the bonus revision.",
+  "choices": {
+    "D1": "Next applicable reset",
+    "D2": "Unique scroll counts of 2, 4 and 6",
+    "D3": "Explicit pair mapping"
+  },
+  "checks": [
+    "Catalog, gating and rate rules",
+    "Lower and higher prestige deltas and rejection",
+    "Save migration in dev and prod",
+    "Rendered school actions and reset previews on desktop and phone",
+    "Seeded balance and targeted local checks only"
+  ],
+  "validation": "Plan hash, ten criteria, decision defaults and source paths verified"
+}

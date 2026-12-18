@@ -2,12 +2,12 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
 function game(t,save){const engine=createBalanceEngine(save);t.after(engine.dispose);const p=engine.player;return {engine,p,e:engine.session.modRules.civilization,D:p.points.constructor};}
-function stage(p,D,total=3){p.civ.improvements.crafting=true;p.organization.total=new D(total);p.organization.points=new D(total);p.organization.points=new D(10);p.craft.points=new D(20);p.points=new D(30);p.shelter.homes=10;p.shelter.points=new D(40);p.food.points=new D(50);p.water.points=new D(50);}
+function stage(p,D,total=3){p.civ.improvements.crafting=true;p.organization.total=new D(total);p.organization.points=new D(total);p.organization.points=new D(10);p.craft.points=new D(20);p.points=new D(30);p.shelter.homes=10;p.shelter.points=new D(42);p.food.points=new D(50);p.water.points=new D(50);}
 
 test('the actual pre-redesign v0.8 codec export keeps discovered activities and paid work',t=>{
  const fixture=require('../fixtures/civ-pre-ms123-v08.json'),raw=JSON.parse(atob(fixture.player));
  const {engine,p,e}=game(t,fixture.player);
- assert.equal(p.version,'1.08');assert.equal(p.points.toString(),raw.points);
+ assert.equal(p.version,'1.14');assert.equal(p.points.toString(),raw.points);
  assert.equal(p.food.points.toString(),raw.food.points);assert.equal(p.craft.points.toString(),raw.craft.points);
  assert.equal(p.civ.project,raw.civ.project);assert.equal(p.civ.projectWork,raw.civ.projectWork);
  assert.equal(p.civ.preparedHut,false);
@@ -19,7 +19,7 @@ test('the actual pre-redesign v0.8 codec export keeps discovered activities and 
 });
 
 test('twenty-five repeats exhaust once each with five overseers, including a mid-queue reload',t=>{
- const {engine,p,e,D}=game(t);stage(p,D);p.points=new D(8);p.shelter.homes=0;p.shelter.points=new D(0);p.civ.improvements.gravity=true;
+ const {engine,p,e,D}=game(t);stage(p,D);p.points=new D(8);p.shelter.homes=0;p.shelter.points=new D(2);p.civ.improvements.gravity=true;
  e.setOverseers('food',5);assert.equal(e.setRepeat('gather',25),true);
  engine.advance(126);const loaded=game(t,engine.exportPlayer());
  engine.advance(1200);loaded.engine.advance(1200);
@@ -27,10 +27,10 @@ test('twenty-five repeats exhaust once each with five overseers, including a mid
  assert.equal(e.supply().overseerWorkers,0);assert.equal(engine.exportPlayer(),loaded.engine.exportPlayer());
 });
 
-test('fresh play retains eight-person hut bootstrap and unlocks hunting at Organization two without Craft',t=>{
+test('fresh play retains two-person hut bootstrap and unlocks hunting at Organization two without Craft',t=>{
  const {engine,p,e,D}=game(t);assert.deepEqual(e.projects('shelter'),[]);assert.equal(e.dispatch('hunt'),false);
  engine.advance(36);assert.equal(e.prestige('organization'),true);assert.equal(e.startProject('shelter-home'),true);e.cancelProject();
- p.organization.total=new D(2);p.organization.points=new D(2);assert.equal(p.craft.points.toNumber(),0);assert.equal(e.dispatch('hunt'),true);assert.equal(p.civ.actions.hunt.workers,3);e.recall('hunt');p.craft.points=new D(11);assert.equal(e.buyUpgrade('crafting'),true);assert.equal(e.buyUpgrade('hunting'),true);engine.advance(12);assert.equal(e.dispatch('hunt'),true);assert.equal(p.civ.actions.hunt.workers,3);e.recall('hunt');
+ p.points=new D(3);p.organization.total=new D(2);p.organization.points=new D(2);assert.equal(p.craft.points.toNumber(),0);assert.equal(e.dispatch('hunt'),true);assert.equal(p.civ.actions.hunt.workers,3);e.recall('hunt');p.craft.points=new D(11);assert.equal(e.buyUpgrade('crafting'),true);assert.equal(e.buyUpgrade('hunting'),true);engine.advance(12);assert.equal(e.dispatch('hunt'),true);assert.equal(p.civ.actions.hunt.workers,3);e.recall('hunt');
  p.organization.total=new D(7);p.organization.points=new D(7);assert.equal(e.setRepeat('gather',5),true);assert.equal(e.setHutRepeat(5),true);engine.exportPlayer();
 });
 
@@ -82,7 +82,7 @@ test('Work rosters does not carry queues across resets and invalid staffing load
 });
 
 test('irrigation affects Farming only',t=>{
- const {p,e,D}=game(t);stage(p,D,9);p.civ.improvements.farming=true;
+ const {p,e,D}=game(t);stage(p,D,15);p.organization.points=new D(15);p.civ.improvements.farming=true;
  const before=Object.fromEntries(['gather','hunt','farm'].map(id=>[id,e.actionDefinition(id).reward]));
  assert.equal(e.irrigate(),true);
  for(const id of ['gather','hunt'])assert.equal(e.actionDefinition(id).reward,before[id]);

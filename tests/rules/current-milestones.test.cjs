@@ -7,13 +7,14 @@ function game(t, save) {
 }
 test('every Organization milestone uses current held currency, independently of best and lifetime totals', t => {
     const {engine,p,e,D} = game(t);
-    for (let held=0; held<=11; held++) {
+    for (let held=0; held<=21; held++) {
         p.organization.points = new D(held); p.organization.best = new D(100); p.organization.total = new D(1000);
-        const expected = Array.from({length:10},(_,i)=>held>=i+1);
+        const expected = [...Array.from({length:10},(_,i)=>held>=i+1), held>=15, held>=20];
         assert.deepEqual(e.organizationMilestones().map(m=>m.earned),expected);
         assert.equal(e.councilAvailable(),held>=9);
         assert.equal(e.resourceAvailable('money'),held>=10);
         assert.equal(e.resourceAvailable('freeTime'),held>=10);
+        assert.equal(e.resourceAvailable('math'),held>=20);
         const loaded=game(t,engine.exportPlayer());
         assert.deepEqual(loaded.e.organizationMilestones().map(m=>m.earned),expected);
     }
@@ -35,7 +36,7 @@ test('Organization payment deactivates Council and re-earning current nine resto
 test('paid work survives a falling threshold while lower staffing and queues persist on reload', t => {
     const {engine,p,e,D}=game(t);
     p.organization.points=p.organization.best=new D(10);p.organization.total=new D(100);
-    p.points=new D(60);p.craft.points=new D(10);p.shelter.homes=3;p.shelter.points=new D(12);
+    p.points=new D(60);p.craft.points=new D(10);p.shelter.homes=3;p.shelter.points=new D(14);
     assert.equal(e.setCouncilScale(2),true);
     assert.equal(e.setOverseers('food',10),true);
     assert.equal(e.setRepeat('gather',50),true);
@@ -57,9 +58,9 @@ test('paid work survives a falling threshold while lower staffing and queues per
 test('automatic benefits, Fire, orders and prospective hut retention follow current Organization', t => {
     const {engine,p,e,D}=game(t);
     p.organization.points=new D(2);p.organization.best=p.organization.total=new D(10);
-    p.civ.improvements.joinery=true;p.civ.improvements.crafting=true;
+    p.civ.improvements.dryStone=true;p.civ.improvements.crafting=true;
     p.civ.equipment.jars=1;p.civ.improvements.clay=true;
-    p.shelter.homes=4;p.shelter.points=new D(16);
+    p.shelter.homes=4;p.shelter.points=new D(18);
     p.points=new D(16);
     p.civ.routeLevels.gather=0;p.civ.overseers.food=5;p.civ.actions.gather.repeat=25;
     p.civ.fireTenders=2;p.civ.cooks=2;p.civ.fire=5;

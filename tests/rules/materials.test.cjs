@@ -22,14 +22,14 @@ test('material unlocks cost 10/20/30 and reveal equipment in resource tabs witho
 test('historical malformed discovery flags reject before migration and preserve the live settlement',t=>{
  const g=game(t),{engine}=g;funded(g);const encoded=engine.exportPlayer();
  for(const field of ['buyables','hunting']){
-  const raw=JSON.parse(atob(encoded));raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.8';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.civ.features[field]='invalid';
+  const raw=JSON.parse(atob(encoded));raw.shelter.points=String(Number(raw.shelter.points)+6);raw.version='0.8';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.civ.features[field]='invalid';
   const result=engine.session.loadPlayer(btoa(JSON.stringify(raw)));
   assert.equal(result.ok,false,field+' must be validated before conversion');
   assert.equal(engine.exportPlayer(),encoded);
  }
 });
 test('saved pending supervisors share Fire and active crews without overbooking with current unlocks',t=>{
- const g=game(t),{p,e,engine,D}=g;funded(g);p.shelter.homes=2;p.shelter.points=new D(8);p.organization.points=p.organization.total=new D(8);p.points=new D(7);p.civ.features.hunting=true;
+ const g=game(t),{p,e,engine,D}=g;funded(g);p.shelter.homes=2;p.shelter.points=new D(10);p.organization.points=p.organization.total=new D(8);p.points=new D(7);p.civ.features.hunting=true;
  e.setWaterWorkers(2);assert.equal(e.setFireTenders(2),true);assert.equal(e.dispatch('hunt'),true);assert.equal(e.dispatch('water'),true);
  p.organization.points=p.organization.total=new D(9);p.food.points=new D(10);p.civ.actions.gather.repeat=4;p.civ.hutRepeat=4;
  assert.equal(e.supply().councilWorkers,0,'Newly unlocked Council yields to existing paid crews');

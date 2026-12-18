@@ -58,7 +58,7 @@ test('stored Water above the revised capacity survives load and is consumed norm
     loaded.advance(1);assert.ok(loaded.player.water.points.gt(149));assert.ok(loaded.player.water.points.lt(150));
 });
 
-test('one to five collectors each deliver a full load in ten seconds with exact shared labor',t=>{
+test('one to five collectors deliver their full quoted loads with exact shared labor',t=>{
     for (const workers of [1,2,3,4,5]) {
         const {engine,p,e,D}=game(t);
         p.points=new D(8);p.food.points=new D(50);p.water.points=new D(0);
@@ -71,13 +71,15 @@ test('one to five collectors each deliver a full load in ten seconds with exact 
         engine.advance(9);assert.equal(p.civ.actions.water.completed,0);
         engine.advance(1);assert.equal(p.civ.actions.water.completed,1);
         assert.equal(e.supply().workers.water,0);
-        assert.ok(p.water.points.toNumber()>Math.min(110,34*workers)-1);
-        assert.ok(p.water.points.toNumber()>34*workers-2,'The entire load arrives, with only current spoilage/upkeep deducted');
+        const load=34*workers;
+        assert.equal(p.water.best.toNumber(),load);
+        assert.ok(p.water.points.toNumber()>load-2);
+        assert.ok(p.water.points.toNumber()<=load);
     }
 });
 
 test('yokes are visible at one Craft and double every collector including container bonuses',t=>{
-    const {p,e,D}=game(t);p.craft.points=new D(0);
+    const {p,e,D}=game(t);p.points=new D(3);p.craft.points=new D(0);
     const card=e.upgrades('water').find(u=>u.id==='buckets');
     assert.ok(card);assert.equal(card.costText,'1 Craft');assert.equal(card.canBuy,false);
     assert.equal(e.buyUpgrade('buckets'),false);p.craft.points=new D(1);
@@ -92,7 +94,7 @@ test('yokes are visible at one Craft and double every collector including contai
 });
 
 test('crew selection rejects invalid values and overstaffed trips without changing active contracts',t=>{
-    const {engine,p,e,D}=game(t);
+    const {engine,p,e,D}=game(t);p.points=new D(5);
     for(const value of [0,6,1.5,NaN,'2',null])assert.equal(e.setWaterWorkers(value),false);
     assert.equal(p.civ.waterWorkers,1);
     assert.equal(e.setWaterWorkers(5),true);assert.equal(e.dispatch('gather'),true);
@@ -110,7 +112,7 @@ test('parent Water trip migrates intact and new crews preserve reload and fracti
         const p=engine.player,e=engine.session.modRules.civilization;
         assert.equal(p.civ.waterWorkers,1);assert.equal(p.civ.actions.water.workers,2);
         assert.equal(p.civ.actions.water.duration,8);assert.equal(p.civ.actions.water.remaining,7);
-        assert.equal(p.civ.actions.water.reward,14);assert.equal(p.version,'1.08');
+        assert.equal(p.civ.actions.water.reward,14);assert.equal(p.version,engine.session.modRules.VERSION.num);
         engine.advance(7);assert.equal(p.civ.actions.water.completed,1);
         e.setWaterWorkers(5);e.dispatch('water');
         const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);

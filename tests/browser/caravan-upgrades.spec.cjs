@@ -16,16 +16,26 @@ for(const width of [1280,390,320]) test(`Money upgrades, repeat control and save
     const contacts=page.getByRole('button',{name:/^Market contacts/});
     await page.evaluate(()=>{gameUI.session.saveState.player.money.points=new Decimal(24);});
     await expect(contacts).toBeDisabled();
-    for(const [name,cost] of [['Market contacts',25],['Bigger wagons',50],['Mapped trade routes',250],['Civic administration',500],['Caravan office',1000]]) {
+    for(const [name,cost] of [['Market contacts',25],['Bigger wagons',50],['Mapped trade routes',250],['Civil administration',500],['Caravan office',1000]]) {
         await page.evaluate(cost=>{gameUI.session.saveState.player.money.points=new Decimal(cost);},cost);
         const upgrade=page.getByRole('button',{name:new RegExp('^'+name)});
         await upgrade.focus();await page.keyboard.press('Enter');await expect(upgrade).toContainText('Owned');
         expect(await page.evaluate(()=>gameUI.session.saveState.player.money.points.toNumber())).toBe(0);
     }
+    const delegation=page.getByRole('button',{name:/^Trade delegation/});
+    await page.evaluate(()=>{gameUI.session.saveState.player.money.points=new Decimal(100);});
+    await expect(delegation).toBeDisabled();
+    await expect(delegation).toContainText('Temporarily disabled');
+    await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.money.points=new Decimal(0);p.civ.trade.upgrades['trade-delegation']=true;});
     await expect(send).toHaveText('Send caravan · 200 Food');
     await expect(page.locator('[data-job=caravan] .action-stats')).toContainText('24s · 14 Money');
     await expect(page.locator('#supply-food').getByRole('checkbox')).toHaveCount(5);
     await expect(page.locator('#supply-water').getByRole('checkbox')).toHaveCount(5);
+    const merchants=page.locator('#merchants').getByRole('checkbox');
+    await merchants.nth(2).press('Space');
+    await expect(page.locator('[data-job=caravan] .action-stats')).toContainText('24s · 42 Money');
+    await expect(send).toHaveText('Send caravan · 600 Food');
+    await merchants.first().press('Space');
     const repeat=page.locator('#repeat-caravan').getByRole('checkbox').nth(1);
     const first=page.locator('#repeat-caravan').getByRole('checkbox').first();
     await expect(page.locator('#repeat-caravan').getByRole('checkbox')).toHaveCount(5);
@@ -51,7 +61,7 @@ for(const width of [1280,390,320]) test(`Money upgrades, repeat control and save
     await expect(repeat).not.toBeChecked();
     // Reset preserves learned upgrades and lets the player stop repeats while Money is locked.
     await repeat.tap();
-    await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;p.freeTime.points=new Decimal(1);s.modRules.civilization.prestige('freeTime');});
+    await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;p.civ.festival.runs=1;p.civ.festival.levels.spring=1;p.freeTime.points=new Decimal(1);s.modRules.civilization.prestige('freeTime');});
     await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);
     await expect(first).toBeChecked();await first.tap();await expect(first).not.toBeChecked();
     await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=new Decimal(10);});

@@ -25,7 +25,7 @@ function removedContent(raw) {
     raw.civ.project = 'retired-construction';
     raw.civ.projectWork = 40;
     raw.civ.projectJobs = 3;
-    raw.civ.projectWorkers = 3;
+    raw.civ.laborers = 3;
     raw.civ.preparedHut = true;
     raw.craft.points = '17';
     raw.water.points = '23';
@@ -61,7 +61,7 @@ test('dev drops removed content and paid construction without a refund or replac
     assert.equal('retiredFeature' in p.civ.features, false);
     assert.equal(p.civ.project, '');
     assert.equal(p.civ.projectWork, 0);
-    assert.equal(p.civ.projectWorkers, 1);
+    assert.equal(p.civ.laborers, 1);
     assert.equal(p.civ.projectJobs, 1);
     assert.equal(p.civ.preparedHut, false);
     assert.equal(p.craft.points.toNumber(), 17);
@@ -93,11 +93,11 @@ test('dev retains existing paid work and acquires missing defaults', t => {
 
 test('dev drops retired global housing improvements without replacement huts or Craft compensation', t => {
     const {engine,raw,codec}=game(t);
-    raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.93';raw.civ.trade.repeat=false;raw.civ.improvements.crafting=true;raw.shelter.homes=3;raw.shelter.points='26';
+    raw.shelter.points=String(Number(raw.shelter.points)+6);raw.version='0.93';raw.civ.trade.repeat=false;raw.civ.improvements.crafting=true;raw.shelter.homes=3;raw.shelter.points='26';
     raw.civ.equipment.roofs=2;raw.civ.equipment['water-storage']=2;raw.craft.points='17';
     raw.civ.project='roofs';raw.civ.projectWork=4;raw.civ.projectRequiredWork=12;raw.civ.projectTier='';
     const result=codec.decodePlayer(raw);assert.equal(result.ok,true,result.error);
-    const p=result.value;assert.equal(p.shelter.homes,3);assert.equal(p.shelter.points.toNumber(),12);
+    const p=result.value;assert.equal(p.shelter.homes,3);assert.equal(p.shelter.points.toNumber(),14);
     assert.equal(p.civ.equipment.roofs,0);assert.equal(p.civ.equipment['water-storage'],2);
     assert.equal(p.craft.points.toNumber(),17);assert.equal(p.civ.project,'');assert.equal(p.civ.projectRequiredWork,0);
     assert.equal(codec.decodePlayer(codec.encodePlayer(p).text).ok,true);
@@ -105,7 +105,7 @@ test('dev drops retired global housing improvements without replacement huts or 
 });
 
 test('dev converts surviving 0.93 stack work into a fixed snapshot without charging or changing its copies', t => {
-    const {engine,raw,codec}=game(t);raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.93';raw.civ.trade.repeat=false;raw.civ.improvements.crafting=true;
+    const {engine,raw,codec}=game(t);raw.shelter.points=String(Number(raw.shelter.points)+6);raw.version='0.93';raw.civ.trade.repeat=false;raw.civ.improvements.crafting=true;
     raw.civ.equipment['water-storage']=2;raw.civ.project='water-storage';raw.civ.projectWork=5;
     raw.civ.projectRequiredWork=0;raw.craft.points='17';
     const result=codec.decodePlayer(raw);assert.equal(result.ok,true,result.error);
@@ -150,7 +150,7 @@ test('prod rejects unhandled removed content before replacing the live settlemen
 test('retired Water keeper is dropped in dev and explicitly converted in prod', t => {
     for (const mode of ['dev', 'prod']) {
         const {raw, codec} = game(t, mode);
-        raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version = '0.6';raw.civ.trade.repeat=false;
+        raw.shelter.points=String(Number(raw.shelter.points)+6);raw.version = '0.6';raw.civ.trade.repeat=false;
         delete raw.civ.equipment;
         raw.civ.improvements.waterOrders = true;
         raw.civ.actions.water.repeat = true;
@@ -220,14 +220,14 @@ test('a malformed retained save prevents partial dev collection migration', t =>
 
 test('dev drops actual retired fishing records while prod validates them', t => {
     for (const mode of ['dev', 'prod']) {
-        const {codec} = game(t, mode);
+        const {codec, engine} = game(t, mode);
         const historical = JSON.parse(atob(fishingFixture.save));
         historical.civ.actions.fish.workers = 99;
         historical.food.routes.fish = -1;
         const result = codec.decodePlayer(historical);
         assert.equal(result.ok, mode === 'dev', result.error);
         if (!result.ok) continue;
-        assert.equal(result.value.version, '1.08');
+        assert.equal(result.value.version, engine.session.modRules.VERSION.num);
         assert.equal('fish' in result.value.civ.actions, false);
         assert.equal('fish' in result.value.food.routes, false);
         assert.equal('fishing' in result.value.civ.features, false);

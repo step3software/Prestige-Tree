@@ -6,11 +6,11 @@ function game(t) {
     const engine = createBalanceEngine(); t.after(engine.dispose);
     const p = engine.player, e = engine.session.modRules.civilization;
     // Current milestone 7 enables the curves and determines actual upkeep.
-    p.organization.points=p.organization.best=new Decimal(7);
+    p.points=new Decimal(5); p.organization.points=p.organization.best=new Decimal(7);
     p.food.points = new Decimal(3); p.water.points = new Decimal(3);
     return {engine,p,e};
 }
-function housing(p, homes) { p.shelter.homes=homes; p.shelter.points=new Decimal(4*homes); }
+function housing(p, homes) { p.shelter.homes=homes; p.shelter.points=new Decimal(2+4*homes); }
 function close(actual, expected) { assert.ok(Math.abs(actual-expected)<1e-9, actual+' != '+expected); }
 
 test('Food, Water and Shelter independently add zero to one to the growth multiplier', t => {
@@ -67,13 +67,13 @@ test('small full stores cannot claim abundance when they cannot hold sixty secon
 
 test('housing curve uses unbuffed fill time, tapers at sixty seconds and accounts for partial growth', t => {
     const {p,e} = game(t);
-    p.points=new Decimal(3);housing(p,2);
+    p.points=new Decimal(5);housing(p,2);
     close(e.supply().abundance.shelter.fillSeconds,60);
     close(e.supply().abundance.shelter.bonus,0);
     housing(p,7);
     close(e.supply().abundance.shelter.fillSeconds,300);
     close(e.supply().abundance.shelter.bonus,1);
-    p.points=new Decimal(1);housing(p,4);
+    p.points=new Decimal(3);housing(p,4);
     close(e.supply().abundance.shelter.fillSeconds,180);
     close(e.supply().abundance.shelter.bonus,0.5);
     p.food.points=new Decimal(100);p.water.points=new Decimal(50);
@@ -125,9 +125,9 @@ test('raising only curve weights can produce multiple births per second without 
     assert.equal(p.points.toNumber(),12);
     assert.ok(p.civ.growth>=0&&p.civ.growth<1);
     assert.equal(engine.session.saveCommands.saveCodec().encodePlayer(p).ok,true);
-    housing(p,3);p.points=new Decimal(11);p.civ.growth=0.7;
+    housing(p,3);p.points=new Decimal(13);p.civ.growth=0.7;
     tuned.advance(1);
-    assert.equal(p.points.toNumber(),12,'Stop at capacity during a multi-birth step');
+    assert.equal(p.points.toNumber(),14,'Stop at capacity during a multi-birth step');
     close(p.civ.growth,0);
     assert.equal(engine.session.saveCommands.saveCodec().encodePlayer(p).ok,true);
 });

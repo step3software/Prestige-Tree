@@ -15,7 +15,7 @@ function huts(p, D, homes, roofs = 0, bricks = 0) {
     p.shelter.homes = homes;
     p.civ.equipment.roofs = roofs;
     p.civ.equipment.bricks = bricks;
-    p.shelter.points = new D(4 * homes + roofs + 2 * bricks);
+    p.shelter.points = new D(2 + 4 * homes + roofs + 2 * bricks);
 }
 
 test('completed huts add a square-root bonus independently of population and housing capacity', t => {
@@ -51,12 +51,12 @@ test('growth stacks multiplicatively with Abundance and Festival but pauses at s
         assert.equal(p.civ.growth, 0.25, resource + ' pauses growth');
         p[resource].points = new D(50);
     }
-    p.points = new D(11); p.civ.growth = 0.9;
+    p.points = new D(13); p.civ.growth = 0.9;
     engine.advance(5);
-    assert.equal(p.points.toNumber(), 12);
+    assert.equal(p.points.toNumber(), 14);
     assert.equal(p.civ.growth, 0);
     engine.advance(3);
-    assert.equal(p.points.toNumber(), 12, 'never exceeds housing');
+    assert.equal(p.points.toNumber(), 14, 'never exceeds housing');
 });
 
 test('upgrade survives both lower prestiges while its bonus follows retained housing; higher resets clear it', t => {
@@ -75,6 +75,7 @@ test('upgrade survives both lower prestiges while its bonus follows retained hou
         p.organization.points = p.organization.best = new D(10);
         assert.equal(e.buyUpgrade('chimneys'), true);
         p[resource].points = new D(resource === 'money' ? 100 : 1);
+        if (resource === 'freeTime') p.civ.festival.runs=1;
         if (resource === 'money') assert.equal(e.buySupply('speed',1), true);
         assert.equal(e.prestige(resource), true);
         assert.equal(p.civ.improvements.chimneys, false);
@@ -93,7 +94,7 @@ test('codec supplies the unowned default to prior saves and preserves purchased 
     const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
     engine.advance(24);
     for (let second = 0; second < 24; second++) loaded.advance(1);
-    assert.equal(p.points.toNumber(), 7);
+    assert.equal(p.points.toNumber(), 4);
     assert.ok(Math.abs(p.civ.growth - (0.4 * Math.sqrt(3))) < 1e-9);
     assert.equal(engine.exportPlayer(), loaded.exportPlayer());
 });

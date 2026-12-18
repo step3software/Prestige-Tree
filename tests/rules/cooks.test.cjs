@@ -14,7 +14,7 @@ test('Cooks unlock directly at three, reserve one worker each, and zero releases
  assert.equal(e.setCooks(0),true);assert.equal(e.supply().availableWorkers,8);assert.equal(e.fireStatus().cookingMultiplier,1);
 });
 
-test('cook staffing, Fire tenders, crews and builders share the same whole-worker budget and reject atomically',t=>{
+test('cook staffing, Fire tenders, crews and Laborers share the same whole-worker budget and reject atomically',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);e.setWaterWorkers(2);e.setCooks(5);e.dispatch('gather');e.startProject('shelter-home');
  assert.equal(e.supply().laborUsed,7);
  const before=engine.exportPlayer();
@@ -44,7 +44,7 @@ test('both tier 2 resets release cooks to zero; rejected prestige leaves staffin
 
 test('old Cooking purchases retire without refund, preserving other upgrades, stocks and earned Food bonuses',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);p.civ.fire=2;p.civ.improvements.hearth=true;p.craft.points=new D(7);e.setCooks(3);e.dispatch('gather');engine.advance(2);
- const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.91';raw.civ.trade.repeat=false;delete raw.civ.equipment;delete raw.civ.cooks;raw.civ.cookingLevel=5;raw.civ.improvements.cooking=true;
+ const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points=String(Number(raw.shelter.points)+6);raw.version='0.91';raw.civ.trade.repeat=false;delete raw.civ.equipment;delete raw.civ.cooks;raw.civ.cookingLevel=5;raw.civ.improvements.cooking=true;
  const loaded=game(t,btoa(JSON.stringify(raw)));
  assert.equal(loaded.p.civ.cooks,0);assert.equal(Object.hasOwn(loaded.p.civ,'cookingLevel'),false);assert.equal(Object.hasOwn(loaded.p.civ.improvements,'cooking'),false);
  assert.equal(loaded.p.civ.improvements.hearth,true);assert.equal(loaded.p.civ.fire,raw.civ.fire);assert.equal(loaded.p.craft.points.toString(),String(raw.craft.points));

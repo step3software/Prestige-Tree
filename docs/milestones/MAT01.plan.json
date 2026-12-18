@@ -30,7 +30,7 @@
     "MAT01-AC10: A legal fresh-game policy reaches the first material and each later row without resource grants or an unlock cycle. Active and regular balance runs report observed cost/time, cadence and completion or stalls; rough/fixed comparisons cover the new sections.",
     "MAT01-AC11: Desktop/narrow keyboard journeys cover row unlocks, same-buyable tier upgrades, manual hauling after spring, pots/fuel effects and Fire-project progress; no stale label, duplicate counter or double charge after save replacement.",
     "MAT01-AC12: Focused rules/save/balance/browser checks and full npm test pass on the implementation candidate; canonical design, developer map and progression text match shipped behavior. Planning validation alone cannot satisfy these criteria.",
-    "MAT01-AC13: Repeatable Fire projects charge complete Craft costs once, reserve the normal builder, complete after scaled work, expose owned levels/effects, reset on prestige by the unprotected default, and generate no Fire without tenders.",
+    "MAT01-AC13: Repeatable Fire projects charge complete Craft costs once, reserve the normal Laborer, complete after scaled work, expose owned levels/effects, reset on prestige by the unprotected default, and generate no Fire without tenders.",
     "MAT01-AC14: Water baskets upgrade only to storage jars; Clay cooking pots upgrade only to Copper cooking pots; Thatched roofs upgrade to Bricks. Each transition preserves count/work, enforces prior ownership and charges its material-tier fee once.",
     "MAT01-AC15: Cooking fuel UI and actual one-second consumption use identical vessel/charcoal discounts; Copper increases only the fueled Cooking bonus. Uncooked Food and Cooking level 1 remain unchanged. Sickles affect only newly dispatched Farming durations."
   ],
@@ -243,7 +243,7 @@
       "upgrades": [
         [
           "Copper axes",
-          "Double hut construction speed; builders remain occupied.",
+          "Double hut construction speed; Laborers remain occupied.",
           "Proposed useful construction effect"
         ],
         [

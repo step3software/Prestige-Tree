@@ -46,7 +46,7 @@ test('0.96 benefit purchase flags retire once while milestones, stocks and paid 
         const {engine, p, rules, D} = game(t);
         p.organization.points=p.organization.best = new D(7); p.civ.improvements.crafting = true;p.craft.points=new D(1);
         assert.equal(rules.startProject('foodBaskets'), true); engine.advance(2);
-        const raw = JSON.parse(atob(engine.exportPlayer())); raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version = '0.96';raw.civ.trade.repeat=false;
+        const raw = JSON.parse(atob(engine.exportPlayer())); raw.shelter.points=String(Number(raw.shelter.points)+6);raw.version = '0.96';raw.civ.trade.repeat=false;
         for (const id of benefits) raw.civ.improvements[id] = purchased;
         const loaded = game(t, btoa(JSON.stringify(raw)), mode);
         for (const id of benefits) assert.equal(Object.hasOwn(loaded.p.civ.improvements, id), false);

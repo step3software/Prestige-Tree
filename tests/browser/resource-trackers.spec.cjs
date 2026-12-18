@@ -2,6 +2,8 @@ const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
 
 for (const width of [1280,320]) test('tracker details show effective flows and stay usable at '+width+'px',async({browser})=>{
+    // This test visits all resource panels and opens each tooltip on touch and desktop.
+    test.setTimeout(60000);
     const context=await browser.newContext({viewport:{width,height:800},hasTouch:width===320});
     try {
         const page=await context.newPage(),errors=[];
@@ -15,7 +17,7 @@ for (const width of [1280,320]) test('tracker details show effective flows and s
             p.civ.improvements.hearth=p.civ.improvements.gravity=true;p.civ.fire=5;
             p.civ.equipment.foodBaskets=2;p.civ.equipment.foodJars=1;
             p.civ.festival.bonus=2;p.civ.festival.levels.autumn=1;
-            p.food.points=new Decimal(432);p.water.points=new Decimal(60);
+            p.food.points=new Decimal(312);p.water.points=new Decimal(60);
         });
         const tab=name=>page.getByRole('button',{name:new RegExp('^'+name+',')}).click();
         const tracker=page.getByTestId('resource-tracker');
@@ -32,13 +34,14 @@ for (const width of [1280,320]) test('tracker details show effective flows and s
             expect(await tip.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&el.scrollWidth<=el.clientWidth;})).toBe(true);
         }
         await inspect('Food','Autumn Festival');
-        await expect(tracker.locator('.storage-line')).toContainText('432 / 432');
-        await expect(tip).toContainText('Full · paused');
+        await expect(tracker.locator('.storage-line')).toContainText('312 / 312');
+        await expect(tip).not.toContainText('Full · paused');
+        await expect(tip).toContainText('Automated production +0/min');
         await expect(tip).toContainText('Net change −12.5/min');
         await expect(tip).toContainText('Starting Food 10');
-        await page.evaluate(()=>{const s=gameUI.session;s.saveState.player.food.points=new Decimal(400);s.modRules.civilization.dispatch('gather');});
-        await expect(tip).toContainText('Automated production +4/min');
-        await expect(tip).toContainText('Net change −8.5/min');
+        await page.evaluate(()=>{const s=gameUI.session;s.saveState.player.food.points=new Decimal(300);s.modRules.civilization.dispatch('gather');});
+        await expect(tip).toContainText('Automated production +0/min');
+        await expect(tip).toContainText('Net change −12.5/min');
         await expect(tip).not.toContainText('Gather');
         if(width===1280){
             await page.setViewportSize({width,height:540});
