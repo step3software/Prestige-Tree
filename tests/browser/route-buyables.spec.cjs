@@ -22,7 +22,7 @@ for (const width of [1280, 320]) test(`route buyables share count, card and acti
         await expect(card.locator('.effect-line')).toHaveText(id==='hunt-tools' ? ['Crew 1.5×','yield 2× / level'] : ['Time 1.2×','yield 1.5× / level']);
         const lines=await card.locator('.effect-line').evaluateAll(elements=>elements.map(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom};}));
         expect(lines[1].top).toBeGreaterThanOrEqual(lines[0].bottom);
-        await expect(card).toContainText('Work only');
+        await expect(card.locator('.project-cost')).toHaveText(/^\d+ work · Requires 4 Organization$/);
         const style = element => {
             const s = getComputedStyle(element);
             return {width:s.width,height:s.height,radius:s.borderRadius,font:s.fontSize,align:s.textAlign};
