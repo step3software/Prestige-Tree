@@ -61,7 +61,7 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
     await expect(page.getByRole('button',{name:'Unequip Bridges, Mills and Aqueducts'})).toBeVisible();
 });
 
-test('Civic Charter keeps five additional milestones through prestige, reload and unequip',async({page})=>{
+test('Civic Charter keeps three Organization through prestige, reload and unequip',async({page})=>{
     await page.setViewportSize({width:320,height:850});
     await installPausedClock(page);
     await page.goto('/');
@@ -81,8 +81,8 @@ test('Civic Charter keeps five additional milestones through prestige, reload an
     await page.locator('#scroll-4 input').click();
     const compose=page.locator('.composer .project-button');
     await expect(compose).toContainText('Articles of the Free Guilds');
-    await expect(compose).toContainText('Keep 5 additional Organization milestones');
-    await expect(compose).not.toContainText('5 additional Organization milestones and related upgrades');
+    await expect(compose).toContainText('Keep 3 Organization');
+    await expect(compose).not.toContainText('additional Organization milestones');
     await expect(compose).toContainText('Keep Communal labor milestone and related upgrades');
     expect(await compose.evaluate(b=>b.scrollHeight<=b.clientHeight)).toBe(true);
     await compose.click();
@@ -91,7 +91,7 @@ test('Civic Charter keeps five additional milestones through prestige, reload an
     await choose('Tier 4 prestige +1 Written Knowledge');
     await expect(page.locator('.school-balances')).toContainText('1 Study');
     page.once('dialog',async dialog=>{
-        expect(dialog.message()).toContain('6 Organization milestones');
+        expect(dialog.message()).toContain('3 Organization');
         await dialog.accept();
     });
     await choose('Tier 4 prestige +1 Written Knowledge');
@@ -99,12 +99,12 @@ test('Civic Charter keeps five additional milestones through prestige, reload an
     await page.reload();
     await expect(page.getByRole('button',{name:'Unequip Articles of the Free Guilds'})).toBeVisible();
     await page.getByRole('button',{name:/^Organization,/}).click();
-    await expect(page.locator('.organization-milestones h3')).toContainText('0 Organization held');
-    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(6);
+    await expect(page.locator('.organization-milestones h3')).toContainText('3 Organization held');
+    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(4);
     await choose('Writing');
     await choose('Unequip Articles of the Free Guilds');
     await page.getByRole('button',{name:/^Organization,/}).click();
-    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(6);
+    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(4);
 });
 
 for(const width of [320,390,1280])test('Writing late components and Keep preview at '+width,async({page})=>{

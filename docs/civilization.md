@@ -213,7 +213,7 @@ New games can view the three material unlocks in Craft. Material spending owns e
 
 Equipment never inherits retention from a resource layer. Its canonical levels own both effects and costs and reset together.
 
-Milestone scrolls keep their named active Organization milestone and the upgrades already purchased under it. Civic Charter keeps up to five additional active milestones without their upgrades, starting with the lowest requirement and skipping the other component’s milestone. Swapping scrolls leaves the kept milestones in place until the next such reset. Council capacity, payments and scaling still use held Organization. See the [Writing catalog](milestones/WRITE01.md) for upgrade groups and additional material retention.
+Milestone scrolls keep their named active Organization milestone and the upgrades already purchased under it. Civic Charter keeps up to 3 held Organization. Spending it can deactivate milestones. Swapping scrolls leaves the kept milestones in place until the next such reset. Council capacity, payments and scaling still use held Organization. See the [Writing catalog](milestones/WRITE01.md) for upgrade groups and additional material retention.
 
 Newly earned unlocks and specific retention apply immediately on that Organization prestige. Both Craft and Organization use the same retention rules. The UI preview and native confirmation share the command's prospective reset plan.
 

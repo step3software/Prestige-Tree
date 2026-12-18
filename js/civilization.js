@@ -455,7 +455,7 @@ function createCivilizationRules({ saveState }) {
         milestoneComponent("1", "Hearth Lore", 3, "+5% Fire per tender"),
         milestoneComponent("2", "Waterworks", 5, "+5% spring and pipe output"),
         milestoneComponent("3", "Timber Framing", 1, "+5% housing Work"),
-        {id: "4", name: "Civic Charter", keep: "5 additional Organization milestones", additional: 5, bonus: "+5% Population growth"},
+        {id: "4", name: "Civic Charter", keep: "3 Organization", organization: 3, bonus: "+5% Population growth"},
         milestoneComponent("5", "Fieldcraft", 6, "+5% Food expedition yield", 2),
         {id: "6", name: "Toolmaking", keep: "Crafting and +1 level per Crafting buyable", bonus: "+5% Crafting Work", unlock: 2, material: "crafting"},
         {id: "7", name: "Kilncraft", keep: "Clay and +1 level per Clay buyable", bonus: "+5% Clay Work", unlock: 4, material: "clay"},
@@ -502,10 +502,15 @@ function createCivilizationRules({ saveState }) {
     }
     function protectedMilestones(subjects, active) {
         const named = subjects.map(item => item.milestone).filter(Boolean);
-        const extra = subjects.reduce((sum, item) => sum + (item.additional || 0), 0);
-        const selected = active.filter(entry => named.some(item => item.id === entry.id));
-        const additional = active.filter(entry => !selected.includes(entry)).slice(0, extra);
-        return [...selected, ...additional];
+        return active.filter(entry => named.some(item => item.id === entry.id));
+    }
+    // Existing saves can still carry the previous Charter's five milestone flags
+    // until the next higher reset. Never use this allowance to award new Keeps.
+    function validSavedMilestones(pair, active) {
+        const subjects = scrollSubjects(pair);
+        const named = protectedMilestones(subjects, active);
+        if (!pair.includes("4")) return named;
+        return named.concat(active.filter(entry => !named.includes(entry)).slice(0, 5));
     }
     // A higher reset starts empty. Lower prestiges pass in their ordinary retained
     // equipment after supplies, Dry stone walls and Timber frames have been applied.
@@ -513,13 +518,17 @@ function createCivilizationRules({ saveState }) {
         const p = player(), writing = p.civ.school.writing;
         const milestones = emptyKeeps(), upgrades = {}, equipment = {}, changes = [];
         const subjects = scrollSubjects(writing.equipped);
+        let organization = 0;
         if (!ordinaryEquipment) {
+            const charter = subjects.find(item => item.organization);
+            if (charter) {
+                organization = Math.min(amount("organization"), charter.organization);
+                if (organization) changes.push(organization + " Organization");
+            }
             const active = organizationMilestones().filter(entry => entry.earned);
             const retained = protectedMilestones(subjects, active);
             for (const entry of retained) {
                 milestones[entry.id] = true;
-                // Charter protects access only. Only the named component carries purchases.
-                if (!subjects.some(item => item.milestone?.id === entry.id)) continue;
                 for (const id of entry.upgrades) if (owns(id)) upgrades[id] = true;
             }
             if (retained.length) changes.push(retained.length + " Organization milestone" +
@@ -541,7 +550,7 @@ function createCivilizationRules({ saveState }) {
                 changes.push((buyableNames[id] || improvementDefinitions[id].name) + " " + before + " → " + equipment[id]);
             }
         }
-        return {milestones, upgrades, equipment, text: changes.length ? scrolls[writing.equipped] + " · " + changes.join(", ") : ""};
+        return {organization, milestones, upgrades, equipment, text: changes.length ? scrolls[writing.equipped] + " · " + changes.join(", ") : ""};
     }
     function restoreScrollKeep(p, keep) {
         p.civ.school.writing.kept = keep.milestones;
@@ -689,11 +698,9 @@ function createCivilizationRules({ saveState }) {
         // Swapping after prestige leaves the previous scroll's protection in force.
         const kept = organizationRewards.filter(entry => writing.kept[entry.id]);
         if (kept.length) {
-            // A Charter may carry forward a previously kept named milestone,
-            // but it cannot skip ahead to gates no owned scroll could reach.
-            const possible = new Set(owned.flatMap(id => protectedMilestones(scrollSubjects(id), organizationRewards)));
+            const possible = new Set(owned.flatMap(id => validSavedMilestones(id, organizationRewards)));
             if (kept.some(entry => !possible.has(entry)) ||
-                !owned.some(id => protectedMilestones(scrollSubjects(id), kept).length === kept.length))
+                !owned.some(id => validSavedMilestones(id, kept).length === kept.length))
                 throw new Error("Invalid kept milestones");
         }
         const validScroll = typeof writing.equipped === "string" && (!writing.equipped ||
@@ -849,7 +856,7 @@ function createCivilizationRules({ saveState }) {
     function schoolPrestigePreview(id) {
         const keep = scrollKeep();
         return {canPrestige: canConvertStudy(id), gain: player().civ.school.study, keep,
-            resetText: "Restart Population, Food, Water, Shelter, Craft and Organization. Clear all Money and Time progress, including supplies, upgrades, Festival bonuses and challenge rewards. End running classes.",
+            resetText: "Restart Population, Food, Water, Shelter, Craft and Organization" + (keep.organization ? " (keep " + keep.organization + ")" : "") + ". Clear all Money and Time progress, including supplies, upgrades, Festival bonuses and challenge rewards. End running classes.",
             keepText: "Keep the School, classrooms and all Knowledge." + (keep.text ? " " + keep.text : "")};
     }
     function prestigeSubject(id) {
@@ -897,7 +904,7 @@ function createCivilizationRules({ saveState }) {
         const keep = scrollKeep();
         return {gain: canPrestige ? 1 : 0, canPrestige, keep, title: isMoney ? "Fund expedition" : "Hold festival", spent: amount(id),
             incoming: isMoney ? incoming : festival.bonus, incomingText: supplyManifestText(incoming), resourceCosts, startingSettlement: start, price: isMoney ? price : 0, festival,
-            resetText: "all lower-layer progress: Population to " + start.population + ", Food to " + start.food + ", Water to " + start.water + ", " + (keep.text ? "keep base housing, clear buildings, milestones, upgrades and equipment except listed Keeps" : "housing to " + start.shelter + ", upgrades, materials, milestones, equipment and huts cleared") + "; Craft/Organization amounts, best/total, construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart" +
+            resetText: "all lower-layer progress: Population to " + start.population + ", Food to " + start.food + ", Water to " + start.water + ", " + (keep.text ? "keep base housing, clear buildings, milestones, upgrades and equipment except listed Keeps" : "housing to " + start.shelter + ", upgrades, materials, milestones, equipment and huts cleared") + "; " + (keep.organization ? "Organization restarts at " + keep.organization + ", Craft" : "Craft/Organization amounts, best/total") + ", construction, trips and staffing cleared; all remaining " + (isMoney ? "Money" : "Time") + " spent; caravans recalled without payout; challenge clock and newly earned Time restart" +
                 (activeClasses(p).length ? "; running classes end without Study" : ""),
             keepText: "supply unlocks, active supplies, the other branch's currency and active bonus, completed challenge levels" +
                 (p.civ.school.founded ? ", School, classrooms, Study and Knowledge" : "") +
@@ -911,7 +918,8 @@ function createCivilizationRules({ saveState }) {
         const resetIds = ["food", "water", "shelter", "craft", "organization"];
         if (clearMoneyTime) resetIds.push("money", "freeTime");
         for (const id of resetIds) {
-            const start = id === "shelter" ? startingSettlement.shelter : ["food", "water"].includes(id) ? supplies[id] : 0;
+            const start = id === "organization" ? keep.organization :
+                id === "shelter" ? startingSettlement.shelter : ["food", "water"].includes(id) ? supplies[id] : 0;
             Object.assign(p[id], {first: 0, unlocked: ["food", "water", "shelter"].includes(id), points: new Decimal(start), best: new Decimal(start), total: new Decimal(start),
                 buyables: {}, clickables: {}, spentOnBuyables: new Decimal(0), upgrades: [], milestones: [], primeMiles: [], achievements: [], challenges: {}, activeChallenge: null, unlockOrder: 0, timePlayed: 0});
         }

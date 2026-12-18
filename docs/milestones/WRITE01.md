@@ -8,7 +8,7 @@ Before prestige, choose **two subjects worth passing on**. A scroll still costs 
 
 | Component | Keep on prestige | Bonus while equipped | Available |
 | --- | --- | --- | --- |
-| Civic Charter | Up to 5 additional Organization milestones only | 5% faster Population growth | Start |
+| Civic Charter | Up to 3 held Organization | 5% faster Population growth | Start |
 | Hearth Lore | Fire milestone and related upgrades | 5% more Fire per tender | Start |
 | Timber Framing | Build huts milestone and related upgrades | 5% more Work on huts and Houses | Start |
 | Guild Customs | Communal labor milestone and related upgrades | 3% more Work per Laborer on all projects | Start |
@@ -70,7 +70,7 @@ The scroll keeps its named milestone if it is active at prestige, including when
 | Fieldcraft | 6 · Farming | Cultivated fields |
 | Guild Customs | 8 · Communal labor | Timber frames, Emergency rations, Work songs, Laborers, Work queue |
 
-Civic Charter protects up to five **additional** active milestones without their upgrades, lowest requirement first. With all milestones active, Waterworks keeps the spring milestone and Civic Charter keeps Build huts, Hunting, Fire, Overseers and Farming. Only Waterworks keeps purchases in this pair, so an owned spring survives but Shared hearths and Cultivated fields must be bought again.
+Civic Charter keeps up to 3 Organization from the current balance. With 3 held, Build huts, Hunting and Fire are active, and the next Organization requires 12 Population. Spending Organization can deactivate those milestones. The Charter protects no upgrades. A paired component still works independently, so Waterworks can keep the spring milestone and its purchased upgrades.
 
 Hearth Lore and Guild Customs can preserve Fire and Communal labor together without granting any intervening milestones. The settlement can tend Fire immediately, but it starts without fuel. Laborers start unassigned and the Work queue starts empty. Normal costs, staffing limits and Organization scaling still apply. Swapping scrolls leaves the retained milestones in place until the next reset that would remove them.
 
