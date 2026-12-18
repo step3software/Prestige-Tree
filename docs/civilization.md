@@ -249,7 +249,7 @@ Money divides permanent purchases into Trade upgrades, Administrative upgrades a
 | 250 Money | Mapped trade routes | Use 24 seconds instead of 30 in the travel formula. |
 | 1,000 Money | Caravan office | Queue up to five caravan departures. |
 
-**Administrative upgrades.** Civil administration costs 500 Money and grants the maximum available Organization on each prestige. Organization milestone 20 opens Math, Writing, and Science. Tier 4 prestige converts Study into Knowledge and clears Money and Time upgrades and rewards along with lower-layer progress. [School rules](progression-ideas.md#school-tier)
+**Administrative upgrades.** Civil administration costs 500 Money and grants the maximum available Organization on each prestige. Crafting Guild costs 1,500 Money and generates 1% of the current Craft prestige gain each second without resetting. At 48 Population that is 0.25 Craft per second. The Guild keeps working below 10 Organization after purchase. Organization milestone 20 opens Math, Writing, and Science. Tier 4 prestige converts Study into Knowledge and clears Money and Time upgrades and rewards along with lower-layer progress. [School rules](progression-ideas.md#school-tier)
 
 With Market contacts and Bigger wagons at 10 Organization, three Merchants return 42 Money, five return 70 and ten return 140.
 

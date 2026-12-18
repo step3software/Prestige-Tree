@@ -105,13 +105,13 @@
     </section>
     <main :inert="frozen">
         <div class="game-layout">
-            <section class="tree-section" aria-labelledby="tree-title"><h2 id="tree-title">Resource tree</h2><div class="resource-tree"><div class="resource-tier" v-for="(row,index) in rows" :key="index" v-show="row.length"><div class="node-row" :class="{'foundation-nodes': row.length === 4}"><div class="node-cell" v-for="node in row" :key="node.id"><button class="treeNode resource-node" :class="{selected: player.tab === node.id, locked: !node.unlocked, can: node.unlocked, resetNotify: node.canPrestige}" :style="{backgroundColor: node.unlocked ? node.color : undefined}" :aria-pressed="player.tab === node.id" :aria-label="node.name + (node.school ? '' : node.unlocked ? ', ' + number(node.value) : ', locked. ' + node.requirement)" @click="select(node.id)">{{node.symbol}}</button><span class="node-label">{{node.name}}</span><span v-if="node.unlocked" class="node-value">{{number(node.value)}}</span></div></div></div></div></section>
+            <section class="tree-section" aria-labelledby="tree-title"><h2 id="tree-title">Resource tree</h2><div class="resource-tree"><div class="resource-tier" v-for="(row,index) in rows" :key="index" v-show="row.length"><div class="node-row" :class="{'foundation-nodes': row.length === 4}"><div class="node-cell" v-for="node in row" :key="node.id"><button class="treeNode resource-node" :class="{selected: player.tab === node.id, locked: !node.unlocked, can: node.unlocked, resetNotify: node.canPrestige}" :style="{backgroundColor: node.unlocked ? node.color : undefined}" :aria-pressed="player.tab === node.id" :aria-label="node.name + (node.school ? '' : node.unlocked ? ', ' + number(node.value, node.id === 'craft' ? 2 : 1) : ', locked. ' + node.requirement)" @click="select(node.id)">{{node.symbol}}</button><span class="node-label">{{node.name}}</span><span v-if="node.unlocked" class="node-value">{{number(node.value, node.id === 'craft' ? 2 : 1)}}</span></div></div></div></div></section>
             <section id="resource-panel" tabindex="-1" class="resource-panel" :class="selected.id" aria-labelledby="resource-title">
                 <div class="resource-summary">
                     <h2 v-if="selected.id === 'energy' || selected.school" id="resource-title" :style="{color:selected.color}">{{selected.name}}</h2>
                     <help-tip v-else :key="selected.id" class="tracker-help resource-tracker" :label="selected.name + ' details'" :text="resourceHelp" data-testid="resource-tracker">
                         <h2 id="resource-title" :style="{color:selected.color}">{{selected.name}}</h2>
-                        <strong class="resource-total storage-line">{{number(selected.value)}}<span v-if="civ.storage[selected.id]"> / {{number(civ.storage[selected.id])}}</span> <small>{{selected.unit}}</small></strong>
+                        <strong class="resource-total storage-line">{{number(selected.value, selected.id === 'craft' ? 2 : 1)}}<span v-if="civ.storage[selected.id]"> / {{number(civ.storage[selected.id])}}</span> <small>{{selected.unit}}</small></strong>
                     </help-tip>
                 </div><p v-if="selected.description" class="resource-description">{{selected.description}}</p>
                 <div v-if="!selected.unlocked" class="unlock-note" data-testid="tier-three-locked"><h3>{{selected.requirement}}</h3></div>
@@ -340,6 +340,7 @@
                         <div class="prestige-box">
                             <h3>Prestige · Gain {{selected.prestigeGain}} {{selected.id === 'craft' ? 'Craft' : 'Organization'}}</h3>
                             <help-tip :label="selected.name" :text="selected.id === 'craft' ? 'Craft is spent on upgrades and construction. Holding Craft does not increase production.' : 'Held Organization reduces upkeep and speeds construction. Kept milestones stay active even below their requirement until the next higher reset.'"><p>{{selected.requirement}}</p></help-tip>
+                            <p v-if="selected.guildRate">Crafting Guild · +{{number(selected.guildRate,2)}} Craft/s</p>
                             <help-tip class="prestige-action" data-testid="prestige-preview" :label="'Develop ' + selected.name" :text="prestigeHelp">
                                 <button class="reset primary prestige-button" :class="{can:selected.canPrestige,locked:!selected.canPrestige}" :style="{backgroundColor:selected.canPrestige ? selected.color : undefined}" :disabled="!selected.canPrestige" @click="develop">Develop {{selected.name}}</button>
                             </help-tip>

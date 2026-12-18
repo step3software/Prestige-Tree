@@ -293,6 +293,7 @@ function createCivilizationRules({ saveState }) {
         "supply-speed": {supply: "speed", name: "Worker-speed supplies", effect: "Unlock work-speed supplies", description: "Unlock worker-speed supplies. Each activated level adds 25% worker speed. This unlock survives all prestiges.", cost: 1000},
     };
     const tradeUpgradeDefinitions = {
+        "crafting-guild": {name: "Crafting Guild", administrative: true, effect: "Gain 1% of Craft prestige per second", description: "Earn 1% of your current Develop Craft gain every second without resetting. The rate changes with Population.", cost: 1500},
         "civic-administration": {name: "Civil administration", administrative: true, effect: "Maximum available Organization per prestige", description: "Gain the maximum available Organization on each prestige.", cost: 500},
         "market-contacts": {name: "Market contacts", effect: "+1 Money / 5 Organization / Merchant", description: "Each five currently held Organization adds 1 to the base 5 Money per Merchant on future departures. Bigger wagons doubles the total. Paid trips keep their quoted reward. Survives all prestiges.", cost: 25},
         "bigger-wagons": {name: "Bigger wagons", effect: "Caravan Food cost and Money ×2", description: "Future departures cost 200 Food per Merchant and return twice the Money. Travel time and staffing stay unchanged. Survives all prestiges.", cost: 50},
@@ -979,7 +980,12 @@ function createCivilizationRules({ saveState }) {
         player().civ.message = target.name + " level " + (target.level + 1) + " started. Fresh Time run; previous Festival bonus retained.";
         return true;
     }
+    function craftingGuildRate() {
+        return player().civ.trade.upgrades["crafting-guild"] ? prestigeGain("craft") / 100 : 0;
+    }
     function advanceTierThree(seconds) {
+        const craftRate = craftingGuildRate();
+        if (craftRate) addResource("craft", craftRate * seconds);
         const p = player(), trip = p.civ.trade.caravan;
         if (resourceAvailable("freeTime")) {
             const earned = occupiedWorkers().availableWorkers * seconds / 60;
@@ -1756,6 +1762,11 @@ function createCivilizationRules({ saveState }) {
         const data = player()[id];
         data.points = data.points.add(gain);
         data.total = data.total.add(gain);
+        // Guild income is in hundredths. Avoid missing a purchase by a rounding error.
+        if (id === "craft") {
+            data.points = data.points.mul(100).round().div(100);
+            data.total = data.total.mul(100).round().div(100);
+        }
         data.best = data.best.max(data.points);
     }
     function advanceActions(seconds) {
@@ -2053,6 +2064,7 @@ function createCivilizationRules({ saveState }) {
             value: isEnergy ? new Decimal(p.civ.fire) : p[id].points, unit: isEnergy ? "Fire" : id === "shelter" ? "housing" : id === "freeTime" ? "Time" :
                 id === "money" ? "Money" : id === "organization" ? "Organization" : id === "education" ? "knowledge" : id === "culture" ? "influence" : "",
             requirement: isEnergy ? "Reach Organization 3 to unlock Fire." : isPrestige ? prestigeRequirements(id) : isTierThree ? "Reach Organization 10 to unlock " + names[id] + "." : "Earn 5 Money and 3 free hours in total",
+            guildRate: id === "craft" ? craftingGuildRate() : 0,
             canPrestige: prestigeGain(id) > 0, prestigeGain: prestigeGain(id), prestigePreview: isPrestige || isTierThree ? prestigePreview(id) : null,
             organizationMilestones: id === "organization" ? organizationMilestones() : [], organizationEarned: amountTotal("organization"), organizationHeld: amount("organization"),
             buyableRetention: buyableRetentionText(id),
