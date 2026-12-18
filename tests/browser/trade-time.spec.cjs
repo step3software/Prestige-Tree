@@ -13,6 +13,28 @@ async function open(page, branch){
     await page.getByRole('button',{name:new RegExp(`^${branch},`)}).tap();
     return errors;
 }
+for(const width of [1280,320]) test('supply rings stay independent of next-run choices at '+width,async({page})=>{
+    await page.setViewportSize({width,height:900});
+    const errors=await open(page,'Money');
+    await page.evaluate(()=>{
+        const trade=gameUI.session.saveState.player.civ.trade;
+        trade.runs=1;
+        Object.assign(trade.active,{food:2,water:2});
+    });
+    const food=page.locator('#supply-food'),water=page.locator('#supply-water');
+    await food.locator('input').nth(3).tap();
+    await water.locator('input').first().tap();
+    await expect(food.locator('.active-level input:checked')).toHaveCount(2);
+    await expect(food.locator('.range-step:not(.active-level) input:checked')).toHaveCount(2);
+    await expect(food.locator('.range-step:not(.active-level) input:not(:checked)')).toHaveCount(1);
+    await expect(water.locator('.active-level input:not(:checked)')).toHaveCount(1);
+    await expect(water.locator('input').nth(1)).toHaveAccessibleDescription('Active this run');
+    const step=food.locator('.active-level').first();
+    expect(await step.evaluate(el=>parseFloat(getComputedStyle(el,'::before').width)>el.querySelector('input').offsetWidth)).toBe(true);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.locator('.supply-row').first().screenshot({path:'test-results/rings-'+width+'.png'});
+    expect(errors).toEqual([]);
+});
 test('Next expedition matches active levels, credits pending supplies and honors a zero override',async({page})=>{
     const errors=await open(page,'Money');
     await page.evaluate(()=>{

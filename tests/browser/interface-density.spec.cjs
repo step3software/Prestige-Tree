@@ -93,7 +93,7 @@ test('purchase mechanics stay in help and supply names appear once beside their 
         await expect(supplies).toHaveCount(5);
         const food=supplies.filter({has:page.locator('#supply-food')});
         await page.locator('#supply-food input').nth(1).press('Space');
-        await expect(food).toContainText('Active 0 · Pending 1 / 5');
+        await expect(food.locator('.supply-status')).toHaveText('Pending 1 / 5');
         await expect(food.locator('.supply-selection')).toHaveText('Selected 2');
         await expect(food.locator('strong')).toHaveText('Food supplies');
         await expect(page.locator('#supply-food').getByRole('checkbox',{name:'Food supplies: 2: set 2',exact:true})).toBeChecked();

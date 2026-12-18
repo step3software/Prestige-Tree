@@ -4,6 +4,7 @@ function createRangeControl(preview = null) {
         props: {
             id: {type: String, required: true}, label: {type: String, required: true},
             value: {type: Number, required: true}, min: {type: Number, default: 0},
+            activeLevels: {type: Number, default: 0},
             max: {type: Number, required: true}, color: {type: String, default: 'var(--points)'},
             disabled: {type: Boolean, default: false},
         },
@@ -43,8 +44,9 @@ function createRangeControl(preview = null) {
         template: `<div :id="id" class="range-control" role="group" :aria-labelledby="id + '-label'" :style="{'--range-color': color}">
             <span :id="id + '-label'" class="range-label">{{label}}</span>
             <div v-if="max <= 7" class="range-steps">
-                <label v-for="level in max" :key="level" class="range-step">
+                <label v-for="level in max" :key="level" class="range-step" :class="{'active-level': level <= activeLevels}">
                     <input type="checkbox" :value="level" :checked="level <= value" :disabled="disabled || level < min"
+                        :aria-description="level <= activeLevels ? 'Active this run' : null"
                         :aria-label="label + ': set ' + level" @change="toggle(level, $event)">
                 </label>
             </div>
