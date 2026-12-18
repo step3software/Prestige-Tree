@@ -7,9 +7,9 @@ for(const width of [1280,320])test(`caravans, expeditions and Water share job ro
  const caravan=page.locator('[data-job=caravan]'),stats=caravan.locator('.action-stats');await expect(caravan.locator('h4')).toHaveText('Caravan');await expect(stats).toHaveText('30s · 5 Money');
  await caravan.getByRole('button',{name:/^Send caravan/}).click();
  await caravan.locator('#merchants input[value="2"]').click();
- await expect(stats).toHaveText('1 > 2 workers · 30 > 60s · 5 > 10 Money');
+ await expect(stats).toHaveText('1 > 2 workers · 30s · 5 > 10 Money');
  await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.upgrades['mapped-trade-routes']=true;gameUI.session.advance(1);});
- await expect(stats).toHaveText('1 > 2 workers · 30 > 48s · 5 > 10 Money');await expect(caravan.getByRole('progressbar')).toBeVisible();
+ await expect(stats).toHaveText('1 > 2 workers · 30 > 24s · 5 > 10 Money');await expect(caravan.getByRole('progressbar')).toBeVisible();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.trade.caravan.duration)).toBe(30);
  await caravan.getByRole('button',{name:'Recall caravan · no payout',exact:true}).click();
  await page.getByRole('button',{name:/^Food,/}).click();const gather=page.locator('[data-job=gather]');await expect(gather.locator('.action-stats')).toBeVisible();await expect(gather.locator('.route-controls')).toBeVisible();await expect(gather.locator('.action-controls')).toBeVisible();
@@ -41,4 +41,43 @@ for(const width of [1280,320])test(`shared queues precede job controls with sema
  await expect(page.locator('#route-level-gather input[type=range]')).toBeVisible();
  await page.getByRole('button',{name:/^Water,/}).click();await expect(page.locator('[data-job=water] .route-controls .range-control')).toHaveAttribute('id','water-workers');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('enabled action buttons show a pointer and unavailable actions stay marked', async ({page}) => {
+    await installPausedClock(page);
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player;
+        s.runtimeServices.gameRuntime.stop();
+        p.organization.points=new Decimal(20);
+        p.money.points=new Decimal(50000);
+        s.modRules.civilization.foundSchool('school');
+    });
+    await page.getByRole('button',{name:'School',exact:true}).click();
+    const build=page.getByRole('button',{name:/^Build classroom/});
+    await build.hover();
+    await expect(build).toHaveCSS('cursor','pointer');
+    await page.getByRole('button',{name:/^Water,/}).click();
+    const send=page.getByRole('button',{name:'Collect water',exact:true});
+    await send.hover();
+    await expect(send).toHaveCSS('cursor','pointer');
+    await send.click();
+    const recall=page.getByRole('button',{name:'Recall Collect water',exact:true});
+    await recall.hover();
+    await expect(recall).toHaveCSS('cursor','pointer');
+    await recall.click();
+    await page.evaluate(()=>{gameUI.session.saveState.player.water.points=new Decimal(51);});
+    await expect(send).toBeDisabled();
+    await send.hover();
+    await expect(send).toHaveCSS('cursor','not-allowed');
+    await page.getByRole('button',{name:/^Shelter,/}).click();
+    const hut=page.getByTestId('buyable-shelter-home');
+    await expect(hut).toBeEnabled();
+    await hut.locator('strong').hover();
+    await expect(hut.locator('strong')).toHaveCSS('cursor','pointer');
+    await hut.click();
+    const cancel=page.getByRole('button',{name:'Cancel project',exact:true});
+    await cancel.hover();
+    await expect(cancel).toHaveCSS('cursor','pointer');
 });

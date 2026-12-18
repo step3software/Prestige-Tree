@@ -1,0 +1,67 @@
+{
+  "orcha_revision": "efb03acc586c291ae57226ec7806fccfa9239fb2",
+  "source_revision": "5684c37a5a6ccc1f8bea48e926e1eebd987539d4",
+  "documents": {
+    "docs/agent-workflows/intent-routing.md": "c4ff18bc2384906226de0221efeeb738eb7328ff288e8e87e1bb79ac0728ebc0",
+    "docs/agent-workflows/prepare.md": "64ee006ee55d6ef2b3ca3a9f7fe04872c22548e266fc57921f23dad8e32f3c4f",
+    "docs/standards/no-legacy-modes.md": "913c1f945d15457cfcd3579bcef61fbe8f73757b57bc8e92dd9999181a834156",
+    "docs/standards/readable-code.md": "fdd9cb4cf7af821d5a3ab5267020b7ce2b8ee93e76cc419ecc436e478655e58e",
+    "docs/standards/interface-density.md": "7c5f172c947a6d1fd8f7e27627c6f4d96623f6727c7cb10089d1c5984739e31a",
+    "docs/pr-development-coordination.md": "348729670d7a9ee4b4e536dc6f4a4a4273fb29f0c3e91c5cfc363d73e4c2a849",
+    "docs/agent-workflows/implement.md": "9bd4392a297021de951c2df0d4bcb7ec51ceb6fced7a44b08e68992a852466ca",
+    "AGENTS.md": "5ef1430ad42630c2168de888130d9b79c52de6238266d24a65567f6932fd927c",
+    "README.md": "c0dee1151e0b9cdbd261d50a8bcfe7e1cba01051617bb99a0eaccc9c60930648",
+    "config/repositories.json": "0b4072673f5de829c2d40336e4bae46c36bf11e9840fb47fca37a2c50dc19d82",
+    "standards/catalog.json": "074b938595538af07e7d0e2f09f78c30719e924202ffea3433c37ce9006b03cd",
+    "docs/development-workflow.md": "d2d74aea00b3ee1f6393ffe427732b0df19292772cacec0fb652285b746964a3",
+    "docs/documentation-first-planning.md": "a21dcb680594f66625b453d245edd764f451e805361fb466eae69ccc51ebc7e2"
+  },
+  "project_documents": {
+    "AGENTS.md": "b6c71f9ba0d7fa44445a94718839b1e1e8fab68fd2d565f4f8510dff9198aab9",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "f27702d45b40982852e42520864eda1ed22e9a48253a64d568a42df1a11baa7d",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/developer-guide.md": "577d385a0b6df7944707f995d6312b02549b1760d21ecb71efa666accde13fec",
+    "docs/civilization.md": "0a46fdea2316cb09cd24ac6d6b8a3fde9d793edbed3d54d79392efc66605ec74",
+    "docs/balance-testing.md": "5ea6c01f9a4607b2b8532cde38b152870ba1c5442944acb72c52e20692617350",
+    "js/civilization.js": "1f662e95693681261d41addb83463aa6708d2f2ea9515baa931a830fd2d30234",
+    "js/components.js": "fc6ecae637cd8bd0fc61c9cdadf10bea31347407c6b86ac29bfa3ffa20db812e",
+    "index.html": "a407cf3dacfc264dc2c6e3a27d67034bc2bd08e6ca95edf95da264bc389acbb6"
+  },
+  "implementation_base": "dc0f8092f8b3bf0980b04d648e08ad317df8431a",
+  "source_documents": {
+    "AGENTS.md": "b6c71f9ba0d7fa44445a94718839b1e1e8fab68fd2d565f4f8510dff9198aab9",
+    ".orcha/repository.json": "3ee3e026db97482932b422acf5278addb088063db4d1793144203ee970181236",
+    "README.md": "f95074a8166c9ec575a0bc489ea5b77f68170821cbc6aad7a46a304c0953f57b",
+    "docs/developer-guide.md": "c5a9309ee14b7f8303c68eecf237b1cfe749d7a1d95702bc00d5002e60a0fbfc",
+    "docs/!general-info.md": "c533a40c8e2a7b7bd916c2a36ffd51756386e49ede5b07976c594156dfbb9662",
+    "docs/civilization.md": "8120105883f88c1e1d17b5dd870690150a210135d181e0130694426e8f3a1b35",
+    "docs/milestones/TIER01.md": "a9b0932adfa9ea5b8ec6bd6b014c5d4d4121e0224bcc0e1b954d1849c1b7c41d"
+  },
+  "checks": {
+    "rules": "46 passed, communal-work, caravan-upgrades, trade, festival",
+    "browser": "9 passed, targeted caravan upgrades, shared jobs, range preview and persistent construction",
+    "balance": "1 passed, stocked trade settlement with decisions every five seconds. Seconds to 1000 Money without and with the upgrade under the new curve.",
+    "seconds_by_merchants": {
+      "2": [
+        4770,
+        4560
+      ],
+      "3": [
+        4800,
+        4175
+      ],
+      "5": [
+        4845,
+        3535
+      ]
+    },
+    "static": [
+      "build",
+      "ESLint",
+      "tsc",
+      "git diff --check"
+    ],
+    "ci": "Paused by owner"
+  }
+}

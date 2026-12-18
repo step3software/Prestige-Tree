@@ -26,12 +26,11 @@ test('Food containers double their bonuses while base storage, hearths and saved
     assert.equal(e.supply().storage.food,100);
     p.civ.improvements.clay=true;p.civ.improvements.hearth=true;
     p.civ.equipment.foodBaskets=3;p.civ.equipment.foodJars=3;p.points=new D(25);p.civ.fire=0;
-    assert.equal(e.supply().storage.food,560,'100 base + 120 baskets + 240 jars + 100 hearths');
-    assert.equal(e.supply().hearth.foodStorage,100);
-    assert.equal(e.supply().passiveProduction.food,0,'Storage does not multiply hearth income');
+    assert.equal(e.supply().storage.food,460,'100 base + 120 baskets + 240 jars');
+    assert.equal(e.supply().passiveProduction.food,0,'Shared hearths does not produce Food');
     const food=p.food.points.toString(),water=p.water.points.toString();
     const restored=game(t,engine.exportPlayer());
-    assert.equal(restored.e.supply().storage.food,560);
+    assert.equal(restored.e.supply().storage.food,460);
     assert.equal(restored.p.food.points.toString(),food);
     assert.equal(restored.p.water.points.toString(),water);
 });
@@ -148,7 +147,7 @@ test('the actual old 0.94 save gains zero Food counters without changing paid wo
     }
 });
 
-test('malformed new counters reject atomically and hearth storage remains additive',t=>{
+test('malformed new counters reject atomically and Shared hearths leaves capacity unchanged',t=>{
     const {engine,p,e,D}=funded(t),before=engine.exportPlayer();
     for(const id of ['foodBaskets','foodJars','copperFoodVessels','copperWaterVessels'])for(const value of [-1,0.5,'invalid',null]) {
         const raw=JSON.parse(atob(before));raw.civ.equipment[id]=value;
@@ -157,5 +156,5 @@ test('malformed new counters reject atomically and hearth storage remains additi
     }
     p.civ.equipment.foodBaskets=3;p.civ.equipment.foodJars=3;p.civ.improvements.clay=true;
     p.civ.improvements.hearth=true;p.points=new D(10);p.civ.fire=0;
-    assert.equal(e.supply().storage.food,510,'physical containers and hearth storage add together');
+    assert.equal(e.supply().storage.food,460,'only physical containers add capacity');
 });

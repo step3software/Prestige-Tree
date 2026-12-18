@@ -14,7 +14,7 @@ test('Cooks unlock directly at three, reserve one worker each, and zero releases
  assert.equal(e.setCooks(0),true);assert.equal(e.supply().availableWorkers,8);assert.equal(e.fireStatus().cookingMultiplier,1);
 });
 
-test('cook staffing, Fire tenders, crews and builders share the same whole-worker budget and reject atomically',t=>{
+test('cook staffing, Fire tenders, crews and Laborers share the same whole-worker budget and reject atomically',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);e.setWaterWorkers(2);e.setCooks(5);e.dispatch('gather');e.startProject('shelter-home');
  assert.equal(e.supply().laborUsed,7);
  const before=engine.exportPlayer();

@@ -15,7 +15,8 @@ async function startProgressedSettlement(page) {
         p.organization.points = p.organization.best = p.organization.total = new Decimal(10);
         p.money.points = new Decimal(5);
         rules.buySupply('speed');
-        p.freeTime.points = new Decimal(400);
+        p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
+        p.freeTime.points = new Decimal(100);
         rules.prestige('freeTime');
     });
 }

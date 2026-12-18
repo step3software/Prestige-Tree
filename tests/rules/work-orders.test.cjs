@@ -29,6 +29,7 @@ test('holding or spending Craft never changes expedition yields or gravity flow'
 
 test('Food sliders reject invalid targets atomically and share one dedicated Overseer',t=>{
     const {p,e}=game(t);
+    p.points=new Decimal(5);
     assert.equal(e.setRepeat('gather',1),false);
     p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);
     for(const [id,target] of [['water',1],['missing',1],['gather',-1],['gather',6],['gather',1.5],['gather',NaN],['farm',1]]){
@@ -72,11 +73,12 @@ test('five queued Food repeats decrement once per successful start and stop at z
     assert.equal(p.civ.actions.gather.completed,5,'No sixth automatic start');
 });
 
-test('full stores, missing crews and active manual jobs never consume queued Food repeats',t=>{
+test('overfilled stores, missing crews and active manual jobs never consume queued Food repeats',t=>{
     const {engine,p,e}=game(t);
-    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);p.food.points=new Decimal(100);
+    p.points=new Decimal(5);
+    p.civ.improvements.overseer=true;p.organization.points=p.organization.points.max(7);p.food.points=new Decimal(101);
     e.setRepeat('hunt',5);engine.advance(1);
-    assert.equal(p.civ.actions.hunt.repeat,5,'Full storage waits');
+    assert.equal(p.civ.actions.hunt.repeat,5,'Hunts wait above capacity');
     e.setWaterWorkers(2);e.dispatch('water');e.startProject('food-site');
     p.food.points=new Decimal(10);engine.advance(1);
     assert.equal(p.civ.actions.hunt.repeat,5,'Fewer than three workers are free; hunting needs three');
@@ -90,7 +92,7 @@ test('full stores, missing crews and active manual jobs never consume queued Foo
     assert.equal(p.civ.actions.hunt.completed,0);
 });
 
-test('five queued huts use one builder, decrement on start and stop even with general auto-build enabled',t=>{
+test('five queued huts use one Laborer, decrement on start and stop even with general auto-build enabled',t=>{
     const {engine,p,e}=game(t);
     assert.equal(e.setHutRepeat(1),false);
     p.points=new Decimal(12);p.craft.points=new Decimal(2);p.civ.improvements.hearth=true;p.civ.equipment["water-storage"]=10;
@@ -99,7 +101,7 @@ test('five queued huts use one builder, decrement on start and stop even with ge
     for(const target of [-1,6,1.2])assert.equal(e.setHutRepeat(target),false);
     assert.equal(e.setHutRepeat(5),true);
     engine.advance(1);
-    assert.equal(p.civ.hutRepeat,4);assert.equal(p.civ.projectWorkers,1);
+    assert.equal(p.civ.hutRepeat,4);assert.equal(p.civ.laborers,1);
     assert.equal(p.civ.projectJobs,1);
     assert.equal(e.summary().project.work,12,'Milestone 3 automatically discounts supervised hut work');
     for(let i=0;i<300&&p.shelter.homes<5;i++)engine.advance(1);
@@ -145,7 +147,7 @@ test('shortages preserve hut batch work and never overcommit managers or crews',
 
 test('0.6 purchases, trips and repeat orders migrate once without starting huts or duplicating jobs',t=>{
     const {engine}=game(t);
-    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='5';
+    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points='8';raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='5';
     raw.civ.improvements.waterOrders=true;raw.civ.improvements.overseer=true;
     for(const action of Object.values(raw.civ.actions)){delete action.jobs;action.repeat=false;}
     raw.civ.actions.water.repeat=true;
@@ -169,7 +171,7 @@ test('0.6 purchases, trips and repeat orders migrate once without starting huts 
 
 test('migration pauses orders if the new Overseer cannot fit, preserving active crews',t=>{
     const {engine}=game(t);
-    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='1';raw.organization.points='3';
+    const raw=JSON.parse(atob(engine.exportPlayer()));raw.shelter.points='8';raw.version='0.6';raw.civ.trade.repeat=false; delete raw.civ.equipment;raw.points='1';raw.organization.points='3';
     raw.civ.improvements.overseer=true;
     for(const action of Object.values(raw.civ.actions)){delete action.jobs;action.repeat=false;}
     Object.assign(raw.civ.actions.gather,{remaining:5,duration:10,workers:1,reward:6,repeat:true});

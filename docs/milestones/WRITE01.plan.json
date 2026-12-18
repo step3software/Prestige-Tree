@@ -1,0 +1,75 @@
+{
+  "milestone_id": "step3software/Prestige-Tree#WRITE01",
+  "status": "implemented",
+  "source_revision": "9c36a7a958431de549db2cdd1a455b1657b7a2ca",
+  "source_specification": "https://github.com/step3software/Prestige-Tree/blob/codex/writing-keep-plan/docs/milestones/WRITE01.md",
+  "objective": "Revise scroll components around owned progress carried across prestige.",
+  "scope": {
+    "include": [
+      "Writing component catalog",
+      "Keep semantics, preview, saves and verification plan"
+    ],
+    "exclude": [
+      "Extra slots and bookbinding",
+      "Math and Science changes"
+    ]
+  },
+  "acceptance_criteria": [
+    "WRITE01-AC01: Two distinct components compose in either order for 20 Written Knowledge. Keep is selectable.",
+    "WRITE01-AC02: All normal prestige paths and Festival entry/retry compute Keeps once. Rejected operations and hard restarts grant nothing.",
+    "WRITE01-AC03: Civic Charter preserves up to five additional active milestone IDs in order without preserving their upgrades or crediting Organization.",
+    "WRITE01-AC04: Hearth Lore preserves the active Fire milestone and its owned upgrades and multiplies gross tender output by 1.05 only while equipped.",
+    "WRITE01-AC05: Each named milestone component preserves its active milestone and purchased upgrades from the Organization table, independently of equipment and workers.",
+    "WRITE01-AC06: Copper working and one additional level per Copper item survive within ownership limits. Ordinary retention stacks without duplication.",
+    "WRITE01-AC07: Save migration and reload preserve legal results, paid contracts and references without awarding a reset.",
+    "WRITE01-AC08: Live previews match the final state at all supported widths. Verify seeded balance and targeted rules, save and browser journeys.",
+    "WRITE01-AC09: All nine subjects show their Keep and equipped benefit. Unowned, unequipped and ineligible sources grant no new bonus. Swaps preserve paid trips and completed Work.",
+    "WRITE01-AC10: Apply each eligible Writing bonus once and add shared percentages before external multipliers. Verify tracker, live and offline parity, including 8% on a hut and 10% on a Roundhouse for the specified pairs."
+  ],
+  "constraints": [
+    "Current Orcha main and project contracts",
+    "Targeted local tests",
+    "CI paused"
+  ],
+  "decisions": [
+    {
+      "id": "OWNER-KEEP",
+      "question": "Which effects are required?",
+      "answer": "Selectable scroll effects for five additional Organization milestones, Fire upgrades with 5% more Fire per tender, Shelter upgrades and later Copper with an extra level per Copper buyable.",
+      "decided_by": "user",
+      "evidence_reference": "Writing redesign request and clarification in this chat"
+    },
+    {
+      "id": "OWNER-BONUSES",
+      "question": "Should the remaining subjects also give ongoing benefits?",
+      "answer": "Add minor scaling benefits similar to the Fire tender bonus where relevant.",
+      "decided_by": "user",
+      "evidence_reference": "Follow-up to the Writing proposal in this chat"
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "step3software/Prestige-Tree#52",
+      "kind": "hard",
+      "reason": "Contains merged Writing catalog and current prestige paths."
+    }
+  ],
+  "open_questions": [],
+  "implementation_authorization": "Owner requested implementation of the full proposal including equipped bonuses.",
+  "equipped_bonuses": {
+    "Civic Charter": "5% faster Population growth",
+    "Hearth Lore": "5% more Fire per tender",
+    "Timber Framing": "5% more Work on huts and Houses",
+    "Guild Customs": "3% more Work per Laborer on all projects",
+    "Waterworks": "5% more Water from springs and pipes",
+    "Fieldcraft": "5% more Food from gathering, hunting and farming",
+    "Toolmaking": "5% more Work on Crafting buyables",
+    "Kilncraft": "5% more Work on Clay buyables",
+    "Coppersmithing": "5% more Work on Copper buyables"
+  },
+  "implementation_defaults": {
+    "D1": "Next applicable reset",
+    "D2": "Unique scroll counts of 2, 4 and 6",
+    "D3": "Explicit pair mapping"
+  }
+}

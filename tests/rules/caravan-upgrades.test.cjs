@@ -16,6 +16,7 @@ test('Money upgrades charge once at exact affordability and survive resets and r
         p.money.points = new D(cost); assert.equal(rules.buyUpgrade(id),true,id);
         assert.equal(p.money.points.toNumber(),0); assert.equal(rules.buyUpgrade(id),false);
     }
+    p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
     p.freeTime.points = new D(1); assert.equal(rules.prestige('freeTime'),true);
     const loaded = game(t,engine.exportPlayer());
     for (const [id] of upgrades) assert.equal(loaded.p.civ.trade.upgrades[id],true);
@@ -33,7 +34,7 @@ test('caravan quotes combine upgrades, preserve paid contracts and pay once', t 
     for (const merchants of [1,2,5]) {
         rules.setMerchants(merchants); const quote = rules.summary().trade.caravan;
         assert.equal(quote.cost,200*merchants); assert.equal(quote.nextReward,14*merchants);
-        assert.equal(quote.nextDuration,24*merchants);
+        assert.equal(quote.nextDuration,24);
     }
     rules.setMerchants(1); const money = p.money.points.toNumber(); rules.advance(30);
     assert.equal(p.money.points.toNumber(),money+5); rules.advance(1);
@@ -43,6 +44,69 @@ test('caravan quotes combine upgrades, preserve paid contracts and pay once', t 
     p.food.points = new D(200); assert.equal(rules.sendCaravan(),true);
     assert.equal(p.food.points.toNumber(),0); assert.equal(p.civ.trade.caravan.reward,14);
     loaded = game(t,engine.exportPlayer()); assert.equal(loaded.p.civ.trade.caravan.duration,24);
+});
+
+test('Trade delegation cannot be bought and existing ownership gives no bonus', t => {
+    const {engine,p,D,rules} = game(t);
+    p.money.points = new D(200);
+    p.food.points = new D(2000);
+    const before = engine.exportPlayer();
+    assert.equal(rules.buyUpgrade('trade-delegation'),false);
+    assert.equal(engine.exportPlayer(),before);
+    p.civ.trade.upgrades['trade-delegation'] = true;
+    const loaded = game(t,engine.exportPlayer());
+    assert.equal(loaded.p.civ.trade.upgrades['trade-delegation'],true);
+    assert.ok(loaded.rules.setCouncilScale(2));
+    for (const size of [1,2,3,4,5,6,10]) {
+        assert.ok(loaded.rules.setMerchants(size));
+        const quote = loaded.rules.summary().trade.caravan;
+        assert.equal(quote.nextReward,5*size);
+        assert.equal(quote.cost,100*size);
+        assert.equal(quote.nextDuration,30);
+    }
+    loaded.rules.setMerchants(3);
+    assert.ok(loaded.rules.buyUpgrade('bigger-wagons'));
+    assert.ok(loaded.rules.buyUpgrade('market-contacts'));
+    assert.equal(loaded.rules.summary().trade.caravan.nextReward,42);
+});
+
+test('even crews save whole payouts and earlier paid trips keep their original bonus', t => {
+    const {engine,p,D,rules}=game(t);
+    p.money.points=new D(200);
+    p.food.points=new D(500);
+    p.civ.trade.upgrades['trade-delegation'] = true;
+    rules.setMerchants(4);
+    assert.ok(rules.sendCaravan());
+    const raw=JSON.parse(atob(engine.exportPlayer()));
+    for (const reward of [26,32]) {
+        raw.civ.trade.caravan.reward=reward;
+        raw.civ.trade.caravan.duration=raw.civ.trade.caravan.remaining=99;
+        const loaded=game(t,btoa(JSON.stringify(raw)));
+        assert.equal(loaded.p.civ.trade.caravan.reward,reward);
+        assert.equal(loaded.rules.summary().trade.caravan.nextReward,20);
+        assert.equal(loaded.rules.summary().trade.caravan.nextDuration,30);
+        loaded.rules.advance(99);
+        assert.equal(loaded.p.money.points.toNumber(),200+reward);
+    }
+    raw.civ.trade.caravan.reward=27;
+    assert.equal(engine.session.saveCommands.saveCodec().decodePlayer(raw).ok,false);
+});
+
+test('a fast mapped delegation reloads with the original departure time and reward', t => {
+    const {engine,p,D,rules} = game(t);
+    p.money.points = new D(500);
+    p.food.points = new D(1000);
+    assert.ok(rules.buyUpgrade('mapped-trade-routes'));
+    p.civ.trade.upgrades['trade-delegation'] = true;
+    assert.ok(rules.buyUpgrade('bigger-wagons'));
+    p.civ.trade.runs = 1;
+    p.civ.trade.unlocks.speed = true;
+    p.civ.trade.active.speed = 10;
+    rules.setMerchants(2);
+    assert.ok(rules.sendCaravan());
+    const loaded = game(t,engine.exportPlayer());
+    assert.equal(loaded.p.civ.trade.caravan.duration,24/3.5);
+    assert.equal(loaded.p.civ.trade.caravan.reward,20);
 });
 
 test('Caravan office waits, uses selected crew, stops without losing a paid trip, and recalls safely', t => {
@@ -128,7 +192,7 @@ test('v1.05 caravan toggle migrates once to five queued trips without changing p
         const old=structuredClone(raw);old.civ.trade.repeat=enabled;
         const {engine,p}=game(t,btoa(JSON.stringify(old)),mode);
         assert.equal(p.civ.trade.repeat,enabled?5:0);
-        assert.deepEqual(p.civ.trade.caravan,old.civ.trade.caravan);
+        assert.deepEqual(p.civ.trade.caravan,{...old.civ.trade.caravan,economics:0});
         assert.equal(p.food.points.toString(),String(old.food.points));
         const loaded=game(t,engine.exportPlayer(),mode);
         assert.equal(loaded.engine.exportPlayer(),engine.exportPlayer());

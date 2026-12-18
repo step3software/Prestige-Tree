@@ -65,7 +65,7 @@ test('Council reductions persist after returning crews, prestige and reload',t=>
  assert.equal(game(t,engine.exportPlayer()).p.civ.councilScale,4);
 });
 
-test('shortages release higher tiers, managers, then Fire, builders, Food and Water in order',t=>{
+test('shortages release higher tiers, managers, then Fire, Laborers, Food and Water in order',t=>{
  const {p,e,D}=game(t);stage(p,D);p.points=new D(11);p.shelter.homes=2;p.shelter.points=new D(8);
  p.food.points=new D(100);p.water.points=new D(10);
  assert.ok(e.sendCaravan());assert.ok(e.setCouncilScale(1));
@@ -84,8 +84,8 @@ test('shortages release higher tiers, managers, then Fire, builders, Food and Wa
  loseOne();assert.equal(c.overseers.huts,0);assert.equal(c.hutRepeat,0);assert.equal(c.overseers.food,1);
  loseOne();assert.equal(c.overseers.food,0);assert.equal(c.actions.gather.repeat,0);assert.equal(c.cooks,1);
  loseOne();assert.equal(c.cooks,0);assert.equal(c.fireTenders,1);
- loseOne();assert.equal(c.fireTenders,0);assert.equal(c.projectWorkers,1);
- loseOne();assert.equal(c.projectWorkers,0);assert.equal(c.actions.hunt.workers,3);
+ loseOne();assert.equal(c.fireTenders,0);assert.equal(c.laborers,1);
+ loseOne();assert.equal(c.laborers,0);assert.equal(c.actions.hunt.workers,3);
  loseOne();assert.equal(c.actions.hunt.workers,0);assert.equal(c.actions.water.workers,1);
  p.points=new D(20);e.advance(1);assert.equal(e.supply().laborUsed,1);
 });

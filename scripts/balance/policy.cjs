@@ -122,7 +122,11 @@ function createPolicy(engine,settings,onAction=()=>{}){
         if(economy.buySupply('food',1))record('supplies','money',time);
         if(economy.prestige('money'))record('tier-prestige','money',time);
       }
-      if(canFestival&&economy.resourceAvailable('freeTime')&&p.civ.festival.runs===0&&economy.prestige('freeTime'))record('tier-prestige','freeTime',time);
+      if (canFestival && economy.resourceAvailable('freeTime') && !p.civ.festival.runs) {
+        if (!p.civ.festival.challenge) {
+          if (economy.startFestivalChallenge('spring')) record('challenge', 'spring', time);
+        } else if (economy.prestige('freeTime')) record('tier-prestige', 'freeTime', time);
+      }
     }
     engine.refresh();
   }
@@ -154,11 +158,11 @@ function createSchoolPolicy(engine) {
   const economy = engine.session.modRules.civilization;
   const p = engine.player;
   return {act() {
-    if (p.civ.school.math.study) return;
-    economy.foundSchool('math');
-    if (Object.keys(p.civ.school.math.classrooms).length < 2) economy.buildClassroom('math');
-    const school = economy.node('math');
-    if (school.classrooms.length === 2) economy.startClass('math', '1');
+    if (p.civ.school.study) return;
+    economy.foundSchool('school');
+    if (Object.keys(p.civ.school.classrooms).length < 2) economy.buildClassroom('school');
+    const school = economy.node('school');
+    if (school.classrooms.length === 2) economy.startClass('school', '1');
     const needMoney = !school.founded || school.classrooms.length < 2 ||
       (!school.classrooms[0].remaining && p.money.points.lt(school.startCost.money));
     if (needMoney) {
@@ -188,14 +192,8 @@ function createKnowledgePolicy(engine) {
     if (!writing.equipped) rules.equipScroll('01');
     rules.setCouncilScale(3);
     rules.setFireTenders(14);
-    const view = rules.mathView();
-    if (view.ready) rules.completeProof(view.proof.id);
-    if (!math.active) {
-      const task = rules.mathView().tasks.find(item => !item.problem);
-      if (task) rules.startLemma(task.id);
-    }
-    if (math.active === 'construction') rules.startProject('shelter-home');
-    if (math.active === 'reserves') rules.startProject('water-storage');
+    if (!math.spent.geometry) rules.investMath('geometry','Unlock');
+    else if (math.knowledge) rules.investMath('geometry','All');
   }};
 }
 module.exports={createKnowledgePolicy,strategies,createPolicy,createCaravanUpgradePolicy,createDepotPolicy,createSchoolPolicy,createCopperStoragePolicy};

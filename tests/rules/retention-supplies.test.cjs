@@ -93,7 +93,8 @@ test('retention cannot protect lower inventory from Money, Time or challenge res
  for(const higher of ['money','freeTime','challenge']) {
   const g=funded(t,2),{engine,p,e,D}=g;built(g,{organization:10,timber:true});
   if(higher==='money'){p.money.points=new D(1);assert.equal(e.prestige('money',{retention:1}),true);}
-  else if(higher==='freeTime'){p.freeTime.points=new D(1);assert.equal(e.prestige('freeTime'),true);}
+  else if(higher==='freeTime'){p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
+    p.freeTime.points=new D(1);assert.equal(e.prestige('freeTime'),true);}
   else {p.civ.festival.runs=1;assert.equal(e.startFestivalChallenge('spring'),true);}
   assert.equal(p.shelter.homes,0);assert.ok(Object.values(p.civ.equipment).every(count=>count===0));assert.equal(p.food.routes.gather,0);
   assert.equal(p.civ.trade.unlocks.retention,true);assert.equal(p.civ.trade.active.retention,higher==='money'?1:2);
@@ -103,7 +104,7 @@ test('retention cannot protect lower inventory from Money, Time or challenge res
 test('actual 1.0 codec migrates with retention unowned and zero, preserves paid state and rejects malformed new values',t=>{
  const raw=JSON.parse(atob(previous.encoded));assert.equal(raw.version,'1.0');assert.equal(Object.hasOwn(raw.civ.trade.active,'retention'),false);
  for(const mode of ['dev','prod']) {
-  const {engine,p}=game(t,previous.encoded,mode);assert.equal(p.version,'1.08');
+  const {engine,p}=game(t,previous.encoded,mode);assert.equal(p.version,engine.session.modRules.VERSION.num);
   assert.deepEqual(p.civ.trade.unlocks,{depot: false, retention: false,slots:true,speed:true});
   assert.equal(p.civ.trade.active.retention,0);assert.equal(p.civ.trade.pending.retention,0);
   for(const id of ['money','food','water','craft'])assert.equal(p[id].points.toString(),String(raw[id].points));

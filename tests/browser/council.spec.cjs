@@ -83,7 +83,7 @@ test('overseer scale permits zero with a queue and rejects increases beyond free
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.overseers.food)).toBe(1);
  expect(errors).toEqual([]);
 });
-test('Council and hut controls show effects in help and builders need explicit Resume', async ({page})=>{
+test('Council and hut controls show effects in help and Laborers need explicit Resume', async ({page})=>{
  const errors=await open(page);await stage(page);
  await page.evaluate(()=>{
   const s=gameUI.session,p=s.saveState.player;

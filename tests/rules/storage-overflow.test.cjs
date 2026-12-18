@@ -8,32 +8,47 @@ function game(t,save){
     return {engine,p,e,D};
 }
 test('manual Food and Water dispatch is allowed at capacity, blocked atomically only above it',t=>{
-    for(const id of ['gather','hunt','water']){
+    for(const id of ['gather','hunt','farm','water']){
         const {engine,p,e,D}=game(t),resource=e.actionDefinition(id).resource,cap=e.supply().storage[resource];
+        p.civ.improvements.farming=true;
         p[resource].points=new D(cap+0.01);
         const before=engine.exportPlayer();assert.equal(e.canDispatch(id),false);assert.equal(e.dispatch(id),false);assert.equal(engine.exportPlayer(),before);
         p[resource].points=new D(cap);assert.equal(e.canDispatch(id),true);assert.equal(e.dispatch(id),true);
     }
 });
-test('automatic expeditions require room for the entire current return and keep blocked repeats',t=>{
-    const {engine,p,e,D}=game(t);const reward=e.actionDefinition('gather').reward,cap=e.supply().storage.food;
-    assert.equal(e.setRepeat('gather',1),true);
-    p.food.points=new D(cap-reward+1);engine.advance(1);
-    assert.equal(p.civ.actions.gather.remaining,0);assert.equal(p.civ.actions.gather.repeat,1);
-    p.food.points=new D(cap-reward);engine.advance(1);
-    assert.ok(p.civ.actions.gather.remaining>0);assert.equal(p.civ.actions.gather.repeat,0);
+test('Food repeats wait above capacity and dispatch without room for the full yield',t=>{
+    for(const id of ['gather','hunt','farm']){
+        const {engine,p,e,D}=game(t);
+        p.civ.improvements.farming=true;
+        const cap=e.supply().storage.food, action=p.civ.actions[id];
+        assert.equal(e.setRepeat(id,1),true);
+        p.food.points=new D(cap+10);
+        engine.advance(1);
+        assert.equal(action.remaining,0);
+        assert.equal(action.repeat,1);
+        p.food.points=new D(cap);
+        engine.advance(1);
+        assert.ok(action.remaining>0);
+        assert.equal(action.repeat,0);
+    }
 });
-test('returning actions only fill available space and preserve existing passive overflow',t=>{
-    for(const id of ['gather','hunt','water']){
-        const {engine,p,e,D}=game(t),resource=e.actionDefinition(id).resource;
-        if(id==='water')e.setWaterWorkers(5);
-        assert.equal(e.dispatch(id),true);const state=p.civ.actions[id],reward=state.reward;
-        engine.advance(Math.ceil(state.duration)-1);
-        const cap=e.supply().storage[resource];p[resource].points=new D(cap+20);
-        const total=p[resource].total.toNumber();engine.advance(1);
-        assert.equal(state.remaining,0);assert.equal(p[resource].total.toNumber()-total,0);
-        assert.ok(p[resource].points.gt(cap),'Existing overflow is preserved apart from ordinary upkeep/spoilage');
-        assert.ok(p[resource].points.lt(cap+20),'The action adds nothing while storage is above capacity');
+test('all crews deliver their full quotes when storage overflows during the trip',t=>{
+    for(const id of ['gather','hunt','farm','water']){
+        const {engine,p,e,D}=game(t);
+        p.civ.improvements.farming=true;
+        const {resource,reward,duration}=e.actionDefinition(id);
+        const cap=e.supply().storage[resource];
+        p[resource==='food'?'water':'food'].points=new D(150);
+        assert.equal(e.dispatch(id),true);
+        engine.advance(Math.ceil(duration)-1);
+        p[resource].points=new D(cap+20);
+        const total=p[resource].total.toNumber(), upkeep=e.supply().consumption[resource];
+        engine.advance(1);
+        assert.equal(p.civ.actions[id].remaining,0);
+        assert.equal(p[resource].total.toNumber()-total,reward);
+        const expected=cap+20+reward-(upkeep+20+reward)/60;
+        assert.ok(Math.abs(p[resource].points.toNumber()-expected)<1e-8,id);
+        assert.equal(e.canDispatch(id),false);
     }
 });
 test('spoilage equals current overflow per minute, stacks with upkeep, and falls with the excess',t=>{
@@ -64,7 +79,7 @@ test('overflow and paid returns survive reload with exact fractional and offline
     assert.equal(outcomes[0],outcomes[1]);assert.equal(outcomes[1],outcomes[2]);
 });
 
-test('pipes, hearths and Fire tending continue above capacity and retain their overflow through reload',t=>{
+test('pipes and Fire tending continue above capacity and retain their overflow through reload',t=>{
     const {engine,p,e,D}=game(t);
     p.points=new D(20);p.civ.improvements.gravity=p.civ.improvements.hearth=true;
     p.civ.improvements.crafting=p.civ.improvements.clay=true;p.civ.equipment.pipes=3;
@@ -79,7 +94,8 @@ test('pipes, hearths and Fire tending continue above capacity and retain their o
     assert.ok(p.civ.fire>10,'Continuous tending can cross the displayed Fire capacity');
     for(const id of ['food','water']) {
         assert.ok(p[id].points.gt(cap[id]));
-        assert.ok(p[id].total.toNumber()>totals[id],'Passive production is credited above capacity');
+        if (id === 'water') assert.ok(p.water.total.toNumber() > totals.water);
+        else assert.equal(p.food.total.toNumber(), totals.food);
     }
     const loaded=game(t,engine.exportPlayer());
     assert.equal(loaded.p.civ.fire,p.civ.fire);
@@ -87,11 +103,50 @@ test('pipes, hearths and Fire tending continue above capacity and retain their o
     assert.equal(engine.exportPlayer(),loaded.engine.exportPlayer());
 });
 
-test('an action return near capacity stores only the available space',t=>{
+test('Water collection near capacity credits the entire load',t=>{
     const {engine,p,e,D}=game(t);p.water.points=new D(1);e.dispatch('water');
     const state=p.civ.actions.water;engine.advance(Math.ceil(state.duration)-1);
     p.water.points=new D(49);const total=p.water.total.toNumber();
     engine.advance(1);
-    assert.equal(p.water.total.toNumber()-total,1);
-    assert.ok(p.water.points.lte(50));
+    assert.equal(p.water.total.toNumber()-total,14);
+    assert.ok(p.water.points.gt(62));
+});
+
+test('Hunt credits the entire saved haul before spoilage even if stores filled in transit',t=>{
+    for(const stock of [90,100,120]){
+        const {engine,p,e,D}=game(t);
+        p.points=new D(20);
+        p.food.routes.hunt=3;
+        assert.equal(e.dispatch('hunt'),true);
+        assert.equal(p.civ.actions.hunt.reward,192);
+        engine.advance(39);
+        p.food.points=new D(stock);
+        const loaded=game(t,engine.exportPlayer());
+        const prior=loaded.p.food.total.toNumber(), upkeep=loaded.e.supply().consumption.food;
+        loaded.engine.advance(1);
+        const gross=stock+192;
+        assert.equal(loaded.p.food.total.toNumber()-prior,192);
+        assert.equal(loaded.p.food.best.toNumber(),gross);
+        assert.ok(Math.abs(loaded.p.food.points.toNumber()-(gross-(gross-100+upkeep)/60))<1e-8);
+        assert.equal(loaded.e.canDispatch('hunt'),false);
+        assert.ok(loaded.e.supply().spoilage.food>0);
+    }
+});
+
+test('queued Hunt can exceed total capacity and waits for existing excess to clear',t=>{
+    const {engine,p,e,D}=game(t);
+    p.points=new D(20);
+    p.food.routes.hunt=3;
+    assert.ok(e.setRepeat('hunt',2));
+    engine.advance(1);
+    assert.equal(p.civ.actions.hunt.reward,192);
+    assert.equal(p.civ.actions.hunt.repeat,1);
+    engine.advance(40);
+    assert.ok(p.food.points.gt(100));
+    assert.equal(p.civ.actions.hunt.remaining,0);
+    assert.equal(p.civ.actions.hunt.repeat,1);
+    p.food.points=new D(100);
+    engine.advance(1);
+    assert.equal(p.civ.actions.hunt.repeat,0);
+    assert.equal(p.civ.actions.hunt.reward,192);
 });

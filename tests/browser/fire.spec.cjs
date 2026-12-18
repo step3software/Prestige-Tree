@@ -67,7 +67,7 @@ test('Fire has separate keyboard tending and Cooking controls that persist with 
  expect(errors).toEqual([]);
 });
 
-test('Clay jars are repeatable Craft equipment with upfront Fire and a builder',async({page})=>{
+test('Clay jars are repeatable Craft equipment with upfront Fire and a Laborer',async({page})=>{
  const errors=await open(page);await stage(page);await page.evaluate(()=>{
   const p=gameUI.session.saveState.player;p.civ.improvements.crafting=true;p.civ.improvements.clay=true;
   p.civ.equipment['water-storage']=3;p.civ.fire=10;
@@ -93,7 +93,8 @@ test('empty Fire leaves Food running, rejected staffing restores the indicators 
  await expect(page.locator('.event-log')).toContainText('needs available workers');
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(28);});await page.getByRole('button',{name:/^Organization,/}).click();
  await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Fire tenders and Cooks released (0 assigned)');
- page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Develop Organization'}).click();
+ await page.getByRole('button',{name:'Develop Organization'}).click();
+ await page.getByRole('button',{name:'Confirm development',exact:true}).click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(0);expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.cooks)).toBe(0);
  await page.getByRole('button',{name:/^Energy,/}).click();
  const cooks=page.locator('#cooks');await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(0);

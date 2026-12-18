@@ -11,8 +11,8 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
         s.runtimeServices.gameRuntime.stop();
         p.organization.points=new Decimal(20);
         p.money.points=new Decimal(30000);
+        r.foundSchool('school');
         for(const id of ['math','writing','science']){
-            r.foundSchool(id);
             p.civ.school[id].knowledge=30;
         }
         p.civ.improvements.gravity=true;
@@ -30,19 +30,25 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
     await page.locator('#scroll-2 input').click();
     await page.locator('#scroll-3 input').click();
     const compose=page.locator('.composer .project-button');
-    await expect(compose).toContainText('Recipe for Roast Lamb');
+    await expect(compose).toContainText('Bridges, Mills and Aqueducts');
     await compose.click();
     await expect(compose).toBeDisabled();
     await expect(page.locator('.school-balances')).toContainText('10 Written Knowledge');
-    await choose('Equip Recipe for Roast Lamb');
+    await choose('Equip Bridges, Mills and Aqueducts');
     await check();
     await choose('Math');
     await check();
-    await choose('Start Supply lemma');
-    await page.evaluate(()=>gameUI.session.advance(5));
-    await expect(page.locator('.knowledge .running')).toContainText('No collection trips');
-    await page.evaluate(()=>gameUI.session.modRules.civilization.dispatch('water'));
-    await expect(page.locator('.knowledge .missed')).toContainText('Retry lemma');
+    await choose('Unlock Arithmetic · 5 Knowledge');
+    const fraction=page.getByRole('button',{name:'Arithmetic · 25% · Invest 6 Knowledge',exact:true});
+    await fraction.hover();
+    await expect(page.locator('.math-quote')).toContainText('Spend 6 Knowledge → +11');
+    await fraction.press('Enter');
+    await expect(page.locator('.math-effect strong')).toContainText('+11');
+    await check();
+    await page.locator('.math-disciplines').screenshot({path:'test-results/math-'+width+'.png'});
+    await choose('Arithmetic · All · Invest 19 Knowledge');
+    await expect(page.locator('.math-shares button').first()).toBeDisabled();
+    await expect(page.locator('.math-effect strong')).toContainText('+30');
     await choose('Science');
     await check();
     await expect(page.locator('.knowledge .milestone')).toHaveCount(2);
@@ -58,10 +64,10 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
     await page.reload();
     await expect(page.locator('.knowledge .milestoneDone')).toHaveCount(3);
     await choose('Writing');
-    await expect(page.getByRole('button',{name:'Unequip Recipe for Roast Lamb'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Unequip Bridges, Mills and Aqueducts'})).toBeVisible();
 });
 
-test('Tradition occupies one of two scroll choices and only works while equipped',async({page})=>{
+test('Civic Charter keeps three Organization through prestige, reload and unequip',async({page})=>{
     await page.setViewportSize({width:320,height:850});
     await installPausedClock(page);
     await page.goto('/');
@@ -71,32 +77,82 @@ test('Tradition occupies one of two scroll choices and only works while equipped
         s.runtimeServices.gameRuntime.stop();
         p.organization.points=new Decimal(20);
         p.money.points=new Decimal(10000);
-        s.modRules.civilization.foundSchool('writing');
-        Object.assign(p.civ.school.writing,{knowledge:20,study:1});
+        s.modRules.civilization.foundSchool('school');
+        p.civ.school.writing.knowledge=20;
+        p.civ.school.study=1;
     });
     const choose=name=>page.getByRole('button',{name,exact:true}).click();
     await choose('Writing');
     await page.locator('#scroll-1 input').click();
     await page.locator('#scroll-4 input').click();
     const compose=page.locator('.composer .project-button');
-    await expect(compose).toContainText('Oath of the Elders');
-    await expect(compose).toContainText('Keep Organization milestones on all prestiges');
+    await expect(compose).toContainText('Articles of the Free Guilds');
+    await expect(compose).toContainText('Keep 3 Organization');
+    await expect(compose).not.toContainText('additional Organization milestones');
+    await expect(compose).toContainText('Keep Communal labor milestone and related upgrades');
     expect(await compose.evaluate(b=>b.scrollHeight<=b.clientHeight)).toBe(true);
     await compose.click();
-    await choose('Equip Oath of the Elders');
+    await choose('Equip Articles of the Free Guilds');
+    page.once('dialog',dialog=>dialog.dismiss());
+    await choose('Tier 4 prestige +1 Written Knowledge');
+    await expect(page.locator('.school-balances')).toContainText('1 Study');
     page.once('dialog',async dialog=>{
-        expect(dialog.message()).toContain('Tradition keeps Organization milestones');
+        expect(dialog.message()).toContain('3 Organization');
         await dialog.accept();
     });
-    await choose('Tier 4 prestige Convert Study');
+    await choose('Tier 4 prestige +1 Written Knowledge');
     await page.evaluate(()=>gameUI.commands.save());
     await page.reload();
-    await expect(page.getByRole('button',{name:'Unequip Oath of the Elders'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Unequip Articles of the Free Guilds'})).toBeVisible();
     await page.getByRole('button',{name:/^Organization,/}).click();
-    await expect(page.locator('.organization-milestones h3')).toContainText('0 Organization held · Tradition active');
-    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(12);
+    await expect(page.locator('.organization-milestones h3')).toContainText('3 Organization held');
+    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(4);
     await choose('Writing');
-    await choose('Unequip Oath of the Elders');
+    await choose('Unequip Articles of the Free Guilds');
     await page.getByRole('button',{name:/^Organization,/}).click();
-    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(0);
+    await expect(page.locator('.organization-milestones .milestoneDone')).toHaveCount(4);
+});
+
+for(const width of [320,390,1280])test('Writing late components and Keep preview at '+width,async({page})=>{
+    await page.setViewportSize({width,height:900});
+    await installPausedClock(page);
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player,r=s.modRules.civilization;
+        s.runtimeServices.gameRuntime.stop();
+        p.organization.points=new Decimal(20);
+        p.money.points=new Decimal(10000);
+        r.foundSchool('school');
+        p.civ.school.writing.knowledge=140;
+        p.civ.school.study=1;
+        Object.assign(p.civ.improvements,{crafting:true,clay:true,copper:true});
+        Object.assign(p.civ.equipment,{pipes:3,copperPipes:2,bricks:2,roofs:3});
+        p.shelter.homes=8;
+        p.shelter.points=new Decimal(39);
+        for(const id of ['01','02','05','06','07','17'])r.composeScroll(id);
+    });
+    await page.getByRole('button',{name:'Writing',exact:true}).click();
+    await expect(page.locator('.composer input')).toHaveCount(9);
+    const button=page.locator('.composer button');
+    for(const id of ['02','24','04','68','48','78']){
+        while(await page.locator('.composer input:checked').count())await page.locator('.composer input:checked').first().press('Space');
+        for(const key of id)await page.locator('#scroll-'+key+' input').press('Space');
+        expect(await button.evaluate(el=>el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1)).toBe(true);
+    }
+    await expect(button).toContainText('Copper working');
+    await button.click();
+    await page.getByRole('button',{name:'Equip On Kilncraft and Coppersmithing'}).click();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    page.once('dialog',async d=>{
+        const message=d.message();
+        await d.accept();
+        expect(message).toContain('Copper pipes 0 → 1');
+        expect(message).not.toContain('undefined');
+    });
+    await page.locator('.prestige-button').click();
+    await page.evaluate(()=>gameUI.commands.save());
+    await page.reload();
+    await expect(page.getByRole('button',{name:'Unequip On Kilncraft and Coppersmithing'})).toBeVisible();
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.equipment.copperPipes)).toBe(1);
 });

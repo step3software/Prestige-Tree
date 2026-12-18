@@ -89,7 +89,7 @@ housed by every historical hut.
 **Game use:** the current labor-only hut can summarize gathering materials,
 preparing members, erecting a frame and covering it. Future projects could
 separate frame, roof or storage improvements. The game's four housing places,
-one builder and build-time coefficients are authored abstractions.
+one Laborer and build-time coefficients are authored abstractions.
 
 ## PLT-05 Walls depend on weather protection
 

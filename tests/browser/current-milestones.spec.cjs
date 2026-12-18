@@ -16,8 +16,8 @@ for (const width of [1280, 320]) test(`current Organization gates Council throug
     await page.getByRole('button',{name:/^Organization,/}).click();
     await expect(page.getByText('9 Organization · Village leadership · Locked',{exact:true})).toBeVisible();
     await expect(page.getByTestId('council-panel')).toHaveCount(0);
-    page.once('dialog',dialog=>dialog.accept());
     await page.getByRole('button',{name:'Develop Organization',exact:true}).click();
+    await page.getByRole('button',{name:'Confirm development',exact:true}).click();
     await expect(page.getByText('9 Organization · Village leadership · Active',{exact:true})).toBeVisible();
     await expect(page.getByTestId('council-panel')).toBeVisible();
     await expect(page.getByText('10 Organization · Money and Time · Locked',{exact:true})).toBeVisible();

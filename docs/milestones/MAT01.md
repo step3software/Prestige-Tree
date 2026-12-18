@@ -42,7 +42,7 @@ Four related purchases at **3 Craft each**. A higher-tier purchase upgrades its 
 
 | Purchase | Proposed effect |
 | --- | --- |
-| Copper axes | Double hut construction speed; builders remain occupied. |
+| Copper axes | Double hut construction speed; Laborers remain occupied. |
 | Copper knives | +50% Hunt yield, unchanged crew/duration; use the existing butchery effect once. |
 | Copper pots | Upgrade Clay cooking pots for 3 Craft. Keep their 25% Cooking fuel saving; add +25% Cooking bonus yield at the same requested fuel cost. Preserve vessel level/work. |
 | Copper sickles | Farming trips take 25% less time for the same reward and crew (60s base to 45s). Requires existing Farming activity; new dispatches only. |
@@ -67,7 +67,7 @@ Fire already has assigned tenders and fuel consumption. Add these repeatable pro
 | Improved hearths | 1 | +20% of base Fire-tender production per level, additive across levels; still requires tenders |
 | Charcoal clamps | 2 | Divide Cooking and recurring manufacturing Fire requirements by 1 + 0.15 * level; fixed technology/pipe purchase costs unchanged |
 
-Fuel stores and Improved hearths require Crafting; Charcoal clamps requires Clay. First-level work is proposed at 12/16/24 respectively, scaling as `baseWork * 1.35^ownedLevel`. They use the existing single construction slot and one builder, pay the complete Craft cost once at start, and add their level only at completion. Busy/unstaffed/locked/poor starts spend nothing. Cancellation retains existing no-refund rules. Add no initial Fire charge, so zero-stock recovery remains possible. New Fire projects are unprotected by default on both prestige types; preserve all existing named retention rewards rather than assigning an invented retention milestone.
+Fuel stores and Improved hearths require Crafting; Charcoal clamps requires Clay. First-level work is proposed at 12/16/24 respectively, scaling as `baseWork * 1.35^ownedLevel`. They use the existing single construction slot and one Laborer, pay the complete Craft cost once at start, and add their level only at completion. Busy/unstaffed/locked/poor starts spend nothing. Cancellation retains existing no-refund rules. Add no initial Fire charge, so zero-stock recovery remains possible. New Fire projects are unprotected by default on both prestige types; preserve all existing named retention rewards rather than assigning an invented retention milestone.
 
 With `F` Fuel stores, `H` Improved hearths, `C` Charcoal clamps and `f = storedFire / maximum`:
 
@@ -139,7 +139,7 @@ Preparation must additionally pin the exact Fire-project construction/default/ty
 - **MAT01-AC10**: A legal fresh-game policy reaches the first material and each later row without resource grants or an unlock cycle. Active and regular balance runs report observed cost/time, cadence and completion or stalls; rough/fixed comparisons cover the new sections.
 - **MAT01-AC11**: Desktop/narrow keyboard journeys cover row unlocks, same-buyable tier upgrades, manual hauling after spring, pots/fuel effects and Fire-project progress; no stale label, duplicate counter or double charge after save replacement.
 - **MAT01-AC12**: Focused rules/save/balance/browser checks and full npm test pass on the implementation candidate; canonical design, developer map and progression text match shipped behavior. Planning validation alone cannot satisfy these criteria.
-- **MAT01-AC13**: Repeatable Fire projects charge complete Craft costs once, reserve the normal builder, complete after scaled work, expose owned levels/effects, reset on prestige by the unprotected default, and generate no Fire without tenders.
+- **MAT01-AC13**: Repeatable Fire projects charge complete Craft costs once, reserve the normal Laborer, complete after scaled work, expose owned levels/effects, reset on prestige by the unprotected default, and generate no Fire without tenders.
 - **MAT01-AC14**: Water baskets upgrade only to storage jars; Clay cooking pots upgrade only to Copper cooking pots; Thatched roofs upgrade to Bricks. Each transition preserves count/work, enforces prior ownership and charges its material-tier fee once.
 - **MAT01-AC15**: Cooking fuel UI and actual one-second consumption use identical vessel/charcoal discounts; Copper increases only the fueled Cooking bonus. Uncooked Food and Cooking level 1 remain unchanged. Sickles affect only newly dispatched Farming durations.
 

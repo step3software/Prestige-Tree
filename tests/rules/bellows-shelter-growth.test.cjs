@@ -13,16 +13,45 @@ function finish(g,id) {
 }
 test('fresh population builds its own housing after the first Organization prestige',t=>{
     const g=game(t),{p,r,D,engine}=g;
-    assert.equal(p.points.toNumber(),5);assert.equal(p.shelter.points.toNumber(),0);
-    engine.advance(12);assert.equal(p.points.toNumber(),5);assert.equal(r.supply().growing,false);
+    assert.equal(p.points.toNumber(),2);assert.equal(p.shelter.points.toNumber(),2);
+    engine.advance(12);assert.equal(p.points.toNumber(),2);assert.equal(r.supply().growing,false);
     assert.equal(r.prestige('organization'),true);
-    finish(g,'shelter-home');assert.equal(p.shelter.points.toNumber(),4);
-    finish(g,'shelter-home');assert.equal(p.shelter.points.toNumber(),8);
-    p.food.points=p.water.points=new D(40);engine.advance(12);assert.equal(p.points.toNumber(),6);
-    assert.equal(r.prestige('craft'),true);assert.equal(p.shelter.points.toNumber(),0);
+    finish(g,'shelter-home');assert.equal(p.shelter.points.toNumber(),6);
+    p.food.points=p.water.points=new D(40);engine.advance(12);assert.ok(p.points.gt(2));
+    assert.equal(r.prestige('craft'),true);assert.equal(p.shelter.points.toNumber(),2);
     const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);
-    assert.equal(loaded.player.shelter.points.toNumber(),0);
+    assert.equal(loaded.player.shelter.points.toNumber(),2);
 });
+test('starvation stops at 1/2 and supplies restore 2/2 without a hut', t => {
+    const {p,r,D,engine} = game(t);
+    p.food.points = p.water.points = new D(0);
+    engine.advance(120);
+    assert.equal(p.points.toNumber(), 1);
+    assert.equal(r.summary().housing, 2);
+    assert.equal(r.supply().availableWorkers, 1);
+    p.food.points = p.water.points = new D(10);
+    engine.advance(60);
+    assert.equal(p.points.toNumber(), 2);
+    assert.equal(p.shelter.homes, 0);
+    assert.equal(r.supply().growing, false);
+});
+
+test('existing settlements gain base shelter exactly once and keep their population', t => {
+    const {engine} = game(t);
+    const raw = JSON.parse(atob(engine.exportPlayer()));
+    raw.version = '1.13';
+    raw.points = '5';
+    raw.shelter.homes = 1;
+    raw.shelter.points = '4';
+    const loaded = createBalanceEngine(raw);
+    t.after(loaded.dispose);
+    assert.equal(loaded.player.points.toNumber(), 5);
+    assert.equal(loaded.player.shelter.points.toNumber(), 6);
+    const again = createBalanceEngine(loaded.exportPlayer());
+    t.after(again.dispose);
+    assert.equal(again.player.shelter.points.toNumber(), 6);
+});
+
 test('bellows uses Basic crafting, flat Craft prices and additive output without extra tenders',t=>{
     const g=game(t),{p,r,D,engine}=g;
     p.organization.points=p.organization.best=new D(10);p.craft.points=new D(100);

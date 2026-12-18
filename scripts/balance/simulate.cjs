@@ -88,7 +88,7 @@ function simulate({strategy='regular',horizonSeconds=86400,stepSeconds=5,wallBud
       wallSeconds:(performance.now()-start)/1000,
       policyCapabilities:{construction:true,prestige:true,earnedAutomation:true,investments:true,workerPriority:true},
       interpretation:mode==='rough'?'Rough checkpoint observation with coalesced outer calls; the actual economy uses one-second internal steps. Manual cadence is unchanged. Compare entry windows with a fixed reference. Unreached sections are censored.':
-        'Fixed-step legal policy simulation, not measured human play or a proven optimum. Regular uses 20-second manual checks throughout because equipment has no auto-builder; cadenceChanges records the actual cadence.'};
+        'Fixed-step legal policy simulation, not measured human play or a proven optimum. Regular uses 20-second manual checks throughout because equipment purchases are manual; cadenceChanges records the actual cadence.'};
 
   } finally {engine.dispose();}
 }

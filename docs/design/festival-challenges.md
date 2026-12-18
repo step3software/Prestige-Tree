@@ -14,21 +14,18 @@ Their green `done` and gold `canComplete` backgrounds make progress recognizable
 Reference: [upstream challenge component](https://github.com/Jacorb90/Prestige-Tree/blob/cec9198c8ce9a5c6d107179871cbe84fab92ae0d/js/components.js),
 with the retained silhouette and palette in this fork's `style.css`.
 
-`index.html` replaces Festival's text rows with those cards. `civ.css` scopes the
-presentation to `.festival-card`: pink available cards, green earned levels,
-gray locks, a cyan running border and gold ready cards. Text identifies every
-state as well. Seasons remain repeatable; calendar challenges stop at their
-defined level caps and display Completed without a nonexistent next level. A ready card's Finish
-button uses the existing Hold festival confirmation and command; cancelling
-either start or completion preserves progress. Missed deadlines retain Retry.
+Each Time card shows its state above the title. Locked cards are gray and available cards are teal. The active card glows blue and fills upward as the player earns Time. Credit is limited to the smaller of held Time and Time earned during the attempt. A qualifying card turns gold. Missing a deadline turns it red with a dashed outline and leaves Retry available.
+
+Completed seasons and capped calendar challenges turn green. A calendar challenge with levels remaining shows its next level and returns to teal when available. The player can still inspect active progress while rebuilding Organization. The existing Festival settings control confirmations.
+
+![Spring challenge at 60% on a 320px screen](time-active.png)
 
 The cards wrap across the resource pane on desktop and stack on narrow screens.
-Unlike the original translucent text, the cards use opaque dark text for contrast.
 They are 320px tall to reserve the active attempt's clock and earned-Time status;
 buttons retain their dimensions as the state changes. The rest of Time's panel,
 tree and header retain their existing layout.
 
-Open [the isolated interactive mockup](festival-challenges.html) directly in a
+Open [the earlier interactive mockup](festival-challenges.html) directly in a
 browser. Its selector demonstrates all six sample states without reading or
 changing a game save. The mockup's sample values are illustrative; the live panel
 derives everything from `festivalView()` and the existing session.

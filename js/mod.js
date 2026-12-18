@@ -5,7 +5,7 @@ function createModRules({ derivedState, effects, gameHelpers, saveState }) {
         pointsName: "Population", initialStartPoints: new Decimal(civilization.startingSettlement.population), offlineLimit: 1,
         changelogLink: "https://github.com/step3software/Prestige-Tree"};
     /** @type {{num:string,name:string,withoutName:string,withName:string,beta?:number,pre?:number,patch?:number}} */
-    const VERSION = {num: "1.10", name: "School Knowledge", withoutName: "v1.1.0", withName: "v1.1.0 - School Knowledge"};
+    const VERSION = {num: "1.14", name: "Base Shelter", withoutName: "v1.1.4", withName: "v1.1.4 - Base Shelter"};
     // Release policy, independent of the dev server and never read from a save.
     /** @type {'dev'|'prod'} */
     const saveMigrationMode = "dev";
@@ -16,6 +16,7 @@ function createModRules({ derivedState, effects, gameHelpers, saveState }) {
         getPointGen: () => new Decimal(0), getRow1to6Speed: () => new Decimal(1),
         addedPlayerData: () => ({civ: civilization.defaults()}),
         validatePlayerData: civilization.validateData,
+        renameSaveFields: civilization.renameSaveFields,
         migratePlayerData: civilization.migrateData,
         isEndgame: () => false, maxTickLength: () => 3600,
         addNotification(type, message, title) { activeNotifications.push({type, message, title, time: 3}); },

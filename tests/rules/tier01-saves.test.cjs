@@ -11,7 +11,7 @@ test('in-flight caravan and Time/challenge counters survive codec and chunked of
 });
 test('old milestone-ten saves reveal both nodes without fabricating prestige counts or rewards',t=>{
     const {engine,p,e,D}=game(t);p.organization.best=p.organization.points=p.organization.total=new D(10);p.points=new D(48);e.prestige('organization');
-    const raw=JSON.parse(Buffer.from(engine.exportPlayer(),'base64').toString());raw.shelter.points=String(Number(raw.shelter.points)+8);raw.version='0.97';raw.civ.trade.repeat=false;raw.civ.tierThreeChoice='freeTime';delete raw.civ.trade;delete raw.civ.festival;
+    const raw=JSON.parse(Buffer.from(engine.exportPlayer(),'base64').toString());raw.shelter.points=String(Number(raw.shelter.points)-2+8);raw.version='0.97';raw.civ.trade.repeat=false;raw.civ.tierThreeChoice='freeTime';delete raw.civ.trade;delete raw.civ.festival;
     const loaded=game(t,Buffer.from(JSON.stringify(raw)).toString('base64'));
     assert.equal(loaded.e.node('freeTime').runAvailable,true);assert.equal(loaded.e.node('money').runAvailable,true);assert.equal(loaded.p.civ.festival.bonus,1);assert.equal(loaded.p.civ.trade.runs,0);
 });
@@ -34,7 +34,7 @@ test('storage denial preserves durable Money state and original ptr; saving reco
 test('an already-paid caravan from the permanent-access candidate survives the new action gate',t=>{
     const {engine,p,e,D}=game(t);
     p.organization.points=p.organization.best=new D(10);p.civ.trade.runs=1;
-    p.food.points=new D(100);
+    p.food.points=new D(110);
     assert.equal(e.sendCaravan(),true);
     const raw=JSON.parse(Buffer.from(engine.exportPlayer(),'base64').toString());
     raw.organization.points=raw.organization.best=raw.organization.total='0';
@@ -84,6 +84,7 @@ test('new calendar clocks and fresh-Time counters survive reload and game-time c
     // Constructed section: grant restored access and paid supplies to isolate
     // the last two seconds. This does not prove the reset/rebuild prefix.
     p.organization.points = p.organization.best = new D(10);
+    p.points = new D(3); // Three free workers earn the last 0.1 Time in two seconds.
     p.civ.festival.elapsed = 58;
     p.civ.festival.earned = 0.9; p.freeTime.points = new D(0.9);
     p.food.points = p.water.points = new D(100);

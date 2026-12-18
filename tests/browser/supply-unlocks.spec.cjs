@@ -34,7 +34,17 @@ for (const width of [1280,390,320]) test(`Money unlocks supply types and funds a
     expect(await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber())).toBe(1000);
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.money.points=new Decimal(14);p.food.points=new Decimal(199);});
     await expect(fund).toBeDisabled();
+    const checkButton=async(state,background,color)=>{
+        await expect(fund).toHaveCSS('background-color',background);
+        await expect(fund).toHaveCSS('color',color);
+        await expect(fund).toHaveCSS('opacity','1');
+        expect(await fund.evaluate(el=>el.scrollHeight<=el.clientHeight && el.scrollWidth<=el.clientWidth)).toBe(true);
+        await expect(fund.locator('b')).toHaveCSS('white-space','nowrap');
+        await fund.screenshot({path:`test-results/fund-${state}-${width}.png`});
+    };
+    await checkButton('disabled','rgb(56, 56, 56)','rgb(241, 241, 241)');
     await page.evaluate(()=>{gameUI.session.saveState.player.food.points=new Decimal(200);});await expect(fund).toBeEnabled();
+    await checkButton('enabled','rgb(255, 211, 78)','rgb(20, 20, 20)');
     const before=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
     page.once('dialog',dialog=>dialog.dismiss());await fund.click();
     expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(before);

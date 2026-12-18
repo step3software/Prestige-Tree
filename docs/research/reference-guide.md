@@ -106,7 +106,7 @@ rain protection; a woven wall uses less bulk material but has a different
 strength profile; fired-clay tiles require fuel and firing as well as clay.
 These are candidate tradeoffs, not a mandatory thatch-to-tile ladder. Neither
 Plant's small shelter examples nor Kelly's observations set the game's four
-housing places, timber-frame bonus, one builder or build duration.
+housing places, timber-frame bonus, one Laborer or build duration.
 [PLT-05](plant.md#plt-05-walls-depend-on-weather-protection),
 [PLT-06](plant.md#plt-06-roofing-has-its-own-materials-and-processes).
 
