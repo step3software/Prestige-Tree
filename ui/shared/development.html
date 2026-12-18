@@ -6,7 +6,7 @@
         <p>{{selected.requirement}}</p>
     </help-tip>
     <p v-if="selected.id === 'organization' && player.civ.school.math.spent.numberTheory">Number Theory · {{number(player.civ.school.math.carry / 1000,3)}} / 1 carried</p>
-    <p v-if="selected.guildRate">Crafting Guild · +{{number(selected.guildRate,5)}} Craft/s</p>
+    <p v-if="selected.guildCap">Crafting Guild · {{selected.guildRate ? '+' + number(selected.guildRate,5) + ' Craft/s' : 'Paused'}} · Cap {{number(selected.guildCap,2)}} Craft</p>
     <help-tip
         class="prestige-action"
         data-testid="prestige-preview"

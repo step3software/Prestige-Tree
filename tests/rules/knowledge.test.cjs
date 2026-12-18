@@ -166,7 +166,12 @@ test('Geometry and Calculus multiply live work and passive rates, Algebra multip
     close(after.passiveProduction.water,before.passiveProduction.water*1.055);
     close(after.festival.rate,before.festival.rate*1.055);
     close(r.fireStatus().gain,fire*1.055);
+    assert.equal(r.node('craft').guildRate,0);
+    p.craft.points=new D(9.99);
     close(r.node('craft').guildRate,0.05*1.055);
+    r.advance(1);
+    assert.ok(p.craft.points.eq(10));
+    assert.equal(r.node('craft').guildRate,0);
 });
 
 test('Statistics and Economics leave paid trips intact across save and reload',t=>{

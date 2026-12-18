@@ -293,7 +293,7 @@ function createCivilizationRules({ saveState }) {
         "supply-speed": {supply: "speed", name: "Worker-speed supplies", effect: "Unlock work-speed supplies", description: "Unlock worker-speed supplies. Each activated level adds 25% worker speed. This unlock survives all prestiges.", cost: 1000},
     };
     const tradeUpgradeDefinitions = {
-        "crafting-guild": {name: "Crafting Guild", administrative: true, effect: "Gain 1% of Craft prestige per second", description: "Earn 1% of your current Develop Craft gain every second without resetting. The rate changes with Population.", cost: 1500},
+        "crafting-guild": {name: "Crafting Guild", administrative: true, effect: "Gain 1% of Craft prestige per second", description: "Earn 1% of your current Develop Craft gain every second without resetting. Income stops at twice your current prestige gain. Manual prestige can exceed this cap.", cost: 1500},
         "civic-administration": {name: "Civil administration", administrative: true, effect: "Maximum available Organization per prestige", description: "Gain the maximum available Organization on each prestige.", cost: 500},
         "market-contacts": {name: "Market contacts", effect: "+1 Money / 5 Organization / Merchant", description: "Each five currently held Organization adds 1 to the base 5 Money per Merchant on future departures. Bigger wagons doubles the total. Paid trips keep their quoted reward. Survives all prestiges.", cost: 25},
         "bigger-wagons": {name: "Bigger wagons", effect: "Caravan Food cost and Money ×2", description: "Future departures cost 200 Food per Merchant and return twice the Money. Travel time and staffing stay unchanged. Survives all prestiges.", cost: 50},
@@ -955,15 +955,19 @@ function createCivilizationRules({ saveState }) {
         player().civ.message = target.name + " level " + (target.level + 1) + " started. Fresh Time run; previous Festival bonus retained.";
         return true;
     }
-    function craftingGuildRate() {
-        return player().civ.trade.upgrades["crafting-guild"] ? prestigeGain("craft") * mathFactor("calculus") / 100 : 0;
+    function craftingGuildIncome() {
+        if (!player().civ.trade.upgrades["crafting-guild"]) return null;
+        const gain = prestigeGain("craft");
+        const cap = 2 * gain;
+        const room = Math.max(0, cap - amount("craft"));
+        return {cap, room, rate: room > 0 ? gain * mathFactor("calculus") / 100 : 0};
     }
     function passiveTimeRate() {
         return occupiedWorkers().availableWorkers * mathFactor("calculus");
     }
     function advanceTierThree(seconds) {
-        const craftRate = craftingGuildRate();
-        if (craftRate) addResource("craft", craftRate * seconds);
+        const guild = craftingGuildIncome();
+        if (guild?.rate) addResource("craft", Math.min(guild.room, guild.rate * seconds));
         const p = player(), trip = p.civ.trade.caravan;
         if (resourceAvailable("freeTime")) {
             const earned = passiveTimeRate() * seconds / 60;
@@ -2035,11 +2039,12 @@ function createCivilizationRules({ saveState }) {
         const unlocked = isEnergy || (isTierThree && retainedRunEffects(id)) || resourceAvailable(id) && (tier(id) === 0 || isPrestige || isTierThree || p[id].unlocked);
         const colors = {energy:"#f2cf54",food:"#4BDC13",water:"#31aeb0",shelter:"#c79b58",craft:"#f5b942",organization:"#b16fd6",money:"#f2cf54",freeTime:"#64d4f0",education:"#698df0",culture:"#e776b4"};
         const symbols = {energy:"E",food:"F",water:"W",shelter:"S",craft:"C",organization:"O",money:"$",freeTime:"T",education:"E",culture:"Cu"};
+        const guild = id === "craft" ? craftingGuildIncome() : null;
         return {id, name: isEnergy ? "Energy" : names[id], color:colors[id], symbol:symbols[id], tier: tier(id), runAvailable: isTierThree && resourceAvailable(id), icon: icons[id], description: isEnergy ? "Manage Fire, Cooks and fuel." : descriptions[id], unlocked,
             value: isEnergy ? new Decimal(p.civ.fire) : p[id].points, unit: isEnergy ? "Fire" : id === "shelter" ? "housing" : id === "freeTime" ? "Time" :
                 id === "money" ? "Money" : id === "organization" ? "Organization" : id === "education" ? "knowledge" : id === "culture" ? "influence" : "",
             requirement: isEnergy ? "Reach Organization 3 to unlock Fire." : isPrestige ? prestigeRequirements(id) : isTierThree ? "Reach Organization 10 to unlock " + names[id] + "." : "Earn 5 Money and 3 free hours in total",
-            guildRate: id === "craft" ? craftingGuildRate() : 0,
+            guildRate: guild?.rate ?? 0, guildCap: guild?.cap ?? 0,
             canPrestige: prestigeGain(id) > 0, prestigeGain: prestigeGain(id), prestigePreview: isPrestige || isTierThree ? prestigePreview(id) : null,
             organizationMilestones: id === "organization" ? organizationMilestones() : [], organizationEarned: amountTotal("organization"), organizationHeld: amount("organization"),
             buyableRetention: buyableRetentionText(id),

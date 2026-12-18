@@ -23,6 +23,11 @@ for(const width of [1280,320])test(`Crafting Guild purchase and live rate at ${w
     await page.evaluate(()=>gameUI.session.advance(1));
     await expect(page.locator('.resource-total')).toContainText('0.25');
     await expect(page.getByTestId('population')).toHaveText('48');
+    await page.evaluate(()=>{
+        gameUI.session.saveState.player.craft.points=new Decimal(49.99);
+        gameUI.session.advance(1);
+    });
+    await expect(page.getByText('Crafting Guild · Paused · Cap 50 Craft')).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
