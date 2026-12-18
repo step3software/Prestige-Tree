@@ -7,9 +7,9 @@ for(const width of [1280,320])test(`caravans, expeditions and Water share job ro
  const caravan=page.locator('[data-job=caravan]'),stats=caravan.locator('.action-stats');await expect(caravan.locator('h4')).toHaveText('Caravan');await expect(stats).toHaveText('30s · 5 Money');
  await caravan.getByRole('button',{name:/^Send caravan/}).click();
  await caravan.locator('#merchants input[value="2"]').click();
- await expect(stats).toHaveText('1 > 2 workers · 30 > 58s · 5 > 10 Money');
+ await expect(stats).toHaveText('1 > 2 workers · 30 > 54s · 5 > 10 Money');
  await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.upgrades['mapped-trade-routes']=true;gameUI.session.advance(1);});
- await expect(stats).toHaveText('1 > 2 workers · 30 > 46s · 5 > 10 Money');await expect(caravan.getByRole('progressbar')).toBeVisible();
+ await expect(stats).toHaveText('1 > 2 workers · 30 > 44s · 5 > 10 Money');await expect(caravan.getByRole('progressbar')).toBeVisible();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.trade.caravan.duration)).toBe(30);
  await caravan.getByRole('button',{name:'Recall caravan · no payout',exact:true}).click();
  await page.getByRole('button',{name:/^Food,/}).click();const gather=page.locator('[data-job=gather]');await expect(gather.locator('.action-stats')).toBeVisible();await expect(gather.locator('.route-controls')).toBeVisible();await expect(gather.locator('.action-controls')).toBeVisible();

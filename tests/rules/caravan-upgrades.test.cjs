@@ -34,7 +34,7 @@ test('caravan quotes combine upgrades, preserve paid contracts and pay once', t 
     for (const merchants of [1,2,5]) {
         rules.setMerchants(merchants); const quote = rules.summary().trade.caravan;
         assert.equal(quote.cost,200*merchants); assert.equal(quote.nextReward,14*merchants);
-        assert.equal(quote.nextDuration,({1:24,2:46,5:111})[merchants]);
+        assert.equal(quote.nextDuration,({1:24,2:44,5:96})[merchants]);
     }
     rules.setMerchants(1); const money = p.money.points.toNumber(); rules.advance(30);
     assert.equal(p.money.points.toNumber(),money+5); rules.advance(1);
@@ -62,7 +62,7 @@ test('Trade delegation scales to five Merchants and preserves the paid crew quot
         const quote=rules.summary().trade.caravan;
         assert.equal(quote.nextReward,reward);
         assert.equal(quote.cost,100*size);
-        assert.equal(quote.nextDuration,[0,30,58,85,112,138,165][size]);
+        assert.equal(quote.nextDuration,[0,30,54,77,99,120,140][size]);
     }
     rules.setMerchants(3);
     assert.ok(rules.sendCaravan());
@@ -91,7 +91,7 @@ test('a fast mapped delegation reloads with the original departure time and rewa
     rules.setMerchants(2);
     assert.ok(rules.sendCaravan());
     const loaded = game(t,engine.exportPlayer());
-    assert.equal(loaded.p.civ.trade.caravan.duration,46/3.5);
+    assert.equal(loaded.p.civ.trade.caravan.duration,44/3.5);
     assert.equal(loaded.p.civ.trade.caravan.reward,24);
 });
 

@@ -339,7 +339,7 @@ function createCivilizationRules({ saveState }) {
         return upgrades["trade-delegation"] ? Math.min(4, Math.max(0, merchants - 1)) : 0;
     }
     function caravanTravelSeconds(baseSeconds, merchants) {
-        return Math.round(baseSeconds * merchants ** 0.95);
+        return Math.round(baseSeconds * merchants ** 0.86);
     }
     function caravanView() {
         const p = player(), trade = p.civ.trade, trip = trade.caravan;

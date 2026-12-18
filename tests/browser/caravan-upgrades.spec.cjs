@@ -28,7 +28,7 @@ for(const width of [1280,390,320]) test(`Money upgrades, repeat control and save
     await expect(page.locator('#supply-water').getByRole('checkbox')).toHaveCount(5);
     const merchants=page.locator('#merchants').getByRole('checkbox');
     await merchants.nth(2).press('Space');
-    await expect(page.locator('[data-job=caravan] .action-stats')).toContainText('68s · 54 Money');
+    await expect(page.locator('[data-job=caravan] .action-stats')).toContainText('62s · 54 Money');
     await expect(send).toHaveText('Send caravan · 600 Food');
     await merchants.first().press('Space');
     const repeat=page.locator('#repeat-caravan').getByRole('checkbox').nth(1);
