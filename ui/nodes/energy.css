@@ -31,3 +31,7 @@
 .fire-tracker.help-anchor { display: flex; width: fit-content; margin: 0 auto; }
 
 @media (max-width: 600px) { .fire-controls { grid-template-columns: 1fr; } .fire-controls > .help-anchor:nth-child(n) { grid-column: 1; grid-row: auto; } }
+
+.fire-bar.overheated { accent-color: #ff5043; }
+.fire-bar.overheated::-webkit-progress-value { background: #ff5043; }
+.fire-warning { color: #ff988c; line-height: 1.5; }

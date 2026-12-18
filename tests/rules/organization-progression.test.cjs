@@ -40,7 +40,7 @@ test('every later upgrade rejects affordable purchases before its milestone is f
             assert.equal(JSON.stringify(p),before,id+' must not spend');
             p.organization.total=new Decimal(milestone.requirement);p.organization.points=new Decimal(milestone.requirement);
             assert.equal(p.civ.improvements[id],false);
-            assert.equal(e.buyUpgrade(id),!['sluice','autonomousFood'].includes(id),id+' at gate; later resource purchases stay locked');
+            assert.equal(e.buyUpgrade(id),!['autonomousFood'].includes(id),id+' at gate; later resource purchases stay locked');
             assert.equal(e.buyUpgrade(id),false,id+' cannot buy twice');
         }
     }

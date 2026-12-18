@@ -12,16 +12,21 @@
     </help-tip>
     <progress
         class="fire-bar"
+        :class="{overheated: civ.fire.current > civ.fire.maximum}"
         :value="civ.fire.current"
         :max="civ.fire.maximum"
         :aria-label="'Fire: ' + number(civ.fire.current,3) + ' / ' + number(civ.fire.maximum)"></progress>
+    <p class="fire-warning" role="status" v-if="civ.fire.current > civ.fire.maximum">
+        {{civ.fire.risk.state}} · {{number(100 * civ.fire.current / civ.fire.maximum, 1)}}% · Growth bonus capped
+        <strong v-if="civ.fire.risk.countdown"> · Tender death in {{civ.fire.risk.countdown}}s</strong>
+    </p>
     <div class="section-heading">
         <h3>Staffing</h3>
     </div>
     <div class="fire-controls">
         <help-tip
             label="Fire tenders"
-            text="Tenders share workers with trips, construction, Cooks and Council. Lower limits release excess workers. A starving sole survivor stays available for recovery. Zero releases workers; stored Fire burns out faster when full and slower when low.">
+            text="Tenders share workers with trips, construction, Cooks and Council. Lower limits release excess workers. A starving sole survivor stays available for recovery. At 110%, 125% and 150% capacity, lose a tender every 30, 10 or 3 seconds. The last person survives. Zero releases workers; stored Fire burns out faster when full and slower when low.">
             <range-control
                 id="fire-tenders"
                 label="Fire tenders"
@@ -37,7 +42,7 @@
         <help-tip
             v-if="civ.fire.cookingAvailable"
             label="Cooks"
-            text="0 is off. Council raises the Cook limit. Lower limits release excess workers. Fueled Cooking divides Food upkeep by the staffed multiplier. They share workers, pause first after Population loss, and reset on prestige. Cooking uses fuel even between expeditions. Without fuel, upkeep returns to normal; trip yields never change.">
+            text="0 is off. Council raises the Cook limit. Lower limits release excess workers. Cooking raises Food quality, reducing upkeep and increasing caravan payouts. Diverse ingredients improve the bonus. They share workers, pause first after Population loss, and reset on prestige. Cooking uses fuel even between expeditions. Without fuel, upkeep returns to normal; trip yields never change.">
             <range-control
                 id="cooks"
                 label="Cooks"
@@ -51,7 +56,7 @@
             <span role="status">{{ui.cooksFeedback ? 'Needs free workers' : ''}}</span>
         </help-tip>
     </div>
-    <span v-if="civ.fire.cookingAvailable" class="cooking-status" data-testid="cooking-status">Food upkeep ÷{{number(civ.fire.cookingMultiplier)}} · Cooking fuel {{number(civ.fire.actualConsumption,3)}}/min<span v-if="civ.fire.fuelLimited"> · Fuel limited</span></span>
+    <span v-if="civ.fire.cookingAvailable" class="cooking-status" data-testid="cooking-status">Cooking +{{number(civ.fire.cooking * 100,1)}}% quality · Cooking fuel {{number(civ.fire.actualConsumption,3)}}/min<span v-if="civ.fire.fuelLimited"> · Fuel limited</span></span>
     <div class="fire-upgrades">
         <div class="section-heading">
             <h3>Upgrades</h3>

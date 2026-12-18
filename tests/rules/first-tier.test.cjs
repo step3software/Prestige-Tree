@@ -1,0 +1,146 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {createBalanceEngine} = require('../../scripts/balance/engine.cjs');
+
+function settlement(t, save) {
+    const engine = createBalanceEngine(save, {migrationMode: 'prod'});
+    t.after(engine.dispose);
+    const p = engine.player, D = p.points.constructor;
+    if (!save) {
+        p.points = new D(12);
+        p.organization.points = p.organization.best = new D(15);
+        p.food.points = new D(90);
+        p.water.points = new D(50);
+        p.civ.improvements.farming = true;
+    }
+    return {engine, p, D, rules: engine.session.modRules.civilization};
+}
+
+const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, a + ' vs ' + b);
+
+test('Fire danger kills assigned tenders only, carries across reload, and spares the last person', t => {
+    const {engine,p,rules} = settlement(t);
+    p.civ.fire = 20;
+    assert.ok(rules.setFireTenders(2));
+    assert.equal(rules.fireStatus().risk.countdown,3);
+    engine.advance(2);
+    const other = settlement(t,engine.exportPlayer());
+    assert.equal(other.rules.fireStatus().risk.countdown,1);
+    other.engine.advance(1);
+    assert.equal(other.p.points.toNumber(),11);
+    assert.equal(other.p.civ.fireTenders,1);
+    other.engine.advance(10);
+    assert.equal(other.p.points.toNumber(),10);
+    assert.equal(other.p.civ.fireTenders,0);
+    p.points = new p.points.constructor(1);
+    rules.setFireTenders(1);
+    engine.advance(10);
+    assert.equal(p.points.toNumber(),1);
+});
+
+test('Fire exposure scales by band and ends when the Fire cools', t => {
+    const {p,rules} = settlement(t);
+    rules.setFireTenders(1);
+    for (const [heat,state,countdown] of [[10,'Controlled',0],[10.5,'Overheating',0],
+        [11,'Dangerous',30],[12.5,'Raging',10],[15,'Inferno',3]]) {
+        p.civ.fire = heat;
+        const risk = rules.fireStatus().risk;
+        assert.equal(risk.state,state);
+        assert.equal(risk.countdown,countdown);
+    }
+    rules.advance(2);
+    p.civ.fire = 5;
+    rules.advance(1);
+    assert.equal(p.civ.fireExposure,0);
+});
+
+test('Ingredients mix by weight and caravan contracts keep their paid quality after reload', t => {
+    const {engine,p,rules,D} = settlement(t);
+    p.food.points = new D(40);
+    assert.ok(rules.dispatch('hunt'));
+    rules.advance(40);
+    const mix = p.civ.ingredients;
+    close(mix.meat,24/(p.food.points.toNumber()+rules.supply().demand/60));
+    close(mix.produce+mix.meat,1);
+    close(rules.fireStatus().quality,1.15);
+    p.civ.ingredients = {produce:0.2,meat:0.2,grain:0.6};
+    p.food.points = new D(300);
+    p.civ.fire = 8;
+    rules.setCooks(3);
+    close(rules.fireStatus().quality,2.005);
+    assert.ok(rules.sendCaravan());
+    close(p.civ.trade.caravan.reward,10.025);
+    rules.setCooks(0);
+    const loaded = settlement(t,engine.exportPlayer());
+    loaded.engine.advance(30);
+    close(loaded.p.money.points.toNumber(),10.025);
+    assert.deepEqual(loaded.p.civ.ingredients,p.civ.ingredients);
+});
+
+test('Farmers continuously harvest through overflow, pause at zero and keep partial work on reload', t => {
+    const {engine,p,rules,D} = settlement(t);
+    assert.equal(rules.dispatch('farm'),false);
+    assert.equal(rules.setRepeat('farm',1),false);
+    p.food.points = new D(200);
+    const total = p.food.total.toNumber();
+    assert.ok(rules.setFarmers(3));
+    assert.equal(rules.supply().availableWorkers,9);
+    engine.advance(40);
+    close(p.food.total.toNumber(),total);
+    engine.advance(1);
+    close(p.food.total.toNumber(),total+3.75);
+    assert.ok(p.food.points.gt(100));
+    assert.ok(rules.setFarmers(0));
+    engine.advance(5);
+    assert.equal(p.civ.field.elapsed,41);
+    assert.ok(rules.setFarmers(3));
+    const other = settlement(t,engine.exportPlayer());
+    engine.advance(79);
+    for (let tick=0;tick<158;tick++) other.engine.advance(0.5);
+    close(p.food.total.toNumber(),total+150);
+    assert.equal(p.civ.farmers,3);
+    assert.equal(p.civ.field.elapsed,0);
+    assert.equal(engine.exportPlayer(),other.engine.exportPlayer());
+});
+
+test('Late Farmers cannot backfill earlier work and irrigation is once per growing crop at 15', t => {
+    const {p,rules,D} = settlement(t);
+    rules.setFarmers(1);
+    assert.equal(rules.irrigate(),false);
+    rules.advance(15);
+    p.organization.points = new D(14);
+    assert.equal(rules.irrigate(),false);
+    p.organization.points = new D(15);
+    p.water.points = new D(21);
+    assert.equal(rules.irrigate(),false);
+    p.water.points = new D(50);
+    assert.ok(rules.irrigate());
+    assert.equal(rules.irrigate(),false);
+    close(p.water.points.toNumber(),30);
+    rules.advance(25);
+    rules.setFarmers(5);
+    assert.equal(rules.irrigate(),false);
+    const total = p.food.total.toNumber();
+    rules.advance(20);
+    close(p.food.total.toNumber()-total,30);
+    assert.equal(p.civ.field.irrigated,false);
+    assert.equal(rules.summary().field.harvest,150);
+});
+
+test('Automatic sluice buys with available currencies and respects the reserve and milestone', t => {
+    const {p,rules,D} = settlement(t);
+    p.craft.points = new D(3);
+    p.money.points = new D(8);
+    assert.ok(rules.buyUpgrade('sluice'));
+    p.civ.autoIrrigate = true;
+    rules.setFarmers(3);
+    p.water.points = new D(20);
+    rules.advance(15);
+    assert.equal(p.civ.field.irrigated,false);
+    p.water.points = new D(50);
+    rules.advance(1);
+    assert.ok(p.civ.field.irrigated);
+    rules.advance(44);
+    close(p.food.total.toNumber(),122.5);
+    assert.equal(p.civ.field.irrigated,false);
+});

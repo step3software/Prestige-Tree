@@ -181,12 +181,12 @@ test('Statistics and Economics leave paid trips intact across save and reload',t
     assert.ok(r.investMath('economics','Unlock'));
     assert.ok(r.sendCaravan());
     assert.ok(r.dispatch('water'));
-    const rewards=['gather','hunt','farm','water'].map(id=>[id,r.actionDefinition(id).reward]);
+    const rewards=['gather','hunt','water'].map(id=>[id,r.actionDefinition(id).reward]);
     assert.ok(r.investMath('economics','+1'));
     assert.ok(r.investMath('statistics','Unlock'));
     assert.ok(r.investMath('statistics','All'));
     const loaded=game(t,engine.exportPlayer());
-    close(loaded.p.civ.actions.water.reward,rewards[3][1]);
+    close(loaded.p.civ.actions.water.reward,rewards[2][1]);
     close(loaded.p.civ.trade.caravan.reward,10.5);
     close(loaded.rules.summary().trade.caravan.nextReward,10.55);
     for(const [id,reward] of rewards) close(loaded.rules.actionDefinition(id).reward,reward*1.09);

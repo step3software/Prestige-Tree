@@ -3,20 +3,9 @@
         <h3 id="expeditions-title">Water collection</h3>
     </div>
     <!-- @include shared/expeditions.html -->
-    <div v-if="civ.irrigationAvailable" class="action-row irrigation">
-        <help-tip
-            label="Irrigation"
-            text="20 surplus Water gives new Farming cycles +35% yield for 45s. Household reserves are protected.">
-            <button
-                class="tabButton"
-                :disabled="civ.irrigation > 0 || Number(player.water.points) < 20 + civ.reserve"
-                @click="irrigate">{{civ.irrigation ? 'Irrigation '+number(civ.irrigation)+'s' : 'Irrigate · 20 Water'}}</button>
-        </help-tip>
-        <button
-            v-if="civ.autoIrrigateAvailable"
-            class="tabButton"
-            :aria-pressed="player.civ.autoIrrigate"
-            @click="toggleIrrigation">Auto-irrigation: {{player.civ.autoIrrigate ? 'on' : 'off'}}</button>
+    <div v-if="civ.irrigationAvailable" class="irrigation">
+        <span>{{civ.field.phase}} · {{civ.field.farmers ? civ.field.remaining + 's' : 'Paused'}}</span>
+        <!-- @include shared/irrigation.html -->
     </div>
 </section>
 
