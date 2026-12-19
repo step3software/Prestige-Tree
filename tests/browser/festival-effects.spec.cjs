@@ -9,12 +9,12 @@ for(const width of [1280,320])test(`earned run effects remain visible and Season
  });
  await page.getByRole('button',{name:/^Time,/}).click();
  await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);await expect(page.getByRole('button',{name:'Hold festival · all Time',exact:true})).toHaveCount(0);
- const effects=page.getByTestId('festival-bonus');await expect(effects).toContainText('Growth 3×');await expect(effects).toContainText('Water upkeep 0.909×');await expect(effects).toContainText('Food storage 1.2×');await expect(effects).toContainText('Food upkeep 0.909×');
+ const effects=page.getByTestId('festival-bonus');await expect(effects).toContainText('Growth 3×');await expect(effects).toContainText('Water upkeep 0.909×');await expect(effects).toContainText('Food storage 1.1×');await expect(effects).toContainText('Food upkeep 0.909×');
  await page.getByRole('button',{name:/^Money,/}).click();await expect(page.getByTestId('active-supplies')).toBeVisible();await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);await expect(page.getByRole('button',{name:/^Send caravan/})).toHaveCount(0);
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=new Decimal(10);p.freeTime.points=new Decimal(400);});
  await expect(page.getByRole('button',{name:/^Send caravan/})).toBeVisible();await page.getByRole('button',{name:/^Time,/}).click();
- await expect(page.getByText('Spend all 400 Time → 5× growth')).toBeVisible();await expect(page.getByText('Next Festival Food storage 1.4×')).toBeVisible();
+ await expect(page.getByText('Spend all 400 Time → 5× growth')).toBeVisible();await expect(page.getByText('Next Festival Food storage 1.2×')).toBeVisible();
  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Hold festival · all Time',exact:true}).click();
- await expect(effects).toContainText('Growth 5×');await expect(effects).toContainText('Food storage 1.4×');await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);
+ await expect(effects).toContainText('Growth 5×');await expect(effects).toContainText('Food storage 1.2×');await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);
  await page.evaluate(()=>gameUI.commands.save());await page.reload();await expect(effects).toContainText('Growth 5×');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

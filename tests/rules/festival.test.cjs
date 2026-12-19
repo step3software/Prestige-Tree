@@ -97,13 +97,13 @@ test('seasons apply relevant constraints, award permanent effects and have no de
         assert.equal(e.actionDefinition('water').reward, baselineWater, 'Summer output returns to normal');
         assert.equal(e.actionDefinition('gather').duration, baselineDuration, 'Winter speed returns to normal');
     }
-    assert.equal(e.supply().storage.food, 102);
+    assert.equal(e.supply().storage.food, 101);
     assert.ok(Math.abs(e.supply().consumption.water - 2 / 1.01) < 1e-10);
     assert.ok(Math.abs(e.supply().consumption.food - 2.5 / 1.01) < 1e-10);
     assert.equal(e.festivalMultiplier(100), 2, 'seasonal rewards do not also award calendar growth');
     const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
     assert.deepEqual(loaded.player.civ.festival.levels, p.civ.festival.levels);
-    assert.equal(loaded.session.modRules.civilization.supply().storage.food, 102);
+    assert.equal(loaded.session.modRules.civilization.supply().storage.food, 101);
 });
 test('Second target resolves on saved one-second boundary, and lower resets do not restart a clock', t=>{
     const {p,D,e}=game(t);
@@ -346,7 +346,7 @@ test('Season effects scale with the active Festival base bonus and are shown in 
         p.civ.festival.bonus=strength;const effects=e.summary().festival.effects,b=strength-1;
         assert.equal(effects.growth,1+2*b);
         assert.equal(effects.waterConsumption,1/(1+0.1*b));
-        assert.equal(effects.foodStorage,1+0.2*b);
+        assert.equal(effects.foodStorage,1+0.1*b);
         assert.equal(effects.foodConsumption,1/(1+0.1*b));
     }
     p.freeTime.points=new D(100);const preview=e.summary().festival;

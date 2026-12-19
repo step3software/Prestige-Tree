@@ -346,7 +346,7 @@ function createCivilizationRules({ saveState }) {
             foodProduction: ["autumn", "winter"].includes(challenge) ? 0.5 : 1,
             workSpeed: challenge === "winter" ? 0.5 : 1,
             waterConsumption: 1 / (1 + 0.1 * bonus * levels.summer),
-            foodStorage: 1 + 0.2 * bonus * levels.autumn, foodConsumption: 1 / (1 + 0.1 * bonus * levels.winter)};
+            foodStorage: 1 + 0.1 * bonus * levels.autumn, foodConsumption: 1 / (1 + 0.1 * bonus * levels.winter)};
     }
     function workerSpeed() { return (1 + 0.25 * player().civ.trade.active.speed) * seasonalEffects().workSpeed; }
     function equipmentCap() { return 3 + player().civ.trade.active.slots; }
@@ -457,7 +457,7 @@ function createCivilizationRules({ saveState }) {
         const season = {
             spring: {constraint: "Rain: housing construction speed ×0.5", reward: "Festival growth bonus ×2", effect: seasonal.growth},
             summer: {constraint: "Drought: Water output ×0.5", reward: "Festival Water efficiency: +10% × strength bonus", effect: seasonal.waterConsumption},
-            autumn: {constraint: "Lean harvest: Food output ×0.5", reward: "Festival Food storage: +20% × strength bonus", effect: seasonal.foodStorage},
+            autumn: {constraint: "Lean harvest: Food output ×0.5", reward: "Festival Food storage: +10% × strength bonus", effect: seasonal.foodStorage},
             winter: {constraint: "Cold: Food output and work speed ×0.5", reward: "Festival Food efficiency: +10% × strength bonus", effect: seasonal.foodConsumption},
         }[id];
         let requirement = "";

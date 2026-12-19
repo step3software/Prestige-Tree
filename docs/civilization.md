@@ -304,7 +304,7 @@ Spring → Summer → Autumn → Winter leads into Year. Starting a season perma
 | --- | --- | --- |
 | Spring — Rain | Housing construction speed ×0.5 | Growth = `1 + 2×(F−1)` |
 | Summer — Drought | Manual and passive Water output ×0.5 | Water upkeep ÷`[1 + 0.1×(F−1)]` |
-| Autumn — Lean harvest | Food expedition and passive Food output ×0.5 | Food storage ×`[1 + 0.2×(F−1)]` |
+| Autumn — Lean harvest | Food expedition and passive Food output ×0.5 | Food storage ×`[1 + 0.1×(F−1)]` |
 | Winter — Cold | Food output ×0.5 and work speed ×0.5 | Food upkeep ÷`[1 + 0.1×(F−1)]` before Cooking |
 
 Work speed follows the existing owner for new expedition/caravan durations and construction snapshots. Rain also changes new construction snapshots; saved paid work keeps its quoted contract. Storage includes equipment before Autumn's multiplier. Production penalties change output, not consumption; efficiency rewards change consumption, not production. Cooking's funded one-second quote still owns its debit. Seasonal levels no longer also add a generic Festival-growth reward. The saved base Festival strength remains unchanged; completed season effects derive from it, including on reload. Spring doubles only its bonus above baseline, not the entire growth multiplier. Money and Time nodes with earned effects stay visually unlocked below Organization 10; retained effects remain visible while unavailable run actions and purchases are hidden. Runtime commands still enforce Organization 10. The 50% constraints and reward factors are game tuning, not measured human pacing targets.

@@ -11,7 +11,7 @@
     <template v-if="selected.runAvailable && civ.festival.hasFestival">
         <help-tip
             label="Festival growth"
-            text="Spend all held Time. Festival strength F = 1 + square root(Time / 100), with +10% of that bonus per completed calendar level. Spring gives growth 1 + 2×(F−1). Summer divides Water upkeep by 1 + 0.1×(F−1); Autumn multiplies Food storage by 1 + 0.2×(F−1); Winter divides Food upkeep by 1 + 0.1×(F−1). Housing and supplies still limit growth.">
+            text="Spend all held Time. Festival strength F = 1 + square root(Time / 100), with +10% of that bonus per completed calendar level. Spring gives growth 1 + 2×(F−1). Summer divides Water upkeep by 1 + 0.1×(F−1); Autumn multiplies Food storage by 1 + 0.1×(F−1); Winter divides Food upkeep by 1 + 0.1×(F−1). Housing and supplies still limit growth.">
             <p>Spend all {{number(civ.festival.time,3)}} Time → {{number(civ.festival.nextEffects.growth,3)}}× growth</p>
         </help-tip>
         <p v-if="player.civ.festival.levels.summer">Next Festival Water upkeep {{number(civ.festival.nextEffects.waterConsumption,3)}}×</p>
