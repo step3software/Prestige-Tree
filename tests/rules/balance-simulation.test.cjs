@@ -585,6 +585,12 @@ test('both active branch orders and regular play unlock Money and Time before es
   const unlock=run.sections.find(row=>row.id==='money-and-time');
   const industry=run.sections.find(row=>row.id==='copper-industry');
   assert.equal(unlock.entrySeconds,run.sections.find(row=>row.id==='organization-10').entrySeconds);
+  const bellows=run.sections.find(row=>row.id==='first-bellows');
+  const cellars=run.sections.find(row=>row.id==='root-cellars');
+  assert.equal(bellows.status,'reached');
+  assert.ok(bellows.entrySeconds<unlock.entrySeconds);
+  assert.equal(cellars.status,'reached');
+  assert.ok(cellars.entrySeconds>=unlock.entrySeconds);
   assert.equal(unlock.targetSeconds,3600);
   assert.equal(unlock.deltaSeconds,unlock.entrySeconds-3600);
   assert.equal(industry.entrySeconds,run.simulatedSeconds);

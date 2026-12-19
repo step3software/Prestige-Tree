@@ -105,7 +105,7 @@ function createCivilizationRules({ saveState }) {
         joinery: {effect: "Keep 1 House per 2 Organization", resource: "shelter", name: "Timber frames", description: "Keep a completed House per 2 current Organization, rounded down, on Craft and Organization resets. Count Organization gained by this reset. Adds to retention supplies.", costs: {craft: 3, organization: 1}},
         dancingFirelight: {effect: "Growth +20% × √Fire", resource: "fire", name: "Dancing firelight", description: "Growth is multiplied by 1 + 0.2 × √Fire up to safe capacity. Updates as Fire rises or falls; consumes no extra fuel. Stacks with Chimneys, Abundance and Festivals; supplies and housing still limit growth.", costs: {fire: 1}},
         chimneys: {effect: "Growth +20% × √huts", resource: "shelter", name: "Chimneys", description: "Vent hearth smoke outside. Growth is multiplied by 1 + 0.2 × √completed huts. Stacks with Abundance and Festivals; supplies and housing still limit growth. Unlocks with Fire.", costs: {craft: 3, fire: 1}},
-        bellows: {effect: "Fire per tender +25% per level", resource: "fire", name: "Leather bellows", description: "Feed the flames with a steady draft.", costs: {craft: 1}},
+        bellows: {effect: "Fire per tender +50% per level", resource: "fire", name: "Leather bellows", description: "Feed the flames with a steady draft.", costs: {craft: 1}},
         workSongs: {effect: "Work speed +25%", resource: "shelter", name: "Work songs", description: "Each Laborer contributes 25% more Work per second to any buyable.", costs: {organization: 2}},
         laborerCrews: {effect: "Assign Laborers to buyables", resource: "shelter", name: "Laborers", description: "Assign up to five Laborers to any buyable. Council raises this limit. An unstaffed job takes one free worker. Laborers stay assigned between jobs. Set zero to release them and pause this job.", costs: {organization: 1}},
         workQueue: {effect: "Queue up to 5 buyables", resource: "shelter", name: "Work queue", description: "Queue up to five unpaid buyables while work is busy. Jobs start in order and pay only when each project starts.", costs: {organization: 3}},
@@ -1046,7 +1046,8 @@ function createCivilizationRules({ saveState }) {
         const p = player(), maximum = fireCapacity(), fill = Math.min(1, p.civ.fire / maximum);
         const tenders = activeFireTenders(p);
         const factors = knowledgeFactors(p);
-        const gain = tenders * (0.5 + 1.5 * fill * fill) * (1 + 0.25 * equipmentLevel("bellows")) * factors.hearth * factors.calculus;
+        const bellowsFactor = 1 + 0.5 * equipmentLevel("bellows");
+        const gain = tenders * (0.5 + 1.5 * fill * fill) * bellowsFactor * factors.hearth * factors.calculus;
         const foodBeforeModifiers = p.points.toNumber() * foodPerPerson;
         const baseFoodDemand = foodBeforeModifiers * personUpkeep() * seasonalEffects().foodConsumption;
         const cooks = activeCooks(p);
@@ -1058,7 +1059,7 @@ function createCivilizationRules({ saveState }) {
         const suppliedFraction = consumption > 0 ? Math.min(1, availablePerMinute / consumption) : 1;
         const actualConsumption = consumption * suppliedFraction;
         const meals = foodQuality(cooks, suppliedFraction);
-        return {available: fireAvailable(), current: p.civ.fire, maximum, fill, gain, consumption, actualConsumption, burnout,
+        return {available: fireAvailable(), current: p.civ.fire, maximum, fill, gain, bellowsFactor, consumption, actualConsumption, burnout,
             net: gain - Math.min(burnout, p.civ.fire * 60 + gain) - actualConsumption,
             tenders, tenderLimit: fireTenderLimit(p), foodBeforeModifiers, baseFoodDemand, ...meals, foodDemand: baseFoodDemand / meals.quality,
             risk: fireRisk(p.civ.fire / maximum, tenders),
@@ -1462,7 +1463,7 @@ function createCivilizationRules({ saveState }) {
         const definition = id === "water-storage" ? {resource: "water", name: "Tightly woven baskets", costs: {craft: 0}} : improvementDefinitions[id];
         const tier = stack.tiers.indexOf(id), craftCost = definition.costs.organization ? definition.costs.craft : materialFor(id).craftPerCopy;
         const effects = {
-            bellows: "Fire per tender +25% per level (additive)",
+            bellows: "Fire per tender +50% per level (additive)",
             roofs: "+1 housing per hut per level.", bricks: "+2 housing per hut per level.",
             foodBaskets: "+40 Food storage per level", foodJars: "+80 Food storage per level",
             hunting: "Hunt speed ×1.1 · crew ÷1.2 per level",

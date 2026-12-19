@@ -12,6 +12,8 @@ The runner uses the shipped Civ session and resource rules.
 
 **Copper industry established** is a separate equipment checkpoint with no time target. Standard simulations continue through it. The 60-minute target is a benchmark for balancing, not a gameplay deadline or a test timeout.
 
+The simulated player prioritizes one Leather bellows once Crafting is learned and Shelter reaches 12. It rebuilds that level after resets until Copper working, then follows the equipment plan. Root cellars wait until Money actions unlock so the extra Food storage is available for caravans. The report records both purchases separately.
+
 ## Add balance coverage with content
 
 Start at the content's real layer/session owners, then follow this map. Keep game

@@ -19,7 +19,7 @@ test('Shared hearths adds one extra Fire storage per hut without multiplying ten
         p.shelter.homes = huts;
         p.shelter.points = new Decimal(10 + 4 * huts);
         const s = e.supply();
-        near(s.fire.gain, 2 * (0.5 + 1.5 * s.fire.fill ** 2) * 1.5);
+        near(s.fire.gain, 2 * (0.5 + 1.5 * s.fire.fill ** 2) * 2);
         near(s.fire.maximum,10 + 2 * huts);
         near(s.fire.burnout, 25 / 60);
         assert.equal(s.storage.food, 100);

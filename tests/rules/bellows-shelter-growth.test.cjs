@@ -69,7 +69,7 @@ test('bellows uses Basic crafting, flat Craft prices and additive output without
             const craft=p.craft.points.toNumber();finish(g,'bellows');assert.equal(p.craft.points.toNumber(),craft-1);
         }
     }
-    for(let level=0;level<=3;level++)assert.equal(output[level],output[0]*(1+0.25*level));
+    for(let level=0;level<=3;level++)assert.equal(output[level],output[0]*(1+0.5*level));
     assert.equal(r.startProject('bellows'),false);assert.equal(r.summary().cookingVessels.find(row=>row.id==='bellows').completed,true);
     p.civ.trade.runs=1;p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=1;assert.equal(r.startProject('bellows'),true);
     const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);

@@ -26,11 +26,14 @@ function createPolicy(engine,settings,onAction=()=>{}){
   function act(time){
     const p=engine.player;
     // House retention is purchased; milestone ten no longer preserves huts.
-    for(const id of ['wattleDaub','buckets','dryStone','joinery','chimneys','dancingFirelight','crafting','clay','copper','gravity','waterReserves','rationing','farming','hearth','sluice','autonomousFood']){
+    for(const id of ['wattleDaub','buckets','dryStone','rootCellars','joinery','chimneys','dancingFirelight','crafting','clay','copper','gravity','waterReserves','rationing','farming','hearth','sluice','autonomousFood']){
+      // Keep Craft for progression until extra storage can provision caravans.
+      if(id==='rootCellars' && !economy.resourceAvailable('money'))continue;
       if(economy.buyUpgrade(id))record('upgrade',id,time);
     }
     const finishedEquipment=['roofs','hunting','digging','jars','bricks','clayPots','pipes','copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars','bellows'].every(id=>p.civ.equipment[id]>0);
-    const developingEquipment=p.organization.points.gte(10)&&p.civ.improvements.copper&&['clayPots','bellows','hunting','digging','pipes','copperAxes','butchery','sickles'].some(id=>p.civ.equipment[id]>0);
+    // Early Bellows alone must not end the Craft saving phase after Copper.
+    const developingEquipment=p.organization.points.gte(10)&&p.civ.improvements.copper&&['clayPots','hunting','digging','pipes','copperAxes','butchery','sickles'].some(id=>p.civ.equipment[id]>0);
     // Bank for one of every final tier and all predecessor copies at the current slot cap.
     // Spending Organization on upgrades changes which Craft batches reach this point.
     // Final tiers and bellows cost 20 Craft; each predecessor slot adds 8 Craft.
@@ -97,7 +100,9 @@ function createPolicy(engine,settings,onAction=()=>{}){
       // after prestige instead of relying on the removed milestone-ten retention.
       const needsBrickHut=p.organization.points.gte(10)&&p.civ.improvements.clay&&p.civ.equipment.bricks<1;
       const needsTradeStorage=!p.civ.improvements.copper && p.organization.points.gte(10) && p.civ.equipment.foodBaskets<1;
-      const next=needsTradeStorage?'foodBaskets':p.shelter.points.lt(targetHousing)||needsBrickHut||needsFireCapacity?'shelter-home':
+      const earlyBellows=p.civ.improvements.crafting && !p.civ.improvements.copper &&
+        !p.civ.equipment.bellows && p.shelter.points.gte(12) && economy.canStartProject('bellows');
+      const next=earlyBellows?'bellows':needsTradeStorage?'foodBaskets':p.shelter.points.lt(targetHousing)||needsBrickHut||needsFireCapacity?'shelter-home':
         p.organization.points.gte(10)&&p.civ.improvements.copper&&(p.craft.points.gte(equipmentCraftReserve)||developingEquipment)&&equipment?equipment.id:null;
       if(next && economy.startProject(next))record('construction',next.split('-')[0],time,next);
     }

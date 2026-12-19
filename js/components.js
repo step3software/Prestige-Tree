@@ -289,7 +289,7 @@ function trackerRows(view, id) {
         line('Base per tender', n(0.5 + 1.5 * f.fill ** 2, 3) + '/min');
         factor('Calculus · tending', s.tracker.schoolFactors.calculus);
         factor('Hearth Lore · tending', facts.schoolFactors.hearth);
-        factor('Leather bellows', 1 + eq.bellows * 0.25);
+        factor('Leather bellows', f.bellowsFactor);
         if (f.net - facts.fireNet > 1e-8) line('Capacity · unused', n(f.net - facts.fireNet, 3) + '/min');
         loss('Burnout', f.burnout, 3);
         factor('Controlled Combustion · burnout', facts.schoolFactors.burnout);

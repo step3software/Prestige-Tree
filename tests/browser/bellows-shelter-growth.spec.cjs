@@ -13,6 +13,7 @@ for(const width of [1280,320])test(`bellows purchase and Festival help remain us
     await page.getByRole('button',{name:/^Energy,/}).click();await expect(page.getByTestId('buyable-bellows')).toHaveCount(0);
     await page.getByRole('button',{name:/^Craft,/}).click();await page.getByRole('button',{name:/^Crafting/}).press('Enter');
     await page.getByRole('button',{name:/^Energy,/}).click();const bellows=page.getByTestId('buyable-bellows');
+    await expect(bellows).toContainText("+50% per level");
     await expect(bellows).toBeVisible();await expect(bellows).toBeDisabled();
     await bellows.locator('..').focus();await expect(page.getByRole('tooltip').filter({hasText:'Feed the flames with a steady draft.'})).toBeVisible();await page.keyboard.press('Escape');
     await page.evaluate(()=>{gameUI.session.saveState.player.craft.points=new Decimal(3);});
@@ -28,7 +29,7 @@ for(const width of [1280,320])test(`bellows purchase and Festival help remain us
     await expect(bellows).toBeDisabled();await expect(bellows).toContainText('Maxed');await expect(bellows.locator('.project-cost')).toHaveCount(0);
     const alignment=await bellows.evaluate(el=>{const box=el.getBoundingClientRect(),title=el.querySelector('strong').getBoundingClientRect(),css=getComputedStyle(el);return {inset:title.top-box.top,expected:parseFloat(css.paddingTop)+parseFloat(css.borderTopWidth),fits:el.scrollHeight<=el.clientHeight};});
     expect(alignment.inset).toBeCloseTo(alignment.expected,0);expect(alignment.fits).toBe(true);
-    expect(await page.evaluate(()=>{const s=gameUI.session;s.saveState.player.civ.fire=5;return s.modRules.civilization.fireStatus().gain;})).toBe(1.53125);
+    expect(await page.evaluate(()=>{const s=gameUI.session;s.saveState.player.civ.fire=5;return s.modRules.civilization.fireStatus().gain;})).toBe(2.1875);
     await bellows.scrollIntoViewIfNeeded();await page.screenshot({path:`test-results/bellows-${width}.png`,fullPage:true});
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.civ.festival.bonus=2;p.civ.festival.runs=1;});
     const growth=page.getByLabel('Growth',{exact:true});await growth.focus();await expect(page.getByRole('tooltip').filter({hasText:'Festival: 2× growth'})).toBeVisible();

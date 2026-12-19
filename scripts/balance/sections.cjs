@@ -22,6 +22,8 @@ const sections = [
   ...['crafting','clay','copper'].map(id=>({id:'material-'+id,name:id+' learned',test:p=>p.civ.improvements[id]})),
   {id:'council',name:'Council of Elders unlocked',test:p=>p.organization.points.gte(9)},
   {id:'council-staffed',name:'Council scale raised with actual workers',test:p=>p.organization.points.gte(9)&&p.civ.councilScale>=1},
+  {id:'first-bellows',name:'First Leather bellows built',test:p=>p.civ.equipment.bellows>0},
+  {id:'root-cellars',name:'Root cellars purchased',test:p=>p.civ.improvements.rootCellars},
   {id:'food-storage-woven',name:'Woven Food storage',test:p=>p.civ.equipment.foodBaskets>0},
   {id:'food-storage-earthenware',name:'Earthenware Food storage',test:p=>p.civ.equipment.foodJars>0},
   {id:'food-storage-copper',name:'Copper Food vessels completed',test:p=>p.civ.equipment.copperFoodVessels>0},

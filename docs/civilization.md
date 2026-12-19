@@ -152,7 +152,7 @@ Shared hearths and Dancing firelight count Fire up to safe capacity. Surplus Fir
 ```text
 maximum = 10 + huts * (2 with Shared hearths, otherwise 1)
 fill = min(1, Fire/maximum)
-gain/min = tenders * (0.5 + 1.5*fill^2) * (1 + 0.25*bellows) * hearthLore * calculus
+gain/min = tenders * (0.5 + 1.5*fill^2) * (1 + 0.5*bellows) * hearthLore * calculus
 hearthLore = 1.05 with Hearth Lore equipped, otherwise 1
 burnout/min = Fire^2 / 60
 base upkeep/min = Population / (1 + 0.06*heldOrganization + 0.04*Culture)
@@ -391,7 +391,7 @@ For each resource, `spoilage/min = max(0, current stock - current capacity)`. Th
 
 ### Leather bellows and control layout (1.08)
 
-Basic crafting unlocks Leather bellows in Energy Buyables. Each completed copy costs 1 Craft and uses `12 * 1.35^level` work, with the ordinary three-copy cap extended by Equipment slots. Description: “Feed the flames with a steady draft.” Gross Fire generation per tender is multiplied by `1 + 0.25 * bellows`; three copies give 1.75×. Bellows needs no additional tenders and does not alter burnout, cooking fuel or Fire capacity. Ordinary equipment retention applies.
+Basic crafting unlocks Leather bellows in Energy Buyables. Each completed copy costs 1 Craft and uses `12 * 1.35^level` work, with the ordinary three-copy cap extended by Equipment slots. Description: “Feed the flames with a steady draft.” Gross Fire generation per tender is multiplied by `1 + 0.5 * bellows`. Three copies give 2.5×. Bellows needs no additional tenders and does not alter burnout, cooking fuel or Fire capacity. Ordinary equipment retention applies.
 
 Two permanent shelter spaces remain through all resets. Completed huts and Houses add to that base. Starvation stops at one survivor, who can regrow to two without buildings once supplies recover. Festival's effective multiplier, including Spring, appears in Growth help even while growth is paused. Abundance independently caps at 4×; final growth may exceed that through other multipliers.
 
