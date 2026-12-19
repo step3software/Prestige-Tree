@@ -47,24 +47,22 @@
         </help-tip>
     </div>
     <div class="plot-plan">
-        <help-tip label="Seed plots" text="New plots cost 5 Food, then 10, 20 and so on. Remove an unplanted addition for a refund. Each standing plot reserves 5 Grain for the next Planting. Unused seed returns at the end of Harvest.">
+        <help-tip label="Seed plots" text="Click a plot to toggle it for next Planting. New plots cost 5 Food, then 10, 20 and so on. Remove an unplanted addition for a refund. Each standing plot reserves 5 Grain for the next Planting. Unused seed returns at the end of Harvest.">
             <span>{{civ.field.plots}} planted · Next Planting <strong>{{civ.field.next}}</strong></span>
         </help-tip>
         <div class="plot-grid">
-            <div v-for="plot in Math.max(civ.field.plots, civ.field.next)" :key="plot"
-                class="plot-tile" :class="{pending: plot > civ.field.plots, retiring: plot > civ.field.next}">
-                <strong>Plot {{plot}}</strong>
-                <div class="plot-soil" aria-hidden="true" :class="plot > civ.field.plots ? 'seeded' : civ.field.phase">
+            <button v-for="(selectedPlot, index) in civ.field.plan" :key="index"
+                class="plot-tile" :class="{pending: index >= civ.field.plots}"
+                :aria-label="'Plot ' + (index + 1) + ' for next Planting'" :aria-pressed="selectedPlot"
+                :disabled="frozen || (!selectedPlot && index >= civ.field.plots && !civ.field.canSeed)"
+                @click="togglePlot(index)">
+                <strong>Plot {{index + 1}}</strong>
+                <span class="plot-soil" aria-hidden="true" :class="index >= civ.field.plots ? 'seeded' : civ.field.phase">
                     <i v-for="plant in 12" :key="plant"></i>
-                </div>
-                <span>{{plot > civ.field.plots ? 'Seeded' : civ.field.phase}}</span>
-                <button v-if="plot === civ.field.next" class="text-button" aria-label="Remove one plot from next Planting"
-                    :disabled="frozen" @click="changePlots(-1)">{{plot > civ.field.plots ? 'Cancel' : 'Skip next'}}</button>
-                <button v-else-if="plot === civ.field.next + 1" class="text-button"
-                    :disabled="frozen" @click="changePlots(1)">Replant · 5 Grain</button>
-                <span v-else>{{plot > civ.field.next ? 'Skipping next' : plot > civ.field.plots ? 'Next Planting' : 'Replanting'}}</span>
-            </div>
-            <button v-if="civ.field.price" class="plot-tile seed-plot"
+                </span>
+                <span>{{index < civ.field.plots ? civ.field.phase : selectedPlot ? 'Seeded' : number(civ.field.price) + ' Food'}}</span>
+            </button>
+            <button v-if="civ.field.next === civ.field.plan.length" class="plot-tile seed-plot"
                 :aria-label="'Seed plot · ' + number(civ.field.price) + ' Food'"
                 :disabled="frozen || !civ.field.canSeed" @click="changePlots(1)">
                 <span aria-hidden="true">+</span>

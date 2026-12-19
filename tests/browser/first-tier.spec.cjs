@@ -47,11 +47,15 @@ for (const width of [1280,390,320]) {
         await advance(15);
         await irrigate.click();
         await expect(page.locator('.fields')).toContainText('120 Grain');
-        await page.getByRole('button',{name:'Remove one plot from next Planting'}).click();
+        const middle = page.getByRole('button',{name:'Plot 2 for next Planting'});
+        await middle.locator('.plot-soil').click();
         await expect(page.locator('.plot-plan')).toContainText('3 planted · Next Planting 2');
         await expect(page.locator('.fields')).toContainText('125 Grain net');
-        await expect(page.locator('.plot-tile.retiring')).toHaveCount(1);
-        await page.getByRole('button',{name:'Replant · 5 Grain'}).click();
+        await expect(middle).toHaveAttribute('aria-pressed','false');
+        await expect(middle).toHaveCSS('filter','grayscale(1)');
+        await expect(page.locator('.plot-tile[aria-pressed=true]')).toHaveCount(2);
+        await page.locator('.fields').screenshot({path:'test-results/skipped-'+width+'.png'});
+        await middle.press('Space');
         await expect(page.locator('.plot-plan')).toContainText('3 planted · Next Planting 3');
         await fits();
         const plots = await page.locator('.plot-tile').evaluateAll(tiles=>tiles.map(tile=>tile.getBoundingClientRect().toJSON()));

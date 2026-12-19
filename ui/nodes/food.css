@@ -28,15 +28,15 @@
 .plot-grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
 .plot-tile {
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    width: min(140px, calc(50% - 5px)); aspect-ratio: 1; margin: 0; padding: 8px 6px 2px;
-    background: #211e15; border: 2px solid #a3873c; border-radius: 6px; font-size: 12px;
+    width: min(140px, calc(50% - 5px)); aspect-ratio: 1; margin: 0; padding: 12px 6px;
+    color: #fff; background: #211e15; border: 2px solid #a3873c; border-radius: 6px; font-size: 12px;
 }
 .plot-tile > * { margin: 0; }
 .plot-tile strong { font-size: 14px; }
-.plot-tile > span:last-child { line-height: 30px; color: #c4bcaa; }
-#app .plot-tile .text-button { padding: 2px; font-size: 11px; }
 .plot-tile.pending { border-style: dashed; }
-.plot-tile.retiring { border-color: #666; background: #191919; }
+.plot-tile[aria-pressed="false"] { filter: grayscale(1); background: #191919; border-color: #666; }
+.plot-tile[aria-pressed="false"] > * { opacity: .65; }
+.plot-tile[aria-pressed]:enabled:hover { border-color: #ffe59c; }
 .plot-soil {
     width: 82%; height: 35%; display: grid; grid-template-columns: repeat(4,1fr);
     background: repeating-linear-gradient(to bottom, #452e20 0 20%, #64432a 20% 33.333%);

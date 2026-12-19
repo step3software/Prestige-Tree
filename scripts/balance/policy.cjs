@@ -10,7 +10,7 @@ const strategies={
 };
 function seedFields(economy,p) {
   if (!p.civ.improvements.farming || !p.civ.farmers) return;
-  while (p.civ.field.next < 3 && p.food.points.gte(20 + 5 * 2 ** p.civ.field.next)) {
+  while (p.civ.field.plan.length < 3 && p.food.points.gte(20 + 5 * 2 ** p.civ.field.plan.length)) {
     if (!economy.changePlots(1)) break;
   }
 }

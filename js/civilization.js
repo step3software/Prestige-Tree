@@ -1770,25 +1770,39 @@ function createCivilizationRules({ saveState }) {
     }
     const seedPerPlot = 5;
     function emptyField(plots = 0) {
-        return {elapsed: 0, plots, next: plots, tended: 0, irrigated: false};
+        return {elapsed: 0, plots, plan: Array(plots).fill(1), tended: 0, irrigated: false};
     }
     function seedPrice(field) {
-        // Restoring a deselected standing plot uses its own harvest.
-        return field.next < field.plots ? 0 : seedPerPlot * 2 ** field.next;
+        const paid = field.plan.slice(field.plots).filter(Boolean).length;
+        return seedPerPlot * 2 ** (field.plots + paid);
+    }
+    function togglePlot(index) {
+        const field = player().civ.field;
+        if (!owns("farming") || !Number.isInteger(index) || index < 0 || index >= field.plan.length) return false;
+        // Standing plots use their own Grain. Only unplanted additions change Food stores.
+        if (index >= field.plots) {
+            if (field.plan[index]) {
+                player().food.points = player().food.points.add(seedPrice(field) / 2);
+            } else {
+                const cost = seedPrice(field);
+                if (!Number.isFinite(cost) || player().food.points.lt(cost)) return false;
+                spendCost("food", cost);
+            }
+        }
+        field.plan[index] = field.plan[index] ? 0 : 1;
+        return true;
     }
     function changePlots(delta) {
         const field = player().civ.field;
         if (!owns("farming")) return false;
-        if (delta === 1) {
-            const cost = seedPrice(field);
-            if (!Number.isFinite(cost) || player().food.points.lt(cost)) return false;
-            spendCost("food", cost);
-            field.next++;
-        } else if (delta === -1 && field.next) {
-            field.next--;
-            // Only unplanted additions were paid from stores. Cancellation is not income.
-            if (field.next >= field.plots) player().food.points = player().food.points.add(seedPrice(field));
-        } else return false;
+        if (delta === -1) return togglePlot(field.plan.lastIndexOf(1));
+        if (delta !== 1) return false;
+        const skipped = field.plan.indexOf(0);
+        if (skipped >= 0) return togglePlot(skipped);
+        const cost = seedPrice(field);
+        if (!Number.isFinite(cost) || player().food.points.lt(cost)) return false;
+        spendCost("food", cost);
+        field.plan.push(1);
         return true;
     }
     function setFarmers(workers) {
@@ -1818,7 +1832,8 @@ function createCivilizationRules({ saveState }) {
     }
     function fieldStatus() {
         const {field, farmers} = player().civ;
-        const {elapsed, plots, next, irrigated, tended} = field;
+        const {elapsed, plots, plan, irrigated, tended} = field;
+        const next = plan.filter(Boolean).length;
         const phase = elapsed < 15 ? "Planting" : elapsed < 40 ? "Growing" : "Harvest";
         const end = phase === "Planting" ? 15 : phase === "Growing" ? 40 : 60;
         const count = plots || next;
@@ -1827,9 +1842,9 @@ function createCivilizationRules({ saveState }) {
         const tending = tended / 25 * 0.1;
         const harvest = 30 * count * (1 + tending) * (irrigated ? 1.5 : 1) * knowledgeEffect() *
             seasonalEffects().foodProduction * knowledgeFactors(player()).fieldcraft * mathFactor("statistics");
-        const seeds = seedPerPlot * Math.min(count, next);
+        const seeds = seedPerPlot * (plots ? plan.slice(0, plots).filter(Boolean).length : next);
         const price = seedPrice(field);
-        return {phase, end, speed, farmers, elapsed, irrigated, plots, next, price, seeds, tending,
+        return {phase, end, speed, farmers, elapsed, irrigated, plots, plan: plan.map(Boolean), next, price, seeds, tending,
             canSeed: Number.isFinite(price) && player().food.points.gte(price),
             remaining: speed ? Math.ceil((end - elapsed) / speed) : 0, harvest,
             rate: phase === "Harvest" ? (harvest - plots * seedPerPlot) * speed / 20 : 0,
@@ -1839,8 +1854,12 @@ function createCivilizationRules({ saveState }) {
         const c = player().civ;
         if (!owns("farming")) return;
         while (seconds > 1e-9) {
+            if (!c.field.plots && c.farmers) {
+                const selected = c.field.plan.filter(Boolean).length;
+                if (!selected) return;
+                c.field = emptyField(selected);
+            }
             const field = c.field;
-            if (!field.plots && field.next && c.farmers) field.plots = field.next;
             if (!field.plots || (!c.farmers && (field.elapsed < 15 || field.elapsed >= 40))) return;
             if (c.autoIrrigate && owns("sluice")) irrigate();
             const status = fieldStatus();
@@ -1856,7 +1875,7 @@ function createCivilizationRules({ saveState }) {
             if (field.elapsed >= status.end - 1e-9) field.elapsed = status.end;
             if (field.elapsed === 60) {
                 deliverFood("grain", field.plots * seedPerPlot - status.seeds);
-                c.field = emptyField(field.next);
+                c.field = emptyField(status.next);
             } else if (field.elapsed === 15 && c.autoIrrigate && owns("sluice")) irrigate();
         }
     }
@@ -2584,6 +2603,13 @@ function createCivilizationRules({ saveState }) {
         if (!civ) return;
         // Retire expedition-era Farm orders and timed irrigation on old saves.
         if (civ.field && Object.hasOwn(civ.field, "crop")) civ.field = emptyField();
+        if (civ.field && !civ.field.plan && Object.hasOwn(civ.field, "next")) {
+            const {plots, next} = civ.field;
+            const size = Math.max(plots, next);
+            if (!Number.isSafeInteger(next) || next < 0 || !Number.isSafeInteger(size) || size > 1024) throw new Error("Invalid plot plan");
+            civ.field.plan = Array.from({length: size}, (_, index) => index < next ? 1 : 0);
+            delete civ.field.next;
+        }
         if (!civ.field) {
             if (civ.actions) delete civ.actions.farm;
             delete civ.irrigation;
@@ -2982,9 +3008,10 @@ function createCivilizationRules({ saveState }) {
         if (![ingredients.produce, ingredients.meat, ingredients.grain].every(finite) ||
             Math.abs(ingredients.produce + ingredients.meat + ingredients.grain - 1) > 1e-8) throw new Error("Invalid Food composition");
         if (!count(farmers) || farmers > workerLimit(5, data) || !finite(field.elapsed) || field.elapsed >= 60 ||
-            !count(field.plots) || !count(field.next) || !Number.isFinite(seedPerPlot * 2 ** (Math.max(field.plots, field.next) - 1)) ||
+            !count(field.plots) || field.plan.length < field.plots || !field.plan.every(value => value === 0 || value === 1) ||
+            !Number.isFinite(seedPerPlot * 2 ** (field.plan.length - 1)) ||
             (!field.plots && field.elapsed) || !finite(field.tended) || (field.tended && (!imp.cropTending || field.elapsed <= 15)) ||
-            (field.irrigated && field.elapsed < 15) || (!imp.farming && (farmers || field.plots || field.next))) throw new Error("Invalid farm");
+            (field.irrigated && field.elapsed < 15) || (!imp.farming && (farmers || field.plan.length))) throw new Error("Invalid farm");
         let crews = farmers + activeFireTenders(data) + activeCooks(data) + civ.trade.caravan.workers +
             activeClasses(data).reduce((total, room) => total + classWorkers(room), 0) + (civ.project || imp.laborerCrews ? civ.laborers : 0);
         // Water trips may predate a Council reduction. Validate their crew against
@@ -3004,7 +3031,7 @@ function createCivilizationRules({ saveState }) {
         awardDiscoveries(data);
     }
     return {resourceEditor, editorHousing, editResources, startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setLaborers, buyProject, queueProject, removeQueuedProject, advance, shortageStatus,
-        councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, changePlots, setFarmers, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
+        councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, changePlots, togglePlot, setFarmers, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
         workUpgradeIds, scrollKeep, writingView, composeScroll, equipScroll, mathView, investMath, scienceView,
         energyColor, schools, foundSchool, buildClassroom, classQuote, semesterPreview, startSemester, startClass, schoolPrestigePreview, prestigeSubject,

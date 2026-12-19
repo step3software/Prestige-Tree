@@ -226,3 +226,43 @@ test('Growing takes 25 seconds unattended and Crop tending pays only for staffed
     close(other.p.food.total.toNumber()-total,30*1.12-5);
     assert.equal(other.p.civ.field.tended,0);
 });
+
+test('Independent plot selections survive reload and change timing only on the next cycle', t => {
+    const {rules,engine} = settlement(t);
+    rules.setFarmers(1);
+    for (let i=0; i<3; i++) assert.ok(rules.changePlots(1));
+    assert.equal(rules.summary().field.remaining,45);
+    engine.advance(45);
+    assert.equal(rules.summary().field.remaining,25);
+    assert.ok(rules.togglePlot(1));
+    assert.equal(rules.togglePlot(3),false);
+    const loaded = settlement(t,engine.exportPlayer());
+    assert.deepEqual(Array.from(loaded.rules.summary().field.plan),[true,false,true]);
+    loaded.engine.advance(25);
+    assert.equal(loaded.rules.summary().field.remaining,60);
+    loaded.engine.advance(60);
+    assert.equal(loaded.rules.summary().field.plots,2);
+    assert.equal(loaded.rules.summary().field.remaining,30);
+    loaded.engine.advance(30);
+    assert.equal(loaded.rules.summary().field.remaining,25);
+    loaded.engine.advance(25);
+    assert.equal(loaded.rules.summary().field.remaining,40);
+});
+
+test('Paid seed toggles refund and recharge independently of standing plots', t => {
+    const {p,rules,engine} = settlement(t);
+    rules.changePlots(1);
+    rules.setFarmers(1);
+    engine.advance(1);
+    const food = p.food.points.toNumber();
+    rules.changePlots(1);
+    rules.togglePlot(0);
+    close(p.food.points.toNumber(),food-10);
+    assert.equal(rules.summary().field.seeds,0);
+    rules.togglePlot(1);
+    close(p.food.points.toNumber(),food);
+    rules.togglePlot(0);
+    rules.togglePlot(1);
+    close(p.food.points.toNumber(),food-10);
+    assert.equal(rules.summary().field.seeds,5);
+});
