@@ -1,21 +1,32 @@
-.resource-node.treeNode.heat-alert {
-    background-color: #ff6961 !important;
-    border-color: #ff3434;
-    box-shadow: 0 0 12px #ff3434;
+.fire-lit {
+    --ember: rgb(255 63 30 / var(--fire-alpha));
+    --flare: rgb(255 124 44 / var(--fire-alpha));
+}
+.resource-node.treeNode.fire-lit {
+    box-shadow: 0 0 var(--fire-radius) var(--ember);
     color: #240500;
 }
+.resource-node.treeNode.heat-alert { border-color: #ff9672; }
+.fire-lit .fire-bar {
+    box-shadow: 0 0 calc(var(--fire-radius) * .6) var(--ember);
+}
+.fire-lit #fire-title { text-shadow: 0 0 var(--fire-radius) var(--ember); }
 .fire-panel.heat-alert {
     background-color: #ff342410;
     box-shadow: inset 0 0 0 1px #d34740;
 }
 @media (prefers-reduced-motion: no-preference) {
-    .fire-panel.heat-alert { animation: fire-panel-pulse 1.25s ease-in-out infinite; }
-    @keyframes fire-panel-pulse {
-        50% { background-color: #ff34242b; box-shadow: inset 0 0 18px #ff342480, inset 0 0 0 2px #ff635a; }
-    }
-    .resource-node.heat-alert { animation: fire-pulse 1.25s ease-in-out infinite; }
+    .resource-node.fire-lit { animation: fire-pulse var(--fire-period) ease-in-out infinite; }
+    .fire-lit .fire-bar { animation: fire-bar-pulse var(--fire-period) ease-in-out infinite; }
+    .fire-panel.heat-alert { animation: fire-panel-pulse var(--fire-period) ease-in-out infinite; }
     @keyframes fire-pulse {
-        50% { box-shadow: inset 0 0 20px #ff1800, 0 0 20px 4px #ff2020; }
+        50% { box-shadow: inset 0 0 var(--fire-radius) var(--flare), 0 0 var(--fire-radius) 4px var(--ember); }
+    }
+    @keyframes fire-bar-pulse {
+        50% { box-shadow: 0 0 4px var(--flare), 0 0 var(--fire-radius) 2px var(--ember); }
+    }
+    @keyframes fire-panel-pulse {
+        50% { background-color: #ff34242b; box-shadow: inset 0 0 var(--fire-radius) var(--ember), inset 0 0 0 2px #ff635a; }
     }
 }
 
@@ -26,7 +37,7 @@
 .fire-controls .help-anchor { width: 100%; margin: 4px 0; }
 .fire-upgrades, .fire-buyables { display: grid; gap: 6px; margin: 8px 0; }
 
-.fire-panel .project-button { --purchase-color: #e34b42; }
+.fire-panel .project-button { --purchase-color: var(--node-color); }
 
 .fire-buyables > h3, .fire-buyables > p { grid-column: 1 / -1; }
 

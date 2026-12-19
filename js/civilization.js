@@ -10,6 +10,7 @@ function createCivilizationRules({ saveState }) {
         science: {name: "Science", field: "Scientific", symbol: "Sc", color: "#64c8b0"},
     };
     const subjectIds = Object.keys(subjects);
+    const energyColor = "#e34b42";
     const schools = {school: {name: "School", symbol: "St", color: "#dfdfdf", cost: 10000}, ...subjects};
     const classRules = Object.freeze({teachers: 1, students: 5, moneyPerTeacher: 1000, timePerStudent: 1000, seconds: 60, studyPerStudent: 1});
     const classStudy = classRules.students * classRules.studyPerStudent;
@@ -2136,7 +2137,7 @@ function createCivilizationRules({ saveState }) {
         if (Object.hasOwn(schools, id)) return schoolNode(id);
         const p = player(), isEnergy = id === "energy", isPrestige = tier(id) === 1, isTierThree = ["money", "freeTime"].includes(id);
         const unlocked = isEnergy || (isTierThree && retainedRunEffects(id)) || resourceAvailable(id) && (tier(id) === 0 || isPrestige || isTierThree || p[id].unlocked);
-        const colors = {energy:"#f2cf54",food:"#4BDC13",water:"#31aeb0",shelter:"#c79b58",craft:"#f5b942",organization:"#b16fd6",money:"#f2cf54",freeTime:"#64d4f0",education:"#698df0",culture:"#e776b4"};
+        const colors = {energy:energyColor,food:"#4BDC13",water:"#31aeb0",shelter:"#c79b58",craft:"#f5b942",organization:"#b16fd6",money:"#f2cf54",freeTime:"#64d4f0",education:"#698df0",culture:"#e776b4"};
         const symbols = {energy:"E",food:"F",water:"W",shelter:"S",craft:"C",organization:"O",money:"$",freeTime:"T",education:"E",culture:"Cu"};
         const guild = id === "craft" ? craftingGuildIncome() : null;
         return {id, name: isEnergy ? "Energy" : names[id], color:colors[id], symbol:symbols[id], tier: tier(id), runAvailable: isTierThree && resourceAvailable(id), icon: icons[id], description: isEnergy ? "Manage Fire, Cooks and fuel." : descriptions[id], unlocked,
@@ -2973,6 +2974,6 @@ function createCivilizationRules({ saveState }) {
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, setFarmers, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
         workUpgradeIds, scrollKeep, writingView, composeScroll, equipScroll, mathView, investMath, scienceView,
-        schools, foundSchool, buildClassroom, classQuote, semesterPreview, startSemester, startClass, schoolPrestigePreview, prestigeSubject,
+        energyColor, schools, foundSchool, buildClassroom, classQuote, semesterPreview, startSemester, startClass, schoolPrestigePreview, prestigeSubject,
         prestige, prestigeGain, prestigeRequirements, prestigePreview, organizationMilestones, organizationPopulationRequirement, investments, canInvest, invest, renameSaveFields, migrateData, validateData};
 }

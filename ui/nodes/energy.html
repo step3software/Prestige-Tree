@@ -2,7 +2,8 @@
     <h3>{{selected.requirement}}</h3>
 </div>
 
-<section v-if="civ.fire.available" class="fire-panel" :class="{'heat-alert': fireOverheated}" aria-labelledby="fire-title" data-testid="fire-panel">
+<section v-if="civ.fire.available" class="fire-panel" :style="fireGlow" :class="{'fire-lit': fireGlow, 'heat-alert': fireOverheated}"
+    aria-labelledby="fire-title" data-testid="fire-panel">
     <help-tip
         class="tracker-help fire-tracker"
         label="Fire details"
@@ -31,7 +32,7 @@
                 label="Fire tenders"
                 :value="civ.fire.tenders"
                 :max="Math.max(civ.fire.tenders,civ.workerLimit)"
-                color="#e34b42"
+                :color="selected.color"
                 :disabled="frozen || !civ.fire.tenderLimit"
                 @change="setFireTenders($event)"></range-control>
         </help-tip>
@@ -47,7 +48,7 @@
                 label="Cooks"
                 :value="staffing.cooks"
                 :max="Math.max(staffing.cooks,civ.workerLimit)"
-                color="#e34b42"
+                :color="selected.color"
                 :disabled="frozen"
                 @change="setCooks($event)"></range-control>
         </help-tip>

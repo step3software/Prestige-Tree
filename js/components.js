@@ -542,6 +542,18 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 return {...target, state, credit, percent: target.active ? percent : 0};
             });
         },
+        fireGlow() {
+            const {current, maximum} = this.civ.fire;
+            if (!current) return null;
+            const ratio = current / maximum;
+            // Jump at capacity, then keep brightening up to the Inferno threshold.
+            const strength = ratio <= 1 ? ratio : 1.6 + Math.min(0.5, ratio - 1) * 1.8;
+            return {
+                '--fire-radius': (4 + 8 * strength) + 'px',
+                '--fire-alpha': 0.15 + 0.32 * strength,
+                '--fire-period': (ratio >= 1.5 ? 0.85 : ratio >= 1.25 ? 1 : ratio > 1 ? 1.25 : ratio >= 0.75 ? 2 : 3) + 's',
+            };
+        },
         fireOverheated() { return this.civ.fire.current > this.civ.fire.maximum; },
         civ() { return this.selectionPreview?.summary ?? (binding.player && modRules.civilization.summary()); },
         selected() { return this.selectionPreview?.summary.nodes.find(node => node.id === binding.player.tab) ?? modRules.civilization.node(binding.player.tab); },

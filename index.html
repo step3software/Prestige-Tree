@@ -129,8 +129,9 @@
                                 <button
                                     class="treeNode resource-node"
                                     :class="{selected: player.tab === node.id, locked: !node.unlocked, can: node.unlocked, resetNotify: node.canPrestige,
+                                             'fire-lit': node.id === 'energy' && fireGlow,
                                              'heat-alert': node.id === 'energy' && fireOverheated}"
-                                    :style="{backgroundColor: node.unlocked ? node.color : undefined}"
+                                    :style="[{backgroundColor: node.unlocked ? node.color : undefined}, node.id === 'energy' && fireGlow]"
                                     :aria-pressed="player.tab === node.id"
                                     :aria-label="node.name + (node.school ? '' : node.unlocked ? ', ' + number(node.value, node.id === 'craft' ? 2 : 1) : ', locked. ' + node.requirement)"
                                     @click="select(node.id)">{{node.symbol}}</button>

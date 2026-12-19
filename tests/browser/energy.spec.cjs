@@ -3,11 +3,11 @@ const {test,expect}=require('@playwright/test');
 const energy=page=>page.getByRole('button',{name:/^Energy,/});
 const food=page=>page.getByRole('button',{name:/^Food,/});
 
-test('yellow Energy E stays left of Food and opens the Fire requirement with keyboard at desktop and narrow widths',async({page})=>{
+test('red Energy E stays left of Food and opens the Fire requirement with keyboard at desktop and narrow widths',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
  for(const width of [1280,390,320]){
   await page.setViewportSize({width,height:900});const e=energy(page),f=food(page);
-  await expect(e).toHaveText('E');await expect(e).toHaveCSS('background-color','rgb(242, 207, 84)');
+  await expect(e).toHaveText('E');await expect(e).toHaveCSS('background-color','rgb(227, 75, 66)');
   // Read one layout frame: resizing can scroll the previously focused button.
   const cells=await page.locator('.foundation-nodes .node-cell').evaluateAll(nodes=>nodes.map(node=>{const b=node.getBoundingClientRect();return {x:b.x,y:b.y};}));
   expect(cells[0].x).toBeLessThan(cells[1].x);for(const cell of cells)expect(cell.y).toBeCloseTo(cells[0].y,0);

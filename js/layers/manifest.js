@@ -11,7 +11,7 @@ function registerGameLayers(registry, ports) {
     }
     for (const entry of gameLayerManifest) registry.addLayer(entry.id, entry.create(ports));
     // Navigation only: Fire remains owned by player.civ, with no Energy currency.
-    registry.addNode("energy", {name: "Energy", symbol: "E", color: "#f2cf54", row: 0, layerShown: true});
+    registry.addNode("energy", {name: "Energy", symbol: "E", color: ports.modRules.civilization.energyColor, row: 0, layerShown: true});
     for (const [id, {name, symbol, color}] of schoolNodes) {
         registry.addNode(id, {name, symbol, color, row: 3, layerShown: true});
     }
