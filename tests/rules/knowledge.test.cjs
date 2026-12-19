@@ -97,13 +97,17 @@ test('Math remains spendable during a rebuild and survives another subject prest
 test('Science checks concurrent stocks once, keeps resources, never uses pre-reset stocks for new gates', t => {
     const {p,D,science:s,rules:r,engine} = game(t);
     s.knowledge=9;
+    assert.equal(r.scienceView().length,0);
+    p.civ.school.study=11;
+    assert.deepEqual(Array.from(r.scienceView(),item=>item.id),['combustion','hydraulics']);
     p.civ.school.study=31;
     p.civ.fire=52;
     p.water.points=new D(1200);
-    assert.equal(r.scienceView().length,0);
+    assert.equal(r.scienceView().length,3);
+    assert.ok(r.scienceView().every(item=>item.preview && !item.earned));
     assert.ok(r.prestigeSubject('science'));
     assert.equal(r.scienceView().length,3);
-    assert.equal(r.scienceView().some(item=>item.earned),false);
+    assert.ok(r.scienceView().every(item=>!item.preview && !item.earned));
     p.civ.fire=51;
     engine.advance(1);
     assert.ok(s.earned.combustion);

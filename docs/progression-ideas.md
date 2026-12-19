@@ -48,7 +48,8 @@ School shows banked Study. Each subject node shows its own Knowledge. The active
 - **Math** spends Mathematical Knowledge to unlock seven independent bonuses.
   Each starts at +5%. Invest one point or a fraction of the remaining balance
   to raise the bonus permanently. [See costs and rates](milestones/KNOW01.md#applied-mathematics).
-- **Science** reveals discoveries at 10, 20 and 40 Scientific Knowledge.
+- **Science** previews names and rewards as Undiscovered when held Scientific Knowledge plus current Study reaches 10, 20 or 40.
+  Reaching each threshold with Scientific Knowledge reveals the resource requirements.
   Hold 50 Fire, 1,000 Water, or both together respectively. Nothing is spent.
 
 Milestone scrolls keep their named active Organization milestone and the upgrades already purchased under it. Civic Charter keeps up to 3 held Organization. Spending it can deactivate milestones. Swapping scrolls leaves the kept milestones in place until the next such reset. Council capacity, payments and scaling still use held Organization.

@@ -337,6 +337,7 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 .knowledge .section-heading, .knowledge h3 { margin: 16px 0 8px; }
 .knowledge small { font-size: 12px; }
 .knowledge .milestone { color: #181313; line-height: 1.5; }
+.knowledge .milestone.undiscovered { background: #333; border-color: #666; color: #eee; }
 .knowledge .milestone strong { display: block; font-size: 14px; }
 /* @include nodes/math.css */
 .knowledge .festival-grid { margin-top: 10px; }

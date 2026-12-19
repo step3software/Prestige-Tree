@@ -52,6 +52,14 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
     await choose('Science');
     await check();
     await expect(page.locator('.knowledge .milestone')).toHaveCount(2);
+    await page.evaluate(()=>{gameUI.session.saveState.player.civ.school.study=10;});
+    const preview=page.locator('.knowledge .undiscovered');
+    await expect(preview).toContainText('Steam Power · Undiscovered');
+    await expect(preview).toContainText('+15% Work rate');
+    await expect(preview).not.toContainText('held');
+    await check();
+    await page.evaluate(()=>{gameUI.session.saveState.player.civ.school.study=0;});
+    await expect(preview).toHaveCount(0);
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;
         p.civ.school.science.knowledge=40;

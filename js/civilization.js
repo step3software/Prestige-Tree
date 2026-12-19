@@ -692,9 +692,10 @@ function createCivilizationRules({ saveState }) {
         }));
     }
     function scienceView() {
-        const science = player().civ.school.science;
-        return discoveries.filter(item => science.knowledge >= item.required)
-            .map(item => ({...item, earned: science.earned[item.id]}));
+        const {science, study} = player().civ.school;
+        const afterConversion = science.knowledge + study;
+        return discoveries.filter(item => item.required <= afterConversion)
+            .map(item => ({...item, preview: item.required > science.knowledge, earned: science.earned[item.id]}));
     }
     // Check a single settled state. Never mix pre-reset stocks with converted Study.
     function awardDiscoveries(data) {
