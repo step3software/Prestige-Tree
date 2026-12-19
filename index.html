@@ -142,7 +142,10 @@
                     </div>
                 </div>
             </section>
-            <section id="resource-panel" tabindex="-1" class="resource-panel" :style="{'--node-color': selected.color}" :class="selected.id" aria-labelledby="resource-title">
+            <section id="resource-panel" tabindex="-1" class="resource-panel"
+                :style="[{'--node-color': selected.color}, selected.id === 'energy' && fireGlow]"
+                :class="[selected.id, {'fire-lit': selected.id === 'energy' && fireGlow, 'heat-alert': selected.id === 'energy' && fireOverheated}]"
+                aria-labelledby="resource-title">
                 <div class="resource-summary">
                     <h2 v-if="selected.id === 'energy' || selected.school" id="resource-title" :style="{color:selected.color}">{{selected.name}}</h2>
                     <help-tip v-else :key="selected.id" class="tracker-help resource-tracker" :label="selected.name + ' details'" :text="resourceHelp" data-testid="resource-tracker">

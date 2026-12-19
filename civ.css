@@ -2,7 +2,7 @@
 html, body { min-height: 100%; height: auto; }
 html { scroll-padding-top: var(--header-height, 0px); }
 body { overflow: visible; }
-#app { box-sizing: border-box; column-count: auto; column-width: auto; min-height: 100vh; padding: 0 16px 10px; }
+#app { box-sizing: border-box; column-count: auto; column-width: auto; min-height: 100vh; --page-gutter: 16px; padding: 0 var(--page-gutter) 10px; }
 #app *, dialog, #save-recovery { box-sizing: border-box; }
 #app * { transition-property: color, background-color, border-color, box-shadow; }
 [v-cloak], :not(dialog)[hidden] { display: none !important; }
@@ -44,7 +44,7 @@ progress::-moz-progress-bar { background: var(--node-color); }
 .shortage-warning { display: inline-flex; align-items: center; gap: 6px; color: #ff8f8f; margin-left: auto; white-space: nowrap; }
 .shortage-warning .text-button { color: var(--color); }
 .text-button { background: transparent; color: var(--color); border: 0; text-decoration: underline; cursor: pointer; }
-.game-layout { display: grid; grid-template-columns: 320px minmax(0,1fr); gap: 24px; }
+.game-layout { display: grid; grid-template-columns: 320px minmax(0,1fr); --tree-gap: 24px; gap: var(--tree-gap); }
 .tree-section { margin: 0; padding: 18px 12px; min-width: 0; border-right: 1px solid #555; }
 #tree-title { display: block; margin: 0 0 18px; font-size: 17px; text-align: center; }
 .resource-tree { margin: 0; }
@@ -168,15 +168,15 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 @media (max-width: 1150px) {
     .population-banner { gap: 10px; font-size: 12px; }
     .population-banner h1 { font-size: 13px; }
-    .game-layout { grid-template-columns: 240px minmax(0,1fr); gap: 12px; }
+    .game-layout { grid-template-columns: 240px minmax(0,1fr); --tree-gap: 12px; }
     .node-row { gap: 4px; }
 }
 @media (max-width: 900px) {
-    #app { padding: 0 12px 8px; }
+    #app { --page-gutter: 12px; padding: 0 var(--page-gutter) 8px; }
     .game-header { padding-top: 8px; }
     .population-banner { flex-wrap: wrap; gap: 4px 12px; padding: 4px 0; }
     .shortage-warning { margin-left: 0; flex-wrap: wrap; white-space: normal; }
-    .game-layout { display: flex; flex-direction: column; gap: 0; }
+    .game-layout { display: flex; flex-direction: column; --tree-gap: var(--page-gutter); gap: 0; }
     .resource-panel { order: 0; padding: 10px 0; }
     .tree-section { order: 1; border-top: 1px solid #777; border-right: 0; padding: 20px 0; }
     .resource-tree { display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; }

@@ -11,14 +11,21 @@
     box-shadow: 0 0 calc(var(--fire-radius) * .6) var(--ember);
 }
 .fire-lit #fire-title { text-shadow: 0 0 var(--fire-radius) var(--ember); }
-.fire-panel.heat-alert {
+/* Extend the glow through both gutters without moving the controls. */
+.resource-panel.energy.heat-alert {
+    width: auto;
+    margin-inline: calc(-1 * var(--tree-gap)) calc(-1 * var(--page-gutter));
+    padding-inline: var(--tree-gap) var(--page-gutter);
     background-color: #ff342410;
     box-shadow: inset 0 0 0 1px #d34740;
+}
+@media (min-width: 901px) {
+    .resource-panel.energy { min-height: calc(100dvh - var(--header-height, 0px)); }
 }
 @media (prefers-reduced-motion: no-preference) {
     .resource-node.fire-lit { animation: fire-pulse var(--fire-period) ease-in-out infinite; }
     .fire-lit .fire-bar { animation: fire-bar-pulse var(--fire-period) ease-in-out infinite; }
-    .fire-panel.heat-alert { animation: fire-panel-pulse var(--fire-period) ease-in-out infinite; }
+    .resource-panel.energy.heat-alert { animation: fire-panel-pulse var(--fire-period) ease-in-out infinite; }
     @keyframes fire-pulse {
         50% { box-shadow: inset 0 0 var(--fire-radius) var(--flare), 0 0 var(--fire-radius) 4px var(--ember); }
     }
@@ -30,7 +37,6 @@
     }
 }
 
-.fire-panel { border-top: 1px solid #a8463e; padding-top: 8px; margin-top: 8px; }
 .fire-panel h2 { display: block; color: #ffb0a6; font-size: 15px; margin: 0 0 6px; }
 .cooking-status { display: block; font-size: 11px; line-height: 1.4; margin: 6px 0; }
 .fire-controls label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; }

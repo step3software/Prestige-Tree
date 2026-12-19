@@ -2,8 +2,7 @@
     <h3>{{selected.requirement}}</h3>
 </div>
 
-<section v-if="civ.fire.available" class="fire-panel" :style="fireGlow" :class="{'fire-lit': fireGlow, 'heat-alert': fireOverheated}"
-    aria-labelledby="fire-title" data-testid="fire-panel">
+<section v-if="civ.fire.available" class="fire-panel" aria-labelledby="fire-title" data-testid="fire-panel">
     <help-tip
         class="tracker-help fire-tracker"
         label="Fire details"
