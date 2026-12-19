@@ -9,9 +9,9 @@ test('Cooks unlock directly at three, reserve one worker each, and zero releases
  stage(p,D);p.civ.fire=10;assert.equal(e.buyUpgrade('cooking'),false);assert.equal(e.upgrades('fire').some(u=>u.id==='cooking'),false);
  for(let workers=0;workers<=5;workers++){
   assert.equal(e.setCooks(workers),true);assert.equal(e.supply().cooks,workers);assert.equal(e.supply().availableWorkers,8-workers);
-  assert.equal(e.fireStatus().cookingMultiplier,workers===1?1.5:Math.max(1,workers));assert.equal(p.civ.fire,10);
+  assert.equal(e.fireStatus().quality,[1,1.2,1.35,1.47,1.56,1.63][workers]);assert.equal(p.civ.fire,10);
  }
- assert.equal(e.setCooks(0),true);assert.equal(e.supply().availableWorkers,8);assert.equal(e.fireStatus().cookingMultiplier,1);
+ assert.equal(e.setCooks(0),true);assert.equal(e.supply().availableWorkers,8);assert.equal(e.fireStatus().quality,1);
 });
 
 test('cook staffing, Fire tenders, crews and Laborers share the same whole-worker budget and reject atomically',t=>{

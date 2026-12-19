@@ -32,8 +32,8 @@ for (const width of [1280, 320]) test(`zero staffing, Organization cap and maxed
     await expect(page.getByTestId('council-staffing')).toHaveCount(0);
     await resource(page,'Energy').click();
     const cooks=page.locator('#cooks').getByRole('checkbox').first();
-    await cooks.press('Space');await expect(page.getByTestId('cooking-status')).toContainText('÷1.5');
-    await cooks.press('Space');await expect(page.getByTestId('cooking-status')).toContainText('÷1');
+    await cooks.press('Space');await expect(page.getByTestId('cooking-status')).toContainText('Cooking +20% quality');
+    await cooks.press('Space');await expect(page.getByTestId('cooking-status')).toContainText('Cooking +0% quality');
     await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();
     await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.councilScale)).toBe(0);

@@ -1,0 +1,9 @@
+<div class="prestige-box">
+    <h3>Prestige · Gain 1 {{selected.unit}}</h3>
+    <p class="investment-cost">
+        <span v-for="cost in selected.costs" :key="cost.name">{{number(cost.cost)}} {{cost.name}} </span>
+    </p>
+    <help-tip class="prestige-action" :label="'Invest in ' + selected.name" :text="investmentHelp">
+        <button class="reset primary prestige-button" :disabled="!selected.canInvest" @click="invest(selected.id)">Invest in {{selected.name}}</button>
+    </help-tip>
+</div>

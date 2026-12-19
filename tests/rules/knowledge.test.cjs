@@ -166,7 +166,12 @@ test('Geometry and Calculus multiply live work and passive rates, Algebra multip
     close(after.passiveProduction.water,before.passiveProduction.water*1.055);
     close(after.festival.rate,before.festival.rate*1.055);
     close(r.fireStatus().gain,fire*1.055);
+    assert.equal(r.node('craft').guildRate,0);
+    p.craft.points=new D(9.99);
     close(r.node('craft').guildRate,0.05*1.055);
+    r.advance(1);
+    assert.ok(p.craft.points.eq(10));
+    assert.equal(r.node('craft').guildRate,0);
 });
 
 test('Statistics and Economics leave paid trips intact across save and reload',t=>{
@@ -176,12 +181,12 @@ test('Statistics and Economics leave paid trips intact across save and reload',t
     assert.ok(r.investMath('economics','Unlock'));
     assert.ok(r.sendCaravan());
     assert.ok(r.dispatch('water'));
-    const rewards=['gather','hunt','farm','water'].map(id=>[id,r.actionDefinition(id).reward]);
+    const rewards=['gather','hunt','water'].map(id=>[id,r.actionDefinition(id).reward]);
     assert.ok(r.investMath('economics','+1'));
     assert.ok(r.investMath('statistics','Unlock'));
     assert.ok(r.investMath('statistics','All'));
     const loaded=game(t,engine.exportPlayer());
-    close(loaded.p.civ.actions.water.reward,rewards[3][1]);
+    close(loaded.p.civ.actions.water.reward,rewards[2][1]);
     close(loaded.p.civ.trade.caravan.reward,10.5);
     close(loaded.rules.summary().trade.caravan.nextReward,10.55);
     for(const [id,reward] of rewards) close(loaded.rules.actionDefinition(id).reward,reward*1.09);

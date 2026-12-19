@@ -1,0 +1,14 @@
+<section class="expeditions" aria-labelledby="expeditions-title">
+    <div class="section-heading">
+        <h3 id="expeditions-title">Water collection</h3>
+    </div>
+    <!-- @include shared/expeditions.html -->
+    <div v-if="civ.irrigationAvailable" class="irrigation">
+        <span>{{civ.field.phase}} · {{civ.field.farmers ? civ.field.remaining + 's' : 'Paused'}}</span>
+        <!-- @include shared/irrigation.html -->
+    </div>
+</section>
+
+<!-- @include shared/buyables.html -->
+
+<!-- @include shared/upgrades.html -->

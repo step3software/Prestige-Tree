@@ -8,7 +8,7 @@ function game(t,save){
     return {engine,p,e,D};
 }
 test('manual Food and Water dispatch is allowed at capacity, blocked atomically only above it',t=>{
-    for(const id of ['gather','hunt','farm','water']){
+    for(const id of ['gather','hunt','water']){
         const {engine,p,e,D}=game(t),resource=e.actionDefinition(id).resource,cap=e.supply().storage[resource];
         p.civ.improvements.farming=true;
         p[resource].points=new D(cap+0.01);
@@ -17,7 +17,7 @@ test('manual Food and Water dispatch is allowed at capacity, blocked atomically 
     }
 });
 test('Food repeats wait above capacity and dispatch without room for the full yield',t=>{
-    for(const id of ['gather','hunt','farm']){
+    for(const id of ['gather','hunt']){
         const {engine,p,e,D}=game(t);
         p.civ.improvements.farming=true;
         const cap=e.supply().storage.food, action=p.civ.actions[id];
@@ -33,7 +33,7 @@ test('Food repeats wait above capacity and dispatch without room for the full yi
     }
 });
 test('all crews deliver their full quotes when storage overflows during the trip',t=>{
-    for(const id of ['gather','hunt','farm','water']){
+    for(const id of ['gather','hunt','water']){
         const {engine,p,e,D}=game(t);
         p.civ.improvements.farming=true;
         const {resource,reward,duration}=e.actionDefinition(id);

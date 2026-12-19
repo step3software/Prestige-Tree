@@ -14,7 +14,7 @@ test('Dancing firelight unlocks with Fire, charges exactly one Fire and follows 
     assert.equal(e.buyUpgrade('dancingFirelight'), true);
     assert.equal(p.civ.fire, 0);
     assert.equal(e.buyUpgrade('dancingFirelight'), false);
-    for (const [fire, expected] of [[0,1],[1,1.2],[4,1.4],[9,1.6],[25,2]]) {
+    for (const [fire, expected] of [[0,1],[1,1.2],[4,1.4],[9,1.6],[25,1+0.2*Math.sqrt(10)]]) {
         p.civ.fire = fire;
         assert.equal(e.supply().firelightGrowth.multiplier, expected);
     }

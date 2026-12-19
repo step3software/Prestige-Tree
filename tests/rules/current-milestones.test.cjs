@@ -68,7 +68,7 @@ test('automatic benefits, Fire, orders and prospective hut retention follow curr
     assert.equal(e.summary().rostersAvailable,false);
     assert.equal(e.supply().abundance.enabled,false);
     assert.equal(e.fireStatus().available,false);
-    assert.equal(e.fireStatus().cookingMultiplier,1);
+    assert.equal(e.fireStatus().quality,1);
     assert.equal(e.actionDefinition('gather').level,0);
     assert.equal(e.prestigePreview('craft').retainedHuts,1);
     assert.equal(e.prestigePreview('organization').retainedHuts,1);

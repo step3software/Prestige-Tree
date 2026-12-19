@@ -12,7 +12,7 @@ function game(t,save) {
 test('holding or spending Craft never changes expedition yields or gravity flow',t=>{
     const {p,e}=game(t);p.organization.points=new Decimal(7);p.civ.improvements.clay=true;p.civ.equipment['water-storage']=3;p.civ.fire=10;
     p.civ.improvements.gravity=true;
-    const routes=['gather','hunt','farm','water'];
+    const routes=['gather','hunt','water'];
     const yields=routes.map(id=>e.actionDefinition(id).reward);
     const flow=e.supply().production.water;
     for(const craft of [1,10,100,0]){

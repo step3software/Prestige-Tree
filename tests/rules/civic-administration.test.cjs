@@ -43,7 +43,31 @@ test('Crafting Guild pays the live Craft prestige rate without resetting or inte
     assert.equal(loaded.r.buyUpgrade('crafting-guild'),false);
     assert.ok(loaded.r.prestige('craft'));
     assert.ok(loaded.p.craft.points.eq(25.3));
-    assert.equal(loaded.r.node('craft').guildRate,0.02);
+    assert.equal(loaded.r.node('craft').guildRate,0);
+    loaded.r.advance(1);
+    assert.ok(loaded.p.craft.points.eq(25.3));
+});
+
+test('Crafting Guild clips the last payout and resumes after spending or a higher prestige value',t=>{
+    const {p,D,r}=game(t);
+    p.money.points=new D(1500);
+    assert.ok(r.buyUpgrade('crafting-guild'));
+    p.craft.points=p.craft.best=p.craft.total=new D(9.99);
+    assert.equal(r.node('craft').guildCap,10);
+    r.advance(1);
+    for(const field of ['points','best','total'])assert.ok(p.craft[field].eq(10));
+    assert.equal(r.node('craft').guildRate,0);
+    r.advance(2);
+    assert.ok(p.craft.total.eq(10));
+    p.craft.points=p.craft.points.sub(1);
+    r.advance(1);
+    assert.ok(p.craft.points.eq(9.05));
+    p.points=new D(2);
+    r.advance(1);
+    assert.ok(p.craft.points.eq(9.05));
+    p.points=new D(10);
+    r.advance(1);
+    assert.ok(p.craft.points.eq(9.11));
 });
 
 test('Crafting Guild matches offline and split ticks after a Festival, then clears on subject prestige',t=>{
@@ -59,6 +83,9 @@ test('Crafting Guild matches offline and split ticks after a Festival, then clea
     engine.advance(100);
     for(let i=0;i<200;i++)other.engine.advance(0.5);
     assert.ok(p.craft.points.eq(2));
+    engine.advance(150);
+    for(let i=0;i<300;i++)other.engine.advance(0.5);
+    assert.ok(p.craft.points.eq(4));
     assert.ok(other.p.craft.points.eq(p.craft.points));
     p.organization.points=new D(20);
     p.money.points=new D(10000);
@@ -137,7 +164,7 @@ test('real 1.06 depot saves retire only the old dev unlock and preserve paid man
     assert.equal(p.civ.trade.upgrades['civic-administration'],false);assert.equal(Object.hasOwn(p.civ.trade.upgrades,'supply-depots'),false);
     assert.equal(p.civ.trade.unlocks.depot,false);assert.equal(p.civ.trade.active.depot,0);
     assert.equal(p.civ.trade.active.speed,10);assert.equal(r.supplyPurchase('speed',0).max,5);
-    assert.deepEqual(p.civ.trade.caravan,{...original.civ.trade.caravan,economics:0});
+    assert.deepEqual(p.civ.trade.caravan,{...original.civ.trade.caravan,economics:0,quality:1});
     const loaded=game(t,engine.exportPlayer());assert.equal(loaded.engine.exportPlayer(),engine.exportPlayer());
     const codec=loaded.engine.session.saveCommands.saveCodec(),before=loaded.engine.exportPlayer();
     assert.equal(codec.decodePlayer(original).ok,false,'Prod has no invented conversion for retired paid upgrade');assert.equal(loaded.engine.exportPlayer(),before);

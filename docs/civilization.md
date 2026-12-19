@@ -78,14 +78,21 @@ Each loss recalculates the labor budget. Release workers in order from caravans,
 | --- | --- | --- | --- |
 | Gather | 1 | 10s | 6 Food |
 | Hunt | 3 | 40s | 24 Food |
-| Farm, after fields unlock | 3 | 60s | 75 Food |
 | Collect water | 1 to Council limit | 10s | 14 Water per worker |
 
-Each route saves its active job snapshot separately from a remaining-repeat counter capped at five per assigned overseer. Each successful automatic start dispatches one job and decrements the counter by exactly one. Busy routes, full storage and unavailable crews do not consume repeats. At zero, no further job starts; an active final job still finishes normally. Changing or clearing a repeat selection leaves current work unchanged. Recall cancels active work and clears its queue. New equipment/irrigation affects the next dispatch; saved snapshots retain their remaining time, crew and reward. Existing multi-job snapshots still finish without duplicating yield.
+Each route saves its active job snapshot separately from a remaining-repeat counter capped at five per assigned overseer. Each successful automatic start dispatches one job and decrements the counter by exactly one. Busy routes, over-capacity storage and unavailable crews do not consume repeats. At zero, no further job starts; an active final job still finishes normally. Changing or clearing a repeat selection leaves current work unchanged. Recall cancels active work and clears its queue. New equipment affects the next dispatch; saved snapshots retain their remaining time, crew and reward. Existing multi-job snapshots still finish without duplicating yield.
+
+### Food quality and fields
+
+Food is a single inventory. Starting provisions count as Produce. Gather adds Produce, Hunt adds Meat, and Harvest adds Grain. New deliveries mix by weight. Eating, spoilage, construction and caravans remove the same proportion of every ingredient.
+
+Each additional ingredient contributes up to 15 percentage points of quality and 25% more Cooking effectiveness at 20% of stock. Smaller shares earn proportional credit. A 60/20/20 mix adds 30 points and multiplies Cooking by 1.5. Dividing Food demand by quality saves Food, and multiplying caravan revenue by departure quality raises Money. Neither a later menu change nor a reload changes a paid trip.
+
+Cultivated fields unlock at Organization 6. Farmers reserve workers continuously with the Council limit. They need no overseer. Zero pauses the crop. At base speed Planting takes 15s, Growing 25s and Harvest 20s. One through five Farmers earn 20, 45, 75, 110 or 150 Grain per cycle, then 30 per Farmer for larger crews. Work accumulates across Planting and Growing. Each second of Harvest delivers at most the yield supported by its current crew. Extra Farmers cannot backfill missed work. Full storage does not interrupt the cycle. Excess spoils normally. Craft and Organization resets clear fields and release Farmers.
 
 The two expedition buyables unlock at Organization milestone 2 and retain the trip tradeoffs and per-level prices described below. Removed Provisioning, Food baskets, river traps and Farming tools no longer have purchase paths or ongoing effects. Their migrated active trips retain their saved contracts.
 
-Each Wooden spear level multiplies hunting speed by 1.1 and divides the bigger-game crew by 1.2, rounding up once after all spear levels with a minimum of one worker. Food yield is unchanged. Digging sticks adds 25% Gather yield; Copper knives add 50% Hunt yield per copy after the Wooden spears tier. Food crews remain staffed. Cultivated fields becomes available at Organization 6 and retains its Food/Water/Craft costs and spends 2 Organization. Autonomous food production and Automatic sluice still require inaccessible later resources; older purchased effects remain usable. See the early milestone contract below for queue unlocks and staffing.
+Each Wooden spear level multiplies hunting speed by 1.1 and divides the bigger-game crew by 1.2, rounding up once after all spear levels with a minimum of one worker. Food yield is unchanged. Digging sticks adds 25% Gather yield; Copper knives add 50% Hunt yield per copy after the Wooden spears tier. Food crews remain staffed. Cultivated fields becomes available at Organization 6 and retains its Food/Water/Craft costs and spends 2 Organization. Farmers work continuously after assignment. Automatic sluice becomes available at Organization 15. See the early milestone contract below for queue unlocks and staffing.
 
 ## Materials and equipment
 
@@ -96,9 +103,9 @@ Buyables are purchased through one stack button per family on its resource tab. 
 | Shelter / Housing | Basic huts, after Organization 1: +4 housing each | Crafting: thatched huts, 1 Craft and +5 housing each; Clay: brick huts, 2 Craft and +6 each |
 | Food / Food storage | Crafting: Woven food baskets, 1 Craft and +40 Food storage each | Clay: Earthenware food jars, +80 each. Copper: Copper vessels, +120 each. |
 | Water / Water containers | Crafting: Tightly woven baskets, +20 storage each and +20 manual collection on the first copy | Clay: Earthenware jars, +40 storage each and +40 collection on the first copy. Copper: Copper vessels, +60 storage each and +60 collection on the first copy. |
-| Fire panel / Cooking vessels | Clay and Fire: Clay cooking pots, 2 Craft and fuel use ×0.75 each | Copper: Copper pots, 3 Craft, fuel use ×0.75 and +25% Food-upkeep divisor bonus each |
+| Fire panel / Cooking vessels | Clay and Fire: Clay cooking pots, 2 Craft and fuel use ×0.75 each | Copper: Copper pots, 3 Craft, fuel use ×0.75 and +25% Cooking quality bonus each |
 | Food / Hunting tools | Wooden spears (Crafting): each level multiplies Hunt speed by 1.1 and divides required crew by 1.2, rounded up, minimum one | Fill all spear slots and learn Copper working to build Copper knives (3 Craft + 3 Fire each). Each adds a ×1.5 Hunt yield multiplier alongside spear effects. |
-| Food / Harvesting tools | Digging sticks (Crafting): Gather yield ×1.25 each | Fill all stick slots, learn Copper working and buy Cultivated fields to build Copper sickles (3 Craft + 3 Fire each). Each multiplies new Farming duration by 0.75. |
+| Food / Harvesting tools | Digging sticks (Crafting): Gather yield ×1.25 each | Fill all stick slots, learn Copper working and buy Cultivated fields to build Copper sickles (3 Craft + 3 Fire each). Each multiplies Harvest duration without changing total yield by 0.75. |
 | Water / Pipes | Clay and Fire access: 2 Craft + 2 Fire and +5 Water/min spring flow each | Copper pipes: 3 Craft and +10 Water/min each |
 | Shelter / Copper axes | Copper: 3 Craft and 3 Fire per copy, construction speed ×2 for Huts and Houses | No further tier yet |
 
@@ -132,11 +139,13 @@ Huts are available at Organization milestone 1, allowing the founding settlement
 
 Food and hut orders unlock at 4. Prepared materials and Work rosters activate immediately at milestone 4: supervised huts need 25% less work and overseer staffing can increase. These benefits cost no currency and require their current held Organization threshold. Emergency cistern and Timber frames each cost 1 Organization; Cultivated fields costs 2 Organization, alongside their other resource prices. These purchases spend once and immediately re-evaluate current milestone access. The next Organization point needs `4 * current Organization` Population, so the first is available immediately. Craft grants `1 + floor(Population / 2)`. Spending can deactivate milestones; restoring the current threshold reactivates them. Upgrade payments and buyable Organization requirements use the live balance.
 
-Fire is at 3, Overseers at 4, spring at 5, Farming at 6, Abundance at 7, Farming-only irrigation at 8, Council of Elders at nine current held Organization, and Money/Time at 10. Milestone 6 no longer retains the removed well. Exploration retention moves with Abundance to 7 and bigger-game retention at 8. Removed base buyables are Provisioning, Food baskets, Improve the well, river traps and Farming tools. Their commands and purchase controls are gone.
+Fire is at 3, Overseers at 4, spring at 5, Farming at 6, Abundance at 7, Council of Elders at nine current held Organization, Money/Time at 10, and irrigation at 15. Milestone 6 no longer retains the removed well. Exploration retention moves with Abundance to 7 and bigger-game retention at 8. Removed base buyables are Provisioning, Food baskets, Improve the well, river traps and Farming tools. Their commands and purchase controls are gone.
 
 ## Fire capacity, tending and Cooking
 
 The Energy tab’s compact Fire panel shows reserves, tenders, Cooks, vessels, burnout, Cooking fuel use and net replenishment. Fire unlocks at Organization 3. Assign up to five tenders and five Cooks from the same shared worker budget before Council bonuses; Council raises both limits. Shared hearths costs 3 Fire; Fire infrastructure buyables remain removed.
+
+Shared hearths and Dancing firelight count Fire up to safe capacity. Surplus Fire remains available for spending and Science. Above capacity the bar turns red. At 110%, 125%, and 150% of capacity one assigned tender dies every 30, 10, or 3 seconds respectively. Exposure carries between bands and through reloads. Falling below 110% or unassigning all tenders clears it. Fire cannot take the last person.
 
 ```text
 maximum = 10 + 2*huts
@@ -147,16 +156,16 @@ hearthLore = 1.05 with Hearth Lore equipped, otherwise 1
 burnout/min = Fire^2 / 60
 base upkeep/min = Population / (1 + 0.06*heldOrganization + 0.04*Culture)
 Food demand/min = base upkeep * Winter Festival consumption factor
-setting = assignedCooks == 1 ? 1.5 : max(1, assignedCooks)
-Cooking fuel/min = 0.2*(setting-1)^2*(Food demand/30)*0.75^(clayPotLevels + copperPotLevels)
-divisor = 1 + (setting-1)*fundedFraction*(1 + 0.25*copperPotLevels)
-Food upkeep/min = Food demand/divisor
+Cooking fuel/min = cooks*(cooks+3)/8 * Population/30 * 0.75^(clayPotLevels + copperPotLevels)
+cooking = base bonus * fundedFraction * (1 + 0.25*copperPotLevels) * varietyMultiplier
+quality = 1 + variety bonus + cooking
+Food upkeep/min = Food demand/quality
 Water upkeep/min = base upkeep * Summer Festival consumption factor
 ```
 
-Cooking applies while people consume Food, including between expeditions. It never multiplies new expedition rewards. With sufficient fuel and no Copper pots, 3 Cooks divide Food upkeep by 3; 5 divide it by 5. Zero Cooks releases workers and restores normal upkeep. One Cook retains the base divisor of 1 with no Cooking fuel cost. Clay/Copper vessel levels remain independent physical equipment.
+Cooking runs continuously. The first five Cooks give 20%, 35%, 47%, 56% or 63% before variety and pots. Additional Cooks approach an 84% base bonus with diminishing returns. Three fully fueled Cooks and three balanced ingredients give 200.5% quality. Expedition yields stay unchanged.
 
-Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves the upkeep divisor; no fuel means normal Food consumption. The displayed saving and the tick's actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Burnout depends on current Fire, independently of capacity: 10 Fire loses 1.667/min, 20 loses 6.667/min and 30 loses 15/min. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
+Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves the upkeep divisor; without fuel only the variety bonus remains. The displayed saving and the tick's actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Burnout depends on current Fire, independently of capacity: 10 Fire loses 1.667/min, 20 loses 6.667/min and 30 loses 15/min. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
 
 Cooks yield before survival crews after Population loss. Craft and Organization resets release Cooks and tenders and clear Fire. Shared hearths remains owned and its bonuses follow the retained huts and current Fire. Vessels use the shared Work system, with upfront Craft and the usual cancellation rules.
 
@@ -166,7 +175,7 @@ Collect water remains available after purchasing Gravity-fed spring, with its no
 
 Gravity-fed spring unlocks at milestone 5 and costs 2 Craft only, without spending Food or Organization. Emergency cistern also unlocks at 5 and costs 2 Craft, 100 Water and 1 Organization. With actual per-person upkeep `u`, passive Water/min is `u * 8 * knowledgeEffect + 5 * clayPipeLevels + 10 * copperPipeLevels`. Pipe bonuses are fixed Water/min additions, independent of Knowledge and upkeep. They supply no Water until the spring is purchased. Three clay pipes unlock the Copper working tier in the same Water stack; each copper pipe costs 3 Craft and 3 Fire with a base cap of three. Clay pipes retain their additive bonus. With no pipes or Knowledge the spring sustains exactly eight people at any Organization balance. Hauling supplements it above that level. Removed wells no longer alter manual collection or spring flow. Previously bought Carrying yokes remains owned and now doubles each collector’s capacity.
 
-Irrigation keeps its milestone-15/Farming gate, 20 surplus Water payment, protected household reserve, 35% new Farming yield bonus and 45-second duration. It does not change existing dispatched snapshots.
+At Organization 15, pay 20 surplus Water once during Growing for 50% more Grain that Harvest. Both Food and Water control the same crop and protect the household reserve. The Automatic sluice costs 8 Money and 3 Craft and can repeat this payment whenever a growing crop has enough surplus Water.
 
 ## Shelter: expand housing
 
@@ -207,9 +216,10 @@ New games can view the three material unlocks in Craft. Material spending owns e
 | 5 | Gravity-fed spring, Emergency cistern | None |
 | 6 | Cultivated fields | None |
 | 7 | Free Abundance | Explore farther afield |
-| 8 | Farming-only irrigation, Emergency rations | Hunt bigger game |
+| 8 | Emergency rations | Hunt bigger game |
 | 9 | Village leadership (Council of Elders, nine held Organization) | None |
 | 10 | Unlock Money and Time | None |
+| 15 | Irrigation and Automatic sluice | None |
 
 Equipment never inherits retention from a resource layer. Its canonical levels own both effects and costs and reset together.
 
@@ -251,7 +261,7 @@ Money divides permanent purchases into Trade upgrades, Administrative upgrades a
 
 **Applied Mathematics.** Mathematical Knowledge buys permanent bonuses. Statistics and Economics set yields at departure. Geometry boosts Laborer work and Algebra boosts growth. Arithmetic increases Craft prestige before Crafting Guild calculates its income. Calculus multiplies Guild income, spring and pipe output, Fire tending and idle-worker Time. Number Theory banks fractional Organization until it reaches a whole point. [Costs and rates](milestones/KNOW01.md#applied-mathematics)
 
-**Administrative upgrades.** Civil administration costs 500 Money and grants the maximum available Organization on each prestige. Crafting Guild costs 1,500 Money and generates 1% of the current Craft prestige gain each second without resetting. At 48 Population that is 0.25 Craft per second. The Guild keeps working below 10 Organization after purchase. Organization milestone 20 opens Math, Writing, and Science. Tier 4 prestige converts Study into Knowledge and clears Money and Time upgrades and rewards along with lower-layer progress. [School rules](progression-ideas.md#school-tier)
+**Administrative upgrades.** Civil administration costs 500 Money and grants the maximum available Organization on each prestige. Crafting Guild costs 1,500 Money and generates 1% of the current Craft prestige gain each second without resetting. At 48 Population before Math bonuses, the Guild earns 0.25 Craft per second until you hold 50 Craft. The cap is twice the current Develop Craft gain. Manual prestige pays in full, and falling below a previous cap never removes Craft. Guild income resumes when held Craft drops below the cap or the cap rises above it. The Guild keeps working below 10 Organization after purchase. Organization milestone 20 opens Math, Writing, and Science. Tier 4 prestige converts Study into Knowledge and clears Money and Time upgrades and rewards along with lower-layer progress. [School rules](progression-ideas.md#school-tier)
 
 With Market contacts and Bigger wagons at 10 Organization, three Merchants return 42 Money, five return 70 and ten return 140.
 
@@ -372,7 +382,7 @@ Expedition route selection: green controls select 0 through the purchased Explor
 
 ### Food and Water overflow
 
-Gather, Hunt, Farm and Collect water deliver their full quoted yield, even if storage fills during the trip. For example, returning with 192 Food to a stock of 90 gives 282 Food before upkeep and spoilage. With 100 capacity, spoilage starts at 182 Food per minute.
+Gather, Hunt and Collect water deliver their full quoted yield, even if storage fills during the trip. For example, returning with 192 Food to a stock of 90 gives 282 Food before upkeep and spoilage. With 100 capacity, spoilage starts at 182 Food per minute.
 
 Manual trips and queued repeats can start at or below the relevant capacity. Above it, new trips for that resource wait and queued repeats keep their count. Excess Food does not block Water collection and excess Water does not block Food trips.
 

@@ -1,0 +1,65 @@
+<section v-if="civ.fire.available || civ.field || civ.fire.variety" class="food-quality" aria-label="Food quality">
+    <help-tip label="Food quality" text="Quality divides Food upkeep and multiplies caravan payouts. Each extra ingredient gives up to +15% quality and improves Cooking by 25% at a 20% share.">
+        <h3>Food quality {{number(100 * civ.fire.quality,1)}}%</h3>
+    </help-tip>
+    <span>Upkeep −{{number(100 - 100 / civ.fire.quality,1)}}% · Caravans ×{{number(civ.fire.quality,3)}}</span>
+    <div class="ingredients">
+        <span v-for="(share, name) in player.civ.ingredients" :key="name">
+            {{name}} {{number(share * Number(player.food.points),1)}}
+            <progress :value="Number(player.food.points) ? share : 0" max="1" :aria-label="name"></progress>
+        </span>
+    </div>
+</section>
+
+<section class="expeditions" aria-labelledby="expeditions-title">
+    <div class="section-heading">
+        <h3 id="expeditions-title">Expeditions</h3>
+    </div>
+    <div v-if="civ.rostersAvailable && civ.foodOrdersAvailable" class="order-controls">
+        <div class="staffing-row">
+            <help-tip :label="overseerStaffing.name" :text="overseerStaffing.help">
+                <range-control
+                    :id="'overseer-workers-' + selected.id"
+                    :label="overseerStaffing.name"
+                    :value="overseerStaffing.workers"
+                    :max="overseerStaffing.max"
+                    :color="selected.color"
+                    :disabled="frozen"
+                    @change="setOverseers(overseerStaffing.kind, $event)"></range-control>
+            </help-tip>
+        </div>
+    </div>
+    <!-- @include shared/expeditions.html -->
+</section>
+
+<section v-if="civ.field" class="fields" aria-labelledby="farm-title">
+    <div class="field-heading">
+        <h3 id="farm-title">Farming</h3>
+        <help-tip label="Farmers" text="Farmers stay assigned. Plant for 15s, grow for 25s and harvest for 20s. Staffing throughout the cycle determines yield. Zero Farmers pauses the crop.">
+            <range-control id="farmers" label="Farmers" :value="staffing.farmers"
+                :max="civ.workerLimit" :color="selected.color" :disabled="frozen"
+                @change="setFarmers($event)"></range-control>
+        </help-tip>
+    </div>
+    <div class="crop-stages">
+        <div v-for="stage in [{name:'Planting',start:0,duration:15},{name:'Growing',start:15,duration:25},{name:'Harvest',start:40,duration:20}]"
+            :key="stage.name" :class="{current: stage.name === civ.field.phase}">
+            {{stage.name}}
+            <progress :aria-label="stage.name" :value="Math.max(0,civ.field.elapsed-stage.start)" :max="stage.duration"></progress>
+        </div>
+    </div>
+    <div class="field-heading">
+        <span>{{civ.field.farmers ? civ.field.remaining + 's' : 'Paused'}} · {{number(civ.field.harvest,1)}} Grain per harvest<span v-if="civ.field.rate"> · +{{number(civ.field.rate,2)}}/s</span></span>
+        <div v-if="civ.irrigationAvailable" class="irrigation">
+            <!-- @include shared/irrigation.html -->
+        </div>
+    </div>
+</section>
+
+<!-- @include shared/buyables.html -->
+
+<!-- @include shared/upgrades.html -->
+
+<div v-if="civ.foodOrdersAvailable" class="automation-controls">
+    <label for="priority">Order priority <select id="priority" :value="player.civ.priority" @change="setPriority"><option value="balanced">Short trips first</option><option value="food">Hunt first</option></select></label>
+</div>

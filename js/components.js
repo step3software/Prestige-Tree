@@ -93,6 +93,7 @@ function createJobRow() {
                     <button v-else class="tabButton" :disabled="frozen" @click="$emit('recall')">{{recallLabel}}</button>
                 </help-tip>
             </div>
+            <div v-if="$slots.status" class="action-status"><slot name="status"></slot></div>
             <progress v-if="job.active" :value="job.progress" max="1" :aria-label="job.name + ' progress'"></progress>
         </div>`,
     };
@@ -142,6 +143,8 @@ function jobRows(view, job, problem) {
     if (caravan) {
         const trip = s.trade.caravan, org = view.player.organization.points.toNumber();
         line('Base per Merchant', '5 Money');
+        if (job.active) factor('Food quality at departure', trip.quality);
+        factor(job.active ? 'Next trip quality' : 'Food quality', trip.nextQuality);
         if (state.trade.upgrades['market-contacts']) line('Market contacts', signed(Math.floor(org / 5)) + ' per Merchant');
         if (trip.crewBonus) line('Trade delegation', signed(trip.crewBonus) + ' per Merchant');
         if (state.trade.upgrades['bigger-wagons']) line('Bigger wagons', '×2 payout and cost');
@@ -162,9 +165,6 @@ function jobRows(view, job, problem) {
             factor('Wooden spears · speed', 1.1 ** eq.hunting);
             if (eq.hunting) line('Wooden spears · crew', '÷' + n(1.2 ** eq.hunting, 3));
             factor('Copper knives · yield', 1.5 ** eq.butchery);
-        } else if (job.id === 'farm') {
-            factor('Copper sickles · time', 0.75 ** eq.sickles);
-            if (s.irrigation) line('Irrigation · ' + n(s.irrigation) + 's left', '×1.35 yield');
         } else {
             line('Base load per worker', '14');
             if (eq['water-storage']) line('First basket', '+20');
@@ -230,8 +230,10 @@ function trackerRows(view, id) {
         if (culture) line('Culture', '+' + n(culture * 0.04, 2) + ' divisor');
         if (org || culture) line('Combined upkeep', '÷' + n(1 / s.upkeep, 2));
         factor(food ? 'Winter Festival · upkeep' : 'Summer Festival · upkeep', food ? season.foodConsumption : season.waterConsumption);
-        if (food && s.cooks) {
-            line(s.cooks + ' Cooks', '÷' + n(s.fire.cookingMultiplier, 3));
+        if (food && s.fire.quality > 1) {
+            line('Food quality', '÷' + n(s.fire.quality, 3));
+            if (s.fire.variety) line('Variety', '+' + n(100 * s.fire.variety, 1) + '%');
+            if (s.cooks) line(s.cooks + ' Cooks', '+' + n(100 * s.fire.cooking, 1) + '%');
             factor('Copper pots · cooking bonus', facts.cookingBonus);
             if (s.fire.fuelLimited) note('Low Fire limits cooking savings.');
         }
@@ -240,6 +242,7 @@ function trackerRows(view, id) {
         const flow = facts.flows[id], cap = s.storage[id], overflow = s.spoilage[id];
         heading('Net change', rate(flow.net));
         heading('Automated production', rate(flow.passive));
+        if (food && s.field?.rate) gain('Grain harvest', s.field.rate * 60);
         if (!food && owns.gravity) {
             gain('Gravity-fed spring', flow.passive);
             factor('Challenge · output', season.waterProduction);
@@ -293,10 +296,8 @@ function trackerRows(view, id) {
         note('Base burnout is current Fire squared ÷ 60 per minute.');
         loss('Cooking · ' + s.cooks + ' Cooks', f.actualConsumption, 3);
         if (s.cooks) {
-            line('Food demand before cooking', n(f.baseFoodDemand) + '/min');
+            line('Fuel before pots', n(f.consumption / (0.75 ** (eq.clayPots + eq.copperPots)), 3) + '/min');
             line('Population', n(s.population));
-            if (org || culture) line('Organization and Culture', '÷' + n(1 / s.upkeep, 2));
-            factor('Winter Festival · demand', season.foodConsumption);
             factor('Clay pots · fuel', 0.75 ** eq.clayPots);
             factor('Copper pots · fuel', 0.75 ** eq.copperPots);
             if (f.fuelLimited) line('Fuel limited · requested', n(f.consumption, 3) + '/min');
@@ -375,7 +376,7 @@ function trackerRows(view, id) {
         if (!view.selected.runAvailable) note('Income paused until 10 Organization.');
         else {
             gain('Population potential', s.population);
-            for (const [label,count] of [['Food crews',s.workers.food - s.overseerWorkers],['Water collectors',s.workers.water],
+            for (const [label,count] of [['Farmers',state.farmers],['Food crews',s.workers.food - s.overseerWorkers - state.farmers],['Water collectors',s.workers.water],
                 ['Expedition planners',s.overseerWorkers],['Hut foremen',s.foremanWorkers],['Laborers',s.laborers],['Merchants',s.merchants],
                 ['Fire tenders',s.fireTenders],['Cooks',s.cooks],['Council',s.councilWorkers],['Classes',s.schoolWorkers]]) if (count) loss(label,count);
         }
@@ -437,6 +438,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     const previewCommands = {
         merchants: (rules, value) => rules.setMerchants(value),
         'fire-tenders': (rules, value) => rules.setFireTenders(value),
+        farmers: (rules, value) => rules.setFarmers(value),
         cooks: (rules, value) => rules.setCooks(value),
         'worker-scale': (rules, value) => rules.setCouncilScale(value),
         laborers: (rules, value) => rules.setLaborers(value),
@@ -562,7 +564,9 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 this.schoolClassrooms.map(({id, teachers, students}) => ({id, teachers, students})));
         },
         upgradeGroups() {
-            const upgrades = this.selected.upgrades;
+            const upgrades = this.selected.id === 'money' && !this.selected.runAvailable
+                ? this.selected.upgrades.filter(upgrade => upgrade.owned)
+                : this.selected.upgrades;
             if (this.selected.id === 'shelter') {
                 const workIds = new Set(modRules.civilization.workUpgradeIds);
                 return [
@@ -685,6 +689,11 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const changed = actionable(() => modRules.civilization.setCouncilScale(scale));
             ui.councilFeedback = changed ? "" : problem;
             if (!changed && problem) saveState.player.civ.message = problem;
+            return changed;
+        },
+        setFarmers(value) {
+            const changed = actionable(() => modRules.civilization.setFarmers(value));
+            if (!changed) saveState.player.civ.message = "Farmers need free workers. Release a crew or assign fewer Farmers.";
             return changed;
         },
         setCooks(value) {

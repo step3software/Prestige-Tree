@@ -1,0 +1,12 @@
+.food-quality, .field-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.food-quality, .fields { margin: 18px 0; }
+.food-quality h3, .field-heading h3 { margin: 0; font-size: 17px; }
+.ingredients, .crop-stages { display: grid; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.ingredients span { text-transform: capitalize; }
+.ingredients > span, .crop-stages > div { margin: 0; min-width: 0; text-align: center; overflow-wrap: anywhere; }
+.ingredients progress, .crop-stages progress { display: block; position: static; width: 100%; margin: 5px 0; accent-color: #4bdc13; }
+.ingredients span:nth-child(2) progress { accent-color: #ef8775; }
+.ingredients span:nth-child(3) progress { accent-color: #f2cf54; }
+.crop-stages { margin: 12px 0; color: #aaa; }
+.crop-stages .current { color: #fff; }
+.field-heading > .help-anchor { margin-inline-start: auto; max-width: 100%; }

@@ -71,7 +71,9 @@ function createPolicy(engine,settings,onAction=()=>{}){
       const workers=Math.max(1,Math.min(economy.workerLimit(),Math.floor(p.points.toNumber()/6)));
       if(economy.setOverseers('food',workers))record('staffing','food',time);
     }
-    for(const id of ['gather','hunt','farm']){
+    if (p.civ.improvements.farming && !p.civ.farmers && economy.supply().availableWorkers >= 5 &&
+        economy.setFarmers(3)) record('staffing','food',time);
+    for(const id of ['gather','hunt']){
       const action=economy.actionDefinition(id);
       const cap=economy.summary().foodRepeatCap;
       if(action.unlocked && action.repeatAvailable && action.repeat<cap && economy.setRepeat(id,cap))record('automation',id,time);
@@ -92,7 +94,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
         p.organization.points.gte(10)&&p.civ.improvements.copper&&(p.craft.points.gte(equipmentCraftReserve)||developingEquipment)&&equipment?equipment.id:null;
       if(next && economy.startProject(next))record('construction',next.split('-')[0],time,next);
     }
-    for(const id of ['water','gather','hunt','farm']){
+    for(const id of ['water','gather','hunt']){
       if(id==='water') {
         // Fill the missing storage with full loads while keeping one Food worker free.
         economy.setWaterWorkers(1);
@@ -142,7 +144,8 @@ function createCaravanUpgradePolicy(engine) {
     economy.setMerchants(1);
     if(p.civ.trade.upgrades['caravan-office'])economy.setCaravanRepeat(5);
     else economy.sendCaravan();
-    for(const id of ['water','gather','hunt','farm'])economy.dispatch(id);
+    if (!p.civ.farmers && economy.supply().availableWorkers >= 5) economy.setFarmers(3);
+    for(const id of ['water','gather','hunt'])economy.dispatch(id);
   }};
 }
 /** Continue staffed trade through the depot unlock and a three-depot funded run. */

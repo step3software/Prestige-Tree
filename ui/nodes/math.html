@@ -1,0 +1,47 @@
+<button v-if="!selected.founded" class="reset primary prestige-button" @click="select('school')">Go to School</button>
+
+<template v-else>
+    <!-- @include shared/subject-prestige.html -->
+    <section class="knowledge math-disciplines">
+        <h3>Applied Mathematics</h3>
+        <p class="math-note">Unlock for +5%. Invest a share of your remaining Knowledge. All bonuses are permanent.</p>
+        <article
+            v-for="row in math"
+            :key="row.id"
+            :aria-labelledby="'math-' + row.id"
+            :class="{learned:row.unlocked}">
+            <header>
+                <h4 :id="'math-' + row.id">{{row.name}}</h4>
+                <small v-if="row.unlocked">{{number(row.invested,0)}} invested</small>
+                <small>+{{number(row.rate / 10,1)}}% per Knowledge</small>
+            </header>
+            <div v-if="row.unlocked" class="math-shares">
+                <button
+                    v-for="share in row.shares"
+                    :key="share.label"
+                    :disabled="frozen || !share.amount"
+                    :aria-label="row.name + ' · ' + share.label + ' · Invest ' + share.amount + ' Knowledge'"
+                    @mouseenter="ui.mathPreview = row.id + share.label"
+                    @mouseleave="ui.mathPreview = ''"
+                    @focus="ui.mathPreview = row.id + share.label"
+                    @blur="ui.mathPreview = ''"
+                    @click="investMath(row.id,share.label)">{{share.label}}</button>
+            </div>
+            <div class="math-effect">
+                <span>{{row.effect}}</span>
+                <strong v-if="row.unlocked">+{{number(row.percent,1)}}%</strong>
+                <button
+                    v-else
+                    :disabled="frozen || !row.canUnlock"
+                    :aria-label="'Unlock ' + row.name + ' · ' + row.cost + ' Knowledge'"
+                    @click="investMath(row.id,'Unlock')">Unlock · {{row.cost}} Knowledge</button>
+            </div>
+            <p v-if="row.unlocked" class="math-quote">
+                <template v-if="row.preview">Spend {{number(row.preview.amount,0)}} Knowledge → +{{number(row.preview.percent,1)}}%</template>
+                <template v-else-if="row.id === 'numberTheory'">{{number(player.civ.school.math.carry / 1000,3)}} / 1 Organization carried</template>
+                <template v-else-if="row.id === 'calculus'">Water, Fire, Time and Crafting Guild</template>
+                <template v-else>{{number(selected.knowledge)}} Knowledge available</template>
+            </p>
+        </article>
+    </section>
+</template>

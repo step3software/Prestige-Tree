@@ -20,12 +20,12 @@ test('keyboard cooks reduce the visible Food upkeep while base expedition yield 
     const errors = await open(page);
     await resource(page, 'Energy').click();
     await page.locator('#cooks input[value="3"]').press('Space');
-    await expect(page.getByTestId('cooking-status')).toContainText('Food upkeep ÷3');
+    await expect(page.getByTestId('cooking-status')).toContainText('Cooking +47% quality');
     await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout');await page.keyboard.press('Escape');
     await resource(page, 'Food').click();
     const tracker = page.getByTestId('resource-tracker'), foodRate = tracker.getByRole('tooltip');
     await tracker.focus();
-    await expect(foodRate).toContainText('Population upkeep −2.2/min');await page.keyboard.press('Escape');
+    await expect(foodRate).toContainText('Population upkeep −4.4/min');await page.keyboard.press('Escape');
     await expect(page.locator('.action-stats').first()).toContainText('6 Food');
     await page.getByRole('button', {name: 'Send Gather', exact: true}).click();
     await page.evaluate(() => gameUI.session.advance(10));
@@ -51,7 +51,7 @@ test('fuel depletion displays reduced savings, reaches zero and restores normal 
     await page.evaluate(() => { gameUI.session.saveState.player.civ.fire = 0.002; });
     await expect(page.getByTestId('cooking-status')).toContainText('Fuel limited');
     await page.evaluate(() => gameUI.session.advance(1));
-    await expect(page.getByTestId('cooking-status')).toContainText('Food upkeep ÷1');
+    await expect(page.getByTestId('cooking-status')).toContainText('Cooking +0% quality');
     expect(await page.evaluate(() => gameUI.session.saveState.player.civ.fire)).toBe(0);
     await page.locator('#fire-tenders input[value="1"]').press('Space');
     await page.locator('#cooks input[value="5"]').press('Space');

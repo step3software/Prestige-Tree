@@ -1,0 +1,34 @@
+<section
+    v-if="civ.councilAvailable"
+    class="council-panel"
+    aria-labelledby="council-title"
+    data-testid="council-panel">
+    <h2 id="council-title">Council of Elders</h2>
+    <help-tip label="Worker scale" :text="councilHelp">
+        <range-control
+            id="worker-scale"
+            label="Council workers"
+            :value="staffing.councilScale"
+            :min="0"
+            :max="Math.max(staffing.councilScale,civ.councilWorkerCap)"
+            color="#e34b42"
+            :disabled="frozen"
+            @change="setCouncilScale($event)"></range-control>
+    </help-tip>
+</section>
+
+<!-- @include shared/development.html -->
+
+<div class="organization-milestones">
+    <h3>Organization milestones <small>{{number(selected.organizationHeld,0)}} Organization held</small></h3>
+    <div
+        v-for="milestone in selected.organizationMilestones"
+        :key="milestone.id"
+        class="milestone"
+        :class="{milestoneDone:milestone.earned}"
+        :data-earned="milestone.earned">
+        <help-tip :label="milestone.name" :text="milestone.reward">
+            <strong>{{milestone.requirement}} Organization · {{milestone.name}} · {{milestone.retained ? 'Kept' : milestone.earned ? 'Active' : 'Locked'}}</strong>
+        </help-tip>
+    </div>
+</div>

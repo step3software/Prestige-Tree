@@ -1,0 +1,64 @@
+<div class="section-heading school-balances">
+    <strong>{{number(selected.study)}} Study</strong>
+</div>
+
+<p class="section-description">{{selected.available ? 'Earn Study in classrooms. Convert it in Math, Writing or Science.' : selected.requirement}}</p>
+
+<button
+    v-if="!selected.founded"
+    class="reset primary prestige-button"
+    :disabled="frozen || !selected.canFound"
+    @click="foundSchool(selected.id)">Found School<br>${{number(selected.cost)}}</button>
+
+<template v-else>
+    <div class="classroom-grid">
+        <article
+            v-for="room in schoolClassrooms"
+            :key="room.id"
+            class="classroom"
+            :aria-labelledby="'classroom-' + room.id">
+            <div
+                v-if="room.remaining"
+                class="classroom-progress"
+                role="progressbar"
+                :aria-label="'Classroom ' + room.id + ' semester completion'"
+                aria-orientation="vertical"
+                aria-valuemin="0"
+                :aria-valuemax="room.quote.seconds"
+                :aria-valuenow="room.quote.seconds - room.remaining"
+                :aria-valuetext="number((1 - room.remaining / room.quote.seconds) * 100, 0) + '% complete'">
+                <span class="classroom-fill" :style="{height: (1 - room.remaining / room.quote.seconds) * 100 + '%'}"></span>
+            </div>
+            <strong :id="'classroom-' + room.id">Classroom {{room.id}}</strong>
+            <range-control
+                :id="selected.id + '-teachers-' + room.id"
+                label="Teachers"
+                :value="room.teachers"
+                :max="1"
+                color="#dfdfdf"
+                :disabled="frozen || !!room.remaining"
+                @change="setClassStaff(room.id, 'teachers', $event)"></range-control>
+            <range-control
+                :id="selected.id + '-students-' + room.id"
+                label="Students"
+                :value="room.students"
+                :max="5"
+                color="#dfdfdf"
+                :disabled="frozen || !!room.remaining"
+                @change="setClassStaff(room.id, 'students', $event)"></range-control>
+            <span class="class-quote">{{room.remaining ? room.study + ' Study on completion' : '$' + number(room.quote.money) + ' · ' + number(room.quote.time) + ' Time · ' + room.quote.seconds + 's'}}</span>
+            <span class="class-status" role="status">{{room.remaining ? room.remaining + 's left' : room.teachers && room.students ? '+' + room.quote.study + ' Study' : 'Not selected'}}</span>
+        </article>
+        <button
+            v-if="selected.nextClassroomCost !== null"
+            class="classroom reset primary"
+            :disabled="frozen || !selected.canBuild"
+            @click="buildClassroom(selected.id)">Build classroom · ${{number(selected.nextClassroomCost)}}</button>
+    </div>
+    <button
+        v-if="schoolClassrooms.length"
+        class="reset primary semester-start"
+        :disabled="frozen || !schoolSemester.canStart"
+        @click="startSemester">Start semester</button>
+    <p class="school-feedback" role="status">{{schoolClassrooms.some(room => !room.remaining) ? schoolSemester.problem : ''}}</p>
+</template>

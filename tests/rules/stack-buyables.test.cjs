@@ -68,7 +68,7 @@ test('new copper vessels retain their own fuel discount while old clay vessels k
     finish(g,'copperPots');assert.equal(p.civ.equipment.clayPots,3);assert.equal(p.civ.equipment.copperPots,1);
     if(p.civ.actions.gather.remaining)e.recall('gather');p.civ.fire=10;p.food.points=new g.D(50);assert.equal(e.dispatch('gather'),true);
     assert.ok(Math.abs(e.fireStatus().consumption-before*.75)<1e-10);
-    assert.equal(e.fireStatus().cookingMultiplier,3.5);
+    assert.equal(e.fireStatus().quality,1+0.47*1.25);
     assert.equal(e.projects('fire')[0].id,'copperPots');g.engine.exportPlayer();
 });
 test('material learning during a build preserves its paid tier and required work across save and chunks',t=>{

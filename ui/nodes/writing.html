@@ -1,0 +1,49 @@
+<button v-if="!selected.founded" class="reset primary prestige-button" @click="select('school')">Go to School</button>
+
+<template v-else>
+    <!-- @include shared/subject-prestige.html -->
+    <section class="knowledge writing-library">
+        <div class="section-heading">
+            <h3>Compose a scroll <small>{{writing.selection.length}} / 2 selected</small></h3>
+        </div>
+        <div class="composer">
+            <div class="components">
+                <range-control
+                    v-for="item in writing.components"
+                    :key="item.id"
+                    :id="'scroll-'+item.id"
+                    :label="item.name + '\nKeep ' + item.keep + '\n' + item.bonus"
+                    :value="writing.selection.includes(item.id) ? 1 : 0"
+                    :max="1"
+                    color="#dfdfdf"
+                    :disabled="frozen"
+                    @change="selectComponent(item.id)"></range-control>
+            </div>
+            <button
+                class="project-button upg"
+                :class="writing.canCompose ? 'can' : writing.draft?.owned ? 'bought' : 'locked'"
+                :style="{'--purchase-color':selected.color}"
+                :disabled="frozen || !writing.canCompose"
+                @click="composeScroll(writing.draft.id)">
+                <strong>{{writing.draft?.title || 'Choose two components'}}</strong>
+                <span v-for="item in writing.draft?.subjects" :key="item.id">Keep {{item.keep}}<br>{{item.bonus}}</span>
+                <span class="project-cost">{{writing.draft?.owned ? 'In library' : 'Compose · ' + writing.cost + ' Written Knowledge'}}</span>
+            </button>
+        </div>
+        <div class="section-heading">
+            <h3>Library <small>{{writing.library.length}}/{{writing.total}} scrolls · {{player.civ.school.writing.equipped ? 1 : 0}}/1 equipped</small></h3>
+            <small v-if="writing.nextUnlock">{{writing.nextUnlock}}</small>
+        </div>
+        <div v-for="book in writing.library" :key="book.id" class="library-entry">
+            <div>
+                <strong>{{book.title}}</strong>
+                <small v-for="effect in book.effects" :key="effect">{{effect}}</small>
+            </div>
+            <button
+                class="reset primary"
+                :disabled="frozen"
+                :aria-label="(book.equipped ? 'Unequip ' : 'Equip ') + book.title"
+                @click="equipScroll(book.equipped ? '' : book.id)">{{book.equipped ? 'Unequip' : player.civ.school.writing.equipped ? 'Swap in' : 'Equip'}}</button>
+        </div>
+    </section>
+</template>

@@ -1,0 +1,5 @@
+.council-panel { border-top: 1px solid #777; margin-top: 6px; padding-top: 8px; }
+.council-panel { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.council-panel h2 { font-size: 14px; margin: 0; }
+.council-panel .range-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.council-panel .range-control { justify-content: flex-start; }

@@ -23,7 +23,7 @@ test('Council cap follows each five held Organization and zero reserves no worke
     assert.equal(rules.workerLimit(), 5);
 });
 
-test('Council and Cooking share the zero, one, two and higher worker multiplier curve', t => {
+test('Council and Cooking use distinct worker scaling curves', t => {
     const {p, D, rules} = game(t);
     p.points = new D(100); p.organization.points = new D(60); p.civ.fire = 10;
     for (const [workers, multiplier] of [[0,1],[1,1.5],[2,2],[3,3],[4,4],[5,5]]) {
@@ -31,7 +31,7 @@ test('Council and Cooking share the zero, one, two and higher worker multiplier 
         assert.equal(rules.summary().councilMultiplier, multiplier);
         assert.equal(rules.workerLimit(), Math.floor(5 * multiplier));
         assert.equal(rules.setCooks(workers), true);
-        assert.equal(rules.fireStatus().cookingMultiplier, multiplier);
+        assert.equal(rules.fireStatus().quality, [1,1.2,1.35,1.47,1.56,1.63][workers]);
     }
 });
 
@@ -97,14 +97,14 @@ test('Council scales every staffed job and preserves paid Merchants when limits 
             assert.equal(assign(limit+1),false);
         }
     }
-    assert.equal(rules.fireStatus().level,10);
+    const quote = Math.round(50 * rules.fireStatus().quality * 1000) / 1000;
     assert.equal(rules.sendCaravan(),true);
     const paid = {...p.civ.trade.caravan};
-    assert.equal(paid.workers,10); assert.equal(paid.reward,50); assert.equal(paid.duration,30);
+    assert.equal(paid.workers,10); assert.equal(paid.reward,quote); assert.equal(paid.duration,30);
     assert.equal(rules.setCouncilScale(1),true);
     assert.equal(p.civ.trade.merchants,7);
     p.organization.points = new D(9);
-    assert.equal(rules.supply().cooks,7); assert.equal(rules.fireStatus().level,7);
+    assert.equal(rules.supply().cooks,7);
     assert.equal(rules.workerLimit(),7); assert.equal(rules.supply().merchants,10);
     let loaded = game(t,engine.exportPlayer());
     assert.deepEqual(loaded.p.civ.trade.caravan,paid);
@@ -118,7 +118,7 @@ test('Council scales every staffed job and preserves paid Merchants when limits 
     loaded = game(t,engine.exportPlayer());
     assert.deepEqual(loaded.p.civ.trade.caravan,paid);
     loaded.rules.advance(300);
-    assert.equal(loaded.p.money.points.toNumber(),50);
+    assert.equal(loaded.p.money.points.toNumber(),quote);
 });
 
 test('Council caps Laborers and Water selections independently of paid trips, queue size and seats', t => {
