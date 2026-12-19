@@ -76,7 +76,7 @@ function createCivilizationRules({ saveState }) {
         domus: {effect: "+12 housing", resource: "shelter", name: "Domus", description: "Adds 12 housing.", costs: {craft: 8, organization: 3}},
         copperPots: {effect: "Cooking quality bonus +25% · fuel −25%", resource: "fire", name: "Copper pots", description: "New copper vessels reduce fuel use by 25% and increase the Cooking quality bonus by 25%.", costs: {craft: 3, fire: 3}},
         copperAxes: {effect: "Construction speed ×2", resource: "shelter", name: "Copper axes", description: "Double construction speed for Huts and Houses.", costs: {craft: 3, fire: 3}},
-        sickles: {effect: "Harvest time −25%", resource: "food", name: "Copper sickles", description: "Harvest Grain 25% sooner without losing yield.", costs: {craft: 3, fire: 3}},
+        sickles: {effect: "Shorter Harvest", resource: "food", name: "Copper sickles", description: "The first sickle cuts Harvest time by 25%. Further sickles approach a 50% reduction without changing Grain yield.", costs: {craft: 3, fire: 3}},
         pipes: {effect: "Spring flow +5 Water/min", resource: "water", name: "Fired-clay pipes", description: "Add 5 Water/min to spring flow per pipe. Pay Fire once, without ongoing fuel use.", costs: {craft: 2, fire: 2}},
         copperPipes: {effect: "Spring flow +10 Water/min", resource: "water", name: "Copper pipes", description: "Add 10 Water/min to spring flow per pipe; clay pipes keep their bonus.", costs: {craft: 3, fire: 3}},
         lashings: {effect: "Hut work scaling 1.35× → 1.25×", resource: "shelter", name: "Cord lashings", description: "Hut construction work scales by 1.25 per hut instead of 1.35.", costs: {craft: 1}},
@@ -98,7 +98,8 @@ function createCivilizationRules({ saveState }) {
         autonomousFood: {effect: "Food crews: 0 workers", resource: "food", name: "Autonomous food production", description: "All Food crews become worker-free. Repeat orders keep production running.", costs: {money: 120, freeTime: 10, craft: 12, education: 8}},
         jars: {effect: "+40 water storage per jar · first adds +40 carrying capacity", resource: "water", name: "Earthenware jars", description: "Each jar adds +40 Water storage.", costs: {craft: 2, fire: 2}},
         copperWaterVessels: {effect: "+" + containerCapacity.copperWaterVessels + " Water storage per vessel", resource: "water", name: "Copper vessels", description: "Each vessel adds " + containerCapacity.copperWaterVessels + " Water storage. The first also adds " + containerCapacity.copperWaterVessels + " to each worker’s manual collection.", costs: {craft: 3, fire: 3}},
-        hearth: {effect: "+10% Fire gain per hut, +10% growth per Fire", resource: "fire", name: "Shared hearths", description: "Each completed hut adds 10% to Fire tending. Each unit of Fire up to safe capacity adds 10% to Population growth.", costs: {fire: 3}},
+        rootCellars: {effect: "+5 Food storage per hut", resource: "food", name: "Root cellars", description: "Each completed hut adds 5 Food storage before seasonal bonuses.", costs: {craft: 2}},
+        hearth: {effect: "+1 Fire storage per hut, +10% growth per Fire", resource: "fire", name: "Shared hearths", description: "Each completed hut stores 2 Fire instead of 1. Each unit of Fire up to safe capacity adds 10% to Population growth.", costs: {fire: 3}},
         wattleDaub: {effect: "Base hut work −20%", resource: "shelter", name: "Wattle and daub", description: "Reduce base hut work from 16 to 12.8 before per-hut scaling. Existing paid construction keeps its quoted work.", costs: {craft: 1}},
         dryStone: {effect: "Keep 1 hut per 2 Organization", resource: "shelter", name: "Dry stone walls", description: "Keep 1 built hut per 2 current Organization, rounded down, on Craft and Organization resets. Count Organization gained by this reset. Adds to retention supplies.", costs: {craft: 2}},
         joinery: {effect: "Keep 1 House per 2 Organization", resource: "shelter", name: "Timber frames", description: "Keep a completed House per 2 current Organization, rounded down, on Craft and Organization resets. Count Organization gained by this reset. Adds to retention supplies.", costs: {craft: 3, organization: 1}},
@@ -140,6 +141,15 @@ function createCivilizationRules({ saveState }) {
     const housingCapacity = (homes, equipment) => startingSettlement.shelter + buildingHousing(homes, equipment);
     const basicHuts = (homes, equipment) => homes - equipment.roofs - equipment.bricks;
     function updateHousing() { player().shelter.points = new Decimal(housingCapacity(player().shelter.homes, player().civ.equipment)); }
+    const foodPerPerson = 1.25;
+    function harvestTimeFactor(level) {
+        return 0.5 + 0.5 / (level + 1);
+    }
+    function sickleEffect(level) {
+        const percent = n => Math.round((1 - harvestTimeFactor(n)) * 1000) / 10 + "%";
+        if (!level) return "Harvest time −" + percent(1);
+        return "Harvest time −" + percent(level) + (level < equipmentCap() ? " → −" + percent(level + 1) : "");
+    }
     const personUpkeep = () => 1 / (1 + amount("organization") * 0.06 + amount("culture") * 0.04);
     const vesselDiscount = () => Math.pow(0.75, equipmentLevel("clayPots") + equipmentLevel("copperPots"));
     const cookingBonusFactor = () => 1 + 0.25 * equipmentLevel("copperPots");
@@ -152,9 +162,9 @@ function createCivilizationRules({ saveState }) {
     };
     // This progression table owns unlock gates and specific retention.
     const organizationRewards = [
-        {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["wattleDaub", "dryStone"], retains: "", reward: "Build basic huts. Unlock Wattle and daub (1 Craft): base hut work −20%; Dry stone walls (2 Craft): keep 1 hut per 2 Organization; Crafting unlocks material improvements."},
+        {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["wattleDaub", "dryStone", "rootCellars"], retains: "", reward: "Build basic huts. Unlock Root cellars (2 Craft, +5 Food storage per hut), Wattle and daub (1 Craft): base hut work −20%; Dry stone walls (2 Craft): keep 1 hut per 2 Organization; Crafting unlocks material improvements."},
         {id: "hunting", requirement: 2, name: "Hunting", upgrades: [], retains: "", reward: "Unlock Hunt, Explore farther afield and Hunt bigger game. Each new route level requires 2 + its current level in held Organization, without spending it."},
-        {id: "reservoir-records", requirement: 3, name: "Fire", upgrades: ["hearth", "dancingFirelight", "chimneys"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking divides Food upkeep by 1–5; expedition yields stay unchanged. Unlock Shared hearths (3 Fire, +10% Fire gain per hut and +10% growth per Fire) and Chimneys (3 Craft + 1 Fire, growth +20% × √huts), and Dancing firelight (1 Fire, growth +20% × √current Fire)."},
+        {id: "reservoir-records", requirement: 3, name: "Fire", upgrades: ["hearth", "dancingFirelight", "chimneys"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking divides Food upkeep by 1–5; expedition yields stay unchanged. Unlock Shared hearths (3 Fire, +1 Fire storage per hut and +10% growth per Fire) and Chimneys (3 Craft + 1 Fire, growth +20% × √huts), and Dancing firelight (1 Fire, growth +20% × √current Fire)."},
         {id: "overseers", requirement: 4, name: "Overseers", upgrades: [], benefits: ["preparedMaterials", "workRosters"], retains: "", reward: "Queue Food expeditions and huts. Automatically gain Prepared materials (automatic hut work −25%) and Work rosters (assign more overseers)."},
         {id: "storehouse-records", requirement: 5, name: "Gravity-fed spring", upgrades: ["gravity", "waterReserves"], retains: "", reward: "Unlock Gravity-fed spring and Emergency cistern."},
         {id: "well-records", requirement: 6, name: "Farming", upgrades: ["farming", "cropTending"], retains: "", reward: "Unlock Cultivated fields and Crop tending. Equipment levels reset on prestige unless protected by active retention supplies."},
@@ -1007,7 +1017,8 @@ function createCivilizationRules({ saveState }) {
     function activeCooks(data = player()) {
         return fireAvailable(data) && data.civ.cooks <= workerLimit(5, data) ? data.civ.cooks : 0;
     }
-    const fireCapacity = () => 10 + 2 * player().shelter.homes;
+    const hearthStorage = () => owns("hearth") ? player().shelter.homes : 0;
+    const fireCapacity = () => 10 + player().shelter.homes + hearthStorage();
     // Shares stay constant on any proportional withdrawal, including spoilage.
     function deliverFood(ingredient, gain) {
         if (!gain) return;
@@ -1031,12 +1042,13 @@ function createCivilizationRules({ saveState }) {
         const exposed = interval && tenders && player().points.gt(1);
         return {state, interval, countdown: exposed ? Math.ceil((1 - player().civ.fireExposure) * interval - 1e-9) : 0};
     }
-    function fireStatus(hearth = hearthBenefits()) {
+    function fireStatus() {
         const p = player(), maximum = fireCapacity(), fill = Math.min(1, p.civ.fire / maximum);
         const tenders = activeFireTenders(p);
         const factors = knowledgeFactors(p);
-        const gain = tenders * (0.5 + 1.5 * fill * fill) * (1 + 0.25 * equipmentLevel("bellows")) * factors.hearth * hearth.fireGain * factors.calculus;
-        const baseFoodDemand = p.points.toNumber() * personUpkeep() * seasonalEffects().foodConsumption;
+        const gain = tenders * (0.5 + 1.5 * fill * fill) * (1 + 0.25 * equipmentLevel("bellows")) * factors.hearth * factors.calculus;
+        const foodBeforeModifiers = p.points.toNumber() * foodPerPerson;
+        const baseFoodDemand = foodBeforeModifiers * personUpkeep() * seasonalEffects().foodConsumption;
         const cooks = activeCooks(p);
         const consumption = cooks * (cooks + 3) / 8 * p.points.toNumber() / 30 * vesselDiscount();
         const burnout = p.civ.fire * p.civ.fire / 60 * factors.burnout;
@@ -1048,7 +1060,7 @@ function createCivilizationRules({ saveState }) {
         const meals = foodQuality(cooks, suppliedFraction);
         return {available: fireAvailable(), current: p.civ.fire, maximum, fill, gain, consumption, actualConsumption, burnout,
             net: gain - Math.min(burnout, p.civ.fire * 60 + gain) - actualConsumption,
-            tenders, tenderLimit: fireTenderLimit(p), baseFoodDemand, ...meals, foodDemand: baseFoodDemand / meals.quality,
+            tenders, tenderLimit: fireTenderLimit(p), foodBeforeModifiers, baseFoodDemand, ...meals, foodDemand: baseFoodDemand / meals.quality,
             risk: fireRisk(p.civ.fire / maximum, tenders),
             cookingAvailable: fireAvailable(), fuelLimited: suppliedFraction < 1};
     }
@@ -1089,12 +1101,13 @@ function createCivilizationRules({ saveState }) {
     }
     function hearthBenefits() {
         const enabled = owns("hearth");
-        return {enabled, fireGain: enabled ? 1 + 0.1 * player().shelter.homes : 1,
+        return {enabled, storage: hearthStorage(),
             growth: enabled ? 1 + 0.1 * Math.min(player().civ.fire, fireCapacity()) : 1};
     }
     const storageBase = {food: 100, water: 50};
     const containerStorage = id => containerCapacity[id] * equipmentLevel(id);
-    const storageCapacity = () => ({food: (storageBase.food + containerStorage("foodBaskets") + containerStorage("foodJars") +
+    const cellarStorage = () => owns("rootCellars") ? 5 * player().shelter.homes : 0;
+    const storageCapacity = () => ({food: (storageBase.food + cellarStorage() + containerStorage("foodBaskets") + containerStorage("foodJars") +
         containerStorage("copperFoodVessels")) * seasonalEffects().foodStorage,
         water: storageBase.water + containerStorage("water-storage") + containerStorage("jars") + containerStorage("copperWaterVessels")});
     function missingSurvivalSupplies(data) {
@@ -1416,7 +1429,7 @@ function createCivilizationRules({ saveState }) {
         const passiveProduction = {food: 0, water: owns("gravity") ? waterFlow() * season.waterProduction * knowledgeFactors(p).waterworks * mathFactor("calculus") : 0};
         const production = {...passiveProduction};
         if (p.civ.farmers) production.food += fieldStatus().rate * 60;
-        const fire = fireStatus(hearth);
+        const fire = fireStatus();
         for (const [id, state] of Object.entries(p.civ.actions)) {
             if (state.remaining > 0) production[actionBase[id].resource] += state.reward / state.duration * 60;
         }
@@ -1459,7 +1472,6 @@ function createCivilizationRules({ saveState }) {
             digging: "Gather yield ×1.25 per level", butchery: "Hunt yield ×1.5 per level",
             clayPots: "Cooking fuel ×0.75 per level", copperPots: "Fuel ×0.75 · Cooking quality bonus +25% per level",
             pipes: "Spring flow +5 Water/min per pipe.", copperPipes: "Spring flow +10 Water/min per pipe.", copperAxes: "Construction speed ×2 per level",
-            sickles: "Harvest time ×0.75 per level",
         };
         const descriptions = {
             bellows: improvementDefinitions.bellows.description,
@@ -1472,7 +1484,6 @@ function createCivilizationRules({ saveState }) {
             pipes: "Each pipe adds 5 Water/min to spring flow. Fire is paid once, with no ongoing fuel use.",
             copperPipes: "Each pipe adds 10 Water/min to spring flow; clay pipes keep their bonus.",
             copperAxes: "Each copy doubles construction speed for Huts and Houses.",
-            sickles: "Each copy shortens Harvest by 25% without losing Grain.",
         };
         const fireCost = definition.costs.fire || 0;
         const available = level < equipmentCap() && stack.tiers.slice(0, tier).every(previous => equipmentLevel(previous) >= equipmentCap()) && upgradeRequirementMet(id);
@@ -1480,7 +1491,7 @@ function createCivilizationRules({ saveState }) {
         const completed = stack.tiers.reduce((total, item) => total + equipmentLevel(item), 0);
         return {id, resource, name: definition.name, stackName: stack.name, level, completed: level >= equipmentCap(), craftCost, fireCost, organizationCost: definition.costs.organization || 0, work: (id === "longhouse" ? 120 : 12) * Math.pow(1.35, completed),
             tierCounts: stack.tiers.filter(item => item !== id && equipmentLevel(item) > 0).map(item => (item === "water-storage" ? "Tightly woven baskets" : improvementDefinitions[item].name) + ": " + equipmentLevel(item) + "/" + equipmentCap()).join(" · "),
-            effect: effects[id] ?? definition.effect, description: descriptions[id] ?? effects[id] ?? definition.description, available,
+            effect: id === "sickles" ? sickleEffect(level) : effects[id] ?? definition.effect, description: descriptions[id] ?? effects[id] ?? definition.description, available,
             requirement: available ? "" : equipmentRequirement(id, stack)};
     }
     function equipmentProjects(includeLocked = false) {
@@ -1838,7 +1849,7 @@ function createCivilizationRules({ saveState }) {
         const end = phase === "Planting" ? 15 : phase === "Growing" ? 40 : 60;
         const count = plots || next;
         const labor = count ? workerSpeed() * farmers / count : 0;
-        const speed = phase === "Growing" ? 1 : phase === "Harvest" ? labor / Math.pow(0.75, equipmentLevel("sickles")) : labor;
+        const speed = phase === "Growing" ? 1 : phase === "Harvest" ? labor / harvestTimeFactor(equipmentLevel("sickles")) : labor;
         const tending = tended / 25 * 0.1;
         const harvest = 30 * count * (1 + tending) * (irrigated ? 1.5 : 1) * knowledgeEffect() *
             seasonalEffects().foodProduction * knowledgeFactors(player()).fieldcraft * mathFactor("statistics");
@@ -2225,7 +2236,7 @@ function createCivilizationRules({ saveState }) {
             const net = Math.max(-amount(id) * 60, passive - s.consumption[id] - s.spoilage[id]);
             flows[id] = {room, passive, net};
         }
-        return {flows, storageBase, hutWriting: writingWork(p.civ, "shelter-home", p.civ.projectTier || housingProject().tier), schoolFactors: knowledgeFactors(p), containers: Object.fromEntries(Object.keys(containerCapacity).map(id => [id, containerStorage(id)])),
+        return {flows, storageBase, cellarStorage: cellarStorage(), hutWriting: writingWork(p.civ, "shelter-home", p.civ.projectTier || housingProject().tier), schoolFactors: knowledgeFactors(p), containers: Object.fromEntries(Object.keys(containerCapacity).map(id => [id, containerStorage(id)])),
             start: settlementStart(), knowledge: knowledgeEffect(), cookingBonus: cookingBonusFactor(),
             growthRate: s.growing ? growthRate(s) : 0, buildingRate: buildingRate(p), basic: basicHuts(p.shelter.homes, p.civ.equipment),
             organizationRequired: organizationPopulationRequirement(),

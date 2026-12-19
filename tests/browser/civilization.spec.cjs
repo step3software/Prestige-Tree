@@ -184,25 +184,27 @@ test('abundance shows independent supply and Shelter bonuses and still pauses fo
     expect(errors).toEqual([]);
 });
 
-test('Shared hearths shows Fire and growth multipliers without Food bonuses',async({page})=>{
+test('Shared hearths shows Fire storage and growth without Food bonuses',async({page})=>{
     const errors=await open(page);
     await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(4);gameUI.session.saveState.player.organization.points=new Decimal(4);});
     await node(page,'Energy').click();
     const hearths=page.getByRole('button',{name:/^Shared hearths/});
     await expect(hearths).toBeDisabled();
-    await expect(hearths).toContainText('+10% Fire gain per hut, +10% growth per Fire');
+    await expect(hearths).toContainText('+1 Fire storage per hut, +10% growth per Fire');
     await expect(hearths).toContainText('3 Fire');
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;
         p.points=new Decimal(9);p.shelter.homes=3;p.shelter.points=new Decimal(14);
         p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.civ.fire=12;
     });
+    await expect(page.locator('#fire-title')).toContainText('12 / 13');
     await hearths.focus();await page.keyboard.press('Enter');
+    await expect(page.locator('#fire-title')).toContainText('9 / 16');
     await expect(hearths).toContainText('Owned');
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(9);
     const tracker=page.getByTestId('resource-tracker'),tip=tracker.getByRole('tooltip');
     await tracker.focus();
-    await expect(tip).toContainText('Shared hearths · tending ×1.3');
+    await expect(tip).toContainText('Shared hearths · storage +3');
     await page.keyboard.press('Escape');
     await page.getByLabel('Growth',{exact:true}).focus();
     await expect(page.getByRole('tooltip').filter({hasText:'Shared hearths: 1.9× growth'})).toBeVisible();
@@ -211,6 +213,12 @@ test('Shared hearths shows Fire and growth multipliers without Food bonuses',asy
     await tracker.focus();
     await expect(tip).not.toContainText('Shared hearths');
     expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(100);
+    await page.keyboard.press('Escape');
+    await page.evaluate(()=>{gameUI.session.saveState.player.craft.points=new Decimal(2);});
+    await page.getByRole('button',{name:/^Root cellars/}).click();
+    await tracker.focus();
+    await expect(tip).toContainText('Root cellars · storage +15');
+    expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(115);
     for(const width of [1280,320]){
         await page.setViewportSize({width,height:800});
         await tracker.blur();await tracker.focus();await expect(tip).toBeVisible();await page.keyboard.press('Escape');

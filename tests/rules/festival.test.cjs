@@ -99,7 +99,7 @@ test('seasons apply relevant constraints, award permanent effects and have no de
     }
     assert.equal(e.supply().storage.food, 102);
     assert.ok(Math.abs(e.supply().consumption.water - 2 / 1.01) < 1e-10);
-    assert.ok(Math.abs(e.supply().consumption.food - 2 / 1.01) < 1e-10);
+    assert.ok(Math.abs(e.supply().consumption.food - 2.5 / 1.01) < 1e-10);
     assert.equal(e.festivalMultiplier(100), 2, 'seasonal rewards do not also award calendar growth');
     const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
     assert.deepEqual(loaded.player.civ.festival.levels, p.civ.festival.levels);

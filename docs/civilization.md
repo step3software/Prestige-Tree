@@ -6,7 +6,7 @@ Population is the base resource. Food, Water and Shelter are the opening nodes, 
 
 Start with 2 Population, 10 Food, 10 Water and 2 permanent housing spaces. Growth waits until purchased huts provide enough space. Send Gather and Collect water; their crews return automatically with the yield. Earn the first Organization point immediately to unlock hut construction; buy Crafting for 10 Craft to reveal repeatable equipment. Hunt is available at current Organization 2 without Craft or equipment. Wooden spears improve later hunts. The two expedition buyables arrive at Organization 2 and both overseer queues at 4. Materials are purchased in Craft; equipment buyables stay on their resource tabs. Fishing and river traps remain removed. Dispatching a busy route or overbooking workers fails without spending anything.
 
-Food and Water are consumed continuously. Normal growth takes 12 supported game seconds per person. Chimneys multiplies growth by `1 + 0.2 × √completed huts`; Dancing firelight multiplies it by `1 + 0.2 × √current Fire`. Both unlock with Fire at Organization 3. At milestone 7, Abundance activates automatically: independent Food, Water and Shelter bonuses supply a separate multiplier up to 4×. Chimneys, Dancing firelight, Shared hearths and the current Festival multiply that rate. Growth still needs housing plus a reserve of each supply equal to max(3, a quarter-minute of the next population's upkeep). An empty Food or Water stockpile starts the shortage countdown described below. Shared hearths multiplies gross Fire gain by `1 + 0.1 × completed huts` and growth by `1 + 0.1 × current Fire`. Fractional Fire and Fire above capacity count. Base shelter and Houses do not count as huts.
+Each person consumes 1.25 Food and 1 Water per minute before modifiers. Normal growth takes 12 supported game seconds per person. Chimneys multiplies growth by `1 + 0.2 × √completed huts`; Dancing firelight multiplies it by `1 + 0.2 × √current Fire`. Both unlock with Fire at Organization 3. At milestone 7, Abundance activates automatically: independent Food, Water and Shelter bonuses supply a separate multiplier up to 4×. Chimneys, Dancing firelight, Shared hearths and the current Festival multiply that rate. Growth still needs housing plus a reserve of each supply equal to max(3, a quarter-minute of the next population's upkeep). An empty Food or Water stockpile starts the shortage countdown described below. Shared hearths adds 1 Fire storage per hut and multiplies growth by `1 + 0.1 × Fire up to capacity`. Fractional Fire and Fire above capacity count. Base shelter and Houses do not count as huts.
 
 ## Abundance growth curves
 
@@ -107,7 +107,7 @@ Buyables are purchased through one stack button per family on its resource tab. 
 | Water / Water containers | Crafting: Tightly woven baskets, +20 storage each and +20 manual collection on the first copy | Clay: Earthenware jars, +40 storage each and +40 collection on the first copy. Copper: Copper vessels, +60 storage each and +60 collection on the first copy. |
 | Fire panel / Cooking vessels | Clay and Fire: Clay cooking pots, 2 Craft and fuel use ×0.75 each | Copper: Copper pots, 3 Craft, fuel use ×0.75 and +25% Cooking quality bonus each |
 | Food / Hunting tools | Wooden spears (Crafting): each level multiplies Hunt speed by 1.1 and divides required crew by 1.2, rounded up, minimum one | Fill all spear slots and learn Copper working to build Copper knives (3 Craft + 3 Fire each). Each adds a ×1.5 Hunt yield multiplier alongside spear effects. |
-| Food / Harvesting tools | Digging sticks (Crafting): Gather yield ×1.25 each | Fill all stick slots, learn Copper working and buy Cultivated fields to build Copper sickles (3 Craft + 3 Fire each). Each multiplies Harvest duration without changing total yield by 0.75. |
+| Food / Harvesting tools | Digging sticks (Crafting): Gather yield ×1.25 each | Fill all stick slots, learn Copper working and buy Cultivated fields to build Copper sickles (3 Craft + 3 Fire each). With n sickles, Harvest time falls by 50% × n / (n + 1). Yield stays the same. |
 | Water / Pipes | Clay and Fire access: 2 Craft + 2 Fire and +5 Water/min spring flow each | Copper pipes: 3 Craft and +10 Water/min each |
 | Shelter / Copper axes | Copper: 3 Craft and 3 Fire per copy, construction speed ×2 for Huts and Houses | No further tier yet |
 
@@ -115,7 +115,7 @@ Housing capacity is `4*basicHuts + 5*thatchedHuts + 6*brickHuts`. Three basic hu
 
 Other stack purchases require `12 * 1.35^completedCopiesInFamily` Work with one worker. The first Water basket adds 20 manual carrying, the first jar adds 40, and the first Copper vessel adds 60. Raw Collect water load is `14 + (baskets > 0 ? 20 : 0) + (jars > 0 ? 40 : 0) + (copperWaterVessels > 0 ? 60 : 0)`, and storage is `50 + 20*baskets + 40*jars + 60*copperWaterVessels`. Three of each give 410 storage and a 134-Water base load per worker. Carrying yokes is visible on Water, costs 1 Craft, and doubles each worker’s full load, including container bonuses. A collection trip sends the selected collectors (one to five before Council bonuses) together for 10 base seconds; existing worker-speed bonuses still apply, and crew size does not change duration. Selection changes affect only future trips. Cards show carrying bonuses only before the first completed purchase of each type, then storage only. Existing Knowledge still scales trip output. Jars cost 2 Fire at start and require Fire access. Each Fired-clay pipe copy costs 2 Craft and 2 Fire at construction start, with no ongoing pipe fuel use. Cancellation does not refund either payment; already-started construction is not charged again on completion or reload. Three copies of a tier must be completed before the next tier can be purchased.
 
-Food capacity before seasonal effects is `100 + 40*foodBaskets + 80*foodJars + 120*copperFoodVessels`. Three of each tier give 820 before seasonal effects. Food and Water vessels have independent counts and each Copper copy costs 3 Craft and 3 Fire. Buying the Copper tier requires Copper working, Fire access, and the completed cheaper tiers in that stack.
+Root cellars unlock at 1 Organization and cost 2 Craft. They add 5 Food storage per completed hut. Food capacity before seasonal effects is `100 + cellarStorage + 40*foodBaskets + 80*foodJars + 120*copperFoodVessels`. Three of each tier give 820 before cellars and seasonal effects. Food and Water vessels have independent counts and each Copper copy costs 3 Craft and 3 Fire. Buying the Copper tier requires Copper working, Fire access, and the completed cheaper tiers in that stack.
 
 Locked unbuilt buyable families are hidden. When a family's next tier is locked, its last built tier remains visible with its actual completed levels shown once and a disabled button marked Maxed. Housing and cooking vessels follow the same rule. Learning the next material replaces that built-tier display with the newly available purchase; unmet prerequisites never appear as a buyable button. Unaffordable or busy unlocked tiers retain their normal details. Completed families keep their built levels visible and disabled.
 
@@ -150,14 +150,13 @@ The Energy tab’s compact Fire panel shows reserves, tenders, Cooks, vessels, b
 Shared hearths and Dancing firelight count Fire up to safe capacity. Surplus Fire remains available for spending and Science. Progress bars use the selected node color. Energy uses Fire red. Its node and Fire bar glow more strongly as the Fire builds. Above capacity the Energy node and the outer edges of the Energy page pulse red (steady with reduced motion). Select the header warning to open Energy. Food and Water warnings remain visible alongside it. At 110%, 125%, and 150% of capacity one assigned tender dies every 30, 10, or 3 seconds respectively. Exposure carries between bands and through reloads. Falling below 110% or unassigning all tenders clears it. Fire cannot take the last person.
 
 ```text
-maximum = 10 + 2*huts
+maximum = 10 + huts * (2 with Shared hearths, otherwise 1)
 fill = min(1, Fire/maximum)
-gain/min = tenders * (0.5 + 1.5*fill^2) * (1 + 0.25*bellows) * hearthGain * hearthLore
-hearthGain = 1 + 0.1*huts with Shared hearths, otherwise 1
+gain/min = tenders * (0.5 + 1.5*fill^2) * (1 + 0.25*bellows) * hearthLore * calculus
 hearthLore = 1.05 with Hearth Lore equipped, otherwise 1
 burnout/min = Fire^2 / 60
 base upkeep/min = Population / (1 + 0.06*heldOrganization + 0.04*Culture)
-Food demand/min = base upkeep * Winter Festival consumption factor
+Food demand/min = 1.25 * base upkeep * Winter Festival consumption factor
 Cooking fuel/min = cooks*(cooks+3)/8 * Population/30 * 0.75^(clayPotLevels + copperPotLevels)
 cooking = base bonus * fundedFraction * (1 + 0.25*copperPotLevels) * varietyMultiplier
 quality = 1 + variety bonus + cooking
@@ -211,7 +210,7 @@ New games can view the three material unlocks in Craft. Material spending owns e
 
 | Current held Organization | Feature / upgrades | Specific buyable retained |
 | --- | --- | --- |
-| 1 | Basic huts, Wattle and daub, Dry stone walls, Timber frames | None |
+| 1 | Basic huts, Wattle and daub, Dry stone walls, Root cellars, Timber frames | None |
 | 2 | Hunt expeditions, Explore farther afield, Hunt bigger game | None |
 | 3 | Fire, Cooking, Shared hearths | None |
 | 4 | Overseer queues, Prepared materials, Work rosters | None |

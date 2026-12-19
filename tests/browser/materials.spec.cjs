@@ -149,6 +149,7 @@ test('equipment families stay as resource stacks and material knowledge never up
  }
  await expect(sticks).toHaveCount(0);
  await expect(sickles).toContainText('Digging sticks: 3/3');
+ await expect(sickles).toContainText('Harvest time −25%');
  await expect(sickles).toContainText('3 Craft');
  await expect(sickles).toContainText('3 Fire');
  await node(page,'Energy').click();const vessels=page.getByTestId('cooking-vessels');await expect(vessels.getByRole('button')).toHaveCount(2);

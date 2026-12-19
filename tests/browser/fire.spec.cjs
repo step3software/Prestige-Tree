@@ -38,7 +38,7 @@ test('Fire has separate keyboard tending and Cooking controls that persist with 
  await page.clock.setFixedTime(new Date('2026-11-28T05:00:00Z'));
  const errors=await open(page);await expect(page.getByTestId('fire-panel')).toHaveCount(0);await stage(page);
  const panel=page.getByTestId('fire-panel'),tenders=page.locator('#fire-tenders');
- await expect(panel).toContainText('Fire: 0 / 14');await expect(page.locator('#cooks').getByRole('checkbox',{checked:true})).toHaveCount(0);
+ await expect(panel).toContainText('Fire: 0 / 12');await expect(page.locator('#cooks').getByRole('checkbox',{checked:true})).toHaveCount(0);
  await expect(page.getByRole('button',{name:/^Cooking/})).toHaveCount(0);
  await tenders.locator('input[value="3"]').press('Space');
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fireTenders)).toBe(3);

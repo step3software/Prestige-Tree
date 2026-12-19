@@ -466,7 +466,7 @@ test('legal active and regular play earn hearths and grow to twenty people',t=>{
   }
   assert.ok(p.points.gte(20));
   const {hearth, passiveProduction}=e.supply();
-  assert.equal(hearth.fireGain, 1 + 0.1 * p.shelter.homes);
+  assert.equal(hearth.storage,p.shelter.homes);
   assert.equal(hearth.growth, 1 + 0.1 * p.civ.fire);
   assert.equal(passiveProduction.food, 0);
   assert.ok(p.food.points.gt(0)&&p.water.points.gt(0));

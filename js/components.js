@@ -225,7 +225,7 @@ function trackerRows(view, id) {
     const org = p.organization.points.toNumber(), culture = p.culture.points.toNumber();
     function upkeep(food) {
         loss('Population upkeep', s.consumption[food ? 'food' : 'water']);
-        line(n(s.population) + ' people · base', n(s.population) + '/min');
+        line(n(s.population) + ' people · base', n(food ? s.fire.foodBeforeModifiers : s.population, 2) + '/min');
         if (org) line('Organization', '+' + n(org * 0.06, 2) + ' divisor');
         if (culture) line('Culture', '+' + n(culture * 0.04, 2) + ' divisor');
         if (org || culture) line('Combined upkeep', '÷' + n(1 / s.upkeep, 2));
@@ -266,6 +266,7 @@ function trackerRows(view, id) {
             const key = containers[index];
             copies(label, eq[key], facts.containers[key]);
         }
+        if (food && owns.rootCellars) line('Root cellars · storage', signed(facts.cellarStorage));
         if (food) factor('Autumn Festival · storage', season.foodStorage);
         line(overflow ? 'Above capacity' : 'Available space', n(Math.abs(flow.room)));
         if (overflow) note('Excess is lost per minute. The loss slows as the excess falls.');
@@ -286,7 +287,6 @@ function trackerRows(view, id) {
         line('Tending · ' + f.tenders + (f.tenders === 1 ? ' worker' : ' workers'), rate(f.gain, 3), 'gain');
         line('Fire fullness', n(f.fill * 100) + '%');
         line('Base per tender', n(0.5 + 1.5 * f.fill ** 2, 3) + '/min');
-        factor('Shared hearths · tending', s.hearth.fireGain);
         factor('Calculus · tending', s.tracker.schoolFactors.calculus);
         factor('Hearth Lore · tending', facts.schoolFactors.hearth);
         factor('Leather bellows', 1 + eq.bellows * 0.25);
@@ -304,7 +304,8 @@ function trackerRows(view, id) {
         }
         heading('Storage', n(f.maximum));
         line('Base capacity', '10');
-        copies('completed huts', p.shelter.homes, 2 * p.shelter.homes);
+        copies('completed huts', p.shelter.homes, p.shelter.homes);
+        if (s.hearth.enabled) line('Shared hearths · storage', signed(s.hearth.storage));
         line('Available space', n(f.maximum - f.current));
         note('Prestige clears stored Fire.');
     }

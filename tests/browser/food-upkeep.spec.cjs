@@ -25,7 +25,7 @@ test('keyboard cooks reduce the visible Food upkeep while base expedition yield 
     await resource(page, 'Food').click();
     const tracker = page.getByTestId('resource-tracker'), foodRate = tracker.getByRole('tooltip');
     await tracker.focus();
-    await expect(foodRate).toContainText('Population upkeep −4.4/min');await page.keyboard.press('Escape');
+    await expect(foodRate).toContainText('Population upkeep −5.5/min');await page.keyboard.press('Escape');
     await expect(page.locator('.action-stats').first()).toContainText('6 Food');
     await page.getByRole('button', {name: 'Send Gather', exact: true}).click();
     await page.evaluate(() => gameUI.session.advance(10));

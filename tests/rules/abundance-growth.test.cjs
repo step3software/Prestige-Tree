@@ -50,8 +50,9 @@ test('reserve curves are zero through sixty seconds of actual upkeep and full ne
         close(e.supply().abundance.food.bonus,bonus/3);
     }
     p.points=new Decimal(8);housing(p,1);p.organization.points=new Decimal(10);
-    p.food.points=new Decimal(5);p.water.points=new Decimal(5);
-    close(e.supply().abundance.food.threshold,5,'Eight people at 0.625 upkeep each');
+    p.food.points=new Decimal(6.25);p.water.points=new Decimal(5);
+    close(e.supply().abundance.food.threshold,6.25,'Eight people at 1.25 Food divided by 1.6');
+    close(e.supply().abundance.water.threshold,5);
     close(e.supply().abundance.food.coverageSeconds,60);
     close(e.supply().abundance.multiplier,1);
 });

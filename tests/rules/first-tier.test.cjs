@@ -60,7 +60,7 @@ test('Ingredients mix by weight and caravan contracts keep their paid quality af
     assert.ok(rules.dispatch('hunt'));
     rules.advance(40);
     const mix = p.civ.ingredients;
-    close(mix.meat,24/(p.food.points.toNumber()+rules.supply().demand/60));
+    close(mix.meat,24/(p.food.points.toNumber()+rules.supply().demand*1.25/60));
     close(mix.produce+mix.meat,1);
     close(rules.fireStatus().quality,1.15);
     p.civ.ingredients = {produce:0.2,meat:0.2,grain:0.6};
@@ -265,4 +265,26 @@ test('Paid seed toggles refund and recharge independently of standing plots', t 
     rules.togglePlot(1);
     close(p.food.points.toNumber(),food-10);
     assert.equal(rules.summary().field.seeds,5);
+});
+
+test('Copper sickles save progressively less time without changing Grain yield', t => {
+    const {rules,p} = settlement(t);
+    rules.changePlots(1);
+    rules.setFarmers(1);
+    rules.advance(40);
+    const times = [];
+    for (let level=0; level<=10; level++) {
+        p.civ.equipment.sickles = level;
+        const field = rules.summary().field;
+        close(field.harvest,30);
+        const duration = 20 / field.speed;
+        close(duration * field.rate,25);
+        assert.ok(duration > 10);
+        if (level > 0) assert.ok(duration < times[level-1]);
+        if (level > 1) assert.ok(times[level-1]-duration < times[level-2]-times[level-1]);
+        times.push(duration);
+    }
+    close(times[1],15);
+    close(times[2],40/3);
+    close(times[3],12.5);
 });
