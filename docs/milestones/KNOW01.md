@@ -116,12 +116,12 @@ Buy them in any order. The unlock price is separate from the amount shown as inv
 
 | Discipline | Unlock | Each extra point | Applies to |
 | --- | ---: | ---: | --- |
-| Arithmetic | 5 | +1% | Craft prestige, including the basis for Crafting Guild |
+| Arithmetic | 5 | +1% | Gather, Hunt, Farm and Collect water |
 | Geometry | 10 | +1% | Laborer speed on all construction jobs |
-| Statistics | 15 | +1% | Gather, Hunt, Farm and Collect water |
-| Economics | 20 | +0.5% | Merchant payouts |
-| Algebra | 30 | +0.5% | Population growth |
-| Calculus | 50 | +0.5% | Spring and pipes, Fire tending, idle-worker Time and Crafting Guild |
+| Algebra | 15 | +0.5% | Population growth |
+| Statistics | 25 | +1% | Craft prestige, including the basis for Crafting Guild |
+| Economics | 40 | +0.5% | Merchant payouts |
+| Calculus | 60 | +0.5% | Spring and pipes, Fire tending, idle-worker Time and Crafting Guild |
 | Number Theory | 100 | +0.1% | Organization prestige, including Civil administration |
 
 Use **+1**, **10%**, **25%**, **50%** or **All** above each unlocked effect.

@@ -596,12 +596,12 @@ function createCivilizationRules({ saveState }) {
     }
     // Rates and Organization carry use thousandths so repeated small investments stay exact.
     const disciplines = {
-        arithmetic: {name: "Arithmetic", cost: 5, effect: "Craft prestige", rate: 10},
+        arithmetic: {name: "Arithmetic", cost: 5, effect: "Food and Water yields", rate: 10},
         geometry: {name: "Geometry", cost: 10, effect: "Construction speed", rate: 10},
-        statistics: {name: "Statistics", cost: 15, effect: "Food and Water yields", rate: 10},
-        economics: {name: "Economics", cost: 20, effect: "Merchant payouts", rate: 5},
-        algebra: {name: "Algebra", cost: 30, effect: "Population growth", rate: 5},
-        calculus: {name: "Calculus", cost: 50, effect: "Passive production", rate: 5},
+        algebra: {name: "Algebra", cost: 15, effect: "Population growth", rate: 5},
+        statistics: {name: "Statistics", cost: 25, effect: "Craft prestige", rate: 10},
+        economics: {name: "Economics", cost: 40, effect: "Merchant payouts", rate: 5},
+        calculus: {name: "Calculus", cost: 60, effect: "Passive production", rate: 5},
         numberTheory: {name: "Number Theory", cost: 100, effect: "Organization prestige", rate: 1},
     };
     const mathShares = [
@@ -618,7 +618,7 @@ function createCivilizationRules({ saveState }) {
         const flags = ids => Object.fromEntries(ids.map(key => [key, false]));
         if (id === "writing") return {...school, library: flags(Object.keys(scrolls)), equipped: "", kept: emptyKeeps()};
         if (id === "science") return {...school, earned: flags(discoveries.map(item => item.id))};
-        return {...school, spent: Object.fromEntries(Object.keys(disciplines).map(key => [key, 0])), carry: 0};
+        return {...school, pricingVersion: 2, spent: Object.fromEntries(Object.keys(disciplines).map(key => [key, 0])), carry: 0};
     }
     function scrollView(id) {
         const writing = player().civ.school.writing;
@@ -723,6 +723,7 @@ function createCivilizationRules({ saveState }) {
         const validScroll = typeof writing.equipped === "string" && (!writing.equipped ||
             (Object.hasOwn(scrolls, writing.equipped) && writing.library[writing.equipped]));
         if (!validScroll || (!data.civ.school.founded && Object.values(writing.library).some(Boolean))) throw new Error("Invalid scroll library");
+        if (math.pricingVersion !== 2) throw new Error("Invalid Math pricing version");
         for (const [id, amount] of Object.entries(math.spent)) {
             if (!Object.hasOwn(disciplines, id) || !Number.isSafeInteger(amount) ||
                 (amount !== 0 && (!data.civ.school.founded || amount < disciplines[id].cost))) {
@@ -1284,7 +1285,7 @@ function createCivilizationRules({ saveState }) {
         const productionFactor = base.resource === "food" ? seasonalEffects().foodProduction : seasonalEffects().waterProduction;
         const waterLoadMultiplier = id === "water" ? workers * (owns("buckets") ? 2 : 1) : 1;
         const reward = (base.reward + carryingBonus) * waterLoadMultiplier * toolBonus * yieldMultiplier * knowledgeEffect() * productionFactor *
-            (base.resource === "food" ? knowledgeFactors(player()).fieldcraft : 1) * mathFactor("statistics");
+            (base.resource === "food" ? knowledgeFactors(player()).fieldcraft : 1) * mathFactor("arithmetic");
         return {id, name: actionNames[id], ...base, workers, duration, reward, level, unlocked,
             automatic: false,
             repeatAvailable: base.resource === "food" && foodOrdersAvailable() && unlocked,
@@ -1855,7 +1856,7 @@ function createCivilizationRules({ saveState }) {
         const speed = phase === "Growing" ? 1 : phase === "Harvest" ? labor / harvestTimeFactor(equipmentLevel("sickles")) : labor;
         const tending = tended / 25 * 0.1;
         const harvest = 30 * count * (1 + tending) * (irrigated ? 1.5 : 1) * knowledgeEffect() *
-            seasonalEffects().foodProduction * knowledgeFactors(player()).fieldcraft * mathFactor("statistics");
+            seasonalEffects().foodProduction * knowledgeFactors(player()).fieldcraft * mathFactor("arithmetic");
         const seeds = seedPerPlot * (plots ? plan.slice(0, plots).filter(Boolean).length : next);
         const price = seedPrice(field);
         return {phase, end, speed, farmers, elapsed, irrigated, plots, plan: plan.map(Boolean), next, price, seeds, tending,
@@ -2019,7 +2020,7 @@ function createCivilizationRules({ saveState }) {
     }
     function prestigeGain(id) {
         if (["money", "freeTime"].includes(id)) return tierThreePreview(id).gain;
-        if (id === "craft") return Math.round((1 + Math.floor(player().points.toNumber() / 2)) * mathFactor("arithmetic") * 100) / 100;
+        if (id === "craft") return Math.round((1 + Math.floor(player().points.toNumber() / 2)) * mathFactor("statistics") * 100) / 100;
         if (id === "organization") return organizationQuote().gain;
         return 0;
     }
@@ -2617,6 +2618,23 @@ function createCivilizationRules({ saveState }) {
         }
         Object.assign(school, {founded, study, classrooms: rooms});
     }
+    // Preserve the bonus for each effect. Saved spending includes its unlock cost.
+    function repriceMath(math) {
+        if (!math?.spent || Object.hasOwn(math, "pricingVersion")) return;
+        const previous = {...math.spent};
+        function transfer(from, oldCost, to = from) {
+            const spent = previous[from] ?? 0;
+            if (!Number.isSafeInteger(spent) || (spent !== 0 && spent < oldCost))
+                throw new Error("Invalid Math investment");
+            math.spent[to] = spent ? spent - oldCost + disciplines[to].cost : 0;
+        }
+        transfer("arithmetic", 5, "statistics");
+        transfer("statistics", 15, "arithmetic");
+        transfer("algebra", 30);
+        transfer("economics", 20);
+        transfer("calculus", 50);
+        math.pricingVersion = 2;
+    }
     // Rename before dev-mode cleanup can discard the previous save keys.
     function renameSaveFields(data) {
         const civ = data.civ;
@@ -2635,6 +2653,7 @@ function createCivilizationRules({ saveState }) {
             delete civ.irrigation;
         }
         if (!(Number(data.version) >= 1.13)) mergeSchools(civ.school);
+        repriceMath(civ.school?.math);
         if (Number(data.version) >= 1.12) return;
         function rename(record, previous, current) {
             if (!record || !Object.hasOwn(record, previous)) return;

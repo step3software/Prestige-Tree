@@ -153,7 +153,7 @@ function jobRows(view, job, problem) {
         line('Provisions', '−' + n(trip.cost) + ' Food');
         if (trip.repeatAvailable) line('Caravan office', trip.repeat + ' queued');
     } else {
-        factor('Statistics · yield', s.tracker.schoolFactors.statistics);
+        factor('Arithmetic · yield', s.tracker.schoolFactors.arithmetic);
         if (food) factor('Fieldcraft · yield', s.tracker.schoolFactors.fieldcraft);
         if (job.id === 'gather') {
             factor('Explore farther · yield', 1.5 ** job.level);
@@ -484,8 +484,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             if (id === 'organization' && this.staffing.trade.upgrades['civic-administration']) {
                 gain += ' Civil administration adds 1 per extra 4 people. Next gain at ' + (required + 4 * prestigePreview.organization.base) + ' people.';
             }
-            if (id === 'craft' && this.civ.tracker.schoolFactors.arithmetic > 1) {
-                gain += ' Arithmetic ×' + this.number(this.civ.tracker.schoolFactors.arithmetic, 2) + '.';
+            if (id === 'craft' && this.civ.tracker.schoolFactors.statistics > 1) {
+                gain += ' Statistics ×' + this.number(this.civ.tracker.schoolFactors.statistics, 2) + '.';
             }
             if (id === 'organization' && this.player.civ.school.math.spent.numberTheory) {
                 gain += ' Number Theory carry after prestige: ' + this.number(prestigePreview.organization.carry / 1000, 3) + '.';

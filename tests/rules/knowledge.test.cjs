@@ -50,6 +50,26 @@ test('scrolls debit once, activate only when equipped, swap both rates and persi
     close(loaded.rules.fireStatus().consumption,fire.consumption);
 });
 
+test('Math prices progress from basic yields to prestige and preserve older bonuses by effect',t=>{
+    const {engine,rules}=game(t);
+    assert.deepEqual(Array.from(rules.mathView(),row=>[row.id,row.cost]),[
+        ['arithmetic',5],['geometry',10],['algebra',15],['statistics',25],
+        ['economics',40],['calculus',60],['numberTheory',100]
+    ]);
+    const raw=JSON.parse(atob(engine.exportPlayer()));
+    const math=raw.civ.school.math;
+    delete math.pricingVersion;
+    Object.assign(math.spent,{arithmetic:8,statistics:16,algebra:32,economics:20,calculus:54});
+    for(const mode of ['dev','prod']){
+        const loaded=game(t,btoa(JSON.stringify(raw)),mode);
+        const reloaded=game(t,loaded.engine.exportPlayer(),mode);
+        for(const save of [loaded,reloaded]){
+            assert.deepEqual(Array.from(save.rules.mathView(),row=>row.percent),[6,0,6,8,5,7,0]);
+            assert.equal(save.math.knowledge,40);
+        }
+    }
+});
+
 test('Math prices once and quotes each share against the remaining whole balance',t=>{
     const {math,rules:r,engine,p,D}=game(t);
     const buy=label=>r.investMath('arithmetic',label);
@@ -69,6 +89,10 @@ test('Math prices once and quotes each share against the remaining whole balance
     }
     assert.equal(buy('All'),false);
     assert.equal(r.mathView()[0].percent,40);
+    close(r.prestigeGain('craft'),11);
+    math.knowledge=60;
+    assert.ok(r.investMath('statistics','Unlock'));
+    assert.ok(r.investMath('statistics','All'));
     close(r.prestigeGain('craft'),15.4);
     p.organization.points=new D(0);
     const loaded=game(t,engine.exportPlayer());
@@ -179,8 +203,9 @@ test('Geometry and Calculus multiply live work and passive rates, Algebra multip
     assert.equal(r.node('craft').guildRate,0);
 });
 
-test('Statistics and Economics leave paid trips intact across save and reload',t=>{
+test('Arithmetic and Economics leave paid trips intact across save and reload',t=>{
     const {rules:r,p,D,engine}=game(t);
+    p.civ.school.math.knowledge=50;
     p.food.points=new D(1000);
     assert.ok(r.setMerchants(2));
     assert.ok(r.investMath('economics','Unlock'));
@@ -188,8 +213,8 @@ test('Statistics and Economics leave paid trips intact across save and reload',t
     assert.ok(r.dispatch('water'));
     const rewards=['gather','hunt','water'].map(id=>[id,r.actionDefinition(id).reward]);
     assert.ok(r.investMath('economics','+1'));
-    assert.ok(r.investMath('statistics','Unlock'));
-    assert.ok(r.investMath('statistics','All'));
+    assert.ok(r.investMath('arithmetic','Unlock'));
+    assert.ok(r.investMath('arithmetic','All'));
     const loaded=game(t,engine.exportPlayer());
     close(loaded.p.civ.actions.water.reward,rewards[2][1]);
     close(loaded.p.civ.trade.caravan.reward,10.5);
