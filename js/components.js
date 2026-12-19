@@ -542,6 +542,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 return {...target, state, credit, percent: target.active ? percent : 0};
             });
         },
+        fireOverheated() { return this.civ.fire.current > this.civ.fire.maximum; },
         civ() { return this.selectionPreview?.summary ?? (binding.player && modRules.civilization.summary()); },
         selected() { return this.selectionPreview?.summary.nodes.find(node => node.id === binding.player.tab) ?? modRules.civilization.node(binding.player.tab); },
         writing() { return modRules.civilization.writingView(ui.scrollSelection); },

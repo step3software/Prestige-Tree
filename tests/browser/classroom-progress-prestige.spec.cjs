@@ -40,7 +40,9 @@ for (const width of [1280, 320]) {
         const half = await fill.boundingBox(), meter = await progress.boundingBox();
         expect(Math.abs(half.height - meter.height / 2)).toBeLessThan(1);
         expect(Math.abs(half.y + half.height - meter.y - meter.height)).toBeLessThan(1);
-        await expect(fill).toHaveCSS('background-color', 'rgb(72, 72, 72)');
+        await expect(fill).toHaveCSS('--node-color', '#dfdfdf');
+        const fillColor = await fill.evaluate(el => getComputedStyle(el).backgroundColor);
+        expect(fillColor).not.toBe('rgba(0, 0, 0, 0)');
         expect(await room.evaluate(el => ({top: el.offsetTop, height: el.offsetHeight, width: el.offsetWidth}))).toEqual(bounds);
         await page.evaluate(() => gameUI.commands.save());
         await page.reload();

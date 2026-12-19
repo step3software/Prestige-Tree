@@ -4,9 +4,7 @@
 .ingredients, .crop-stages { display: grid; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
 .ingredients span { text-transform: capitalize; }
 .ingredients > span, .crop-stages > div { margin: 0; min-width: 0; text-align: center; overflow-wrap: anywhere; }
-.ingredients progress, .crop-stages progress { display: block; position: static; width: 100%; margin: 5px 0; accent-color: #4bdc13; }
-.ingredients span:nth-child(2) progress { accent-color: #ef8775; }
-.ingredients span:nth-child(3) progress { accent-color: #f2cf54; }
+.ingredients progress, .crop-stages progress { display: block; position: static; width: 100%; margin: 5px 0; }
 .crop-stages { margin: 12px 0; color: #aaa; }
 .crop-stages .current { color: #fff; }
 .field-heading > .help-anchor { margin-inline-start: auto; max-width: 100%; }

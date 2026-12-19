@@ -2,7 +2,7 @@
     <h3>{{selected.requirement}}</h3>
 </div>
 
-<section v-if="civ.fire.available" class="fire-panel" aria-labelledby="fire-title" data-testid="fire-panel">
+<section v-if="civ.fire.available" class="fire-panel" :class="{'heat-alert': fireOverheated}" aria-labelledby="fire-title" data-testid="fire-panel">
     <help-tip
         class="tracker-help fire-tracker"
         label="Fire details"
@@ -12,11 +12,10 @@
     </help-tip>
     <progress
         class="fire-bar"
-        :class="{overheated: civ.fire.current > civ.fire.maximum}"
         :value="civ.fire.current"
         :max="civ.fire.maximum"
         :aria-label="'Fire: ' + number(civ.fire.current,3) + ' / ' + number(civ.fire.maximum)"></progress>
-    <p class="fire-warning" role="status" v-if="civ.fire.current > civ.fire.maximum">
+    <p class="fire-warning" role="status" v-if="fireOverheated">
         {{civ.fire.risk.state}} · {{number(100 * civ.fire.current / civ.fire.maximum, 1)}}% · Growth bonus capped
         <strong v-if="civ.fire.risk.countdown"> · Tender death in {{civ.fire.risk.countdown}}s</strong>
     </p>

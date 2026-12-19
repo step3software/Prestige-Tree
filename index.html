@@ -40,7 +40,7 @@
 </section>
 <div id="app" v-cloak>
     <a class="skip-link" href="#resource-panel">Skip to selected resource</a>
-    <header class="game-header" ref="gameHeader">
+    <header class="game-header" :style="{'--node-color': selected.color}" ref="gameHeader">
         <div class="masthead">
         <h2 class="game-title">Civ Prestige Tree</h2>
         <nav aria-label="Game controls">
@@ -61,6 +61,9 @@
             <help-tip class="tracker-help" label="Population details" :text="populationHelp"><h1 id="population-title">Population <strong data-testid="population">{{number(civ.population,0)}}</strong><span>/ {{number(civ.housing,0)}}</span></h1></help-tip>
             <help-tip class="growth-help" label="Growth" :text="growthHelp"><span class="growth-overview"><span>{{civ.growing ? 'Growth' : 'Growth paused'}} <span class="growth-percent">{{number(player.civ.growth * 100,0)}}%</span></span><progress :value="player.civ.growth" max="1" aria-label="Progress toward the next person"></progress></span></help-tip>
             <help-tip label="Workers" :text="civ.workers.food + civ.workers.water - civ.overseerWorkers + ' on trips · ' + civ.overseerWorkers + ' Expedition planner · ' + civ.foremanWorkers + ' Hut foreman · ' + civ.fire.tenders + ' Fire tenders · ' + civ.cooks + ' Cooks · ' + civ.councilWorkers + ' Council · ' + civ.laborers + ' Laborers · ' + civ.merchants + ' Merchants'"><span data-testid="worker-ledger"><span data-testid="available-workers">{{civ.availableWorkers}} workers available</span></span></help-tip>
+            <span v-if="fireOverheated" class="heat-warning" role="status">
+                <button class="text-button" @click="select('energy')">Warning · Fire overheated</button>
+            </span>
             <span v-if="civ.shortage.active" class="shortage-warning" role="status" data-testid="shortage-warning"><strong>{{civ.shortage.resources.join(' + ')}} empty</strong><span>{{civ.shortage.lastSurvivor ? 'Last survivor' : number(civ.shortage.remaining) + 's · ' + civ.shortage.losses + ' lost'}}</span><button class="text-button" @click="select('food')">Food</button><button class="text-button" @click="select('water')">Water</button></span>
             <div class="header-work" :inert="frozen" data-testid="header-work">
                 <help-tip label="Work progress" :text="workHelp">
@@ -125,7 +128,8 @@
                             <div class="node-cell" v-for="node in row" :key="node.id">
                                 <button
                                     class="treeNode resource-node"
-                                    :class="{selected: player.tab === node.id, locked: !node.unlocked, can: node.unlocked, resetNotify: node.canPrestige}"
+                                    :class="{selected: player.tab === node.id, locked: !node.unlocked, can: node.unlocked, resetNotify: node.canPrestige,
+                                             'heat-alert': node.id === 'energy' && fireOverheated}"
                                     :style="{backgroundColor: node.unlocked ? node.color : undefined}"
                                     :aria-pressed="player.tab === node.id"
                                     :aria-label="node.name + (node.school ? '' : node.unlocked ? ', ' + number(node.value, node.id === 'craft' ? 2 : 1) : ', locked. ' + node.requirement)"
@@ -137,7 +141,7 @@
                     </div>
                 </div>
             </section>
-            <section id="resource-panel" tabindex="-1" class="resource-panel" :class="selected.id" aria-labelledby="resource-title">
+            <section id="resource-panel" tabindex="-1" class="resource-panel" :style="{'--node-color': selected.color}" :class="selected.id" aria-labelledby="resource-title">
                 <div class="resource-summary">
                     <h2 v-if="selected.id === 'energy' || selected.school" id="resource-title" :style="{color:selected.color}">{{selected.name}}</h2>
                     <help-tip v-else :key="selected.id" class="tracker-help resource-tracker" :label="selected.name + ' details'" :text="resourceHelp" data-testid="resource-tracker">

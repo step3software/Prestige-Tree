@@ -145,7 +145,7 @@ Fire is at 3, Overseers at 4, spring at 5, Farming at 6, Abundance at 7, Council
 
 The Energy tab’s compact Fire panel shows reserves, tenders, Cooks, vessels, burnout, Cooking fuel use and net replenishment. Fire unlocks at Organization 3. Assign up to five tenders and five Cooks from the same shared worker budget before Council bonuses; Council raises both limits. Shared hearths costs 3 Fire; Fire infrastructure buyables remain removed.
 
-Shared hearths and Dancing firelight count Fire up to safe capacity. Surplus Fire remains available for spending and Science. Above capacity the bar turns red. At 110%, 125%, and 150% of capacity one assigned tender dies every 30, 10, or 3 seconds respectively. Exposure carries between bands and through reloads. Falling below 110% or unassigning all tenders clears it. Fire cannot take the last person.
+Shared hearths and Dancing firelight count Fire up to safe capacity. Surplus Fire remains available for spending and Science. Progress bars use the selected node color. Above capacity the Energy node and its Fire panel pulse red (steady with reduced motion). Select the header warning to open Energy. Food and Water warnings remain visible alongside it. At 110%, 125%, and 150% of capacity one assigned tender dies every 30, 10, or 3 seconds respectively. Exposure carries between bands and through reloads. Falling below 110% or unassigning all tenders clears it. Fire cannot take the last person.
 
 ```text
 maximum = 10 + 2*huts

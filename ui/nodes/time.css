@@ -38,7 +38,7 @@
 .time-card.locked { background: #292929; border: 2px solid #666; color: #bbb; --state-color: #bbb; }
 .time-card.locked .festival-action { background: #404040; color: #bbb; }
 .time-card.running {
-    background: linear-gradient(to top, #245b96 var(--progress), #16375d var(--progress));
+    background: linear-gradient(to top, color-mix(in srgb, var(--node-color) 48%, black) var(--progress), color-mix(in srgb, var(--node-color) 18%, black) var(--progress));
     border-color: #68e9ff;
     box-shadow: 0 0 17px #47dfff88;
     --state-color: #92f4ff;
