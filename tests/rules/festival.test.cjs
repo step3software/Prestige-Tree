@@ -195,16 +195,17 @@ test('every calendar cap rejects replay and over-cap saves, and uses the final s
     assert.equal(p.civ.festival.levels.minute, 60);
 });
 
-test('starting reveals the successor but one completion is required to start it, including after reload', t => {
+test('seasons appear together and calendar challenges appear on entry, with completion required to advance', t => {
     const {p, D, e, engine} = game(t);
     const visible = rules => rules.summary().festival.targets.filter(row => row.visible).map(row => row.id);
-    assert.deepEqual(visible(e), ['spring']);
-    for (const chain of [['spring', 'summer', 'autumn', 'winter', 'year', 'month', 'week', 'day', 'hour', 'minute', 'second']]) {
+    const seasons = ['spring', 'summer', 'autumn', 'winter'];
+    assert.deepEqual(visible(e), seasons);
+    for (const chain of [[...seasons, 'year', 'month', 'week', 'day', 'hour', 'minute', 'second']]) {
         for (let index = 0; index < chain.length; index++) {
             regainMilestoneTen(p, D);
             const id = chain[index], next = chain[index + 1];
             if (next) {
-                assert.equal(visible(e).includes(next), false);
+                assert.equal(visible(e).includes(next), seasons.includes(next));
                 const unchanged = JSON.stringify(p);
                 assert.equal(e.startFestivalChallenge(next), false);
                 assert.equal(JSON.stringify(p), unchanged);
@@ -256,7 +257,10 @@ test('older saves retain active and completed entry evidence; malformed start hi
         const loaded = createBalanceEngine(saved, {migrationMode}); t.after(loaded.dispose);
         const rows = loaded.session.modRules.civilization.summary().festival.targets;
         assert.equal(rows.find(row => row.id === 'autumn').visible, true);
-        assert.equal(rows.find(row => row.id === 'winter').visible, false);
+        const winter = rows.find(row => row.id === 'winter');
+        assert.equal(winter.visible, true);
+        assert.equal(winter.unlocked, false);
+        assert.equal(rows.find(row => row.id === 'year').visible, false);
         assert.equal(loaded.player.civ.festival.started.summer, true);
         loaded.player.organization.points = new loaded.player.points.constructor(10);
         assert.equal(loaded.session.modRules.civilization.startFestivalChallenge('spring'), false);

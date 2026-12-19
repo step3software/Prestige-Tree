@@ -154,8 +154,13 @@ for(const width of [1280,390,320]){
         const hold=page.getByRole('button',{name:'Hold festival · all Time',exact:true});
         const spring=page.getByRole('article',{name:'Prepare for Spring festival',exact:true});
         const summer=page.getByRole('article',{name:'Prepare for Summer festival',exact:true});
-        await expect(summer).toHaveCount(0);
-        await expect(page.locator('.festival-card')).toHaveCount(1);
+        await expect(page.locator('.festival-card')).toHaveCount(4);
+        for (const season of ['Summer', 'Autumn', 'Winter']) {
+            const card = page.getByRole('article', {name: `Prepare for ${season} festival`, exact: true});
+            await expect(card).toBeVisible();
+            await expect(card.locator('.festival-state')).toHaveText('Locked');
+            await expect(card.locator('.festival-action')).toBeDisabled();
+        }
         await expect(hold).toHaveCount(0);
         await expect(spring.locator('.festival-state')).toHaveText('Available');
         await expect(spring.locator('.festival-action')).toBeEnabled();
@@ -164,18 +169,18 @@ for(const width of [1280,390,320]){
         await expect(page.getByTestId('festival-bonus')).toHaveCount(0);
         await expect(spring).toContainText('Festival: 1 Time');
         await expect(spring).toContainText('Rain: housing construction speed ×0.5');
-        await expect(summer).toHaveCount(0);
+        await expect(summer.locator('.festival-action')).toBeDisabled();
         await page.screenshot({path:`test-results/time-before-start-${width}.png`,fullPage:true});
         const unchanged=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
         page.once('dialog',dialog=>dialog.dismiss());await spring.locator('.festival-action').tap();
         expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(unchanged);
-        await expect(summer).toHaveCount(0);
+        await expect(summer.locator('.festival-action')).toBeDisabled();
         page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Start Spring festival preparation',exact:true}).tap();
         await expect(page.getByTestId('locked-challenge-progress')).toContainText('Game 0s');
         await expect(summer).toBeVisible();
         await expect(summer.locator('.festival-action')).toHaveCount(0);
         expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.festival.levels.spring)).toBe(0);
-        await expect(page.getByRole('article',{name:'Prepare for Autumn festival',exact:true})).toHaveCount(0);
+        await expect(page.getByRole('article',{name:'Prepare for Autumn festival',exact:true})).toBeVisible();
         await page.screenshot({path:`test-results/time-start-reveal-${width}.png`,fullPage:true});
         await page.evaluate(()=>gameUI.commands.save()); await page.reload();
         await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());

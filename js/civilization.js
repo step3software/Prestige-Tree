@@ -448,7 +448,7 @@ function createCivilizationRules({ saveState }) {
         if (!target) return null;
         const level = p.civ.festival.levels[id];
         const completed = target.maxLevels !== null && level >= target.maxLevels;
-        const visible = challengeStarted(id) || !target.predecessor || challengeStarted(target.predecessor);
+        const visible = target.deadline === null || challengeStarted(id) || challengeStarted(target.predecessor);
         const unlocked = resourceAvailable("freeTime") &&
             (!target.predecessor || p.civ.festival.levels[target.predecessor] > 0);
         const nextLevel = completed ? level : level + 1;
