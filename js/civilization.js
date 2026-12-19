@@ -1916,6 +1916,12 @@ function createCivilizationRules({ saveState }) {
             p.civ.message = actionNames[id] + " completed. Full haul returned.";
         }
     }
+    function foodRepeatFits(id) {
+        const {gather, hunt} = player().civ.actions;
+        // Active trips already quote the total for every job in their crew.
+        const incoming = (gather.remaining ? gather.reward : 0) + (hunt.remaining ? hunt.reward : 0);
+        return amount("food") + incoming + actionDefinition(id).reward <= storageCapacity().food;
+    }
     function automaticOrders() {
         const p = player();
         // Older queues can contain excess copies. Never skip a payable job just
@@ -1939,7 +1945,7 @@ function createCivilizationRules({ saveState }) {
         // Busy routes, blocked storage and unavailable crews leave the count intact.
         for (const id of order) {
             const action = p.civ.actions[id];
-            if (action.repeat > 0 && dispatch(id)) action.repeat--;
+            if (action.repeat > 0 && !action.remaining && foodRepeatFits(id) && dispatch(id)) action.repeat--;
         }
     }
     /** Spend only eligible growth time. Birth boundaries recheck the curves and

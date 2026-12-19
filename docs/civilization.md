@@ -80,7 +80,7 @@ Each loss recalculates the labor budget. Release workers in order from caravans,
 | Hunt | 3 | 40s | 24 Food |
 | Collect water | 1 to Council limit | 10s | 14 Water per worker |
 
-Each route saves its active job snapshot separately from a remaining-repeat counter capped at five per assigned overseer. Each successful automatic start dispatches one job and decrements the counter by exactly one. Busy routes, over-capacity storage and unavailable crews do not consume repeats. At zero, no further job starts; an active final job still finishes normally. Changing or clearing a repeat selection leaves current work unchanged. Recall cancels active work and clears its queue. New equipment affects the next dispatch; saved snapshots retain their remaining time, crew and reward. Existing multi-job snapshots still finish without duplicating yield.
+Each route saves its active job snapshot separately from a remaining-repeat counter capped at five per assigned overseer. Each successful automatic start dispatches one job and decrements the counter by exactly one. Busy routes, insufficient storage space and unavailable crews do not consume repeats. At zero, no further job starts; an active final job still finishes normally. Changing or clearing a repeat selection leaves current work unchanged. Recall cancels active work and clears its queue. New equipment affects the next dispatch; saved snapshots retain their remaining time, crew and reward. Existing multi-job snapshots still finish without duplicating yield.
 
 ### Food quality and fields
 
@@ -385,7 +385,7 @@ Expedition route selection: green controls select 0 through the purchased Explor
 
 Gather, Hunt and Collect water deliver their full quoted yield, even if storage fills during the trip. For example, returning with 192 Food to a stock of 90 gives 282 Food before upkeep and spoilage. With 100 capacity, spoilage starts at 182 Food per minute.
 
-Manual trips and queued repeats can start at or below the relevant capacity. Above it, new trips for that resource wait and queued repeats keep their count. Excess Food does not block Water collection and excess Water does not block Food trips.
+Manual trips can start at or below the relevant capacity and deliver their full yield. Queued Gather and Hunt trips wait until current Food plus all active Gather and Hunt rewards plus the next job’s yield fit in storage. The first dispatch reserves room immediately. A blocked route keeps its repeat count and allows the other route to try. Excess Food does not block Water collection and excess Water does not block Food trips.
 
 For each resource, `spoilage/min = max(0, current stock - current capacity)`. The same one-second simulation ledger subtracts spoilage plus Population upkeep, recalculating excess every second. At 600 Food with capacity 500, spoilage starts at 100 Food/min in addition to upkeep and falls as excess falls. Existing overflow survives saving and loading. Passive spring and pipe production continues at its full rate above capacity. Continuous Fire tending can likewise exceed displayed Fire capacity; fullness bonuses remain capped at 100%, and natural burnout and Cooking still consume Fire. The Food/Water ledger shows spoilage separately whenever it is positive.
 

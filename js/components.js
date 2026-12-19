@@ -270,7 +270,7 @@ function trackerRows(view, id) {
         if (food) factor('Autumn Festival · storage', season.foodStorage);
         line(overflow ? 'Above capacity' : 'Available space', n(Math.abs(flow.room)));
         if (overflow) note('Excess is lost per minute. The loss slows as the excess falls.');
-        if (food && s.foodOrdersAvailable) note('Queued trips wait while Food is above capacity. They resume at capacity or below.');
+        if (food && s.foodOrdersAvailable) note('Queued trips wait until their full yield fits, including Food already on the way from Gather and Hunt.');
         heading('Growth reserve', n(s.reserve));
         line(flow.room + s.reserve <= cap ? 'Surplus' : 'Shortfall', n(Math.abs(view.selected.value.toNumber() - s.reserve)));
         line('Upkeep covered', n(s.abundance[id].coverageSeconds) + 's');
