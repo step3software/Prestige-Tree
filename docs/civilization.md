@@ -154,7 +154,8 @@ maximum = 10 + huts * (2 with Shared hearths, otherwise 1)
 fill = min(1, Fire/maximum)
 gain/min = tenders * (0.5 + 1.5*fill^2) * (1 + 0.5*bellows) * hearthLore * calculus
 hearthLore = 1.05 with Hearth Lore equipped, otherwise 1
-burnout/min = Fire^2 / 60
+burnout/min = (Fire^2 / 60 + 0.035 * max(0, Fire - 30)^2) * combustion
+combustion = 0.9 with Controlled Combustion, otherwise 1
 base upkeep/min = Population / (1 + 0.06*heldOrganization + 0.04*Culture)
 Food demand/min = 1.25 * base upkeep * Winter Festival consumption factor
 Cooking fuel/min = cooks*(cooks+3)/8 * Population/30 * 0.75^(clayPotLevels + copperPotLevels)
@@ -166,7 +167,7 @@ Water upkeep/min = base upkeep * Summer Festival consumption factor
 
 Cooking runs continuously. The first five Cooks give 20%, 35%, 47%, 56% or 63% before variety and pots. Additional Cooks approach an 84% base bonus with diminishing returns. Three fully fueled Cooks and three balanced ingredients give 200.5% quality. Expedition yields stay unchanged.
 
-Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves the upkeep divisor; without fuel only the variety bonus remains. The displayed saving and the tick's actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Burnout depends on current Fire, independently of capacity: 10 Fire loses 1.667/min, 20 loses 6.667/min and 30 loses 15/min. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
+Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves the upkeep divisor; without fuel only the variety bonus remains. The displayed saving and the tick's actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Burnout depends on current Fire, independently of capacity: 10 Fire loses 1.667/min, 20 loses 6.667/min, 30 loses 15/min and 50 loses 55.667/min before Controlled Combustion. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
 
 Cooks yield before survival crews after Population loss. Craft and Organization resets release Cooks and tenders and clear Fire. Shared hearths remains owned and its bonuses follow the retained huts and current Fire. Vessels use the shared Work system, with upfront Craft and the usual cancellation rules.
 

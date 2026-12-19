@@ -174,5 +174,9 @@ test('Energy displays quadratic burnout at 30 Fire and consumes the quoted amoun
  await page.evaluate(()=>gameUI.session.advance(1));
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(29.75);
  await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout −14.751/min');
+ await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=60;});
+ await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout −91.5/min');
+ await page.evaluate(()=>gameUI.session.advance(1));
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBeCloseTo(58.475,6);
  expect(errors).toEqual([]);
 });

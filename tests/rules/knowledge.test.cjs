@@ -107,8 +107,9 @@ test('Science checks concurrent stocks once, keeps resources, never uses pre-res
     p.civ.fire=51;
     engine.advance(1);
     assert.ok(s.earned.combustion);
-    close(p.civ.fire,51-51*51/3600);
-    close(r.fireStatus().burnout,p.civ.fire**2/60*0.9);
+    close(p.civ.fire,51-58.785/60);
+    const baseBurnout = p.civ.fire**2/60 + 0.035*(p.civ.fire-30)**2;
+    close(r.fireStatus().burnout,baseBurnout*0.9);
     p.civ.fire=0;
     p.water.points=new D(1100);
     engine.advance(1);

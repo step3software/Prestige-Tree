@@ -1052,7 +1052,8 @@ function createCivilizationRules({ saveState }) {
         const baseFoodDemand = foodBeforeModifiers * personUpkeep() * seasonalEffects().foodConsumption;
         const cooks = activeCooks(p);
         const consumption = cooks * (cooks + 3) / 8 * p.points.toNumber() / 30 * vesselDiscount();
-        const burnout = p.civ.fire * p.civ.fire / 60 * factors.burnout;
+        const excessHeat = Math.max(0, p.civ.fire - 30);
+        const burnout = (p.civ.fire ** 2 / 60 + 0.035 * excessHeat ** 2) * factors.burnout;
         // Reserve natural burnout first, then fund Cooking from the remaining
         // stock and tender output. Rates describe the next one-second tick.
         const availablePerMinute = Math.max(0, p.civ.fire * 60 + gain - burnout);

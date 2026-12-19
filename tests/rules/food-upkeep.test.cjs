@@ -71,7 +71,7 @@ test('Clay pots reduce Cooking fuel and Copper pots improve the upkeep divisor w
 
 test('quadratic burnout follows actual Fire and tending can restart from zero', t => {
     const {engine, p, rules} = game(t);
-    for (const [stock, rate] of [[10, 5 / 3], [5, 5 / 12], [1, 1 / 60], [0, 0]]) {
+    for (const [stock, rate] of [[60, 91.5], [50, 167 / 3], [40, 181 / 6], [30, 15], [10, 5 / 3], [5, 5 / 12], [1, 1 / 60], [0, 0]]) {
         p.civ.fire = stock; near(rules.fireStatus().burnout, rate);
         engine.advance(1); near(p.civ.fire, stock - rate / 60);
     }

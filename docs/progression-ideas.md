@@ -56,6 +56,18 @@ Milestone scrolls keep their named active Organization milestone and the upgrade
 Prestige keeps scrolls, the equipped selection, Math investments and discoveries. See [KNOW01](milestones/KNOW01.md)
 for requirements, effects and screenshots.
 
+## Firebricks and insulated furnaces (proposal)
+
+The goal is to sustain industrial fires while keeping the current balance through 50 Fire.
+
+- **Science** reveals Refractory masonry at 75 Scientific Knowledge. Earn the discovery by holding 50 Fire and having 10 completed Brick huts. Neither requirement is spent.
+- **Craft** then offers Firebricks for 100 Craft and 30 Fire. Unlocking the material opens Insulated furnaces in Energy.
+- **Energy** offers repeatable Insulated furnaces. Each level reduces the extra quadratic burnout above 50 Fire by 15%, stacking multiplicatively. Furnace costs remain open.
+
+For Fire above 50, let `x = Fire − 50`. The proposed rate before Controlled Combustion is
+`Fire² / 60 + 14 + 1.4 × x + 0.035 × x² × 0.85^levels`.
+At zero levels this matches the existing curve. At 100 Fire, ten levels would reduce burnout from 338.17 to 267.89 per minute.
+
 ## Following tier
 
 The next tier contains:

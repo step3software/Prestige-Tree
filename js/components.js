@@ -293,7 +293,7 @@ function trackerRows(view, id) {
         if (f.net - facts.fireNet > 1e-8) line('Capacity · unused', n(f.net - facts.fireNet, 3) + '/min');
         loss('Burnout', f.burnout, 3);
         factor('Controlled Combustion · burnout', facts.schoolFactors.burnout);
-        note('Base burnout is current Fire squared ÷ 60 per minute.');
+        note('Burnout per minute is Fire² ÷ 60. Above 30 Fire, add 0.035 × (Fire − 30)².');
         loss('Cooking · ' + s.cooks + ' Cooks', f.actualConsumption, 3);
         if (s.cooks) {
             line('Fuel before pots', n(f.consumption / (0.75 ** (eq.clayPots + eq.copperPots)), 3) + '/min');
