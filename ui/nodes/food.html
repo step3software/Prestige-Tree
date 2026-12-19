@@ -3,10 +3,15 @@
         <h3>Food quality {{number(100 * civ.fire.quality,1)}}%</h3>
     </help-tip>
     <span>Upkeep −{{number(100 - 100 / civ.fire.quality,1)}}% · Caravans ×{{number(civ.fire.quality,3)}}</span>
-    <div class="ingredients">
-        <span v-for="(share, name) in player.civ.ingredients" :key="name">
-            {{name}} {{number(share * Number(player.food.points),1)}}
-            <progress :value="Number(player.food.points) ? share : 0" max="1" :aria-label="name"></progress>
+    <div class="ingredients" role="group" aria-label="Food composition">
+        <span v-if="!foodMix.length" class="empty-mix">No Food</span>
+        <span v-for="item in foodMix" :key="item.id" class="food-share"
+            :data-ingredient="item.id" :style="{flexGrow: 100 * item.share}"
+            :title="item.label + ' · ' + number(item.amount,1) + ' Food · ' + number(100 * item.share,1) + '%'">
+            <span class="share-label">
+                <span>{{item.label}}</span>
+                <strong>{{number(100 * item.share,1)}}%</strong>
+            </span>
         </span>
     </div>
 </section>

@@ -26,6 +26,16 @@ for (const width of [1280,390,320]) {
         const fits = async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await tab('Food');
         await expect(page.getByRole('heading',{name:'Food quality 200.5%'})).toBeVisible();
+        const mix = page.locator('.ingredients');
+        const segments = mix.locator('.food-share');
+        await expect(segments).toHaveCount(3);
+        const colors = ['rgb(190, 138, 255)', 'rgb(242, 207, 84)', 'rgb(255, 113, 105)'];
+        for (const [i,fraction] of [0.3,0.4,0.3].entries()) {
+            await expect(segments.nth(i)).toHaveCSS('background-color', colors[i]);
+            expect((await segments.nth(i).boundingBox()).width / await mix.evaluate(el=>el.clientWidth)).toBeCloseTo(fraction,2);
+        }
+        await expect(page.locator('.crop-stages progress').first()).toHaveCSS('accent-color',colors[1]);
+        await page.locator('.food-quality').screenshot({path:'test-results/food-mix-'+width+'.png'});
         await expect(page.locator('[data-job=farm]')).toHaveCount(0);
         await page.locator('#farmers input[value="3"]').press('Space');
         await expect(page.locator('.fields')).toContainText('75 Grain');
@@ -106,6 +116,13 @@ for (const width of [1280,390,320]) {
         await expect(panel).not.toHaveClass(/heat-alert/);
         await expect(energy).not.toHaveClass(/heat-alert/);
         await expect(page.getByTestId('shortage-warning')).toBeVisible();
+        await tab('Food');
+        await expect(mix).toHaveText('No Food');
+        for (const [job,color] of [['gather',colors[0]],['hunt',colors[2]]]) {
+            const row = page.locator('[data-job='+job+']');
+            await row.locator('.action-controls button:enabled').first().click();
+            await expect(row.locator('progress')).toHaveCSS('accent-color',color);
+        }
         expect(errors).toEqual([]);
     });
 }

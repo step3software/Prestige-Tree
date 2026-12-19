@@ -542,6 +542,19 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 return {...target, state, credit, percent: target.active ? percent : 0};
             });
         },
+        foodMix() {
+            const stock = binding.player.food.points.toNumber();
+            if (!stock) return [];
+            const shares = binding.player.civ.ingredients;
+            return [
+                {id: 'produce', label: 'Berries'},
+                {id: 'grain', label: 'Grain'},
+                {id: 'meat', label: 'Meat'},
+                {id: 'fish', label: 'Fish'},
+            ].filter(item => shares[item.id] > 0).map(item => ({
+                ...item, share: shares[item.id], amount: stock * shares[item.id],
+            }));
+        },
         fireGlow() {
             const {current, maximum} = this.civ.fire;
             if (!current) return null;

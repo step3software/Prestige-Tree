@@ -84,7 +84,7 @@ Each route saves its active job snapshot separately from a remaining-repeat coun
 
 ### Food quality and fields
 
-Food is a single inventory. Starting provisions count as Produce. Gather adds Produce, Hunt adds Meat, and Harvest adds Grain. New deliveries mix by weight. Eating, spoilage, construction and caravans remove the same proportion of every ingredient.
+Food is a single inventory. Starting provisions count as Berries. Gather adds Berries, Hunt adds Meat, and Harvest adds Grain. The composition bar and job progress use purple for Berries, red for Meat and yellow for Grain. Blue is reserved for Fish. New deliveries mix by weight. Eating, spoilage, construction and caravans remove the same proportion of every ingredient.
 
 Each additional ingredient contributes up to 15 percentage points of quality and 25% more Cooking effectiveness at 20% of stock. Smaller shares earn proportional credit. A 60/20/20 mix adds 30 points and multiplies Cooking by 1.5. Dividing Food demand by quality saves Food, and multiplying caravan revenue by departure quality raises Money. Neither a later menu change nor a reload changes a paid trip.
 
