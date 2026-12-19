@@ -39,6 +39,7 @@ for (const width of [1280,390,320]) {
         await expect(page.locator('[data-job=farm]')).toHaveCount(0);
         await expect(page.locator('.fields')).toContainText('Seed a plot');
         for (const price of [5,10,20]) await page.getByRole('button',{name:'Seed plot · '+price+' Food'}).click();
+        await expect(page.locator('.plot-tile.pending')).toHaveCount(3);
         await page.locator('#farmers input[value="3"]').press('Space');
         await expect(page.locator('.fields')).toContainText('75 Grain');
         const irrigate = page.getByRole('button',{name:'Irrigate · 20 Water'});
@@ -49,9 +50,17 @@ for (const width of [1280,390,320]) {
         await page.getByRole('button',{name:'Remove one plot from next Planting'}).click();
         await expect(page.locator('.plot-plan')).toContainText('3 planted · Next Planting 2');
         await expect(page.locator('.fields')).toContainText('125 Grain net');
+        await expect(page.locator('.plot-tile.retiring')).toHaveCount(1);
         await page.getByRole('button',{name:'Replant · 5 Grain'}).click();
         await expect(page.locator('.plot-plan')).toContainText('3 planted · Next Planting 3');
         await fits();
+        const plots = await page.locator('.plot-tile').evaluateAll(tiles=>tiles.map(tile=>tile.getBoundingClientRect().toJSON()));
+        expect(plots).toHaveLength(4);
+        for (const tile of plots) {
+            expect(tile.width).toBeGreaterThanOrEqual(130);
+            expect(tile.width).toBeCloseTo(tile.height,0);
+        }
+        expect(plots[0].top).toEqual(plots[1].top);
         await page.locator('.fields').screenshot({path:'test-results/fields-'+width+'.png'});
         await tab('Water');
         await expect(page.getByRole('button',{name:'Irrigated',exact:true})).toBeDisabled();

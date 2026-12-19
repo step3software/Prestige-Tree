@@ -22,11 +22,34 @@
 .crop-stages { display: grid; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
 .crop-stages > div { margin: 0; min-width: 0; text-align: center; overflow-wrap: anywhere; }
 .crop-stages progress { display: block; position: static; width: 100%; margin: 5px 0; }
-.plot-plan, .plot-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.plot-plan { margin: 12px 0; justify-content: space-between; }
-.plot-plan > *, .plot-controls > * { margin: 0; }
-.plot-controls .tabButton { min-height: 34px; min-width: 34px; padding: 5px 10px; font-size: 13px; }
+.plot-plan { margin: 12px 0; }
+.plot-plan > .help-anchor { margin: 0; }
 .plot-plan strong { color: #f2cf54; }
+.plot-grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.plot-tile {
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    width: min(140px, calc(50% - 5px)); aspect-ratio: 1; margin: 0; padding: 8px 6px 2px;
+    background: #211e15; border: 2px solid #a3873c; border-radius: 6px; font-size: 12px;
+}
+.plot-tile > * { margin: 0; }
+.plot-tile strong { font-size: 14px; }
+.plot-tile > span:last-child { line-height: 30px; color: #c4bcaa; }
+#app .plot-tile .text-button { padding: 2px; font-size: 11px; }
+.plot-tile.pending { border-style: dashed; }
+.plot-tile.retiring { border-color: #666; background: #191919; }
+.plot-soil {
+    width: 82%; height: 35%; display: grid; grid-template-columns: repeat(4,1fr);
+    background: repeating-linear-gradient(to bottom, #452e20 0 20%, #64432a 20% 33.333%);
+    border-radius: 3px; color: #9ee669;
+}
+.plot-soil i { width: 2px; height: 6px; background: currentColor; box-shadow: -3px -2px currentColor, 3px -2px currentColor; }
+.plot-soil.Harvest { color: #ffd355; }
+.plot-soil.Planting i, .plot-soil.seeded i { width: 4px; height: 3px; box-shadow: none; color: #e4b669; }
+.seed-plot { justify-content: center; gap: 5px; background: #181710; border: 2px dashed #b59b4f; color: #f2cf54; }
+.seed-plot > span:first-child { font-size: 28px; line-height: 1; }
+.seed-plot:enabled:hover { background: #39301b; }
+.seed-plot:disabled { background: #191919; border-color: #666; }
+.seed-plot:disabled > * { color: #bbb; }
 .crop-stages { margin: 12px 0; color: #aaa; }
 .crop-stages .current { color: #fff; }
 .field-heading > .help-anchor { margin-inline-start: auto; max-width: 100%; }
