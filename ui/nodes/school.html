@@ -11,6 +11,11 @@
     @click="foundSchool(selected.id)">Found School<br>${{number(selected.cost)}}</button>
 
 <template v-else>
+    <button
+        v-if="schoolClassrooms.length"
+        class="reset primary semester-start"
+        :disabled="frozen || !schoolSemester.canStart"
+        @click="startSemester">Start semester</button>
     <div class="classroom-grid">
         <article
             v-for="room in schoolClassrooms"
@@ -55,10 +60,5 @@
             :disabled="frozen || !selected.canBuild"
             @click="buildClassroom(selected.id)">Build classroom · ${{number(selected.nextClassroomCost)}}</button>
     </div>
-    <button
-        v-if="schoolClassrooms.length"
-        class="reset primary semester-start"
-        :disabled="frozen || !schoolSemester.canStart"
-        @click="startSemester">Start semester</button>
     <p class="school-feedback" role="status">{{schoolClassrooms.some(room => !room.remaining) ? schoolSemester.problem : ''}}</p>
 </template>

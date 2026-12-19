@@ -36,6 +36,8 @@ for (const width of [1280, 320]) {
         await expect(second).toContainText('$1,000 · 2,000 Time');
         const start = panel.getByRole('button', {name: 'Start semester', exact: true});
         await expect(start).toBeEnabled();
+        const startBounds = await start.boundingBox();
+        expect(startBounds.y + startBounds.height).toBeLessThanOrEqual((await first.boundingBox()).y);
         const secondBounds = await second.evaluate(el => ({top: el.getBoundingClientRect().top + scrollY, width: el.offsetWidth, height: el.offsetHeight}));
         await start.press('Enter');
         await expect(first.getByRole('status')).toHaveText('60s left');
