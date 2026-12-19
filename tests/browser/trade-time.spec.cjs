@@ -284,6 +284,13 @@ for(const width of [1280,390,320]){
         await expect(page.getByTestId('locked-challenge-progress')).toContainText('Game 0s');
         await expect(month).toBeVisible();
         await expect(month.getByRole('button')).toHaveCount(0);
+        const viewport = page.viewportSize();
+        if (width === 1280) await page.setViewportSize({...viewport, width: 1920});
+        const rows = await page.locator('.festival-card').evaluateAll(cards =>
+            cards.map(card => card.getBoundingClientRect().top));
+        expect(rows).toHaveLength(6);
+        expect(new Set(rows).size).toBe(width === 1280 ? 3 : 6);
+        if (width === 1280) await page.setViewportSize(viewport);
         await page.evaluate(() => {
             const p = gameUI.session.saveState.player;
             p.organization.points = p.organization.best = new Decimal(10);
