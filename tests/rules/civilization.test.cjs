@@ -102,7 +102,7 @@ test('overseer repeats staffed expeditions independently of farming while purcha
 });
 
 test('reservoir release protects household reserves and boosts Farming only',t=>{
- const r=game(t);prepared(r);r.run('p.organization.points=new Decimal(15);p.civ.improvements.farming=true;e.setFarmers(3);e.advance(15);p.water.points=new Decimal(20)');
+ const r=game(t);prepared(r);r.run('p.organization.points=new Decimal(15);p.civ.improvements.farming=true;e.changePlots(1);e.setFarmers(1);e.advance(15);p.water.points=new Decimal(20)');
  assert.equal(r.run('e.irrigate()'),false);r.run('p.water.points=new Decimal(50);var before=e.actionDefinition("gather").reward;var crop=e.summary().field.harvest');
  assert.equal(r.run('e.irrigate()'),true);assert.equal(r.run('e.actionDefinition("gather").reward'),r.run('before'));
  assert.equal(r.run('e.summary().field.harvest'),r.run('crop*1.5'));

@@ -44,7 +44,7 @@ test('Masonry requires Copper and irrigation unlocks at fifteen held Organizatio
     assert.equal(p.craft.points.toNumber(), 0);
     p.civ.improvements.farming = true;
     p.water.points = new D(100);
-    p.organization.points = new D(14); e.setFarmers(1);e.advance(15);
+    p.organization.points = new D(14); e.changePlots(1);e.setFarmers(1);e.advance(15);
     assert.equal(e.irrigate(), false);
     p.organization.points = new D(15);
     assert.equal(e.irrigate(), true);

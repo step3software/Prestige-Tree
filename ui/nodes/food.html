@@ -40,11 +40,23 @@
 <section v-if="civ.field" class="fields" aria-labelledby="farm-title">
     <div class="field-heading">
         <h3 id="farm-title">Farming</h3>
-        <help-tip label="Farmers" text="Farmers stay assigned. Plant for 15s, grow for 25s and harvest for 20s. Staffing throughout the cycle determines yield. Zero Farmers pauses the crop.">
+        <help-tip label="Farmers" text="Each plot takes 15 seconds to plant and 20 to harvest with one Farmer. More Farmers split that work. Crops grow for 25 seconds even without Farmers.">
             <range-control id="farmers" label="Farmers" :value="staffing.farmers"
                 :max="civ.workerLimit" :color="selected.color" :disabled="frozen"
                 @change="setFarmers($event)"></range-control>
         </help-tip>
+    </div>
+    <div class="plot-plan">
+        <help-tip label="Seed plots" text="New plots cost 5 Food, then 10, 20 and so on. Remove an unplanted addition for a refund. Each standing plot reserves 5 Grain for the next Planting. Unused seed returns at the end of Harvest.">
+            <span>{{civ.field.plots}} planted · Next Planting <strong>{{civ.field.next}}</strong></span>
+        </help-tip>
+        <div class="plot-controls">
+            <button class="tabButton" aria-label="Remove one plot from next Planting"
+                :disabled="frozen || !civ.field.next" @click="changePlots(-1)">−</button>
+            <button class="tabButton" :disabled="frozen || !civ.field.canSeed" @click="changePlots(1)">
+                {{civ.field.price ? 'Seed plot · ' + number(civ.field.price) + ' Food' : 'Replant · 5 Grain'}}
+            </button>
+        </div>
     </div>
     <div class="crop-stages">
         <div v-for="stage in [{name:'Planting',start:0,duration:15},{name:'Growing',start:15,duration:25},{name:'Harvest',start:40,duration:20}]"
@@ -54,7 +66,13 @@
         </div>
     </div>
     <div class="field-heading">
-        <span>{{civ.field.farmers ? civ.field.remaining + 's' : 'Paused'}} · {{number(civ.field.harvest,1)}} Grain per harvest<span v-if="civ.field.rate"> · +{{number(civ.field.rate,2)}}/s</span></span>
+        <span v-if="!civ.field.plots && !civ.field.next">Seed a plot to begin.</span>
+        <span v-else>
+            {{civ.field.speed ? civ.field.remaining + 's' : 'Paused'}} · {{number(civ.field.harvest - civ.field.seeds,1)}} Grain net
+            <span v-if="civ.field.seeds"> · {{civ.field.seeds}} for seed</span>
+            <span v-if="civ.field.tending"> · +{{number(civ.field.tending * 100,1)}}% tending</span>
+            <span v-if="civ.field.rate"> · +{{number(civ.field.rate,2)}}/s</span>
+        </span>
         <div v-if="civ.irrigationAvailable" class="irrigation">
             <!-- @include shared/irrigation.html -->
         </div>

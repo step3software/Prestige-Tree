@@ -147,7 +147,7 @@ test('repeatable tools, housing, pipes and vessels apply real effects after cons
     for(let i=0;i<3;i++)finish(g,'water-storage');assert.equal(g.e.supply().storage.water,110);finish(g,'jars');assert.equal(g.e.supply().storage.water,150);
     const flow=g.e.supply().passiveProduction.water;finish(g,'pipes');assert.ok(Math.abs(g.e.supply().passiveProduction.water-flow-5)<1e-8);
     for(let i=0;i<3;i++)finish(g,'digging');
-    g.p.civ.field.elapsed=40;finish(g,'sickles');finish(g,'sickles');assert.equal(g.e.summary().field.speed,1/.75**2);
+    finish(g,'sickles');finish(g,'sickles');g.e.changePlots(1);g.p.civ.field.plots=1;g.p.civ.field.elapsed=40;g.e.setFarmers(1);assert.equal(g.e.summary().field.speed,1/.75**2);g.e.setFarmers(0);
     for(let i=0;i<3;i++)finish(g,'hunting');const hunt=g.e.actionDefinition('hunt');finish(g,'butchery');assert.equal(g.e.actionDefinition('hunt').workers,hunt.workers);assert.equal(g.e.actionDefinition('hunt').reward,hunt.reward*1.5);
     for(let i=0;i<3;i++)finish(g,'clayPots');finish(g,'copperPots');g.p.points=new g.D(8);g.p.food.points=new g.D(50);g.p.water.points=new g.D(50);assert.equal(g.e.setCooks(3),true);g.p.civ.fire=10;g.e.dispatch('gather');assert.equal(g.e.fireStatus().quality,1+0.47*1.25);
     const rate=g.e.fireStatus().consumption+g.e.fireStatus().burnout;g.engine.advance(1);assert.ok(Math.abs(g.p.civ.fire-(10-rate/60))<1e-8);g.engine.exportPlayer();

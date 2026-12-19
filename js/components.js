@@ -717,6 +717,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             if (!changed && problem) saveState.player.civ.message = problem;
             return changed;
         },
+        changePlots(delta) { return actionable(() => modRules.civilization.changePlots(delta)); },
         setFarmers(value) {
             const changed = actionable(() => modRules.civilization.setFarmers(value));
             if (!changed) saveState.player.civ.message = "Farmers need free workers. Release a crew or assign fewer Farmers.";

@@ -82,6 +82,7 @@ test('Farmers continuously harvest through overflow, pause at zero and keep part
     assert.equal(rules.dispatch('farm'),false);
     assert.equal(rules.setRepeat('farm',1),false);
     p.food.points = new D(200);
+    for(let i=0;i<3;i++) assert.ok(rules.changePlots(1));
     const total = p.food.total.toNumber();
     assert.ok(rules.setFarmers(3));
     assert.equal(rules.supply().availableWorkers,9);
@@ -105,6 +106,7 @@ test('Farmers continuously harvest through overflow, pause at zero and keep part
 
 test('Late Farmers cannot backfill earlier work and irrigation is once per growing crop at 15', t => {
     const {p,rules,D} = settlement(t);
+    rules.changePlots(1);
     rules.setFarmers(1);
     assert.equal(rules.irrigate(),false);
     rules.advance(15);
@@ -121,10 +123,10 @@ test('Late Farmers cannot backfill earlier work and irrigation is once per growi
     rules.setFarmers(5);
     assert.equal(rules.irrigate(),false);
     const total = p.food.total.toNumber();
-    rules.advance(20);
-    close(p.food.total.toNumber()-total,30);
+    rules.advance(4);
+    close(p.food.total.toNumber()-total,40);
     assert.equal(p.civ.field.irrigated,false);
-    assert.equal(rules.summary().field.harvest,150);
+    assert.equal(rules.summary().field.harvest,30);
 });
 
 test('Automatic sluice buys with available currencies and respects the reserve and milestone', t => {
@@ -133,6 +135,7 @@ test('Automatic sluice buys with available currencies and respects the reserve a
     p.money.points = new D(8);
     assert.ok(rules.buyUpgrade('sluice'));
     p.civ.autoIrrigate = true;
+    for(let i=0;i<3;i++) assert.ok(rules.changePlots(1));
     rules.setFarmers(3);
     p.water.points = new D(20);
     rules.advance(15);
@@ -141,6 +144,85 @@ test('Automatic sluice buys with available currencies and respects the reserve a
     rules.advance(1);
     assert.ok(p.civ.field.irrigated);
     rules.advance(44);
-    close(p.food.total.toNumber(),122.5);
+    close(p.food.total.toNumber(),130);
     assert.equal(p.civ.field.irrigated,false);
+});
+
+test('Manual seed charges scale, cancellation refunds only unplanted additions and changes wait for Planting', t => {
+    const {p,rules,engine,D} = settlement(t);
+    rules.setFarmers(2);
+    engine.advance(5);
+    assert.equal(p.civ.field.elapsed,0);
+    p.food.points = new D(15);
+    assert.ok(rules.changePlots(1));
+    assert.ok(rules.changePlots(1));
+    assert.equal(p.food.points.toNumber(),0);
+    assert.equal(rules.changePlots(1),false);
+    assert.equal(rules.changePlots(2),false);
+    assert.ok(rules.changePlots(-1));
+    assert.equal(p.food.points.toNumber(),10);
+    assert.ok(rules.changePlots(1));
+    p.food.points = new D(100);
+    engine.advance(15);
+    assert.equal(p.civ.field.plots,2);
+    assert.equal(rules.summary().field.phase,'Growing');
+    const food = p.food.points.toNumber();
+    assert.ok(rules.changePlots(1));
+    close(p.food.points.toNumber(),food-20);
+    assert.equal(rules.summary().field.harvest,60);
+    const other = settlement(t,engine.exportPlayer());
+    const total = other.p.food.total.toNumber();
+    other.engine.advance(45);
+    assert.equal(other.p.civ.field.plots,3);
+    close(other.p.food.total.toNumber()-total,50);
+    assert.equal(other.rules.summary().field.harvest,90);
+});
+
+test('Deselecting during Harvest releases seed only at the boundary and can stop all plots', t => {
+    const {p,rules,engine} = settlement(t);
+    rules.changePlots(1);
+    rules.setFarmers(1);
+    const total = p.food.total.toNumber();
+    engine.advance(59);
+    const stock = p.food.points.toNumber();
+    assert.ok(rules.changePlots(-1));
+    assert.equal(rules.changePlots(-1),false);
+    assert.ok(rules.changePlots(1));
+    close(p.food.points.toNumber(),stock);
+    assert.ok(rules.changePlots(-1));
+    engine.advance(61);
+    close(p.food.total.toNumber()-total,30);
+    assert.equal(p.civ.field.plots,0);
+    assert.equal(p.civ.farmers,1);
+});
+
+test('Growing takes 25 seconds unattended and Crop tending pays only for staffed growth time', t => {
+    const {p,rules,engine,D} = settlement(t);
+    p.craft.points = new D(5);
+    p.food.points = new D(200);
+    p.civ.improvements.farming = false;
+    assert.equal(rules.buyUpgrade('cropTending'),false);
+    assert.equal(rules.changePlots(1),false);
+    p.civ.improvements.farming = true;
+    assert.ok(rules.buyUpgrade('cropTending'));
+    assert.equal(rules.buyUpgrade('cropTending'),false);
+    assert.equal(p.craft.points.toNumber(),0);
+    close(p.food.points.toNumber(),125);
+    rules.changePlots(1);
+    rules.setFarmers(3);
+    engine.advance(5);
+    assert.equal(rules.summary().field.phase,'Growing');
+    engine.advance(10);
+    rules.setFarmers(0);
+    const other = settlement(t,engine.exportPlayer());
+    other.engine.advance(15);
+    assert.equal(other.rules.summary().field.phase,'Harvest');
+    close(other.rules.summary().field.harvest,30*1.12);
+    other.engine.advance(5);
+    assert.equal(other.p.civ.field.elapsed,40);
+    const total = other.p.food.total.toNumber();
+    other.rules.setFarmers(5);
+    other.engine.advance(4);
+    close(other.p.food.total.toNumber()-total,30*1.12-5);
+    assert.equal(other.p.civ.field.tended,0);
 });

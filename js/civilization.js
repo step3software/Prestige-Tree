@@ -93,7 +93,8 @@ function createCivilizationRules({ saveState }) {
         rationing: {effect: "Food shortage grace 20s", resource: "food", name: "Emergency rations", description: "Double Food shortage grace and subsequent loss intervals: 20 seconds before the first loss.", costs: {food: 20, craft: 2}},
         hunting: {effect: "Hunt speed ×1.1 · crew ÷1.2 per level", resource: "food", name: "Wooden spears", description: "Each level makes new hunts 1.1 times faster and divides the bigger-game crew by 1.2. Round up to whole workers, minimum one. Yield is unchanged.", costs: {craft: 0}},
         overseer: {effect: "Food repeats: 5 per route", resource: "food", name: "Expedition overseer", description: "Queue up to 5 repeats per Food route, one job at a time. Each successful start uses one repeat. Queues reserve one shared Overseer, plus every running job's full crew.", costs: {food: 25, craft: 1, organization: 1}},
-        farming: {effect: "Unlock Farming", resource: "food", name: "Cultivated fields", description: "Assign Farmers to plant, grow and harvest Grain continuously. Three Farmers harvest 75 Grain per base cycle.", costs: {food: 45, water: 25, craft: 3, organization: 2}},
+        farming: {effect: "Unlock Farming", resource: "food", name: "Cultivated fields", description: "Seed plots with Food. Farmers speed up Planting and Harvest. Growing always takes 25s.", costs: {food: 45, water: 25, craft: 3, organization: 2}},
+        cropTending: {effect: "+10% Grain per Farmer during Growing", resource: "food", name: "Crop tending", description: "Each Farmer tending the crop for all 25 seconds of Growing adds 10% to the harvest. Partial time gives partial credit.", costs: {food: 75, craft: 5}},
         autonomousFood: {effect: "Food crews: 0 workers", resource: "food", name: "Autonomous food production", description: "All Food crews become worker-free. Repeat orders keep production running.", costs: {money: 120, freeTime: 10, craft: 12, education: 8}},
         jars: {effect: "+40 water storage per jar · first adds +40 carrying capacity", resource: "water", name: "Earthenware jars", description: "Each jar adds +40 Water storage.", costs: {craft: 2, fire: 2}},
         copperWaterVessels: {effect: "+" + containerCapacity.copperWaterVessels + " Water storage per vessel", resource: "water", name: "Copper vessels", description: "Each vessel adds " + containerCapacity.copperWaterVessels + " Water storage. The first also adds " + containerCapacity.copperWaterVessels + " to each worker’s manual collection.", costs: {craft: 3, fire: 3}},
@@ -156,7 +157,7 @@ function createCivilizationRules({ saveState }) {
         {id: "reservoir-records", requirement: 3, name: "Fire", upgrades: ["hearth", "dancingFirelight", "chimneys"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking divides Food upkeep by 1–5; expedition yields stay unchanged. Unlock Shared hearths (3 Fire, +10% Fire gain per hut and +10% growth per Fire) and Chimneys (3 Craft + 1 Fire, growth +20% × √huts), and Dancing firelight (1 Fire, growth +20% × √current Fire)."},
         {id: "overseers", requirement: 4, name: "Overseers", upgrades: [], benefits: ["preparedMaterials", "workRosters"], retains: "", reward: "Queue Food expeditions and huts. Automatically gain Prepared materials (automatic hut work −25%) and Work rosters (assign more overseers)."},
         {id: "storehouse-records", requirement: 5, name: "Gravity-fed spring", upgrades: ["gravity", "waterReserves"], retains: "", reward: "Unlock Gravity-fed spring and Emergency cistern."},
-        {id: "well-records", requirement: 6, name: "Farming", upgrades: ["farming"], retains: "", reward: "Unlock Cultivated fields. Equipment levels reset on prestige unless protected by active retention supplies."},
+        {id: "well-records", requirement: 6, name: "Farming", upgrades: ["farming", "cropTending"], retains: "", reward: "Unlock Cultivated fields and Crop tending. Equipment levels reset on prestige unless protected by active retention supplies."},
         {id: "gathering-records", requirement: 7, name: "Abundance", upgrades: [], benefits: ["abundance"], retains: "gather-tools", reward: "Surplus Food, Water and spare housing automatically accelerate growth, up to 4×. Keep exploration levels."},
         {id: "hunting-records", requirement: 8, name: "Communal labor", upgrades: ["joinery", "rationing", "workSongs", "laborerCrews", "workQueue"], retains: "hunt-tools", reward: "Unlock Houses, Timber frames, Laborers, Work songs, Work queue and Emergency rations. Keep bigger-game levels."},
         {id: "irrigation", requirement: 9, name: "Village leadership", upgrades: [], retains: "", reward: "Reveal Council staffing. Each 5 held Organization permits one Council worker. Zero gives 1× worker limits; one gives 1.5×, two gives 2×, then 3×, 4× and so on."},
@@ -1701,7 +1702,7 @@ function createCivilizationRules({ saveState }) {
         if (id === "clayPots" && !fireAvailable()) return false;
         if (id === "copperPots" && !owns("clayPots")) return false;
         if (id === "pipes" && !fireAvailable()) return false;
-        if (id === "sickles" && !owns("farming")) return false;
+        if ((id === "sickles" || id === "cropTending") && !owns("farming")) return false;
         return resourceMilestoneAvailable("organization", upgradeRequirement(id));
     }
     function upgradeView(id) {
@@ -1767,8 +1768,28 @@ function createCivilizationRules({ saveState }) {
         player().civ.message = upgrade.name + " purchased. Existing equipment counts and paid work were kept.";
         return true;
     }
-    function emptyField() {
-        return {elapsed: 0, crop: 0, irrigated: false};
+    const seedPerPlot = 5;
+    function emptyField(plots = 0) {
+        return {elapsed: 0, plots, next: plots, tended: 0, irrigated: false};
+    }
+    function seedPrice(field) {
+        // Restoring a deselected standing plot uses its own harvest.
+        return field.next < field.plots ? 0 : seedPerPlot * 2 ** field.next;
+    }
+    function changePlots(delta) {
+        const field = player().civ.field;
+        if (!owns("farming")) return false;
+        if (delta === 1) {
+            const cost = seedPrice(field);
+            if (!Number.isFinite(cost) || player().food.points.lt(cost)) return false;
+            spendCost("food", cost);
+            field.next++;
+        } else if (delta === -1 && field.next) {
+            field.next--;
+            // Only unplanted additions were paid from stores. Cancellation is not income.
+            if (field.next >= field.plots) player().food.points = player().food.points.add(seedPrice(field));
+        } else return false;
+        return true;
     }
     function setFarmers(workers) {
         const c = player().civ;
@@ -1795,38 +1816,48 @@ function createCivilizationRules({ saveState }) {
         player().civ.message = "Irrigated this crop. Harvest yield +50%.";
         return true;
     }
-    function cropYield() {
-        const workers = player().civ.farmers;
-        const base = workers <= 5 ? [0, 20, 45, 75, 110, 150][workers] : 30 * workers;
-        return base * knowledgeEffect() * seasonalEffects().foodProduction *
-            knowledgeFactors(player()).fieldcraft * mathFactor("statistics");
-    }
     function fieldStatus() {
         const {field, farmers} = player().civ;
-        const phase = field.elapsed < 15 ? "Planting" : field.elapsed < 40 ? "Growing" : "Harvest";
+        const {elapsed, plots, next, irrigated, tended} = field;
+        const phase = elapsed < 15 ? "Planting" : elapsed < 40 ? "Growing" : "Harvest";
         const end = phase === "Planting" ? 15 : phase === "Growing" ? 40 : 60;
-        const speed = workerSpeed() / (phase === "Harvest" ? Math.pow(0.75, equipmentLevel("sickles")) : 1);
-        const yieldPerCycle = cropYield();
-        const estimate = field.crop + yieldPerCycle * Math.max(0, 40 - field.elapsed) / 40;
-        const harvest = Math.min(estimate, yieldPerCycle) * (field.irrigated ? 1.5 : 1);
-        return {phase, end, speed, farmers, elapsed: field.elapsed, irrigated: field.irrigated,
-            remaining: Math.ceil((end - field.elapsed) / speed), harvest, yieldPerCycle,
-            rate: phase === "Harvest" ? harvest * speed / 20 : 0, canIrrigate: canIrrigate()};
+        const count = plots || next;
+        const labor = count ? workerSpeed() * farmers / count : 0;
+        const speed = phase === "Growing" ? 1 : phase === "Harvest" ? labor / Math.pow(0.75, equipmentLevel("sickles")) : labor;
+        const tending = tended / 25 * 0.1;
+        const harvest = 30 * count * (1 + tending) * (irrigated ? 1.5 : 1) * knowledgeEffect() *
+            seasonalEffects().foodProduction * knowledgeFactors(player()).fieldcraft * mathFactor("statistics");
+        const seeds = seedPerPlot * Math.min(count, next);
+        const price = seedPrice(field);
+        return {phase, end, speed, farmers, elapsed, irrigated, plots, next, price, seeds, tending,
+            canSeed: Number.isFinite(price) && player().food.points.gte(price),
+            remaining: speed ? Math.ceil((end - elapsed) / speed) : 0, harvest,
+            rate: phase === "Harvest" ? (harvest - plots * seedPerPlot) * speed / 20 : 0,
+            canIrrigate: canIrrigate()};
     }
     function advanceField(seconds) {
         const c = player().civ;
-        if (!c.farmers) return;
-        if (c.autoIrrigate && owns("sluice")) irrigate();
-        // Integrate work across phase boundaries, including fractional boosted Harvest seconds.
+        if (!owns("farming")) return;
         while (seconds > 1e-9) {
+            const field = c.field;
+            if (!field.plots && field.next && c.farmers) field.plots = field.next;
+            if (!field.plots || (!c.farmers && (field.elapsed < 15 || field.elapsed >= 40))) return;
+            if (c.autoIrrigate && owns("sluice")) irrigate();
             const status = fieldStatus();
-            const work = Math.min(seconds * status.speed, status.end - c.field.elapsed);
-            if (status.phase === "Harvest") deliverFood("grain", status.harvest * work / 20);
-            else c.field.crop += status.yieldPerCycle * work / 40;
+            const work = Math.min(seconds * status.speed, status.end - field.elapsed);
+            if (status.phase === "Growing" && owns("cropTending")) field.tended += c.farmers * work;
+            if (status.phase === "Harvest") {
+                // Hold back seed as Grain comes in. Release unused seed at the boundary
+                // so even last-second selection changes cannot spend a harvest twice.
+                deliverFood("grain", (status.harvest - field.plots * seedPerPlot) * work / 20);
+            }
             seconds -= work / status.speed;
-            c.field.elapsed += work;
-            if (c.field.elapsed >= 60 - 1e-9) c.field = emptyField();
-            if (c.field.elapsed === 15 && c.autoIrrigate && owns("sluice")) irrigate();
+            field.elapsed += work;
+            if (field.elapsed >= status.end - 1e-9) field.elapsed = status.end;
+            if (field.elapsed === 60) {
+                deliverFood("grain", field.plots * seedPerPlot - status.seeds);
+                c.field = emptyField(field.next);
+            } else if (field.elapsed === 15 && c.autoIrrigate && owns("sluice")) irrigate();
         }
     }
     function addResource(id, gain) {
@@ -2552,6 +2583,7 @@ function createCivilizationRules({ saveState }) {
         const civ = data.civ;
         if (!civ) return;
         // Retire expedition-era Farm orders and timed irrigation on old saves.
+        if (civ.field && Object.hasOwn(civ.field, "crop")) civ.field = emptyField();
         if (!civ.field) {
             if (civ.actions) delete civ.actions.farm;
             delete civ.irrigation;
@@ -2950,8 +2982,9 @@ function createCivilizationRules({ saveState }) {
         if (![ingredients.produce, ingredients.meat, ingredients.grain].every(finite) ||
             Math.abs(ingredients.produce + ingredients.meat + ingredients.grain - 1) > 1e-8) throw new Error("Invalid Food composition");
         if (!count(farmers) || farmers > workerLimit(5, data) || !finite(field.elapsed) || field.elapsed >= 60 ||
-            !finite(field.crop) || (field.elapsed === 0 && field.crop) || (field.irrigated && field.elapsed < 15) ||
-            (!imp.farming && (farmers || field.elapsed))) throw new Error("Invalid farm");
+            !count(field.plots) || !count(field.next) || !Number.isFinite(seedPerPlot * 2 ** (Math.max(field.plots, field.next) - 1)) ||
+            (!field.plots && field.elapsed) || !finite(field.tended) || (field.tended && (!imp.cropTending || field.elapsed <= 15)) ||
+            (field.irrigated && field.elapsed < 15) || (!imp.farming && (farmers || field.plots || field.next))) throw new Error("Invalid farm");
         let crews = farmers + activeFireTenders(data) + activeCooks(data) + civ.trade.caravan.workers +
             activeClasses(data).reduce((total, room) => total + classWorkers(room), 0) + (civ.project || imp.laborerCrews ? civ.laborers : 0);
         // Water trips may predate a Council reduction. Validate their crew against
@@ -2971,7 +3004,7 @@ function createCivilizationRules({ saveState }) {
         awardDiscoveries(data);
     }
     return {resourceEditor, editorHousing, editResources, startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setLaborers, buyProject, queueProject, removeQueuedProject, advance, shortageStatus,
-        councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, setFarmers, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
+        councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, changePlots, setFarmers, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
         workUpgradeIds, scrollKeep, writingView, composeScroll, equipScroll, mathView, investMath, scienceView,
         energyColor, schools, foundSchool, buildClassroom, classQuote, semesterPreview, startSemester, startClass, schoolPrestigePreview, prestigeSubject,

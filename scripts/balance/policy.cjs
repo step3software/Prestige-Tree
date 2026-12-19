@@ -8,6 +8,12 @@ const strategies={
   'active-organization':{decisionSeconds:5,first:'organization'},
   regular:{decisionSeconds:300,earlyDecisionSeconds:20,first:'craft'},
 };
+function seedFields(economy,p) {
+  if (!p.civ.improvements.farming || !p.civ.farmers) return;
+  while (p.civ.field.next < 3 && p.food.points.gte(20 + 5 * 2 ** p.civ.field.next)) {
+    if (!economy.changePlots(1)) break;
+  }
+}
 function createPolicy(engine,settings,onAction=()=>{}){
   const economy=engine.session.modRules.civilization;
   const counts={},recent=[];
@@ -73,6 +79,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
     }
     if (p.civ.improvements.farming && !p.civ.farmers && economy.supply().availableWorkers >= 5 &&
         economy.setFarmers(3)) record('staffing','food',time);
+    seedFields(economy,p);
     for(const id of ['gather','hunt']){
       const action=economy.actionDefinition(id);
       const cap=economy.summary().foodRepeatCap;
@@ -145,6 +152,7 @@ function createCaravanUpgradePolicy(engine) {
     if(p.civ.trade.upgrades['caravan-office'])economy.setCaravanRepeat(5);
     else economy.sendCaravan();
     if (!p.civ.farmers && economy.supply().availableWorkers >= 5) economy.setFarmers(3);
+    seedFields(economy,p);
     for(const id of ['water','gather','hunt'])economy.dispatch(id);
   }};
 }
