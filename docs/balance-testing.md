@@ -4,7 +4,13 @@ Build balance coverage **in the same PR as each new or replaced section of game
 content**. The planned content replacement should develop its checkpoints,
 playable strategies and pacing tests together. Extend coverage as sections land.
 
-The runner uses the shipped Civ session and resource rules. Its catalog follows supported population, Craft, all ten Organization milestones, Food repeat orders, worker-free Water and staffed farming. The current opening completion checkpoint requires held Organization 10, overseer, gravity flow, farming, Copper cooking pots and all three Fire buyable levels. Later resources are locked and hidden and are not opening checkpoints.
+The runner uses the shipped Civ session and resource rules.
+
+## Pacing target
+
+**Money and Time unlocked** has a target of **60 simulated minutes (3,600 seconds)** from a fresh game under the regular policy. Both branches become usable together at 10 Organization. Use the first observed unlock, even if a later prestige locks them again. The Markdown report compares fresh runs with the target. In JSON, positive `deltaSeconds` means late and negative means early. Unreached checkpoints have no delta. Runs from a supplied save omit the comparison.
+
+**Copper industry established** is a separate equipment checkpoint with no time target. Standard simulations continue through it. The 60-minute target is a benchmark for balancing, not a gameplay deadline or a test timeout.
 
 ## Add balance coverage with content
 
@@ -125,7 +131,7 @@ The default CLI remains bounded by 15 wall seconds per run. `--hours` is a simul
 
 ## Policies and sections
 
-`sections.cjs` owns the current opening predicates. Craft and Organization are recorded independently; `endgame` requires all ten Organization milestones plus overseer, gravity flow and farming. It is a balance checkpoint, not the engine ending. The continuous legal test confirms Food remains staffed and later resources stay locked with zero balances after another 300 seconds.
+`sections.cjs` checks both action gates for `money-and-time`. A retained node can be visible while its actions remain locked. The `copper-industry` checkpoint requires 10 held Organization, Food repeat orders, Gravity-fed spring, Cultivated fields, Copper working and at least one completed copy of each of 15 equipment types. The standard runner stops there with status `endgame`. The game continues beyond that point.
 
 `policy.cjs` uses one construction project at a time, restarts available expeditions, buys automation and enables separate repeat orders. It banks permanent knowledge before building one level of each current Craft equipment family. Removed base and Fire infrastructure purchases are absent. Domestic improvements and later-resource investments are outside the current opening. The observed best policy is not a proven optimum or actual-user timing. No manual choices occur between configured checks; batch jobs, construction and earned automation continue normally.
 
@@ -146,7 +152,7 @@ The focused suite checks native/VM parity through actual construction, growth an
 
 ## Additive pipe and five-level supply balance
 
-The current opening checkpoint includes three clay pipes and at least one copper pipe. The legal policy reserves 35 Craft for equipment and follow-up clay builds, completes the clay pipe tier, and then builds Copper working pipes through the same guarded stack. Each clay/copper copy adds 5/10 Water per game minute to purchased spring flow; Knowledge and upkeep affect only the spring's base. On the current rebased candidate, active and regular fresh-game policies reach the opening at 2,825s and 3,525s. These are synthetic observations, with no accepted timing target.
+The Copper industry checkpoint requires both pipe types. With the default slot cap the policy completes three clay pipes before its first copper pipe. The legal policy reserves 35 Craft for equipment and follow-up clay builds, completes the clay pipe tier, and then builds Copper working pipes through the same guarded stack. Each clay/copper copy adds 5/10 Water per game minute to purchased spring flow; Knowledge and upkeep affect only the spring's base. Those equipment purchases have no timing target.
 
 The bounded copper-pipe scenario explicitly grants MS10, material knowledge, three clay pipes, funded equipment and housing; it skips the prefix. Active 5s and regular 20s decisions complete the copper purchase at 12s with fixed 1s advancement and 15s in rough mode, within the existing 15s observation bound. Fresh-game runs separately establish legal reachability. Hauling recovery grows to the nine-hut cap before testing passive insufficiency; the finite-queue scenario reserves Craft for its remaining huts instead of buying unnecessary pipes. The Council-only fixture grants one copper pipe alongside three clay pipes to sustain 40 people under the additive formula.
 

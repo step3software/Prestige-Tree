@@ -1,8 +1,15 @@
-// Resource checkpoints are observed through the actual shipped state. Separate
-// branch entries retain their timings; the final checkpoint covers the staffed opening.
+// Check both action gates. Retained nodes can be visible before their actions unlock.
+const moneyAndTime = {
+  id:'money-and-time', name:'Money and Time unlocked', targetSeconds:60*60,
+  test:(_player,session)=>{
+    const rules=session.modRules.civilization;
+    return rules.resourceAvailable('money') && rules.resourceAvailable('freeTime');
+  },
+};
 const sections = [
   {id:'supported-eight',name:'8 supported people',test:p=>p.points.gte(8)},
   ...Array.from({length:10},(_,index)=>({id:'organization-'+(index+1),name:'Organization milestone '+(index+1),test:p=>p.organization.points.gte(index+1)})),
+  moneyAndTime,
   {id:'overseer',name:'Food repeat orders earned',test:p=>p.civ.improvements.overseer},
   {id:'water-flow',name:'Worker-free Water',test:p=>p.civ.improvements.gravity},
   {id:'farming',name:'Farming cycles',test:p=>p.civ.improvements.farming},
@@ -20,10 +27,8 @@ const sections = [
   {id:'food-storage-copper',name:'Copper Food vessels completed',test:p=>p.civ.equipment.copperFoodVessels>0},
   {id:'water-storage-copper',name:'Copper Water vessels completed',test:p=>p.civ.equipment.copperWaterVessels>0},
   {id:'copper-pipes',name:'Copper spring pipes completed',test:p=>p.civ.equipment.copperPipes>0},
-  {id:'endgame',name:'Opening chapter complete',test:p=>p.civ.improvements.overseer && p.civ.improvements.gravity && p.civ.improvements.farming && p.organization.points.gte(10) && p.civ.improvements.copper &&
+  {id:'copper-industry',name:'Copper industry established',test:p=>p.civ.improvements.overseer && p.civ.improvements.gravity && p.civ.improvements.farming && p.organization.points.gte(10) && p.civ.improvements.copper &&
     ['roofs','bricks','hunting','digging','jars','clayPots','pipes','copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars','bellows'].every(id=>p.civ.equipment[id]>0)},
-  {id:'trade-discovered',name:'Money unlocked',test:(p,s)=>s.modRules.civilization.resourceAvailable('money')},
-  {id:'time-discovered',name:'Time unlocked',test:(p,s)=>s.modRules.civilization.resourceAvailable('freeTime')},
   {id:'school-tier',name:'School tier unlocked',test:(p,s)=>s.modRules.civilization.resourceAvailable('school')},
   {id:'school-founded',name:'School founded',test:p=>p.civ.school.founded},
   {id:'school-study',name:'Study earned',test:p=>p.civ.school.study>0},

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
 const {createPolicy,strategies}=require('../../scripts/balance/policy.cjs');
 const {simulate}=require('../../scripts/balance/simulate.cjs');
-const {compareReference}=require('../../scripts/balance/report.cjs');
+const {compareReference,markdown}=require('../../scripts/balance/report.cjs');
 const {createRuntime}=require('../support/game-runtime.cjs');
 
 test('active and regular policies finish both Copper storage stacks with fixed and rough parity', t => {
@@ -194,7 +194,7 @@ test('fresh active/regular campaigns complete both tier-three prestiges in eithe
   for(const run of [fixed,rough]){
    assert.equal(run.status,'endgame',strategy+' '+run.mode+' '+run.status);
    assert.equal(run.sections.find(row=>row.id==='tier-three-cycle').status,'reached');
-   assert.equal(run.sections.find(row=>row.id==='trade-discovered').entrySeconds,run.sections.find(row=>row.id==='time-discovered').entrySeconds);assert.equal(run.actions['tier-prestige'],2);
+   assert.equal(run.sections.find(row=>row.id==='money-and-time').entrySeconds,run.sections.find(row=>row.id==='organization-10').entrySeconds);assert.equal(run.actions['tier-prestige'],2);
    assert.ok(run.actions.caravan>0&&run.actions.supplies>0);
    const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);
    assert.equal(engine.player.civ.trade.runs,1);assert.equal(engine.player.civ.festival.runs,1);
@@ -575,21 +575,31 @@ test('regular policy keeps 20-second hauling checks when spring supply cannot su
  assert.ok(run.recentActions.every(action=>action.time<=transition?action.time%20===0:(action.time-transition)%300===0));
  assert.ok(run.actions.construction>=4);
 });
-test('both active branch orders and adaptive regular play rebuild housing and reach the opening using earned automation',t=>{
+test('both active branch orders and regular play unlock Money and Time before establishing Copper industry',t=>{
  for(const strategy of ['active-balanced','active-organization','regular']){
   const run=simulate({strategy,horizonSeconds:14400,wallBudgetSeconds:45});
   assert.equal(run.status,'endgame',strategy);
   const checkpoint=createBalanceEngine(run.checkpoint);t.after(checkpoint.dispose);
   assert.equal(checkpoint.player.civ.improvements.dryStone,true,'Legal play buys Dry stone walls');
   assert.ok(checkpoint.player.civ.equipment.bricks>=1,'Legal play rebuilds a brick hut after prestige');
-  assert.equal(run.sections.find(row=>row.id==='endgame').status,'reached');
+  const unlock=run.sections.find(row=>row.id==='money-and-time');
+  const industry=run.sections.find(row=>row.id==='copper-industry');
+  assert.equal(unlock.entrySeconds,run.sections.find(row=>row.id==='organization-10').entrySeconds);
+  assert.equal(unlock.targetSeconds,3600);
+  assert.equal(unlock.deltaSeconds,unlock.entrySeconds-3600);
+  assert.equal(industry.entrySeconds,run.simulatedSeconds);
+  assert.ok(industry.entrySeconds>unlock.entrySeconds);
+  assert.equal(industry.targetSeconds,null);
+  const report=markdown({runs:[run],calibration:[]});
+  assert.match(report,/Money and Time unlocked · 60 minute regular-play target/);
+  assert.match(report,/Copper industry established/);
   assert.ok(run.actions.prestige>=2&&run.actions.construction>=3);
   assert.ok(run.actions.automation>=1);
   assert.ok(run.actions['council-scale']>=1,'Legal policy assigns Council workers');
   assert.equal(run.sections.find(row=>row.id==='council-staffed').status,'reached');
   for(const id of Array.from({length:10},(_,index)=>'organization-'+(index+1)))assert.equal(run.sections.find(row=>row.id===id).status,'reached',strategy+' '+id);
   assert.ok(run.sections.every(row=>row.sectionSeconds===null||row.sectionSeconds>=0));
-  console.log(strategy+' opening complete at '+run.simulatedSeconds+' simulated seconds');
+  console.log(strategy+' Money and Time unlocked at '+unlock.entrySeconds+'s, Copper industry established at '+industry.entrySeconds+'s');
  }
 });
 
@@ -649,6 +659,19 @@ test('rough and fixed runs have matching progression coverage and bounded observ
   assert.deepEqual(rough.actions,fixed.actions);
  }
 });
+test('Money and Time pacing excludes resumed saves and reports an unfinished fresh run',()=>{
+ const fresh=simulate({strategy:'regular',horizonSeconds:5});
+ const resumed=simulate({strategy:'regular',horizonSeconds:5,encodedPlayer:fresh.checkpoint});
+ const unlock=run=>run.sections.find(row=>row.id==='money-and-time');
+ const render=run=>markdown({runs:[run],calibration:[]});
+ assert.equal(unlock(fresh).targetSeconds,3600);
+ assert.equal(unlock(fresh).deltaSeconds,null);
+ assert.match(render(fresh),/regular \| — \| not reached/);
+ assert.equal(unlock(resumed).targetSeconds,null);
+ assert.equal(unlock(resumed).deltaSeconds,null);
+ assert.doesNotMatch(render(resumed),/regular-play target/);
+});
+
 test('saved checkpoints are validated, isolated and cannot inject development speed',t=>{
  const a=createBalanceEngine();t.after(a.dispose);const b=createBalanceEngine(a.exportPlayer());t.after(b.dispose);
  a.advance(60);assert.equal(b.player.points.toNumber(),2);a.assertIsolated();b.assertIsolated();
@@ -691,8 +714,8 @@ test('Council supports exactly 125 finite repeats with 25 paid supervisors acros
 });
 
 test('completed calibration keeps a delayed terminal observation instead of falsely censoring coverage',()=>{
- const rough={strategy:'regular',status:'endgame',horizonSeconds:7200,simulatedSeconds:5755,sections:[{id:'endgame',entrySeconds:5755}]};
- const fixed={...rough,simulatedSeconds:5745,sections:[{id:'endgame',entrySeconds:5745}]};
+ const rough={strategy:'regular',status:'endgame',horizonSeconds:7200,simulatedSeconds:5755,sections:[{id:'copper-industry',entrySeconds:5755}]};
+ const fixed={...rough,simulatedSeconds:5745,sections:[{id:'copper-industry',entrySeconds:5745}]};
  const row=compareReference(rough,fixed).rows[0];assert.equal(row.coverageMismatch,false);assert.equal(row.roughSeconds-row.fixedSeconds,10);
  const incomplete=compareReference(rough,{...fixed,status:'wall-budget'}).rows[0];assert.equal(incomplete.roughSeconds,null);assert.equal(incomplete.coverageMismatch,true);
 });
