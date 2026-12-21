@@ -999,7 +999,7 @@ test('partial-class semester pays the same Study at active and regular decision 
  }
 });
 
-test('Knowledge section uses scrolls, invests in Geometry and earns Steam Power at both cadences',t=>{
+test('Knowledge section uses scrolls, invests in Geometry and finishes Charcoal research at both cadences',t=>{
  const {createKnowledgePolicy}=require('../../scripts/balance/policy.cjs');
  const {sections}=require('../../scripts/balance/sections.cjs');
  const {roughSchedule}=require('../../scripts/balance/rough.cjs');
@@ -1027,8 +1027,10 @@ test('Knowledge section uses scrolls, invests in Geometry and earns Steam Power 
  Object.assign(p.civ.equipment,{'water-storage':8,jars:8,copperWaterVessels:8});
  p.water.points=new D(990);
  p.civ.fire=49;
+ // Isolate the final Fire production boundary in the current Tier 4 run.
+ p.civ.school.science.progress.fire=4999;
  const scienceStart=seed.exportPlayer();
- for(const [goal,start] of [['math-invested',mathStart],['discovery-steam',scienceStart]]){
+ for(const [goal,start] of [['math-invested',mathStart],['discovery-charcoal',scienceStart]]){
   const checkpoint=sections.find(section=>section.id===goal);
   for(const cadence of [5,20]){
    const results=[];
@@ -1053,8 +1055,8 @@ test('Knowledge section uses scrolls, invests in Geometry and earns Steam Power 
      assert.equal(math.knowledge,0);
      assert.equal(engine.session.modRules.civilization.investMath('geometry','All'),false);
     }else{
-     assert.ok(science.earned.combustion&&science.earned.hydraulics);
-     assert.ok(engine.player.water.points.gte(1000)&&engine.player.civ.fire>=50);
+     assert.ok(science.earned.charcoal);
+     assert.ok(science.progress.fire>=5000);
     }
     engine.assertIsolated();
     results.push(time);

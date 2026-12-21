@@ -1,8 +1,14 @@
 <section v-if="civ.fire.available || civ.field || civ.fire.variety" class="food-quality" aria-label="Food quality">
-    <help-tip label="Food quality" text="Quality divides Food upkeep and multiplies caravan payouts. Each extra ingredient gives up to +15% quality and improves Cooking by 25% at a 20% share.">
-        <h3>Food quality {{number(100 * civ.fire.quality,1)}}%</h3>
+    <help-tip label="Food quality" text="Upkeep quality divides Food demand. Caravan quality multiplies payouts. Smoked Food and Beer give extra caravan value. Each extra ingredient gives up to +15% quality and improves Cooking by 25% at a 20% share.">
+        <h3>Upkeep quality {{number(100 * civ.fire.quality,1)}}%</h3>
     </help-tip>
-    <span>Upkeep −{{number(100 - 100 / civ.fire.quality,1)}}% · Caravans ×{{number(civ.fire.quality,3)}}</span>
+    <span>Upkeep −{{number(100 - 100 / civ.fire.quality,1)}}% · Caravan quality {{number(100 * civ.fire.caravanQuality,1)}}% · Caravans ×{{number(civ.fire.caravanQuality,3)}}</span>
+    <p v-if="player.civ.school.science.earned.preservation" class="processing">Smoked · +{{number(100 * civ.fire.smoked,1)}}% upkeep quality · +{{number(200 * civ.fire.smoked,1)}}% caravan quality · Best at 10 Fire</p>
+    <template v-if="player.civ.school.science.earned.milling">
+        <p class="processing">Grain processing · +{{number(civ.fire.processing * 100,1)}}% quality</p>
+        <p class="processing">Flour {{number(player.civ.processing.flour * 100,1)}}% · Flatbread {{number(player.civ.processing.flatbread * 100,1)}}% · Leavened bread {{number(player.civ.processing.bread * 100,1)}}% · Beer {{number(player.civ.processing.beer * 100,1)}}%</p>
+        <button v-if="player.civ.equipment.vats" :disabled="frozen" class="reset" @click="toggleBrewing">Ferment into {{player.civ.brew ? 'Beer' : 'Leavened bread'}} · Switch</button>
+    </template>
     <div class="ingredients" role="group" aria-label="Food composition">
         <span v-if="!foodMix.length" class="empty-mix">No Food</span>
         <span v-for="item in foodMix" :key="item.id" class="food-share"
@@ -37,6 +43,29 @@
     <!-- @include shared/expeditions.html -->
 </section>
 
+<section class="ranch" v-if="civ.ranch" aria-label="Ranching">
+    <div class="field-heading">
+        <h3>Ranching · {{number(civ.ranch.herd,1)}} / {{civ.ranch.capacity}} livestock</h3>
+        <range-control id="ranchers" label="Ranchers" :value="staffing.ranch.workers" :max="civ.workerLimit"
+            :color="selected.color" :disabled="frozen" @change="configureRanch('workers',$event)"></range-control>
+    </div>
+    <label>Breeding stock · {{civ.ranch.target}}% ({{number(civ.ranch.targetCount,1)}} animals)
+        <input type="range" min="10" max="100" step="5" :value="civ.ranch.target" :disabled="frozen"
+            @change="configureRanch('target',Number($event.target.value))">
+    </label>
+    <p>+{{number(civ.ranch.growth,2)}} livestock/min · −{{number(civ.ranch.feed,2)}} Grain/min · +{{number(civ.ranch.meatRate,2)}} Meat/min</p>
+    <p>Each Rancher tends 10 animals. Surplus above the target becomes Meat. Lowering the target butchers surplus animals on the next staffed tick.</p>
+    <p v-if="civ.ranch.feed < civ.ranch.demand">More Grain needed to feed the herd.</p>
+    <template v-if="player.civ.school.science.earned.breeding">
+        <label>Breed
+            <select :value="civ.ranch.breed" :disabled="frozen" @change="configureRanch('breed',$event.target.value)">
+                <option v-for="(name,key) in civ.ranch.breeds" :key="key" :value="key">{{name}}</option>
+            </select>
+        </label>
+        <p>Cattle give 50% more Meat. Sheep breed 50% faster. Goats eat half as much. Every 10 Oxen help as one additional Farmer.</p>
+    </template>
+</section>
+
 <section v-if="civ.field" class="fields" aria-labelledby="farm-title">
     <div class="field-heading">
         <h3 id="farm-title">Farming</h3>
@@ -46,6 +75,7 @@
                 @change="setFarmers($event)"></range-control>
         </help-tip>
     </div>
+    <p v-if="player.civ.school.science.earned.seeds">Seed Selection · {{player.civ.harvests}} harvests · ×{{number(civ.seedFactor,2)}} Grain</p>
     <div class="plot-plan">
         <help-tip label="Seed plots" text="Click a plot to toggle it for next Planting. New plots cost 5 Food, then 10, 20 and so on. Remove an unplanted addition for a refund. Each standing plot reserves 5 Grain for the next Planting. Unused seed returns at the end of Harvest.">
             <span>{{civ.field.plots}} planted · Next Planting <strong>{{civ.field.next}}</strong></span>
@@ -96,6 +126,6 @@
 
 <!-- @include shared/upgrades.html -->
 
-<div v-if="civ.foodOrdersAvailable" class="automation-controls">
+<div v-if="civ.foodOrdersAvailable && !civ.ranch" class="automation-controls">
     <label for="priority">Order priority <select id="priority" :value="player.civ.priority" @change="setPriority"><option value="balanced">Short trips first</option><option value="food">Hunt first</option></select></label>
 </div>

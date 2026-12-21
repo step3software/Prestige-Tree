@@ -48,26 +48,57 @@ School shows banked Study. Each subject node shows its own Knowledge. The active
 - **Math** spends Mathematical Knowledge to unlock seven independent bonuses.
   Each starts at +5%. Invest one point or a fraction of the remaining balance
   to raise the bonus permanently. [See costs and rates](milestones/KNOW01.md#applied-mathematics).
-- **Science** previews names and rewards as Undiscovered when held Scientific Knowledge plus current Study reaches 10, 20 or 40.
-  Reaching each threshold with Scientific Knowledge reveals the resource requirements.
-  Hold 50 Fire, 1,000 Water, or both together respectively. Nothing is spent.
+- **Science** previews discoveries within reach of your current Study. Earn them through [production, construction and calendar challenges](#science-discovery-chains).
 
 Milestone scrolls keep their named active Organization milestone and the upgrades already purchased under it. Civic Charter keeps up to 3 held Organization. Spending it can deactivate milestones. Swapping scrolls leaves the kept milestones in place until the next such reset. Council capacity, payments and scaling still use held Organization.
 
 Prestige keeps scrolls, the equipped selection, Math investments and discoveries. See [KNOW01](milestones/KNOW01.md)
 for requirements, effects and screenshots.
 
-## Firebricks and insulated furnaces (proposal)
+## Science discovery chains
 
-The goal is to sustain industrial fires while keeping the current balance through 50 Fire.
+Scientific Knowledge is permanent. Study previews discoveries within reach of one conversion. Converting Study in **any subject** starts a new Tier 4 run. It clears production and construction counters while preserving every earned discovery. Lower prestiges keep those counters, even if they reset a field, herd, building or inventory.
 
-- **Science** reveals Refractory masonry at 75 Scientific Knowledge. Earn the discovery by holding 50 Fire and having 10 completed Brick huts. Neither requirement is spent.
-- **Craft** then offers Firebricks for 100 Craft and 30 Fire. Unlocking the material opens Insulated furnaces in Energy.
-- **Energy** offers repeatable Insulated furnaces. Each level reduces the extra quadratic burnout above 50 Fire by 15%, stacking multiplicatively. Furnace costs remain open.
+Once you have Scientific Knowledge, all qualifying production counts throughout the run, even before a prerequisite is complete. Each family advances in order. A discovery checks its Knowledge threshold, the previous discovery in its family and all goals below. It never spends balances. For example, growing 100,000 Grain earns Seed Selection at 5 Knowledge even if most of the crop went into meals or seed. Buying Food or editing the balance adds nothing.
 
-For Fire above 50, let `x = Fire − 50`. The proposed rate before Controlled Combustion is
-`Fire² / 60 + 14 + 1.4 × x + 0.035 × x² × 0.85^levels`.
-At zero levels this matches the existing curve. At 100 Fire, ten levels would reduce burnout from 338.17 to 267.89 per minute.
+| Family | Knowledge | Discovery | Additional goals in this run | Unlock |
+| --- | ---: | --- | --- | --- |
+| Agriculture | 5 | Seed Selection | Grow 100,000 Grain | Harvest experience |
+| | 10 | Animal Husbandry | Produce 250,000 Meat and grow 200,000 Grain | Ranching replaces Hunt |
+| | 80 | Selective Breeding | Raise 2,000 newborn animals | Breed selection |
+| Food Science | 5 | Food Preservation | Produce 50,000 Meat and burn 1,000 Fire cooking | Smoked Food |
+| | 10 | Milling | Grow 250,000 Grain | Grinding stones |
+| | 20 | Baking | Kilns, mill 250,000 Grain and burn 5,000 Fire cooking | Bread ovens |
+| | 40 | Fermentation | Bake 500,000 Flatbread and produce 250,000 Water | Leavening vats |
+| Pyrotechnology | 5 | Charcoal | Generate 5,000 Fire | Charcoal pits |
+| | 20 | Kilns | Generate 15,000 Fire and finish 100 builds | Fired storage vessels |
+| | 125 | Glazing | Generate 50,000 Fire and produce 1,000,000 Water | Glazed vessels |
+| | 400 | Refractory Masonry | Generate 150,000 Fire and finish 500 builds | Firebricks and Insulated furnaces |
+| Metallurgy | 50 | Smelting | Kilns, generate 25,000 Fire and build 50 Copper items | Refined Copper |
+| | 150 | Casting | Mortar, build 50 advanced metal items and finish 250 builds | Cast metal |
+| | 260 | Alloying | Build 150 advanced metal items and generate 100,000 Fire | Bronze |
+| | 500 | Annealing | Build 150 Bronze items | Annealed Bronze |
+| | 850 | Ironworking | Refractory Masonry, build 500 advanced metal items and generate 300,000 Fire | Iron |
+| Construction | 10 | Mortar | Finish 100 builds and produce 50,000 Water | Mortared foundations |
+| | 65 | Load-bearing Walls | Build 100 houses | Storeys |
+| | 220 | Arch Construction | Kilns, build 200 houses and finish 400 builds | Courtyard houses |
+| | 350 | Surveying | Build 300 houses and finish 800 builds | Planned settlements |
+| | 600 | Monumental Masonry | Build 500 houses and finish 1,500 builds | Monuments |
+| Astronomy | 30 | Solar Calendar | Complete Winter | Year |
+| | 100 | Lunar Cycles | Complete Year | Month |
+| | 180 | Calendar Divisions | Complete Month | Week |
+| | 300 | Gnomon | Complete Week | Day |
+| | 450 | Shadow Clocks | Complete Day | Hour |
+| | 700 | Water Clocks | Glazing, complete Hour and produce 2,500,000 Water | Minute |
+| | 1,000 | Precision Timekeeping | Complete Minute | Second |
+
+**Agriculture.** Gross Grain yield multiplies by `1 + 0.1 × √completed harvests` before seed reservation. Harvest experience resets with the farm. Each Rancher supports ten animals. Fed animals consume 0.3 Grain and produce 0.1 offspring per minute each. Above the breeding target, surplus livestock becomes Meat. Goats halve feed costs, sheep increase births by 50%, cattle increase Meat by 50% after Selective Breeding, and oxen contribute field labor.
+
+**Food Science.** Smoked peaks at 10 Fire with +20 percentage points of upkeep quality and +40 of caravan quality. Both fall linearly to zero at 0 or 20 Fire. Each processing level handles up to 20% of fresh Grain. Ovens use one Fire per 100 baked, vats one Water per ten fermented. Flour, Flatbread, Leavened bread and Beer add 10, 25, 50 and 25 quality points respectively, weighted by their share of Food. Beer adds another 50 points for caravans. Switching vats affects future batches.
+
+**Construction and materials.** A queued project counts only when completed. Huts count as builds. Houses start at Longhouses. Advanced metal items start at Refined Copper. Unlocking a material reveals its purchase in Craft. Learn it there to build its equipment on the corresponding resource node.
+
+**Astronomy.** A discovery persists after a Tier 4 reset. Starting a calendar challenge also requires the preceding challenge completed in the current run and access to Time.
 
 ## Following tier
 

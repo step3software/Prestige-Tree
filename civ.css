@@ -342,3 +342,37 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 /* @include nodes/math.css */
 .knowledge .festival-grid { margin-top: 10px; }
 /* @include nodes/writing.css */
+
+/* Science families share the existing milestone palette. */
+.discoveries { max-width: 960px; width: 100%; margin: 18px auto; }
+.research-tools, .family-heading, .discoveries .milestone > div { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
+.research-tools h3 { margin: 0; }
+.research-tools label, .research-tools input { cursor: pointer; accent-color: #64c8b0; }
+.discoveries .section-description { margin: 6px 0 14px; }
+.research-family { border-top: 1px solid #484848; }
+.family-heading { width: 100%; background: transparent; color: #eee; font-size: 16px; border: none; padding: 12px 0; cursor: pointer; justify-content: flex-start; }
+.family-heading:hover, .family-heading > span:first-child { color: #64c8b0; }
+.research-dots { display: flex; margin-left: auto; gap: 5px; }
+.research-dots i { border-radius: 50%; border: 2px solid #64c8b0; height: 13px; width: 13px; }
+.research-dots i.earned { background: #79bf60; border-color: #79bf60; }
+.research-dots i.blocked { border-color: #539586; }
+.research-dots i.preview { border: 1px solid #888; background: #555; }
+.research-rows { padding-bottom: 8px; --indent: 24px; }
+.discoveries .milestone { position: relative; width: auto; margin: 0 0 6px calc(var(--depth) * var(--indent)); background: #64c8b0; border: 3px solid #4d9988; border-radius: 5px; padding: 8px 12px; color: #10241e; }
+.discoveries .milestone.milestoneDone { background: #79bf60; border-color: #578d45; color: #193318; }
+.discoveries .milestone.blocked { background: #30574e; border-color: #518377; color: #eee; }
+.discoveries .milestone.undiscovered { background: #333; border-color: #636363; color: #eee; }
+.discoveries .milestone > div, .discoveries .milestone strong, .discoveries .milestone span { text-align: left; }
+.discoveries .milestone.child::before { content: ""; position: absolute; left: -15px; top: -9px; width: 11px; height: calc(50% + 9px); border: solid #666; border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; }
+.ranch { margin: 16px auto; width: 100%; max-width: 720px; }
+.ranch label { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ranch input { accent-color: var(--node-color); }
+.ranch p, .processing { font-size: 13px; margin: 6px auto; line-height: 1.5; }
+@media(max-width:600px) {
+    .research-rows { --indent: 12px; }
+    .family-heading { gap: 5px; font-size: 14px; }
+    .research-dots { gap: 2px; }
+    .research-dots i { width: 9px; height: 9px; }
+    .discoveries .milestone { padding: 6px; }
+    .discoveries .milestone.child::before { left: -11px; width: 7px; }
+}

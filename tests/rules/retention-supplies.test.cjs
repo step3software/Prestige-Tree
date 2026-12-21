@@ -13,11 +13,13 @@ function funded(t,level) {
  p.money.points=new D(11111);assert.equal(e.prestige('money',{retention:level}),true);
  return g;
 }
+const baseEquipment = ['roofs','bricks','hunting','water-storage','digging','jars','clayPots','pipes',
+ 'copperPipes','copperAxes','butchery','copperPots','sickles','foodBaskets','foodJars','bellows','copperFoodVessels','copperWaterVessels'];
 function built(g,{organization=1,timber=false}={}) {
  const {p,D}=g;p.organization.points=new D(organization);p.points=new D(60);
  for(const id of ['crafting','clay','copper','farming'])p.civ.improvements[id]=true;
  p.civ.improvements.dryStone=timber;
- for(const id of Object.keys(p.civ.equipment).filter(id=>!["longhouse","roundhouse","domus"].includes(id)))p.civ.equipment[id]=3;
+ for(const id of baseEquipment)p.civ.equipment[id]=3;
  p.shelter.homes=9;p.shelter.points=new D(47);p.food.routes.gather=p.food.routes.hunt=3;
  p.food.points=p.water.points=new D(1000);
 }
@@ -43,7 +45,7 @@ test('each active retention level keeps up to X completed copies of every tier a
   const owned=level===5?6:3;
   if(owned===6) {
    p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=5;
-   for(const id of Object.keys(p.civ.equipment).filter(id=>!["longhouse","roundhouse","domus"].includes(id)))p.civ.equipment[id]=owned;
+   for(const id of baseEquipment)p.civ.equipment[id]=owned;
    p.shelter.homes=3*owned;p.shelter.points=new D(2+15*owned);p.food.routes.gather=p.food.routes.hunt=owned;
   }
   const expected=Math.min(level,owned),before=engine.exportPlayer();
@@ -51,7 +53,7 @@ test('each active retention level keeps up to X completed copies of every tier a
   assert.equal(plan.retainedHuts,3*expected);assert.equal(plan.retainedEquipment.roofs,expected);assert.equal(plan.retainedEquipment.bricks,expected);
   assert.ok(plan.keepText.includes('up to '+level+' of each buyable'));
   assert.equal(e.prestige(prestige),true);
-  for(const [id,count] of Object.entries(p.civ.equipment))assert.equal(count,["longhouse","roundhouse","domus"].includes(id)?0:expected,id);
+  for(const [id,count] of Object.entries(p.civ.equipment))assert.equal(count,baseEquipment.includes(id)?expected:0,id);
   assert.equal(p.food.routes.gather,expected);assert.equal(p.food.routes.hunt,expected);
   assert.equal(p.shelter.homes,3*expected);assert.equal(p.shelter.points.toNumber(),2+15*expected);
   assert.equal(p.civ.trade.active.retention,level);assert.equal(p.civ.trade.unlocks.retention,true);

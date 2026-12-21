@@ -80,6 +80,10 @@ test('new calendar clocks and fresh-Time counters survive reload and game-time c
     p.organization.points = p.organization.best = new D(10);
     p.civ.festival.runs = 1;
     for (const id of ['year', 'month', 'week', 'day', 'hour']) p.civ.festival.levels[id] = 1;
+    p.civ.school.founded=true;
+    p.civ.school.science.knowledge=700;
+    for(const key of ['charcoal','kilns','glazing','solar','lunar','divisions','gnomon','shadows','waterClock'])
+        p.civ.school.science.earned[key]=true;
     assert.equal(e.startFestivalChallenge('minute'), true);
     // Constructed section: grant restored access and paid supplies to isolate
     // the last two seconds. This does not prove the reset/rebuild prefix.

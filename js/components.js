@@ -204,7 +204,6 @@ function hutRows(view) {
         if (owns.constructionTools) factor('Construction tools', 2);
         if (owns.workSongs) factor('Work songs', 1.25);
         factor('Writing · housing Work', facts.hutWriting);
-        factor('Steam Power · speed', facts.schoolFactors.steam);
         factor('Geometry · speed', facts.schoolFactors.geometry);
         factor('Copper axes · speed', 2 ** eq.copperAxes);
         factor('Spring challenge · speed', s.festival.effects.construction);
@@ -232,6 +231,8 @@ function trackerRows(view, id) {
         factor(food ? 'Winter Festival · upkeep' : 'Summer Festival · upkeep', food ? season.foodConsumption : season.waterConsumption);
         if (food && s.fire.quality > 1) {
             line('Food quality', '÷' + n(s.fire.quality, 3));
+            if (s.fire.smoked) line('Smoked', '+' + n(100 * s.fire.smoked, 1) + '%');
+            if (s.fire.processing) line('Processed Grain', '+' + n(100 * s.fire.processing, 1) + '%');
             if (s.fire.variety) line('Variety', '+' + n(100 * s.fire.variety, 1) + '%');
             if (s.cooks) line(s.cooks + ' Cooks', '+' + n(100 * s.fire.cooking, 1) + '%');
             factor('Copper pots · cooking bonus', facts.cookingBonus);
@@ -242,6 +243,10 @@ function trackerRows(view, id) {
         const flow = facts.flows[id], cap = s.storage[id], overflow = s.spoilage[id];
         heading('Net change', rate(flow.net));
         heading('Automated production', rate(flow.passive));
+        if (food && s.ranch?.workers) {
+            gain('Ranching · Meat', s.ranch.meatRate);
+            gain('Livestock · Grain', -s.ranch.feed);
+        }
         if (food && s.field?.rate) gain('Grain harvest', s.field.rate * 60);
         if (!food && owns.gravity) {
             gain('Gravity-fed spring', flow.passive);
@@ -251,7 +256,8 @@ function trackerRows(view, id) {
             factor('Waterworks · output', facts.schoolFactors.waterworks);
             factor('Upkeep scaling', s.upkeep);
             factor('Education · base spring', facts.knowledge);
-            if (eq.pipes || eq.copperPipes) factor('Hydraulics · pipes', facts.schoolFactors.pipes);
+            if (eq.fittings) gain('Copper fittings', 20 * eq.fittings);
+            if (eq.bronzeValves) factor('Bronze valves · pipes', 1 + 0.25 * eq.bronzeValves);
             if (eq.pipes) gain(eq.pipes + ' × clay pipes', 5 * eq.pipes);
             if (eq.copperPipes) gain(eq.copperPipes + ' × copper pipes', 10 * eq.copperPipes);
         }
@@ -266,6 +272,10 @@ function trackerRows(view, id) {
             const key = containers[index];
             copies(label, eq[key], facts.containers[key]);
         }
+        const fired = food ? eq.firedFood : eq.firedWater;
+        const glazed = food ? eq.glazedFood : eq.glazedWater;
+        if (fired) copies('fired vessels', fired, fired * (food ? 160 : 100));
+        if (glazed) copies('glazed vessels', glazed, glazed * (food ? 320 : 200));
         if (food && owns.rootCellars) line('Root cellars · storage', signed(facts.cellarStorage));
         if (food) factor('Autumn Festival · storage', season.foodStorage);
         line(overflow ? 'Above capacity' : 'Available space', n(Math.abs(flow.room)));
@@ -286,13 +296,14 @@ function trackerRows(view, id) {
         heading('Net Fire', rate(facts.fireNet, 3));
         line('Tending · ' + f.tenders + (f.tenders === 1 ? ' worker' : ' workers'), rate(f.gain, 3), 'gain');
         line('Fire fullness', n(f.fill * 100) + '%');
-        line('Base per tender', n(0.5 + 1.5 * f.fill ** 2, 3) + '/min');
+        line('Base per tender', n(0.5 + 0.1 * eq.pits + 1.5 * f.fill ** 2, 3) + '/min');
         factor('Calculus · tending', s.tracker.schoolFactors.calculus);
         factor('Hearth Lore · tending', facts.schoolFactors.hearth);
-        factor('Leather bellows', f.bellowsFactor);
+        if (eq.pits) line('Charcoal pits · included in base', '+' + n(eq.pits * 0.1, 1) + '/min');
+        factor(eq.ironBellows || eq.bronzeBellows ? 'Bellows' : 'Leather bellows', f.bellowsFactor);
+        if (eq.insulation) factor('Furnaces · extra quadratic burnout above 50', 0.85 ** eq.insulation);
         if (f.net - facts.fireNet > 1e-8) line('Capacity · unused', n(f.net - facts.fireNet, 3) + '/min');
         loss('Burnout', f.burnout, 3);
-        factor('Controlled Combustion · burnout', facts.schoolFactors.burnout);
         note('Burnout per minute is Fire² ÷ 60. Above 30 Fire, add 0.035 × (Fire − 30)².');
         loss('Cooking · ' + s.cooks + ' Cooks', f.actualConsumption, 3);
         if (s.cooks) {
@@ -316,6 +327,9 @@ function trackerRows(view, id) {
         for (const [label, owned, places, unlocked] of [['Basic',facts.basic,4,true],['Thatched',eq.roofs,5,owns.crafting],['Brick',eq.bricks,6,owns.clay]]) {
             if (unlocked || owned) line(label + ' · ' + owned + '/' + cap + ' × ' + places, signed(owned * places));
         }
+        if (eq.storeys) copies('storeys', eq.storeys, 8 * eq.storeys);
+        if (eq.courtyards) copies('courtyard houses', eq.courtyards, 24 * eq.courtyards);
+        if (eq.districts) copies('planned settlements', eq.districts, 40 * eq.districts);
         line('Occupied', n(Math.min(s.population, s.housing)));
         line(s.population > s.housing ? 'Housing deficit' : 'Free places', n(Math.abs(s.housing - s.population)));
         if (trade.active.slots) line('Equipment slots per tier', signed(trade.active.slots));
@@ -377,7 +391,7 @@ function trackerRows(view, id) {
         if (!view.selected.runAvailable) note('Income paused until 10 Organization.');
         else {
             gain('Population potential', s.population);
-            for (const [label,count] of [['Farmers',state.farmers],['Food crews',s.workers.food - s.overseerWorkers - state.farmers],['Water collectors',s.workers.water],
+            for (const [label,count] of [['Farmers',state.farmers],['Ranchers',state.ranch.workers],['Food crews',s.workers.food - s.overseerWorkers - state.farmers - state.ranch.workers],['Water collectors',s.workers.water],
                 ['Expedition planners',s.overseerWorkers],['Hut foremen',s.foremanWorkers],['Laborers',s.laborers],['Merchants',s.merchants],
                 ['Fire tenders',s.fireTenders],['Cooks',s.cooks],['Council',s.councilWorkers],['Classes',s.schoolWorkers]]) if (count) loss(label,count);
         }
@@ -421,7 +435,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let app;
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({mathPreview: "", editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", supplyQuantities: {}});
+    const ui = effects.observe({researchOpen: {}, hideEarned: false, mathPreview: "", editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", supplyQuantities: {}});
     const slider = effects.observe({draft: null});
     function previewRange(id, value) {
         if (value === null) {
@@ -439,6 +453,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     const previewCommands = {
         merchants: (rules, value) => rules.setMerchants(value),
         'fire-tenders': (rules, value) => rules.setFireTenders(value),
+        ranchers: (rules, value) => rules.configureRanch('workers', value),
         farmers: (rules, value) => rules.setFarmers(value),
         cooks: (rules, value) => rules.setCooks(value),
         'worker-scale': (rules, value) => rules.setCouncilScale(value),
@@ -450,7 +465,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     };
     let supplyOwner;
     function bind() {
-        if (binding.player !== saveState.player) { ui.classroomSelections = {}; ui.scrollSelection = "01"; }
+        if (binding.player !== saveState.player) { ui.researchOpen = {}; ui.hideEarned = false; ui.classroomSelections = {}; ui.scrollSelection = "01"; }
         if (supplyOwner !== saveState.player) {
             supplyOwner = saveState.player;
             ui.supplyQuantities = {};
@@ -578,6 +593,18 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             }));
         },
         discoveries() { return modRules.civilization.scienceView(); },
+        researchFamilies() {
+            const families = new Map();
+            for (const item of this.discoveries) {
+                if (!families.has(item.family)) families.set(item.family, []);
+                families.get(item.family).push(item);
+            }
+            return Array.from(families, ([name, items]) => {
+                const rows = ui.hideEarned ? items.filter(item => !item.earned) : items;
+                const earned = items.filter(item => item.earned).length;
+                return {name, items, rows, earned, open: ui.researchOpen[name] ?? (earned < items.length)};
+            }).filter(group => group.rows.length);
+        },
         schoolClassrooms() {
             if (this.selected.id !== "school") return [];
             return this.selected.classrooms.map(room => {
@@ -720,6 +747,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
         togglePlot(index) { return actionable(() => modRules.civilization.togglePlot(index)); },
         changePlots(delta) { return actionable(() => modRules.civilization.changePlots(delta)); },
+        configureRanch(key, value) { return actionable(() => modRules.civilization.configureRanch(key, value)); },
+        toggleBrewing() { return actionable(() => modRules.civilization.toggleBrewing()); },
         setFarmers(value) {
             const changed = actionable(() => modRules.civilization.setFarmers(value));
             if (!changed) saveState.player.civ.message = "Farmers need free workers. Release a crew or assign fewer Farmers.";

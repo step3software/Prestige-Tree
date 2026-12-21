@@ -246,6 +246,8 @@ for(const width of [1280,390,320]){
         await expect(year).toHaveCount(0);
         await page.evaluate(() => {
             const s = gameUI.session, p = s.saveState.player;
+            p.civ.school.founded = true;
+            p.civ.school.science.knowledge = 180;
             p.civ.festival.runs = 3;
             p.organization.points = p.organization.best = new Decimal(10);
         });

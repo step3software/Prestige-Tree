@@ -18,8 +18,7 @@ The [shared School rules](../progression-ideas.md#school-tier) supersede the ori
 Math now uses permanent investments. The linked prototypes show the earlier design.
 Writing starts with five components with individual effects. Combine two for
 **20 Written Knowledge** and equip the scroll to activate both benefits.
-Science reveals milestones at a Knowledge threshold and checks held amounts
-without spending them. The owner suggested 50 Fire and 1,000 Water.
+Science checks cumulative production within a Tier 4 run and completed calendar challenges.
 
 [Open the prototype from the checkout](../mockups/knowledge/index.html) or see
 the [three panels together](../mockups/knowledge/schools.png). The comparison uses the game's style.css, interface.css and civ.css directly.
@@ -134,59 +133,9 @@ permanent and uncapped. A trip keeps its quoted payout. Number Theory adds
 fractional gains to a saved remainder on each successful Organization prestige.
 Every whole point pays out immediately. Previewing a reset does not change it.
 
-## Science: reveal first, then demonstrate readiness
+## Science discovery chains
 
-Each definition has a stable ID, Scientific Knowledge reveal threshold, explicit
-held-resource requirements, and a named reward. Before the Knowledge threshold,
-hide the entry. Once visible, show the current/required values for its remaining
-requirements and its reward. Do not hide a visible discovery merely because its
-resource requirements are not ready.
-
-All conditions must hold together in one committed game state. Award once,
-automatically, without debiting Knowledge, Fire, Water or other requirements.
-Never combine pre-reset Fire/Water with post-reset Knowledge when deciding an
-award. Rendering must not mutate ownership; the rules evaluate committed commands,
-simulation and loaded state. Once earned, record the milestone explicitly.
-Earned discoveries persist with Knowledge.
-
-| Discovery | Scientific Knowledge | Held together | Result |
-| --- | --- | --- | --- |
-| Controlled Combustion | 10 | 50 Fire | −10% Fire burnout |
-| Hydraulics | 20 | 1,000 Water | +20% pipe output |
-| Steam Power | 40 | 50 Fire and 1,000 Water | +15% Work rate |
-
-The sample starts at 30. Gain 10 to reveal Steam Power. Raising Fire to 50,
-letting it fall, then reaching 1,000 Water earns the individual discoveries
-but leaves Steam Power unfinished. Restore Fire while holding the Water to earn
-it. Both balances remain intact. Replace completed meters with the earned benefit.
-Check every simulation step including offline progression. Apply rewards from
-the next step and keep earned IDs unique on load. At first crossing, compare
-unrounded values and avoid rounding an incomplete meter up to its target.
-
-### Feasibility before choosing thresholds
-
-These are calculations from the pinned rules, not playtest timing claims:
-
-- At 50 Fire, burnout is `50² / 60 = 41.667 Fire/min`. With full fire fullness,
-  three bellows give `2 × 1.75 = 3.5 Fire/min` per tender. Twelve tenders produce
-  42/min, enough to cross 50 if the fire fullness reference is at most 50.
-  Three Council workers permit fifteen tenders; population, upkeep and other
-  staffing still need a legal funded route. Larger hut-based Fire references
-  change fullness and must be included in calibration.
-- With three of each Water container, storage is 410. Three clay and three copper
-  pipes add 45 Water/min. At 20 Organization, 20 people and no old Education bonus,
-  spring output is `8 / 2.2 + 45 = 48.636/min`; upkeep is `20 / 2.2 = 9.091/min`.
-  At 1,000 Water, seepage is 590/min, giving a negative net rate. Waiting with
-  ordinary storage cannot reach that goal from below.
-- Eight of each container tier provide `50 + 8 × (20 + 40 + 60) = 1,010` storage.
-  That requires five active equipment-slot supply levels above the base three,
-  plus the actual materials, paid work and legal supply funding. Sufficient legal
-  Water starting supplies are another possible route. Neither a console grant
-  nor an assumption that overflow has no seepage proves reachability.
-
-Preparation must run bounded legal scenarios around each chosen goal and verify
-that the reward does not require itself. Preserve ordinary actions' storage cap
-and the recently requested uncapped passive production.
+See [the current discovery table](../progression-ideas.md#science-discovery-chains) for the six families, Tier 4 goals and rewards. The linked prototype predates these chains.
 
 ## Mario fork review and what to reuse
 
@@ -210,7 +159,7 @@ review, not a claim of a live Mario playthrough or a pacing evaluation.
 | --- | --- | --- |
 | 0 — requested node fix | Show each school's Knowledge on its node; keep panel Study unchanged | `index.html`; targeted three-school display/conversion/reload journey |
 | 1 — first Knowledge catalog | Define stable book/discipline/discovery IDs and one authoritative effect model | `js/civilization.js`, current save codec, `docs/progression-ideas.md`; rule/save tests |
-| 2 — Writing and Science | Implement ten scrolls and three discoveries with clear ownership, costs and reveal/earn states | Same rules owner; `js/components.js`, `index.html`, `civ.css`; resource boundary and atomic purchase tests |
+| 2 — Writing and Science | Implement scrolls and discovery chains with clear ownership, costs and reveal/earn states | Same rules owner; `js/components.js`, `index.html`, `civ.css`; resource boundary and atomic purchase tests |
 | 3 — Math | Spend Knowledge on seven disciplines | Check quotes, payments, effects, reset and reload |
 | 4 — balance and finish | Run legal seeded entry scenarios and a compact end-to-end Knowledge loop | `scripts/balance/` and focused balance/browser tests; keep CI paused until owner changes that instruction |
 
@@ -231,7 +180,7 @@ classes. A next-class cost discount does not reprice classes already paid for.
 - **KNOW01-AC01:** Math/Writing/Science node amounts are their matching Knowledge balances before/after conversion and reload; school panels still show Study and Knowledge separately.
 - **KNOW01-AC02:** Five reusable components form ten distinct pairs. Compose charges 20 Written Knowledge once per new pair. Invalid, reversed duplicate and unaffordable purchases leave state unchanged.
 - **KNOW01-AC03:** A crafted scroll stays in the library. Only equipped effects apply. Swapping removes both old effects and preserves progress already earned.
-- **KNOW01-AC04:** Science reveal depends on its Knowledge requirement; below that threshold it is hidden, and above it all other requirements and progress are visible.
+- **KNOW01-AC04:** Held Knowledge plus Study previews discoveries. Reaching the threshold with Knowledge reveals the additional requirements and progress.
 - **KNOW01-AC05:** Each Science milestone earns only when Knowledge and all extra conditions coexist; neither Knowledge nor required resources are consumed, and awards occur once outside rendering.
 - **KNOW01-AC06:** Each discipline charges its unlock cost once and begins at +5%.
 - **KNOW01-AC07:** Each purchase uses the current balance and applies its quoted bonus immediately. Paid trips keep their original rewards.
@@ -255,17 +204,8 @@ The standalone mockups remain an earlier design reference.
 
 The Knowledge section in `tests/rules/balance-simulation.test.cjs` uses the
 normal codec after seeding a rebuilt settlement with 20 Organization, 20 people,
-40 Knowledge per subject, materials, a spring and pipes. Science starts with
-funded extra slots, completed containers, 49 Fire and 990 Water. The policy
-equips a scroll, staffs the Council and Fire, unlocks Geometry for 10 and invests the remaining 30.
+40 Knowledge per subject, materials, a spring and pipes. Science starts with 4,999 Fire generated this run. The simulation checks Charcoal at both decision cadences. The Science rules tests separately cover all six families, reset boundaries, processing, herd growth and calendar entry.
 
-| Goal | Decision interval | Fixed observation | Rough observation |
-| --- | --- | --- | --- |
-| Geometry strengthened | 5 seconds | 5s | 5s |
-| Geometry strengthened | 20 seconds | 20s | 20s |
-| Steam Power | 5 or 20 seconds | 6s | 10s |
-
-The four-second discovery observation difference is within one decision interval.
 These scenarios isolate late-game transitions. The path from a fresh settlement
 to the fixtures and a target pacing range remain unmeasured.
 

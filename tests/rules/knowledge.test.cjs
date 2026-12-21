@@ -118,40 +118,27 @@ test('Math remains spendable during a rebuild and survives another subject prest
     assert.ok(loaded.rules.summary().nodes.some(n=>n.id==='math'));
 });
 
-test('Science checks concurrent stocks once, keeps resources, never uses pre-reset stocks for new gates', t => {
-    const {p,D,science:s,rules:r,engine} = game(t);
-    s.knowledge=9;
+test('Science previews only reachable discoveries and resets counters on subject conversion', t => {
+    const {p,science:s,rules:r,engine}=game(t);
+    s.knowledge=0;
+    p.civ.school.study=4;
     assert.equal(r.scienceView().length,0);
-    p.civ.school.study=11;
-    assert.deepEqual(Array.from(r.scienceView(),item=>item.id),['combustion','hydraulics']);
-    p.civ.school.study=31;
-    p.civ.fire=52;
-    p.water.points=new D(1200);
+    p.civ.school.study=5;
     assert.equal(r.scienceView().length,3);
-    assert.ok(r.scienceView().every(item=>item.preview && !item.earned));
+    assert.ok(r.scienceView().every(item=>item.preview && !item.detail));
     assert.ok(r.prestigeSubject('science'));
-    assert.equal(r.scienceView().length,3);
     assert.ok(r.scienceView().every(item=>!item.preview && !item.earned));
-    p.civ.fire=51;
+    s.progress.grain=100000;
+    s.progress.meat=49999;
     engine.advance(1);
-    assert.ok(s.earned.combustion);
-    close(p.civ.fire,51-58.785/60);
-    const baseBurnout = p.civ.fire**2/60 + 0.035*(p.civ.fire-30)**2;
-    close(r.fireStatus().burnout,baseBurnout*0.9);
-    p.civ.fire=0;
-    p.water.points=new D(1100);
-    engine.advance(1);
-    assert.ok(s.earned.hydraulics);
-    assert.equal(s.earned.steam,false);
-    const work=r.summary().tracker.buildingRate;
-    p.civ.fire=51;
-    engine.advance(1);
-    assert.ok(s.earned.steam);
-    assert.ok(p.water.points.gte(1000));
-    assert.equal(s.knowledge,40);
-    close(r.summary().tracker.buildingRate,work*1.15);
-    p.water.points=new D(10);
-    assert.ok(game(t,engine.exportPlayer()).science.earned.steam);
+    assert.ok(s.earned.seeds);
+    const loaded=game(t,engine.exportPlayer());
+    assert.equal(loaded.science.progress.meat,49999);
+    loaded.p.organization.points=new loaded.D(20);
+    loaded.p.civ.school.study=1;
+    assert.ok(loaded.rules.prestigeSubject('writing'));
+    assert.equal(loaded.science.progress.meat,0);
+    assert.ok(loaded.science.earned.seeds);
 });
 
 test('old school saves default cleanly and inconsistent grants reject in both modes', t => {

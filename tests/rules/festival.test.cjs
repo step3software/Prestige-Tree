@@ -8,6 +8,13 @@ function game(t) {
     p.organization.points=p.organization.best=p.organization.total=new D(10);p.points=new D(48);e.prestige('organization');
     return {p,D,e,engine};
 }
+// Isolate calendar clocks and the predecessor gate after research.
+function unlockAstronomy(p) {
+    p.civ.school.founded=true;
+    p.civ.school.science.knowledge=1000;
+    for (const key of ['charcoal','kilns','glazing','solar','lunar','divisions','gnomon','shadows','waterClock','precision'])
+        p.civ.school.science.earned[key]=true;
+}
 function regainMilestoneTen(p, D) {
     p.organization.points=p.organization.best = new D(10);
 }
@@ -107,6 +114,7 @@ test('seasons apply relevant constraints, award permanent effects and have no de
 });
 test('Second target resolves on saved one-second boundary, and lower resets do not restart a clock', t=>{
     const {p,D,e}=game(t);
+    unlockAstronomy(p);
     p.civ.festival.runs=1;
     for(const id of ['year','month','week','day','hour','minute'])p.civ.festival.levels[id]=1;
     regainMilestoneTen(p,D);e.startFestivalChallenge('second');regainMilestoneTen(p,D);p.points=new D(60);e.advance(.5);assert.equal(p.civ.festival.elapsed,0);e.advance(.5);
@@ -116,6 +124,7 @@ test('Second target resolves on saved one-second boundary, and lower resets do n
 
 test('calendar targets use literal deadlines, finite levels and one completion of the larger interval', t => {
     const {p, D, e} = game(t);
+    unlockAstronomy(p);
     const expected = [
         ['year', 365 * 86400, 1, 'winter'], ['month', 30 * 86400, 12, 'year'],
         ['week', 7 * 86400, 4, 'month'], ['day', 86400, 7, 'week'],
@@ -141,6 +150,7 @@ test('calendar targets use literal deadlines, finite levels and one completion o
 
 test('Month spends one quadratic Festival at the inclusive deadline and stops after twelve levels', t => {
     const {p, D, e} = game(t);
+    unlockAstronomy(p);
     p.civ.festival.runs = 1;
     p.civ.festival.levels.year = 1;
     for (let level = 1; level <= 12; level++) {
@@ -171,6 +181,7 @@ test('Month spends one quadratic Festival at the inclusive deadline and stops af
 
 test('every calendar cap rejects replay and over-cap saves, and uses the final squared goal', t => {
     const {engine, p, D, e} = game(t);
+    unlockAstronomy(p);
     p.civ.festival.runs = 1;
     const targets = e.summary().festival.targets.filter(target => target.maxLevels !== null);
     for (const target of targets) p.civ.festival.levels[target.id] = target.maxLevels;
@@ -197,6 +208,7 @@ test('every calendar cap rejects replay and over-cap saves, and uses the final s
 
 test('seasons appear together and calendar challenges appear on entry, with completion required to advance', t => {
     const {p, D, e, engine} = game(t);
+    unlockAstronomy(p);
     const visible = rules => rules.summary().festival.targets.filter(row => row.visible).map(row => row.id);
     const seasons = ['spring', 'summer', 'autumn', 'winter'];
     assert.deepEqual(visible(e), seasons);

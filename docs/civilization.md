@@ -147,27 +147,27 @@ Fire is at 3, Overseers at 4, spring at 5, Farming at 6, Abundance at 7, Council
 
 The Energy tab’s compact Fire panel shows reserves, tenders, Cooks, vessels, burnout, Cooking fuel use and net replenishment. Fire unlocks at Organization 3. Assign up to five tenders and five Cooks from the same shared worker budget before Council bonuses; Council raises both limits. Shared hearths costs 3 Fire; Fire infrastructure buyables remain removed.
 
-Shared hearths and Dancing firelight count Fire up to safe capacity. Surplus Fire remains available for spending and Science. Progress bars use the selected node color. Energy uses Fire red. Its node and Fire bar glow more strongly as the Fire builds. Above capacity the Energy node and the outer edges of the Energy page pulse red (steady with reduced motion). Select the header warning to open Energy. Food and Water warnings remain visible alongside it. At 110%, 125%, and 150% of capacity one assigned tender dies every 30, 10, or 3 seconds respectively. Exposure carries between bands and through reloads. Falling below 110% or unassigning all tenders clears it. Fire cannot take the last person.
+Shared hearths and Dancing firelight count Fire up to safe capacity. Surplus Fire remains available for spending. Science counts Fire as it is generated. Progress bars use the selected node color. Energy uses Fire red. Its node and Fire bar glow more strongly as the Fire builds. Above capacity the Energy node and the outer edges of the Energy page pulse red (steady with reduced motion). Select the header warning to open Energy. Food and Water warnings remain visible alongside it. At 110%, 125%, and 150% of capacity one assigned tender dies every 30, 10, or 3 seconds respectively. Exposure carries between bands and through reloads. Falling below 110% or unassigning all tenders clears it. Fire cannot take the last person.
 
 ```text
 maximum = 10 + huts * (2 with Shared hearths, otherwise 1)
 fill = min(1, Fire/maximum)
-gain/min = tenders * (0.5 + 1.5*fill^2) * (1 + 0.5*bellows) * hearthLore * calculus
+gain/min = tenders * (0.5 + 0.1*pits + 1.5*fill^2) * (1 + 0.5*bellows + 0.75*bronzeBellows + ironBellows) * hearthLore * calculus
 hearthLore = 1.05 with Hearth Lore equipped, otherwise 1
-burnout/min = (Fire^2 / 60 + 0.035 * max(0, Fire - 30)^2) * combustion
-combustion = 0.9 with Controlled Combustion, otherwise 1
+burnout/min = Fire^2 / 60 + 0.035 * (max(0, Fire - 30)^2 - (1 - 0.85^insulation) * max(0, Fire - 50)^2)
 base upkeep/min = Population / (1 + 0.06*heldOrganization + 0.04*Culture)
 Food demand/min = 1.25 * base upkeep * Winter Festival consumption factor
 Cooking fuel/min = cooks*(cooks+3)/8 * Population/30 * 0.75^(clayPotLevels + copperPotLevels)
 cooking = base bonus * fundedFraction * (1 + 0.25*copperPotLevels) * varietyMultiplier
-quality = 1 + variety bonus + cooking
+quality = 1 + variety bonus + cooking + processing + smoked
+caravan quality = quality + smoked + 0.5 * Beer share of Food
 Food upkeep/min = Food demand/quality
 Water upkeep/min = base upkeep * Summer Festival consumption factor
 ```
 
 Cooking runs continuously. The first five Cooks give 20%, 35%, 47%, 56% or 63% before variety and pots. Additional Cooks approach an 84% base bonus with diminishing returns. Three fully fueled Cooks and three balanced ingredients give 200.5% quality. Expedition yields stay unchanged.
 
-Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves the upkeep divisor; without fuel only the variety bonus remains. The displayed saving and the tick's actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Burnout depends on current Fire, independently of capacity: 10 Fire loses 1.667/min, 20 loses 6.667/min, 30 loses 15/min and 50 loses 55.667/min before Controlled Combustion. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
+Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves the upkeep divisor; without fuel the Cooking bonus falls to zero. The displayed saving and the tick's actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Burnout depends on current Fire, independently of capacity: 10 Fire loses 1.667/min, 20 loses 6.667/min, 30 loses 15/min and 50 loses 55.667/min with or without insulation. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
 
 Cooks yield before survival crews after Population loss. Craft and Organization resets release Cooks and tenders and clear Fire. Shared hearths remains owned and its bonuses follow the retained huts and current Fire. Vessels use the shared Work system, with upfront Craft and the usual cancellation rules.
 
@@ -277,11 +277,11 @@ Unlocked Time accrues at one Time per genuinely free whole worker per game minut
 
 Each attempt starts with fresh Time and a fresh game-time/new-Time counter; the previously activated Festival bonus is retained. The Festival completing level `L` must spend at least `L²` Time earned in this attempt: 1, 4, 9, 16 and so on. Several smaller Festivals cannot add up to one completion. Equality at the deadline succeeds. A normal Festival that fails the challenge goal can still replace the active growth bonus and restart the attempt; no level or challenge reward is awarded. Offline **simulated** seconds count, rather than raw time away from the game.
 
-All four seasons appear when Time unlocks. Calendar challenges appear when their predecessor starts, including while Organization 10 must be rebuilt. Revealed challenges remain visible across retries, other challenge starts, prestiges and reloads; starting the revealed successor requires one completed level of its immediate predecessor and Organization 10. Cancelled or rejected starts reveal nothing. Retained calendar history stays visible and loadable even if it predates the Winter gate; new Year starts require a completed Winter. Saved `festival.started` flags record entry; completed levels and the current attempt also establish entry for older saves, whose missing start history is initialized once from that evidence at save ingress.
+All four seasons appear when Time unlocks. Calendar challenges appear when their predecessor starts, including while Organization 10 must be rebuilt. Revealed challenges remain visible across retries, other challenge starts, prestiges and reloads; starting the revealed successor requires one completed level of its immediate predecessor, Organization 10 and the corresponding [Astronomy discovery](progression-ideas.md#science-discovery-chains). Cancelled or rejected starts reveal nothing. Retained calendar history stays visible and loadable even if it predates the Winter gate; new Year starts require a completed Winter. Saved `festival.started` flags record entry; completed levels and the current attempt also establish entry for older saves, whose missing start history is initialized once from that evidence at save ingress.
 
 ### Calendar challenges
 
-Winter leads into Year → Month → Week → Day → Hour → Minute → Second. Starting Winter reveals Year; completing Winter once unlocks Year’s Start button. Starting the immediately larger challenge permanently reveals the smaller one; completing one level of the larger challenge unlocks the smaller challenge’s Start button. Each deadline is fixed across every level of that challenge.
+Winter leads into Year → Month → Week → Day → Hour → Minute → Second. Starting Winter reveals Year. Solar Calendar requires 30 Scientific Knowledge and a completed Winter. Later challenges follow the same reveal rule and require their own discovery plus the previous completion to start. Each deadline is fixed across every level of that challenge.
 
 | Challenge | Literal simulated deadline | Available levels | Last Festival requirement |
 | --- | --- | --- | --- |
