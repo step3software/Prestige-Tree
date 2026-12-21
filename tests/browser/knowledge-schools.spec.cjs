@@ -51,13 +51,13 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
     await expect(page.locator('.math-effect strong')).toContainText('+30');
     await choose('Science');
     await check();
-    await expect(page.locator('.knowledge .milestone')).toHaveCount(9);
+    await expect(page.locator('.knowledge .milestone')).toHaveCount(5);
+    await expect(page.locator('.research-dots i')).toHaveCount(5);
+    await expect(page.getByText(/Animal Husbandry/)).toHaveCount(0);
     await expect(page.getByText('Complete Winter festival',{exact:true})).toBeVisible();
     await page.evaluate(()=>{gameUI.session.saveState.player.civ.school.study=10;});
-    const preview=page.locator('.knowledge .undiscovered');
-    await expect(preview).toContainText('Fermentation');
-    await expect(preview).toContainText('Leavened bread');
-    await expect(preview).not.toContainText('500,000');
+    await expect(page.locator('.knowledge .undiscovered')).toHaveCount(0);
+    await expect(page.getByText(/Fermentation/)).toHaveCount(0);
     await check();
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;
@@ -65,16 +65,30 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
         s.advance(1);
     });
     await expect(page.locator('.knowledge .milestoneDone')).toHaveCount(3);
+    await expect(page.locator('.research-dots i')).toHaveCount(8);
+    await expect(page.getByText(/Animal Husbandry/)).toBeVisible();
+    await expect(page.getByText(/Baking/)).toHaveCount(0);
     await page.getByLabel('Hide earned').check();
     await expect(page.locator('.knowledge .milestoneDone')).toHaveCount(0);
     await page.getByLabel('Hide earned').uncheck();
     await page.getByRole('button',{name:/Agriculture/}).click();
     await expect(page.getByText('Seed Selection',{exact:false}).first()).toHaveCount(0);
     await page.getByRole('button',{name:/Agriculture/}).click();
+    await page.evaluate(()=>{
+        const s=gameUI.session;
+        Object.assign(s.saveState.player.civ.school.science.progress,
+            {grain:250000,flour:250000,fuel:5000,fire:15000,construction:100});
+        s.advance(1);
+    });
+    const preview=page.locator('.knowledge .undiscovered');
+    await expect(preview).toContainText('Fermentation');
+    await expect(preview).toContainText('Leavened bread');
+    await expect(preview).not.toContainText('500,000');
+    await check();
     await page.locator('.discoveries').screenshot({path:'test-results/discoveries-'+width+'.png'});
     await page.evaluate(()=>gameUI.commands.save());
     await page.reload();
-    await expect(page.locator('.knowledge .milestoneDone')).toHaveCount(3);
+    await expect(page.locator('.knowledge .undiscovered')).toContainText('Fermentation');
     await choose('Writing');
     await expect(page.getByRole('button',{name:'Unequip Bridges, Mills and Aqueducts'})).toBeVisible();
 });

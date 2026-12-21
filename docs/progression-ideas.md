@@ -57,7 +57,7 @@ for requirements, effects and screenshots.
 
 ## Science discovery chains
 
-Scientific Knowledge is permanent. Study previews discoveries within reach of one conversion. Converting Study in **any subject** starts a new Tier 4 run. It clears production and construction counters while preserving every earned discovery. Lower prestiges keep those counters, even if they reset a field, herd, building or inventory.
+Scientific Knowledge is permanent. Study previews discoveries within reach of one conversion. Each family starts with its first discovery. Earning it reveals the next one if it is within reach. Requirements from other families can block earning a visible discovery. Converting Study in **any subject** starts a new Tier 4 run. It clears production and construction counters while preserving every earned discovery. Lower prestiges keep those counters, even if they reset a field, herd, building or inventory.
 
 Once you have Scientific Knowledge, all qualifying production counts throughout the run, even before a prerequisite is complete. Each family advances in order. A discovery checks its Knowledge threshold, the previous discovery in its family and all goals below. It never spends balances. For example, growing 100,000 Grain earns Seed Selection at 5 Knowledge even if most of the crop went into meals or seed. Buying Food or editing the balance adds nothing.
 

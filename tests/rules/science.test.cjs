@@ -22,6 +22,26 @@ function game(t, save, migrationMode='prod') {
 }
 const close = (value, expected) => assert.ok(Math.abs(value-expected)<1e-8, value+' vs '+expected);
 
+test('Only an earned parent reveals the next discovery, including Study previews', t => {
+    const {p, rules:r, engine, science:s} = game(t);
+    const visible = id => r.scienceView().find(item => item.id === id);
+    s.knowledge = 5;
+    p.civ.school.study = 35;
+    assert.equal(visible('milling'), undefined);
+    s.progress.meat = 50000;
+    s.progress.fuel = 1000;
+    engine.advance(1);
+    assert.ok(visible('milling').preview);
+    assert.equal(visible('baking'), undefined);
+    s.knowledge = 40;
+    assert.equal(visible('baking'), undefined);
+    s.progress.grain = 250000;
+    engine.advance(1);
+    assert.ok(visible('milling').earned);
+    assert.match(visible('baking').detail, /Needs Kilns/);
+    assert.equal(visible('fermentation'), undefined);
+});
+
 test('Grain grown counts gross harvest including seed, exactly once', t => {
     const {p, rules:r, engine, science:s} = game(t);
     s.progress.grain = 99970;

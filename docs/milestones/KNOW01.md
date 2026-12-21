@@ -180,7 +180,7 @@ classes. A next-class cost discount does not reprice classes already paid for.
 - **KNOW01-AC01:** Math/Writing/Science node amounts are their matching Knowledge balances before/after conversion and reload; school panels still show Study and Knowledge separately.
 - **KNOW01-AC02:** Five reusable components form ten distinct pairs. Compose charges 20 Written Knowledge once per new pair. Invalid, reversed duplicate and unaffordable purchases leave state unchanged.
 - **KNOW01-AC03:** A crafted scroll stays in the library. Only equipped effects apply. Swapping removes both old effects and preserves progress already earned.
-- **KNOW01-AC04:** Held Knowledge plus Study previews discoveries. Reaching the threshold with Knowledge reveals the additional requirements and progress.
+- **KNOW01-AC04:** Held Knowledge plus Study previews a discovery only after its parent in the same family is earned. The first discovery in each family has no parent. Reaching the threshold with Knowledge reveals the additional requirements and progress.
 - **KNOW01-AC05:** Each Science milestone earns only when Knowledge and all extra conditions coexist; neither Knowledge nor required resources are consumed, and awards occur once outside rendering.
 - **KNOW01-AC06:** Each discipline charges its unlock cost once and begins at +5%.
 - **KNOW01-AC07:** Each purchase uses the current balance and applies its quoted bonus immediately. Paid trips keep their original rewards.

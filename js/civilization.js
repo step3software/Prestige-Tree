@@ -670,7 +670,7 @@ function createCivilizationRules({ saveState }) {
         let previous;
         for (const [id, title, required, reward, goals = [], also = [], calendar] of rows) {
             const needs = previous ? [previous, ...also] : also;
-            discoveries.push({family: name, id, name: title, required, reward, goals, needs, calendar});
+            discoveries.push({family: name, parent: previous, id, name: title, required, reward, goals, needs, calendar});
             previous = id;
         }
     }
@@ -810,7 +810,8 @@ function createCivilizationRules({ saveState }) {
     }
     function scienceView() {
         const p = player(), {science, study} = p.civ.school;
-        return discoveries.filter(item => item.required <= science.knowledge + study).map(item => {
+        return discoveries.filter(item => item.required <= science.knowledge + study &&
+            (!item.parent || science.earned[item.parent])).map(item => {
             const {id, family, name, required, reward} = item;
             const preview = required > science.knowledge, earned = science.earned[id];
             const missing = item.needs.filter(key => !science.earned[key]);
