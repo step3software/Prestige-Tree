@@ -1,7 +1,7 @@
 const {test, expect} = require('@playwright/test');
 
 for (const width of [1280, 320]) {
-    test('School classrooms run independently and prestige converts Study at ' + width + 'px', async ({page}) => {
+    test('School classrooms start together and prestige converts Study at ' + width + 'px', async ({page}) => {
         await page.setViewportSize({width, height: 800});
         await page.goto('/');
         await expect(page.getByTestId('population')).toBeVisible();
@@ -108,8 +108,19 @@ test('semester shortage keeps controls stable and changing selection recovers wi
     await start.click();
     await expect(panel.getByRole('article', {name: 'Classroom 1'}).getByRole('status')).toHaveText('60s left');
     await expect(panel.getByRole('article', {name: 'Classroom 2'}).getByRole('status')).toHaveText('Not selected');
+    await page.evaluate(() => {
+        const p = gameUI.session.saveState.player;
+        p.money.points = new Decimal(5000);
+        p.freeTime.points = new Decimal(20000);
+    });
+    await panel.getByRole('article', {name: 'Classroom 2'}).getByRole('checkbox', {name: 'Teachers: set 1'}).check();
+    await expect(start).toBeDisabled();
+    await expect(panel.locator('.school-feedback')).toContainText('Semester in progress');
     await page.evaluate(() => gameUI.commands.save());
     await page.reload();
     await expect(panel.getByRole('article', {name: 'Classroom 1'}).getByRole('checkbox', {name: 'Students: set 5'})).toBeDisabled();
+    await expect(start).toBeDisabled();
+    await page.evaluate(() => gameUI.session.advance(60));
+    await expect(start).toBeEnabled();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

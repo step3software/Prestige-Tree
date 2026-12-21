@@ -9,9 +9,9 @@ classroom costs 100 times the previous price. Each room has space for **one
 teacher and five students**.
 
 Use the shared teacher (0–1) and student (0–5) checkbox controls per room, then
-**Start semester** beneath the two-column classroom grid to start every selected
-idle class in this school. A room with either selection at zero is excluded;
-already-running classes continue unchanged. The command validates the total
+**Start semester** above the classroom grid to start all selected classes together.
+A room with either selection at zero sits out. You can adjust idle rooms for the
+next semester, which can start only when every running class has finished. The command validates the total
 Money, Time, and free workers before charging or starting any room.
 
 Classes pay **$1,000 per teacher** and **1,000 Time per student** up

@@ -132,10 +132,12 @@ test('class charges $1,000 and 5,000 Time once, reserves six workers, and pays f
 test('shared classrooms release crews independently and add to the same Study balance', t => {
     const {engine,p,D,rules} = fund(t,12);
     assert.ok(rules.foundSchool('school'));
-    for (const id of ['1','2']) {
-        assert.ok(rules.buildClassroom('school'));
-        assert.ok(rules.startClass('school',id));
-    }
+    assert.ok(rules.buildClassroom('school'));
+    assert.ok(rules.buildClassroom('school'));
+    assert.ok(rules.startSemester('school', [
+        {id: '1', teachers: 1, students: 5},
+        {id: '2', teachers: 1, students: 5},
+    ]));
     assert.equal(rules.supply().availableWorkers,0);
     p.points=new D(11);
     engine.advance(1);
@@ -171,8 +173,10 @@ test('Tier 4 clears Money, Time, rewards and lower progress', t => {
     assert.ok(rules.buildClassroom('school'));
     assert.ok(rules.buildClassroom('school'));
     assert.equal(rules.prestigeSubject('writing'), false);
-    assert.ok(rules.startClass('school','1'));
-    assert.ok(rules.startClass('school','2'));
+    assert.ok(rules.startSemester('school', [
+        {id: '1', teachers: 1, students: 5},
+        {id: '2', teachers: 1, students: 5},
+    ]));
     engine.advance(60);
     assert.ok(rules.startClass('school','1'));
     assert.equal(rules.schoolPrestigePreview('writing').gain,10);
@@ -280,7 +284,7 @@ test('semester starts selected partial classes atomically and preserves paid cre
     assert.equal(rules.supply().availableWorkers, 7);
 });
 
-test('semester skips unselected and running rooms and rejects malformed or duplicate selections', t => {
+test('semester blocks late starts until the last active room finishes and validates the next selection', t => {
     const {engine, p, D, rules} = fund(t, 12);
     rules.foundSchool('school');
     rules.buildClassroom('school');
@@ -290,11 +294,16 @@ test('semester skips unselected and running rooms and rejects malformed or dupli
     assert.equal(p.civ.school.classrooms['1'].remaining, 0);
     engine.advance(10);
     selections[0].teachers = 1;
-    const money = p.money.points.toNumber(), time = p.freeTime.points.toNumber();
-    assert.equal(rules.startSemester('school', selections), true);
-    assert.equal(p.civ.school.classrooms['2'].remaining, 50);
-    assert.equal(p.money.points.toNumber(), money - 1000);
-    assert.equal(p.freeTime.points.toNumber(), time - 5000);
+    const active = engine.exportPlayer();
+    assert.equal(rules.semesterPreview('school', selections).canStart, false);
+    assert.equal(rules.startSemester('school', selections), false);
+    assert.equal(rules.startClass('school', '1'), false);
+    assert.equal(engine.exportPlayer(), active);
+    engine.advance(49);
+    assert.equal(rules.startSemester('school', [selections[0]]), false);
+    engine.advance(1);
+    assert.equal(p.civ.school.study, 2);
+    assert.ok(rules.semesterPreview('school', selections).canStart);
     const unchanged = engine.exportPlayer();
     for (const selection of [null, {}, [{id: 'missing', teachers: 1, students: 5}],
         [{id: '1', teachers: 1, students: 6}], [{id: '1', teachers: 2, students: 2}],
@@ -303,6 +312,9 @@ test('semester skips unselected and running rooms and rejects malformed or dupli
         assert.equal(engine.exportPlayer(), unchanged);
     }
     assert.equal(rules.startSemester('unknown', selections), false);
+    assert.ok(rules.startSemester('school', selections));
+    engine.advance(60);
+    assert.equal(p.civ.school.study, 9);
     p.organization.points = new D(19);
     assert.equal(rules.startSemester('school', selections), false);
 });

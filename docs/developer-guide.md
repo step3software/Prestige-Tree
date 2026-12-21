@@ -64,8 +64,8 @@ Run `npm run dev` on Windows or macOS and refresh after the rebuild. For a one-t
 From the README School link, follow `organizationRewards` and `schoolNode()` in
 `js/civilization.js` to School and the three subject panels. `resourceVisible()` checks each node independently during rebuilding. School stays visible after founding. Subjects stay visible with Knowledge, owned scrolls or Math investments. `syncResourceAccess()` redirects an open subject that becomes hidden to School. The rules own the
 quotes for `foundSchool()`, `buildClassroom()`, `classQuote()`, `semesterPreview()`, and
-`startSemester()`. The semester quote checks all selected idle rooms before any
-charge or reservation. `startClass()` is the single-room command used by the
+`startSemester()`. The semester quote blocks starts while any classroom timer is running,
+then checks all selected rooms before any charge or reservation. `startClass()` is the single-room command used by the
 existing balance policy and delegates to the same semester transaction.
 `player.civ.school` owns the shared classrooms, timers, founding flag and Study. Math, Writing and Science each own Knowledge and their subject rewards.
 Follow `writingView`, `mathView`, `scienceView` and `knowledgeFactors` in

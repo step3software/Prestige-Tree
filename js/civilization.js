@@ -901,7 +901,8 @@ function createCivilizationRules({ saveState }) {
     function classStartProblem(school, cost = classCost(), workers = classRules.teachers + classRules.students, study = classStudy) {
         if (!schoolTierAvailable()) return "Reach Organization milestone 20.";
         if (!school.founded) return "Found this school.";
-        if (!Number.isSafeInteger(school.study + pendingSchoolStudy(school) + study)) return "Convert Study in a subject node.";
+        if (Object.values(school.classrooms).some(room => room.remaining > 0)) return "Semester in progress. Wait for all classes to finish.";
+        if (!Number.isSafeInteger(school.study + study)) return "Convert Study in a subject node.";
         const p = player();
         if (p.money.points.lt(cost.money) || p.freeTime.points.lt(cost.time)) return "Needs " + cost.money + " Money and " + cost.time + " Time.";
         if (occupiedWorkers().availableWorkers < workers) return "Needs " + workers + " free workers.";
