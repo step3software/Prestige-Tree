@@ -160,12 +160,15 @@ test('Historical Science saves retain Knowledge and start new counters at zero',
     }
 });
 
+const firing = ['fireFoodJars','fireWaterJars','fireClayPipes'];
+const working = ['bronzeGranaries','bronzeCisterns','bronzePipes'];
+
 test('High-temperature firing scales only earthenware storage and clay pipe flow with Fire capacity', t => {
     const {p, D, rules:r, engine, science:s} = game(t);
     Object.assign(p.civ.improvements, {crafting:true, clay:true, copper:true, gravity:true});
     Object.assign(p.civ.equipment, {foodJars:2, jars:1, pipes:3, copperPipes:1});
     p.civ.fire = 10;
-    assert.equal(r.buyUpgrade('highFiring'), false);
+    for (const id of firing) assert.equal(r.buyUpgrade(id), false);
     Object.assign(s.progress, {fire:15000, construction:100});
     engine.advance(1);
     assert.ok(s.earned.kilns);
@@ -174,10 +177,19 @@ test('High-temperature firing scales only earthenware storage and clay pipe flow
     const flow = r.supply().passiveProduction.water;
     p.civ.fire = 8;
     p.craft.points = new D(5);
-    assert.equal(r.buyUpgrade('highFiring'), true);
+    assert.ok(r.buyUpgrade('fireFoodJars'));
+    close(r.summary().storage.food,base.storage.food + 80);
+    close(r.summary().storage.water,base.storage.water);
+    close(r.supply().passiveProduction.water,flow);
+    const partial = game(t,engine.exportPlayer()).p.civ.improvements;
+    assert.deepEqual(firing.map(id=>partial[id]),[true,false,false]);
+    assert.ok(r.buyUpgrade('fireWaterJars'));
+    close(r.summary().storage.water,base.storage.water + 20);
+    close(r.supply().passiveProduction.water,flow);
+    assert.ok(r.buyUpgrade('fireClayPipes'));
     assert.equal(p.civ.fire, 0);
     assert.equal(p.craft.points.toNumber(), 0);
-    assert.equal(r.buyUpgrade('highFiring'), false);
+    for (const id of firing) assert.equal(r.buyUpgrade(id), false);
     function check(bonus) {
         const view = r.summary();
         close(view.storage.food, base.storage.food + 160 * bonus);
@@ -187,7 +199,7 @@ test('High-temperature firing scales only earthenware storage and clay pipe flow
     }
     check(0.5);
     const restored = game(t,engine.exportPlayer());
-    assert.equal(restored.p.civ.improvements.highFiring,true);
+    for (const id of firing) assert.ok(restored.p.civ.improvements[id]);
     p.shelter.homes = 3;
     check(0.65);
     p.civ.improvements.hearth = true;
@@ -199,23 +211,42 @@ test('High-temperature firing scales only earthenware storage and clay pipe flow
     check(1.6);
 });
 
-test('retired vessel purchases become one firing upgrade and leave unrelated queued work intact', t => {
+test('legacy bundles grant every corresponding equipment upgrade', t => {
+    const {p,engine,science:s} = game(t);
+    s.knowledge = 500;
+    for (const key of Object.keys(s.progress)) s.progress[key] = 3000000;
+    engine.advance(1);
+    p.civ.improvements.bronze = true;
+    const raw = JSON.parse(atob(engine.exportPlayer()));
+    for (const id of [...firing,...working]) delete raw.civ.improvements[id];
+    for (const mode of ['dev','prod']) {
+        for (const highFiring of [true,false]) {
+            Object.assign(raw.civ.improvements,{highFiring,bronzeWorking:!highFiring});
+            const upgrades = game(t,btoa(JSON.stringify(raw)),mode).p.civ.improvements;
+            for (const id of firing) assert.equal(upgrades[id],highFiring);
+            for (const id of working) assert.equal(upgrades[id],!highFiring);
+            assert.equal('highFiring' in upgrades || 'bronzeWorking' in upgrades,false);
+        }
+    }
+});
+
+test('retired vessel purchases grant all firing upgrades and leave unrelated queued work intact', t => {
     const {engine, science:s} = game(t);
     Object.assign(s.progress, {fire:15000, construction:100});
     engine.advance(1);
     const raw = JSON.parse(atob(engine.exportPlayer()));
-    delete raw.civ.improvements.highFiring;
+    for (const id of firing) delete raw.civ.improvements[id];
     Object.assign(raw.civ.equipment, {firedFood:0, firedWater:0, glazedFood:0, glazedWater:0});
     for (const mode of ['prod', 'dev']) {
         const load = () => game(t,btoa(JSON.stringify(raw)),mode).p.civ;
-        assert.equal(load().improvements.highFiring,false);
+        for (const id of firing) assert.equal(load().improvements[id],false);
         raw.civ.equipment.firedFood = 1;
-        assert.equal(load().improvements.highFiring,true);
+        for (const id of firing) assert.equal(load().improvements[id],true);
         raw.civ.equipment.firedFood = 0;
         Object.assign(raw.civ.improvements,{workQueue:true, crafting:true});
         Object.assign(raw.civ,{project:'firedWater', projectWork:3, projectRequiredWork:16, projectQueue:['firedFood','digging']});
         const civ = load();
-        assert.equal(civ.improvements.highFiring,true);
+        for (const id of firing) assert.equal(civ.improvements[id],true);
         assert.equal(civ.project,'');
         assert.equal(civ.projectQueue.join(),'digging');
         assert.equal(Object.hasOwn(civ.equipment,'firedFood'),false);
@@ -231,7 +262,7 @@ test('Bronze working scales copper storage and pipes with metal builds until sub
     s.progress.bronzeTools = 149;
     engine.advance(1);
     assert.ok(s.earned.alloying);
-    assert.equal(r.buyUpgrade('bronzeWorking'),false);
+    for (const id of working) assert.equal(r.buyUpgrade(id),false);
     p.civ.fire = 60;
     assert.ok(r.buyUpgrade('bronze'));
     Object.assign(p.civ.improvements,{crafting:true, clay:true, copper:true, gravity:true, workQueue:true});
@@ -241,10 +272,17 @@ test('Bronze working scales copper storage and pipes with metal builds until sub
     const hauling = r.actionDefinition('water').reward;
     const flow = r.supply().passiveProduction.water;
     assert.ok(r.queueProject('copperPipes'));
-    assert.ok(r.buyUpgrade('bronzeWorking'));
+    assert.ok(r.buyUpgrade('bronzePipes'));
+    close(r.summary().storage.food,base.food);
+    close(r.summary().storage.water,base.water);
+    close(r.supply().passiveProduction.water,flow + 25 * 0.2 * Math.sqrt(150));
+    assert.ok(r.buyUpgrade('bronzeCisterns'));
+    close(r.summary().storage.food,base.food);
+    close(r.summary().storage.water,base.water + 120 * 0.2 * Math.sqrt(150));
+    assert.ok(r.buyUpgrade('bronzeGranaries'));
     assert.equal(p.craft.points.toNumber(),0);
     assert.equal(p.civ.fire,0);
-    assert.equal(r.buyUpgrade('bronzeWorking'),false);
+    for (const id of working) assert.equal(r.buyUpgrade(id),false);
     assert.equal(r.summary().construction.queue[0],'Bronze pipes');
     function check(bonus) {
         const storage = r.summary().storage;

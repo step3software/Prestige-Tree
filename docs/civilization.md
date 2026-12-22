@@ -111,9 +111,17 @@ Buyables are purchased through one stack button per family on its resource tab. 
 | Water / Pipes | Both tiers require Gravity-fed spring. Clay pipes require Clay and Fire access, cost 2 Craft + 2 Fire and add 5 Water/min each. | Copper pipes cost 3 Craft + 3 Fire and add 10 Water/min each. |
 | Shelter / Copper axes | Copper: 3 Craft and 3 Fire per copy, construction speed ×2 for Huts and Houses | No further tier yet |
 
-Kilns unlocks **High-temperature firing** under Energy → Fire upgrades. Pay 5 Craft and 8 Fire once. Clay jar storage and clay pipe flow scale by `1 + Fire capacity × 0.05`. Glazing raises the rate to 0.10 automatically. At 40 capacity, a clay food jar stores 240 Food, a clay water jar stores 120 Water, and a clay pipe adds 15 Water/min. Glazing raises these to 400, 200 and 25 respectively. The bonus changes with capacity, so spending Fire leaves it intact. Carrying capacity, baskets, copper equipment and the base spring flow are unchanged.
+Under Energy → Fire upgrades, buy each equipment upgrade separately. Each purchase improves all existing and future copies of that type. Saves with a previous family purchase keep all three upgrades in that family.
 
-Alloying unlocks Bronze in Craft. Learn Bronze, then buy **Bronze working** under Energy for 25 Craft and 30 Fire. It multiplies copper granary storage, copper cistern storage and copper pipe flow by `1 + 0.20 × √N`. N counts completed advanced metal equipment from Refined Copper onward. It survives lower prestiges and resets when converting Study. Heat Treatment doubles the coefficient to 0.40 immediately. The separate Tempered bronze material purchase unlocks Reinforced bellows. Bronze valves multiply both pipe contributions after these bonuses.
+| High-temperature firing | Craft | Fire | Bronze working | Craft | Fire |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Kiln-fired food jars | 2 | 3 | Bronze granaries | 8 | 10 |
+| Kiln-fired water jars | 2 | 3 | Bronze cisterns | 8 | 10 |
+| Kiln-fired pipes | 1 | 2 | Bronze pipes | 9 | 10 |
+
+Kilns unlocks **High-temperature firing**. Upgraded clay jar storage and clay pipe flow scale by `1 + Fire capacity × 0.05`. Glazing raises the rate to 0.10 automatically. At 40 capacity, a clay food jar stores 240 Food, a clay water jar stores 120 Water, and a clay pipe adds 15 Water/min. Glazing raises these to 400, 200 and 25 respectively. The bonus changes with capacity, so spending Fire leaves it intact. Carrying capacity, baskets, copper equipment and the base spring flow are unchanged.
+
+Alloying unlocks Bronze in Craft. Learn Bronze to unlock the three **Bronze working** upgrades. Each multiplies its equipment’s storage or flow by `1 + 0.20 × √N`. N counts completed advanced metal equipment from Refined Copper onward. It survives lower prestiges and resets when converting Study. Heat Treatment doubles the coefficient to 0.40 immediately. The separate Tempered bronze material purchase unlocks Reinforced bellows. Bronze valves multiply both pipe contributions after these bonuses.
 
 Existing levels, prices and work stay with the same equipment when its name changes. High-temperature firing changes Earthenware food jars, Earthenware water jars and Clay pipes to Kiln-fired versions. Glazing changes those to Glazed versions. Bronze working changes Copper granaries, Copper cisterns and Copper pipes to Bronze versions, then Heat Treatment changes those to Tempered bronze versions.
 

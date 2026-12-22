@@ -234,6 +234,10 @@ function trackerRows(view, id) {
             if (s.fire.fuelLimited) note('Low Fire limits cooking savings.');
         }
     }
+    function productLabel(key) {
+        const bonus = facts.productBonuses[key];
+        return (facts.equipmentNames[key] || 'woven baskets') + (bonus ? ' (+' + n(bonus) + '%)' : '');
+    }
     function stock(food) {
         const flow = facts.flows[id], cap = s.storage[id], overflow = s.spoilage[id];
         heading('Net change', rate(flow.net));
@@ -253,8 +257,8 @@ function trackerRows(view, id) {
             factor('Education · base spring', facts.knowledge);
             if (eq.fittings) gain('Copper fittings', 20 * eq.fittings);
             if (eq.bronzeValves) factor('Bronze valves · pipes', 1 + 0.25 * eq.bronzeValves);
-            if (eq.pipes) line(eq.pipes + ' × ' + facts.equipmentNames.pipes, rate(facts.clayPipeFlow, 2), 'gain');
-            if (eq.copperPipes) line(eq.copperPipes + ' × ' + facts.equipmentNames.copperPipes, rate(facts.copperPipeFlow, 2), 'gain');
+            if (eq.pipes) line(eq.pipes + ' × ' + productLabel('pipes'), rate(facts.clayPipeFlow, 2), 'gain');
+            if (eq.copperPipes) line(eq.copperPipes + ' × ' + productLabel('copperPipes'), rate(facts.copperPipeFlow, 2), 'gain');
         }
         heading('Consumption', rate(-s.consumption[id] - overflow));
         upkeep(food);
@@ -264,13 +268,7 @@ function trackerRows(view, id) {
         line('Base capacity', n(facts.storageBase[id]));
         const containers = food ? ['foodBaskets', 'foodJars', 'copperFoodVessels'] : ['water-storage', 'jars', 'copperWaterVessels'];
         for (const key of containers) {
-            copies(facts.equipmentNames[key] || 'woven baskets', eq[key], facts.containers[key]);
-        }
-        if (facts.bronzeBonus && (food ? eq.copperFoodVessels : eq.copperWaterVessels || eq.copperPipes)) {
-            line('Bronze working · included', '+' + n(facts.bronzeBonus * 100) + '%');
-        }
-        if (facts.firingBonus && (food ? eq.foodJars : eq.jars || eq.pipes)) {
-            line('High-temperature firing · included', '+' + n(facts.firingBonus) + '%');
+            copies(productLabel(key), eq[key], facts.containers[key]);
         }
         if (food && owns.rootCellars) line('Root cellars · storage', signed(facts.cellarStorage));
         if (food) factor('Autumn Festival · storage', season.foodStorage);

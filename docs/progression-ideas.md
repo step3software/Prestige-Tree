@@ -71,7 +71,7 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 | | 20 | Baking | Kilns, mill 250,000 Grain and burn 5,000 Fire cooking | Bread ovens |
 | | 40 | Fermentation | Bake 500,000 Flatbread and produce 250,000 Water | Leavening vats |
 | Pyrotechnology | 5 | Charcoal | Generate 5,000 Fire | Charcoal pits |
-| | 20 | Kilns | Generate 15,000 Fire and finish 100 builds | High-temperature firing in Energy (+5% clay jar storage and clay pipe flow per Fire capacity, 5 Craft + 8 Fire) |
+| | 20 | Kilns | Generate 15,000 Fire and finish 100 builds | Separate High-temperature firing upgrades for food jars, water jars and clay pipes (+5% per Fire capacity, 5 Craft + 8 Fire in total) |
 | | 125 | Glazing | Generate 50,000 Fire and produce 1,000,000 Water | Doubles the bonuses from **High-temperature firing**. |
 | | 400 | Refractory Masonry | Generate 150,000 Fire and finish 500 builds | Firebricks and Insulated furnaces |
 | Metallurgy | 50 | Smelting | Kilns, generate 25,000 Fire and build 50 Copper items | Refined Copper |
@@ -92,7 +92,7 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 | | 700 | Water Clocks | Glazing, complete Hour and produce 2,500,000 Water | Minute |
 | | 1,000 | Precision Timekeeping | Complete Minute | Second |
 
-**Metallurgy.** Learn Bronze in Craft after Alloying, then purchase Bronze working in Energy for 25 Craft and 30 Fire. Each granary, cistern and copper pipe gains 20% × √(advanced metal items built this Tier 4 run). Heat Treatment automatically raises the coefficient to 40%. Learning Tempered bronze in Craft separately unlocks Reinforced bellows.
+**Metallurgy.** Learn Bronze in Craft after Alloying, then upgrade granaries, cisterns and copper pipes separately in Energy for a combined 25 Craft and 30 Fire. Each upgraded type gains 20% × √(advanced metal items built this Tier 4 run). Heat Treatment automatically raises the coefficient to 40%. Learning Tempered bronze in Craft separately unlocks Reinforced bellows.
 
 **Agriculture.** Gross Grain yield multiplies by `1 + 0.1 × √completed harvests` before seed reservation. Harvest experience resets with the farm. Each Rancher supports ten animals. Fed animals consume 0.3 Grain and produce 0.1 offspring per minute each. Above the breeding target, surplus livestock becomes Meat. Goats halve feed costs, sheep increase births by 50%, cattle increase Meat by 50% after Selective Breeding, and oxen contribute field labor.
 
