@@ -69,7 +69,7 @@ test('three Water purchases add storage each time and only the first of each fam
         p.civ.improvements.crafting = true; p.civ.improvements.clay = true; p.craft.points = new Decimal(100);
     });
     await resource(page, 'Water').click();
-    for (const [name, key, reward] of [['Tightly woven baskets', 'water-storage', 34], ['Earthenware jars', 'jars', 74]]) {
+    for (const [name, key, reward] of [['Tightly woven baskets', 'water-storage', 34], ['Earthenware water jars', 'jars', 74]]) {
         const button = page.getByTestId('water-buyables').getByRole('button', {name: new RegExp('^' + name)});
         for (let level = 1; level <= 3; level++) {
             await button.click(); await page.evaluate(() => gameUI.session.advance(40));

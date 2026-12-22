@@ -76,8 +76,8 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 | | 400 | Refractory Masonry | Generate 150,000 Fire and finish 500 builds | Firebricks and Insulated furnaces |
 | Metallurgy | 50 | Smelting | Kilns, generate 25,000 Fire and build 50 Copper items | Refined Copper |
 | | 150 | Casting | Mortar, build 50 advanced metal items and finish 250 builds | Cast metal |
-| | 260 | Alloying | Build 150 advanced metal items and generate 100,000 Fire | Bronze |
-| | 500 | Annealing | Build 150 Bronze items | Annealed Bronze |
+| | 260 | Alloying | Build 150 advanced metal items and generate 100,000 Fire | Bronze and Bronze working |
+| | 500 | Heat Treatment | Build 150 Bronze items | Double the Bronze working bonus and unlock Tempered bronze |
 | | 850 | Ironworking | Refractory Masonry, build 500 advanced metal items and generate 300,000 Fire | Iron |
 | Construction | 10 | Mortar | Finish 100 builds and produce 50,000 Water | Mortared foundations |
 | | 65 | Load-bearing Walls | Build 100 houses | Storeys |
@@ -92,7 +92,7 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 | | 700 | Water Clocks | Glazing, complete Hour and produce 2,500,000 Water | Minute |
 | | 1,000 | Precision Timekeeping | Complete Minute | Second |
 
-**Future metallurgy.** Use Alloying and Bronze to unlock upgrades that improve existing copper equipment, following the example of High-temperature firing for clay.
+**Metallurgy.** Learn Bronze in Craft after Alloying, then purchase Bronze working in Energy for 25 Craft and 30 Fire. Each granary, cistern and copper pipe gains 20% × √(advanced metal items built this Tier 4 run). Heat Treatment automatically raises the coefficient to 40%. Learning Tempered bronze in Craft separately unlocks Reinforced bellows.
 
 **Agriculture.** Gross Grain yield multiplies by `1 + 0.1 × √completed harvests` before seed reservation. Harvest experience resets with the farm. Each Rancher supports ten animals. Fed animals consume 0.3 Grain and produce 0.1 offspring per minute each. Above the breeding target, surplus livestock becomes Meat. Goats halve feed costs, sheep increase births by 50%, cattle increase Meat by 50% after Selective Breeding, and oxen contribute field labor.
 

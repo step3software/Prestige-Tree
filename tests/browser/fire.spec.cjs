@@ -73,12 +73,12 @@ test('Clay jars are repeatable Craft equipment with upfront Fire and a Laborer',
   p.civ.equipment['water-storage']=3;p.civ.fire=10;
  });
  await page.getByRole('button',{name:/^Water,/}).click();
- const jar=page.getByTestId('water-buyables').getByRole('button',{name:/^Earthenware jars/});
+ const jar=page.getByTestId('water-buyables').getByRole('button',{name:/^Earthenware water jars/});
  await expect(jar).toContainText('2 Craft');await expect(jar).toContainText('2 Fire');await jar.click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(8);
- await page.evaluate(()=>gameUI.session.advance(20));await expect(jar).toContainText('Earthenware jars: 1/3');await expect(jar).toContainText('2 Craft');
+ await page.evaluate(()=>gameUI.session.advance(20));await expect(jar).toContainText('Earthenware water jars: 1/3');await expect(jar).toContainText('2 Craft');
  await expect(page.locator('.storage-line')).toContainText('/ 150');await expect(page.locator('.action-stats').filter({hasText:/74 Water/})).toBeVisible();
- await jar.click();await page.evaluate(()=>gameUI.session.advance(25));await expect(jar).toContainText('Earthenware jars: 2/3');
+ await jar.click();await page.evaluate(()=>gameUI.session.advance(25));await expect(jar).toContainText('Earthenware water jars: 2/3');
  await expect(page.locator('.storage-line')).toContainText('/ 190');await expect(page.locator('.action-stats').filter({hasText:/74 Water/})).toBeVisible();expect(errors).toEqual([]);
 });
 

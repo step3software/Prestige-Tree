@@ -169,7 +169,7 @@ function jobRows(view, job, problem) {
             line('Base load per worker', '14');
             if (eq['water-storage']) line('First basket', '+20');
             if (eq.jars) line('First jar', '+40');
-            if (eq.copperWaterVessels) line('First copper vessel', '+60');
+            if (eq.copperWaterVessels) line('First cistern', '+60');
             if (owns.buckets) factor('Carrying yokes', 2);
             line('Each collector', n(job.reward / job.workers));
         }
@@ -253,8 +253,8 @@ function trackerRows(view, id) {
             factor('Education · base spring', facts.knowledge);
             if (eq.fittings) gain('Copper fittings', 20 * eq.fittings);
             if (eq.bronzeValves) factor('Bronze valves · pipes', 1 + 0.25 * eq.bronzeValves);
-            if (eq.pipes) line(eq.pipes + ' × clay pipes', rate(facts.clayPipeFlow, 2), 'gain');
-            if (eq.copperPipes) gain(eq.copperPipes + ' × copper pipes', 10 * eq.copperPipes);
+            if (eq.pipes) line(eq.pipes + ' × ' + facts.equipmentNames.pipes, rate(facts.clayPipeFlow, 2), 'gain');
+            if (eq.copperPipes) line(eq.copperPipes + ' × ' + facts.equipmentNames.copperPipes, rate(facts.copperPipeFlow, 2), 'gain');
         }
         heading('Consumption', rate(-s.consumption[id] - overflow));
         upkeep(food);
@@ -263,9 +263,11 @@ function trackerRows(view, id) {
         heading('Storage', n(cap));
         line('Base capacity', n(facts.storageBase[id]));
         const containers = food ? ['foodBaskets', 'foodJars', 'copperFoodVessels'] : ['water-storage', 'jars', 'copperWaterVessels'];
-        for (const [index, label] of ['woven baskets', 'earthenware jars', 'copper vessels'].entries()) {
-            const key = containers[index];
-            copies(label, eq[key], facts.containers[key]);
+        for (const key of containers) {
+            copies(facts.equipmentNames[key] || 'woven baskets', eq[key], facts.containers[key]);
+        }
+        if (facts.bronzeBonus && (food ? eq.copperFoodVessels : eq.copperWaterVessels || eq.copperPipes)) {
+            line('Bronze working · included', '+' + n(facts.bronzeBonus * 100) + '%');
         }
         if (facts.firingBonus && (food ? eq.foodJars : eq.jars || eq.pipes)) {
             line('High-temperature firing · included', '+' + n(facts.firingBonus) + '%');

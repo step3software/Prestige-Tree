@@ -222,3 +222,52 @@ test('retired vessel purchases become one firing upgrade and leave unrelated que
         Object.assign(raw.civ,{project:'', projectWork:0, projectRequiredWork:0, projectQueue:[]});
     }
 });
+
+test('Bronze working scales copper storage and pipes with metal builds until subject prestige', t => {
+    const {p, D, rules:r, engine, science:s} = game(t);
+    s.knowledge = 500;
+    for (const key of Object.keys(s.progress)) s.progress[key] = 3000000;
+    s.progress.metal = 150;
+    s.progress.bronzeTools = 149;
+    engine.advance(1);
+    assert.ok(s.earned.alloying);
+    assert.equal(r.buyUpgrade('bronzeWorking'),false);
+    p.civ.fire = 60;
+    assert.ok(r.buyUpgrade('bronze'));
+    Object.assign(p.civ.improvements,{crafting:true, clay:true, copper:true, gravity:true, workQueue:true});
+    Object.assign(p.civ.equipment,{foodJars:3, jars:3, pipes:3, foodBaskets:3, 'water-storage':3,
+        copperFoodVessels:1, copperWaterVessels:2, copperPipes:2, bronzeValves:1});
+    const base = r.summary().storage;
+    const hauling = r.actionDefinition('water').reward;
+    const flow = r.supply().passiveProduction.water;
+    assert.ok(r.queueProject('copperPipes'));
+    assert.ok(r.buyUpgrade('bronzeWorking'));
+    assert.equal(p.craft.points.toNumber(),0);
+    assert.equal(p.civ.fire,0);
+    assert.equal(r.buyUpgrade('bronzeWorking'),false);
+    assert.equal(r.summary().construction.queue[0],'Bronze pipes');
+    function check(bonus) {
+        const storage = r.summary().storage;
+        close(storage.food, base.food + 120 * bonus);
+        close(storage.water, base.water + 120 * bonus);
+        close(r.supply().passiveProduction.water, flow + 20 * bonus * 1.25);
+        assert.equal(r.actionDefinition('water').reward, hauling);
+    }
+    check(0.2 * Math.sqrt(150));
+    assert.ok(r.removeQueuedProject(0));
+    p.craft.points = new D(10);
+    assert.ok(r.startProject('bronzeAxes'));
+    engine.advance(20);
+    assert.equal(s.progress.metal,151);
+    assert.ok(s.earned.annealing);
+    check(0.4 * Math.sqrt(151));
+    assert.equal(r.projects('water').find(item=>item.id==='copperPipes').name,'Tempered bronze pipes');
+    const loaded = game(t,engine.exportPlayer());
+    close(loaded.rules.summary().storage.food,r.summary().storage.food);
+    assert.ok(r.prestige('craft'));
+    assert.equal(s.progress.metal,151);
+    p.civ.school.study = 1;
+    assert.ok(r.prestigeSubject('science'));
+    assert.equal(s.progress.metal,0);
+    assert.equal(s.earned.annealing,true);
+});

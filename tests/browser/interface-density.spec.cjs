@@ -82,9 +82,9 @@ test('purchase mechanics move to Rules and supply names appear once beside their
         await expect(page.getByTestId('food-buyables').locator('.section-description')).toHaveCount(0);
         await node(page,'Water').click();
         const jars=page.getByTestId('buyable-jars');
-        await expect(jars).toContainText('Earthenware jars: 0/3');
+        await expect(jars).toContainText('Earthenware water jars: 0/3');
         await expect(jars).toContainText('Tightly woven baskets: 3/3');
-        expect((await jars.innerText()).match(/Earthenware jars/g)).toHaveLength(1);
+        expect((await jars.innerText()).match(/Earthenware water jars/g)).toHaveLength(1);
         await node(page,'Energy').click();
         await expect(page.locator('.fire-panel > .section-heading .section-description')).toHaveCount(0);
         await node(page,'Money').click();

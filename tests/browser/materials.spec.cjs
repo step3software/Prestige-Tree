@@ -42,12 +42,12 @@ for (const width of [1280,320]) test(`buyables hide unbuilt locks and keep disab
  await node(page,'Water').click();await expect(baskets).toHaveCount(0);
  const jars=page.getByTestId('buyable-jars');await expect(jars).toBeEnabled();
  await jars.press('Enter');await page.evaluate(()=>gameUI.session.advance(30));
- await expect(jars).toContainText('Earthenware jars: 1/3');
+ await expect(jars).toContainText('Earthenware water jars: 1/3');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  expect(errors).toEqual([]);
 });
 
-test('Fired-clay pipes show and charge Fire, blocking construction below the price',async({page})=>{
+test('Clay pipes show and charge Fire, blocking construction below the price',async({page})=>{
  await settlement(page);
  await page.getByTestId('material-crafting').locator('.material-unlock').click();
  await learnMaterial(page,'clay');
@@ -83,12 +83,12 @@ for (const width of [1280, 320]) test(`pipe tiers add flow and retain one purcha
   expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().passiveProduction.water)).toBeCloseTo(base+5*copy);
  }
  const copper=page.getByTestId('buyable-copperPipes');
- await expect(copper).toHaveCount(0);await expect(clay).toBeDisabled();await expect(clay).toContainText('Fired-clay pipes: 3/3');
+ await expect(copper).toHaveCount(0);await expect(clay).toBeDisabled();await expect(clay).toContainText('Clay pipes: 3/3');
  await node(page,'Craft').click();await learnMaterial(page,'copper');
  await node(page,'Water').click();
  await expect(clay).toHaveCount(0);await expect(copper).toBeEnabled();
  await expect(copper).toContainText('Spring flow +10 Water/min per pipe');await expect(copper).toContainText('3 Craft');
- await expect(copper).toContainText('Fired-clay pipes: 3/3');
+ await expect(copper).toContainText('Clay pipes: 3/3');
  expect((await copper.boundingBox()).height).toBe(200);
  expect(await copper.evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);
  const headerAfter=await page.locator('.masthead').boundingBox();
@@ -126,10 +126,10 @@ test('equipment families stay as resource stacks and material knowledge never up
  for(const id of ['crafting','clay','copper'])await learnMaterial(page,id);
  await expect(page.getByTestId('material-rows').getByRole('button')).toHaveCount(4);await expect(page.locator('.material-items')).toHaveCount(0);
  await page.evaluate(()=>{gameUI.session.saveState.player.civ.improvements.gravity=true;});
- const groups={Food:['Woven food baskets','Wooden spears','Digging sticks'],Water:['Tightly woven baskets','Fired-clay pipes'],Shelter:['Build a new hut','Copper axes']};
+ const groups={Food:['Woven food baskets','Wooden spears','Digging sticks'],Water:['Tightly woven baskets','Clay pipes'],Shelter:['Build a new hut','Copper axes']};
  for(const [tab,names] of Object.entries(groups)){
   await node(page,tab).click();const panel=page.getByTestId(tab.toLowerCase()+'-buyables');
-  for(const name of names){const button=panel.getByRole('button',{name:new RegExp('^'+name)});await expect(button).toBeVisible();if(name.startsWith('Copper'))await expect(button).toContainText('3 Craft');if(name==='Fired-clay pipes')await expect(button).toContainText('2 Craft');}
+  for(const name of names){const button=panel.getByRole('button',{name:new RegExp('^'+name)});await expect(button).toBeVisible();if(name.startsWith('Copper'))await expect(button).toContainText('3 Craft');if(name==='Clay pipes')await expect(button).toContainText('2 Craft');}
   for(const width of [1280,390]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:'test-results/equipment-'+tab+'-'+width+'.png',fullPage:true});}
  }
  await node(page,'Food').click();
@@ -250,7 +250,8 @@ for (const width of [1280, 320]) test(`Copper vessels complete the Food and Wate
         await node(page, resource).click();
         const vessel = page.getByTestId('buyable-' + id);
         await expect(vessel).toBeEnabled();
-        await expect(vessel).toContainText('Copper vessels');
+        const title = resource === 'Food' ? 'Copper granaries' : 'Copper cisterns';
+        await expect(vessel).toContainText(title);
         await expect(vessel).toContainText('3 Craft');
         await expect(vessel).toContainText('3 Fire');
         if (resource === 'Water') await expect(vessel).toContainText('+60 carrying capacity');
@@ -269,7 +270,7 @@ for (const width of [1280, 320]) test(`Copper vessels complete the Food and Wate
             const session = gameUI.session;
             session.advance(Math.ceil(session.saveState.player.civ.projectRequiredWork));
         });
-        await expect(vessel).toContainText('Copper vessels: 1/3');
+        await expect(vessel).toContainText(title + ': 1/3');
         expect(await page.evaluate(resource => gameUI.session.modRules.civilization.supply().storage[resource.toLowerCase()], resource)).toBe(storage);
         if (resource === 'Water') {
             await expect(vessel).not.toContainText('carrying capacity');
@@ -278,7 +279,7 @@ for (const width of [1280, 320]) test(`Copper vessels complete the Food and Wate
     }
     await page.evaluate(() => gameUI.commands.save());
     await page.reload();
-    await expect(page.getByTestId('buyable-copperWaterVessels')).toContainText('Copper vessels: 1/3');
+    await expect(page.getByTestId('buyable-copperWaterVessels')).toContainText('Copper cisterns: 1/3');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -300,12 +301,51 @@ for (const width of [1280,320]) test('High-temperature firing upgrades existing 
     await expect(upgrade).toBeDisabled();
     expect(await upgrade.evaluate(el=>el.scrollHeight<=el.clientHeight && el.scrollWidth<=el.clientWidth)).toBe(true);
     await node(page,'Food').click();
+    await expect(page.getByTestId('buyable-foodJars')).toContainText('Kiln-fired food jars: 1/3');
     await expect(page.getByTestId('buyable-foodJars')).toContainText('+120 Food storage');
     await node(page,'Water').click();
+    await expect(page.getByTestId('buyable-jars')).toContainText('Kiln-fired water jars: 1/3');
     await expect(page.getByTestId('buyable-jars')).toContainText('+60 storage');
     await expect(page.getByTestId('buyable-pipes')).toContainText('+7.5 Water/min');
     const tracker=page.getByTestId('resource-tracker');
     await tracker.focus();
     await expect(tracker.getByRole('tooltip')).toContainText('High-temperature firing');
-    await expect(tracker.getByRole('tooltip')).toContainText('clay pipes +7.5/min');
+    await expect(tracker.getByRole('tooltip')).toContainText('Kiln-fired pipes +7.5/min');
+});
+
+for (const width of [1280, 320]) test('Bronze working updates the existing stacks at '+width+'px', async ({page}) => {
+    await page.setViewportSize({width,height:850});
+    await settlement(page);
+    await page.evaluate(()=>{
+        const p=gameUI.session.saveState.player;
+        Object.assign(p.civ.school.science.earned,{alloying:true, kilns:true, glazing:true});
+        p.civ.school.science.progress.metal=400;
+        Object.assign(p.civ.improvements,{crafting:true,clay:true,copper:true,gravity:true,highFiring:true});
+        Object.assign(p.civ.equipment,{foodBaskets:3, 'water-storage':3, jars:3, foodJars:3, pipes:3,
+            copperFoodVessels:1, copperWaterVessels:1, copperPipes:1});
+        p.civ.fire=60;
+    });
+    await page.getByTestId('material-bronze').locator('button').click();
+    await node(page,'Energy').click();
+    const upgrade=page.getByRole('button',{name:/^Bronze working/});
+    await expect(upgrade).toContainText('25 Craft · 30 Fire');
+    await expect(upgrade).toContainText('+400%');
+    await upgrade.click();
+    await expect(upgrade).toBeDisabled();
+    await node(page,'Water').click();
+    const pipes=page.getByTestId('buyable-copperPipes');
+    await expect(pipes).toContainText('Bronze pipes: 1/3');
+    await expect(pipes).toContainText('Glazed pipes: 3/3');
+    await page.evaluate(()=>{gameUI.session.saveState.player.civ.school.science.earned.annealing=true;});
+    await expect(pipes).toContainText('Tempered bronze pipes: 1/3');
+    await expect(pipes).toContainText('+90 Water/min');
+    const cisterns=page.getByTestId('buyable-copperWaterVessels');
+    await expect(cisterns).toContainText('Tempered bronze cisterns: 1/3');
+    await expect(cisterns).toContainText('Glazed water jars: 3/3');
+    for(const card of [pipes,cisterns]) expect(await card.evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);
+    await node(page,'Food').click();
+    const granaries=page.getByTestId('buyable-copperFoodVessels');
+    await expect(granaries).toContainText('Tempered bronze granaries: 1/3');
+    await expect(granaries).toContainText('Glazed food jars: 3/3');
+    expect(await granaries.evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);
 });
