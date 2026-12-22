@@ -89,6 +89,10 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
     await page.evaluate(()=>gameUI.commands.save());
     await page.reload();
     await expect(page.locator('.knowledge .undiscovered')).toContainText('Fermentation');
+    await page.evaluate(()=>{ gameUI.session.saveState.player.civ.school.study = 125; });
+    const glazing = page.locator('.discoveries article').filter({hasText:'Glazing'});
+    await expect(glazing).toContainText('Doubles the bonuses from High-temperature firing.');
+    await expect(glazing.locator('strong').last()).toHaveText('High-temperature firing');
     await choose('Writing');
     await expect(page.getByRole('button',{name:'Unequip Bridges, Mills and Aqueducts'})).toBeVisible();
 });

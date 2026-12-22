@@ -23,7 +23,10 @@
                     :class="{milestoneDone:item.earned, undiscovered:item.preview, blocked:item.blocked && !item.preview, child:index}"
                     :style="{'--depth': Math.min(index,3)}">
                     <div><strong>{{item.name}} <small>· {{number(item.required)}} Knowledge</small></strong><span>{{item.status}}</span></div>
-                    <div><span>{{item.reward}}</span><span v-if="item.detail">{{item.detail}}</span></div>
+                    <div>
+                        <span><template v-for="(part, i) in item.reward.split('**')" :key="i"><strong v-if="i % 2">{{part}}</strong><template v-else>{{part}}</template></template></span>
+                        <span v-if="item.detail">{{item.detail}}</span>
+                    </div>
                 </article>
             </div>
         </section>

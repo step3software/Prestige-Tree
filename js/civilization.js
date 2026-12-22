@@ -689,7 +689,7 @@ function createCivilizationRules({ saveState }) {
     family("Pyrotechnology", [
         ["charcoal", "Charcoal", 5, "Build Charcoal pits for stronger cold fires.", [["fire",5000]]],
         ["kilns", "Kilns", 20, "Unlock High-temperature firing in Energy to improve clay jars and pipes.", [["fire",15000],["construction",100]]],
-        ["glazing", "Glazing", 125, "Double the firing bonus for clay jars and pipes to 10% per Fire capacity.", [["fire",50000],["water",1000000]]],
+        ["glazing", "Glazing", 125, "Doubles the bonuses from **High-temperature firing**.", [["fire",50000],["water",1000000]]],
         ["refractory", "Refractory Masonry", 400, "Unlock Firebricks and Insulated furnaces.", [["fire",150000],["construction",500]]],
     ]);
     family("Metallurgy", [

@@ -72,7 +72,7 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 | | 40 | Fermentation | Bake 500,000 Flatbread and produce 250,000 Water | Leavening vats |
 | Pyrotechnology | 5 | Charcoal | Generate 5,000 Fire | Charcoal pits |
 | | 20 | Kilns | Generate 15,000 Fire and finish 100 builds | High-temperature firing in Energy (+5% clay jar storage and clay pipe flow per Fire capacity, 5 Craft + 8 Fire) |
-| | 125 | Glazing | Generate 50,000 Fire and produce 1,000,000 Water | Double the firing bonus to +10% per Fire capacity |
+| | 125 | Glazing | Generate 50,000 Fire and produce 1,000,000 Water | Doubles the bonuses from **High-temperature firing**. |
 | | 400 | Refractory Masonry | Generate 150,000 Fire and finish 500 builds | Firebricks and Insulated furnaces |
 | Metallurgy | 50 | Smelting | Kilns, generate 25,000 Fire and build 50 Copper items | Refined Copper |
 | | 150 | Casting | Mortar, build 50 advanced metal items and finish 250 builds | Cast metal |
@@ -91,6 +91,8 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 | | 450 | Shadow Clocks | Complete Day | Hour |
 | | 700 | Water Clocks | Glazing, complete Hour and produce 2,500,000 Water | Minute |
 | | 1,000 | Precision Timekeeping | Complete Minute | Second |
+
+**Future metallurgy.** Use Alloying and Bronze to unlock upgrades that improve existing copper equipment, following the example of High-temperature firing for clay.
 
 **Agriculture.** Gross Grain yield multiplies by `1 + 0.1 × √completed harvests` before seed reservation. Harvest experience resets with the farm. Each Rancher supports ten animals. Fed animals consume 0.3 Grain and produce 0.1 offspring per minute each. Above the breeding target, surplus livestock becomes Meat. Goats halve feed costs, sheep increase births by 50%, cattle increase Meat by 50% after Selective Breeding, and oxen contribute field labor.
 
