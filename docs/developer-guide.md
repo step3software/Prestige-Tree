@@ -102,7 +102,7 @@ and `npx playwright test tests/browser/school.spec.cjs` for both layouts.
 | Restart selected settlement at zero/seven Organization milestones | Settings -> `reset(milestones)` in `js/components.js` -> `saveCommands.restartSettlement()` in `js/saves.js`; existing hard reset delegates to zero | `node --test tests/rules/restart-settlement.test.cjs` and `npx playwright test tests/browser/restart-settlement.spec.cjs` |
 | Clock, offline bank, timers and disposal | `js/game-runtime.js` | Runtime suite |
 | Rendered view and controls | [Node layouts](#edit-a-node-layout), `index.html`, `js/components.js`; unchanged `style.css` / `interface.css` with `civ.css` layout adaptations | `npx playwright test tests/browser/civilization.spec.cjs` |
-| Header work progress and growth help | `index.html` / `civ.css` -> display-only `workHelp` / `growthHelp` in `js/components.js`; canonical values come from `civilization.summary()` | `npx playwright test tests/browser/interface-density.spec.cjs tests/browser/civilization.spec.cjs` |
+| Header work progress and growth help | `index.html` / `civ.css` -> inline work status and `growthHelp` in `js/components.js`; canonical values come from `civilization.summary()` | `npx playwright test tests/browser/interface-density.spec.cjs tests/browser/civilization.spec.cjs` |
 | Shared integer selections | `ui/nodes/` and `ui/shared/` -> `range-control` / `createRangeControl()` in `js/components.js`; `civ.css` owns its presentation | `npx playwright test tests/browser/range-control.spec.cjs tests/browser/fire.spec.cjs tests/browser/civilization.spec.cjs` |
 | Static build and package identity | `scripts/assemble-ui.cjs`, `scripts/build.cjs`, `scripts/check-package.cjs` | `npm run build` then `npm run test:package` |
 
@@ -213,24 +213,28 @@ resource. Brief headers and small purpose descriptions are permitted when they
 help players identify a group or decide where to act. Use readable type, meaningful
 spacing and visible resource totals. Density is a constraint, not a reason to
 flatten hierarchy or turn every control into an unexplained row. Keep descriptions
-to one short sentence; put detailed mechanics on their controls.
+to one short sentence; put detailed mechanics in Rules.
+
+The header Rules button opens a searchable dialog. The selected node opens
+first. School covers all three subjects. The Organization Rewards shortcut
+opens the milestone list. Maintain topics in `rulesAppendix()` in js/civilization.js.
+Verify search, keyboard dismissal and narrow layouts with
+`npx playwright test tests/browser/rules-appendix.spec.cjs`.
 
 Gameplay is an operating surface. Default to no new text row: omit redundant text,
-reuse an existing label/status/action row, or attach short hover/focus/tap help to
-the relevant control. A separate description should earn its space through clarity;
+reuse an existing label/status/action row, or add a searchable entry to Rules.
+Reserve hover, focus and touch help for live calculations and manual action previews. A separate description should earn its space through clarity;
 reuse the section heading area before adding another explanation. Record that
 rationale in the PR. Keep prices, effects, current blockers, and actual losses before commitment.
 Do not hide essential actions or reduce readability to pack the screen.
 
 For Craft and Organization prestige, keep the gain, Population requirement and
 Develop action visible. Omit redundant numeric examples of the displayed formula.
-The complete, state-dependent Restart/Keep inventory belongs to the Develop
-button's existing hover/focus/tap help, not a permanent description block. The
-in-game confirmation repeats that same prospective plan when enabled. Cancel
-must preserve the settlement. Here, "before commitment" includes this confirmation
-step, not a requirement to display the entire inventory throughout normal play.
+The Develop tooltip explains the gain. The Reset and Keeps disclosure below
+it shows the state-dependent inventory even when confirmations are off.
+When enabled, confirmation repeats the same plan. Cancel preserves the settlement.
 Current blockers still stay visible. Use `prestigePreview()` as the shared owner
-for help, confirmation and reset; do not maintain a second inventory in the view.
+for the disclosure, confirmation and reset. Do not maintain a second inventory in the view.
 `tests/browser/interface-density.spec.cjs` checks hidden-at-rest help, hover,
 keyboard, touch, disabled access and stationary action bounds; the existing
 `civilization.spec.cjs` journeys cover cancellation, reset and reload.
@@ -242,8 +246,7 @@ Construction uses a stable percentage/bar slot on the Population/Growth row,
 after the worker/shortage status, never in the top title/Save row. Growth blockers
 (Shelter, Food reserves, Water reserves) appear in `growthHelp` on hover/focus/tap
 of Growth paused, without a separate underlined header link. Keep its desktop center aligned with Population and Growth.
-Project name,
-Laborer status and work totals in help. Keep a reachable Cancel control beside
+Keep worker assignments in Population details and show Resume for paused work. Keep a reachable Cancel control beside
 the bar, with the loss explained on that control. Idle, active and paused work
 must not displace the header or gameplay. Do not restore a construction text row
 inside resource panes. Target
@@ -257,7 +260,7 @@ during and after feedback in both axes; message presence alone is insufficient.
 
 Apply this contract to every new content/control change, including Energy, Cooks,
 Council and repeatable equipment. Review each added text row: first omit it, reuse
-an existing value/action/status row, or attach help. Record a reason for any row
+an existing value/action/status row, or use Rules. Record a reason for any row
 that remains. Keep current prices, levels, effects and denial/recovery available.
 The normal browser suite includes `interface-density.spec.cjs`; maintain its
 progressed/shortage viewport and before/during/after feedback checks when adding
@@ -274,10 +277,9 @@ position and complete tasks; DOM visibility alone does not prove viewport placem
 Equipment and route buyables show the current count beside the existing title;
 `equipmentProject().tierCounts` contains only other built tiers whose effects
 remain. Housing keeps its separately named hut cohorts. Concise `effect` values
-stay on cards; `description` supplies attached mechanics and cancellation help.
-Staffing, expedition and buyable headings omit instructions already conveyed by
-their controls or help. Money supply rows name each supply once, with distinct
-Active, Pending and Selected values; selectors retain their full accessible labels.
+stay on cards. The Rules appendix uses descriptions from the same definitions.
+Money supply rows show active levels with gold rings and selected levels with
+white centers. Show prepaid amounts inline when present.
 The Water dispatch action reads Collect water, while its running action retains
 Recall and the unfinished-yield warning. The density suite covers these placements,
 mixed tiers and selection prices; economy commands and saved state are unchanged.
@@ -392,4 +394,4 @@ and `npx playwright test tests/browser/persistent-construction.spec.cjs`.
 
 Both use `workerLimit()`. `trimStaffing()` caps idle and active Laborers and the next Water selection. A dispatched trip keeps its crew and yield. Check total Population on reload. The Work queue and hut batches each keep their own five-job limit. Classrooms retain one teacher and five students. `renameSaveFields()` transfers staffing and upgrade ownership before either migration mode cleans up old keys.
 
-Craft tooltips use the smaller of 320px, 45% of the viewport height and the space beside the control. Wheel, touch, arrow keys, Page Up/Down and Home/End scroll overflowing text. The prestige help anchor follows the square button so short viewports can place details alongside it.
+Calculation tooltips use the smaller of 320px, 45% of the viewport height and the space beside the control. Wheel, touch, arrow keys, Page Up/Down and Home/End scroll overflowing text. The prestige help anchor follows the square button so short viewports can place details alongside it.

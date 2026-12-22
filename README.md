@@ -1,5 +1,7 @@
 # Civ Prestige Tree
 
+Open **Rules** in the game header to search mechanics, upgrades and milestone rewards. The current node opens first. Hover, focus or tap the help controls for live calculations and action previews. Expand **Reset and Keeps** under Develop to check what survives a reset.
+
 Civ Prestige Tree is a settlement incremental game about allocating people to Food, Water, construction and Fire. Start with 2 people and 2 permanent housing spaces. Build huts to make room for growth. Organization 1 unlocks basic huts and Wattle and daub: a Shelter upgrade costing 1 Craft that reduces base hut work by 20% before scaling. Craft grants `1 + floor(Population / 2)`; the next Organization requires `4 × held Organization` Population. Food and hut overseers unlock at Organization 4. Craft and Organization restart Population at two while preserving learned techniques and the exact physical buyables protected by earned milestones.
 
 In **Settings → Prestige confirmations**, uncheck an action to skip its warning. **All** switches every warning in this group on or off. Each settlement saves its own choices. Festival challenge starts and retries have a separate checkbox from festival completion. Save deletion and settlement restarts always ask first.

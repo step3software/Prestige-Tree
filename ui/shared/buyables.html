@@ -4,9 +4,8 @@
     </div>
     <div class="project-grid">
         <template v-for="project in selected.projects" :key="project.id">
-            <help-tip
-                :label="project.name"
-                :text="project.id === 'shelter-home' ? hutHelp : project.description + ' One active buyable at a time. With Work queue, click to queue up to five unpaid jobs while busy or waiting for resources. Jobs start in order and pay at start; cancellation loses payment. Assigned Laborers stay reserved between jobs.'">
+            <component :is="project.id === 'shelter-home' ? 'help-tip' : 'div'"
+                v-bind="project.id === 'shelter-home' ? {label: project.name, text: hutHelp} : {class: 'control-wrap'}">
                 <button
                     :data-testid="'buyable-' + project.id"
                     class="buyable project-button"
@@ -27,7 +26,7 @@
                     :disabled="frozen || !project.canQueue"
                     :aria-label="'Queue ' + project.name"
                     @click="queueProject(project.id)">Queue</button>
-            </help-tip>
+            </component>
         </template>
     </div>
 </div>

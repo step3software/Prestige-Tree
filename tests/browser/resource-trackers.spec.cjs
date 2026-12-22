@@ -16,10 +16,13 @@ for (const width of [1280,320]) test('tracker details show effective flows and s
             p.civ.improvements.farming=true;
             p.civ.improvements.hearth=p.civ.improvements.gravity=true;p.civ.fire=5;
             p.civ.equipment.foodBaskets=2;p.civ.equipment.foodJars=1;
-            p.civ.festival.bonus=2;p.civ.festival.levels.autumn=1;
+            p.civ.festival.bonus=3;p.civ.festival.levels.autumn=1;
             p.food.points=new Decimal(312);p.water.points=new Decimal(60);
         });
-        const tab=name=>page.getByRole('button',{name:new RegExp('^'+name+',')}).click();
+        const tab=name=>{
+            const node=page.getByRole('button',{name:new RegExp('^'+name+',')});
+            return width===320 ? node.tap() : node.click();
+        };
         const tracker=page.getByTestId('resource-tracker');
         const tip=tracker.getByRole('tooltip');
         async function inspect(name,detail){
@@ -37,11 +40,11 @@ for (const width of [1280,320]) test('tracker details show effective flows and s
         await expect(tracker.locator('.storage-line')).toContainText('312 / 312');
         await expect(tip).not.toContainText('Full · paused');
         await expect(tip).toContainText('Automated production +0/min');
-        await expect(tip).toContainText('Net change −12.5/min');
+        await expect(tip).toContainText('Net change −15.6/min');
         await expect(tip).toContainText('Starting Food 10');
         await page.evaluate(()=>{const s=gameUI.session;s.saveState.player.food.points=new Decimal(300);s.modRules.civilization.dispatch('gather');});
         await expect(tip).toContainText('Automated production +0/min');
-        await expect(tip).toContainText('Net change −12.5/min');
+        await expect(tip).toContainText('Net change −15.6/min');
         await expect(tip).not.toContainText('Gather');
         if(width===1280){
             await page.setViewportSize({width,height:540});
@@ -64,10 +67,12 @@ for (const width of [1280,320]) test('tracker details show effective flows and s
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.equipment.digging=1;});
         await actionHelp(button('gather'),'Next trip +7.5 Food');
         for(const [name,detail] of [['Water','Seepage'],['Energy','Burnout'],['Shelter','Kept on prestige'],
-            ['Craft','Organization prestige keeps Craft'],['Organization','Upkeep divisor bonus'],['Money','Festivals keep Money'],['Time','Food crews']]){
-            await inspect(name,detail);
+            ['Craft',null],['Organization','Upkeep divisor bonus'],['Money',null],['Time','Food crews']]){
+            if(!detail){await tab(name);await expect(tracker.getByRole('tooltip',{includeHidden:true})).toHaveCount(0);}else{
+        await inspect(name,detail);
             await expect(tip).not.toContainText(/Base load per worker|Caravan average|Base per Merchant|Next caravan|On prestige|Population required|Base work/);
             await page.keyboard.press('Escape');
+        }
             if(name==='Water')await actionHelp(button('water'),'+84 Water/min');
             if(name==='Money'){
                 await actionHelp(button('caravan'),'Base per Merchant');

@@ -219,7 +219,7 @@ function createCivilizationRules({ saveState }) {
     const organizationRewards = [
         {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["wattleDaub", "dryStone", "rootCellars"], retains: "", reward: "Build basic huts. Unlock Root cellars (2 Craft, +5 Food storage per hut), Wattle and daub (1 Craft): base hut work −20%; Dry stone walls (2 Craft): keep 1 hut per 2 Organization; Crafting unlocks material improvements."},
         {id: "hunting", requirement: 2, name: "Hunting", upgrades: [], retains: "", reward: "Unlock Hunt, Explore farther afield and Hunt bigger game. Each new route level requires 2 + its current level in held Organization, without spending it."},
-        {id: "reservoir-records", requirement: 3, name: "Fire", upgrades: ["hearth", "dancingFirelight", "chimneys"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking divides Food upkeep by 1–5; expedition yields stay unchanged. Unlock Shared hearths (3 Fire, +1 Fire storage per hut and +10% growth per Fire) and Chimneys (3 Craft + 1 Fire, growth +20% × √huts), and Dancing firelight (1 Fire, growth +20% × √current Fire)."},
+        {id: "reservoir-records", requirement: 3, name: "Fire", upgrades: ["hearth", "dancingFirelight", "chimneys"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking improves Food quality and caravan payouts. Gathering and hunting yields stay unchanged. Unlock Shared hearths (3 Fire, +1 Fire storage per hut and +10% growth per Fire) and Chimneys (3 Craft + 1 Fire, growth +20% × √huts), and Dancing firelight (1 Fire, growth +20% × √current Fire)."},
         {id: "overseers", requirement: 4, name: "Overseers", upgrades: [], benefits: ["preparedMaterials", "workRosters"], retains: "", reward: "Queue Food expeditions and huts. Automatically gain Prepared materials (automatic hut work −25%) and Work rosters (assign more overseers)."},
         {id: "storehouse-records", requirement: 5, name: "Gravity-fed spring", upgrades: ["gravity", "waterReserves"], retains: "", reward: "Unlock Gravity-fed spring and Emergency cistern."},
         {id: "well-records", requirement: 6, name: "Farming", upgrades: ["farming", "cropTending"], retains: "", reward: "Unlock Cultivated fields and Crop tending. Equipment levels reset on prestige unless protected by active retention supplies."},
@@ -3378,7 +3378,92 @@ function createCivilizationRules({ saveState }) {
         releaseUnavailableWorkers(data);
         awardDiscoveries(data);
     }
-    return {resourceEditor, editorHousing, editResources, startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setLaborers, buyProject, queueProject, removeQueuedProject, advance, shortageStatus,
+    // Build the reference only when opened. Keep prices and live rates on the controls.
+    function rulesAppendix() {
+        const groups = [];
+        function section(id, title, entries) {
+            groups.push({id, title, entries});
+            return entries;
+        }
+        section("population", "Population and workers", [
+            ["Growth", "Growth requires free housing and household reserves of Food and Water. Abundance rewards surplus supplies and spare housing. Check Growth for the current limit."],
+            ["Shortages", "Running out of Food or Water starts a countdown. Population losses release workers. The last survivor remains available for recovery."],
+            ["Assignments", "Trips, classrooms, Council and ongoing jobs draw from the same Population. Check Population for current assignments. Lower worker limits can release staff and trim queues."],
+        ]);
+        section("energy", "Energy", [
+            ["Fire tenders", "Tenders produce more Fire as storage fills. Assign zero to stop tending. Stored Fire still burns out. Huts increase capacity."],
+            ["Overheating", "Growth benefits stop increasing at capacity. At 110%, 125% and 150% of capacity, lose one tender every 30, 10 and 3 seconds respectively. The last person survives."],
+            ["Cooks", "Cooks use Fire continuously, even between expeditions. Burnout takes priority. Cooking improves meals in proportion to the fuel available. Zero Cooks stops fuel use. A shortage releases Cooks before tenders."],
+        ]);
+        section("food", "Food", [
+            ["Gather and Hunt", "Manual trips can start at or below capacity and return the full haul. Spoilage per minute equals the current surplus Food. Automatic orders wait for space for the full yield, including incoming Food."],
+            ["Food quality", "Upkeep quality divides Food demand. Caravan quality multiplies payouts. Each additional ingredient contributes up to 15% quality and improves Cooking by 25% at a 20% share. Smoked Food and Beer give extra caravan value."],
+            ["Route levels", "Choose how many purchased levels to use on the next trip. Zero uses the base route. Explore farther afield trades time for yield. Hunt bigger game trades crew size for yield."],
+            ["Seed plots", "Pay 5 Food for the first plot. Each additional plot costs twice as much. Select a plot to toggle replanting. Removing an unplanted addition refunds its cost. Each standing plot reserves 5 Grain for seed. Unused seed returns at harvest end."],
+            ["Farmers", "One Farmer takes 15 seconds per plot to plant and 20 to harvest before speed bonuses. More Farmers split the work. Growing takes 25 seconds even without Farmers. Grain arrives throughout Harvest."],
+            ["Irrigation", "Once per Growing phase, spend 20 Water above household reserves for 50% more Grain. Automatic irrigation uses the same rules."],
+        ]);
+        section("water", "Water", [
+            ["Water collectors", "Each collector brings a full load. Crew size changes yield but not duration. A manual trip can start at or below capacity and always delivers its full load."],
+            ["Storage", "Springs and pipes keep producing above capacity. Each minute’s seepage rate equals the current excess Water. Irrigation uses only Water above the household reserve."],
+        ]);
+        section("shelter", "Shelter", [
+            ["Huts", "A new settlement has two places. Basic, thatched and brick huts add 4, 5 and 6 places each. Learning a material does not change completed huts."],
+            ["Houses", "The Houses stack opens at 8 Organization. Complete each tier before starting the next. Houses add housing separately from huts."],
+        ]);
+        section("craft", "Craft", [
+            ["Develop Craft", "Gain 1 Craft plus 1 per two people before modifiers. Spend Craft on materials and equipment. Holding it gives no production bonus."],
+            ["Equipment", "Learn a material to unlock its equipment on the corresponding resource pages. Each purchase builds one level. A full tier reveals the next available material."],
+        ]);
+        section("organization", "Organization", [
+            ...organizationRewards.map(item => [item.requirement + " · " + item.name, item.reward]),
+            ["Held Organization", "Held Organization reduces upkeep and speeds Work. Kept milestones can stay active below their normal requirements. Council staffing still uses the held amount."],
+        ]);
+        section("money", "Money", [
+            ["Merchants", "Pay Food provisions at departure. Crew size changes payout and cost, not trip duration. Changing Merchants affects the next trip. Recall forfeits provisions and payout and stops repeats."],
+            ["Fund expedition", "Funding spends all Money and the selected supply costs. Incoming supplies replace active supplies. Gold rings show active levels, white dots show the next selection. Prepaid levels already count toward the next run."],
+            ...Object.entries(supplyDefinitions).map(([id, item]) => {
+                const unlock = Object.values(supplyUnlockDefinitions).find(upgrade => upgrade.supply === id);
+                return [item.name, item.description + (unlock ? " Permanent unlock · " + unlock.name + "." : "")];
+            }),
+            ...Object.values(tradeUpgradeDefinitions).filter(item => !item.disabled).map(item => [item.name, item.description]),
+        ]);
+        section("freeTime", "Time", [
+            ["Time income", "Each free worker generates one Time per minute before bonuses. Income pauses below the required Organization."],
+            ["Season challenges", "Prepare for Spring, Summer, Autumn and Winter in order. Spring unlocks Hold festival. Each completed season adds its effect until the next subject prestige."],
+            ["Hold festival", "Spend all Time. Strength is 1 + √(Time / 100) × (1 + 0.1 × completed calendar levels). Let B be strength minus one. Spring multiplies growth by 1 + 2B. Summer divides Water upkeep, Autumn multiplies Food storage and Winter divides Food upkeep by 1 + 0.1B."],
+            ["Calendar challenges", "Starting Winter reveals Year. Year, Month, Week, Day, Hour, Minute and Second each need the preceding completion and the matching Astronomy discovery. Each start reveals the next challenge."],
+            ["Deadlines", "Earn and spend the level squared in fresh Time at one Festival. Seasons have no deadline. Calendar deadlines are fixed and include simulated offline time. Funding or holding a Festival restarts the attempt clock and fresh Time count."],
+        ]);
+        section("school", "School and Knowledge", [
+            ["Classrooms", "Start all selected classes together. Only one semester can run at a time. Each class needs one teacher and one to five students. After 60 seconds each student earns one Study. Interrupted classes give no refund or Study."],
+            ["Subjects", "Convert all Study into one subject at 1:1. Writing composes scrolls. Math invests Knowledge in permanent bonuses. Science awards discoveries for meeting goals during the current Tier 4 run."],
+            ["Science", "Study previews reachable discoveries after their parent is earned. Production counts across lower prestiges. Converting Study in any subject resets those counters and keeps earned discoveries."],
+        ]);
+        section("prestige", "Prestige and retention", [
+            ["Craft and Organization", "Each keeps the other balance. Population and stocks restart, Fire clears and running classes end. See Reset and Keeps for the exact changes before developing."],
+            ["Funding and Festivals", "Funding keeps Time. Festivals keep Money. Both reset lower layers, including Craft and Organization. Time challenge starts also clear lower progress."],
+            ["Writing", "An equipped scroll protects the listed milestones, upgrades or equipment. Changing scrolls affects future resets. School, Knowledge, books, Math investments and discoveries survive subject prestige."],
+        ]);
+        section("queues", "Automation and queues", [
+            ["Work queue", "One buyable runs at a time. Queue up to five unpaid jobs. Jobs pay when they start. Capped jobs are skipped. Canceling a started job loses paid resources and progress."],
+            ["Laborers", "Laborers stay assigned between jobs. An unstaffed queued job takes one available worker. Setting zero pauses that job until you resume it."],
+            ["Repeat orders", "Each successful automatic start uses one repeat. Busy routes and missing resources or workers preserve the count. Set zero to finish an active job without starting another. Caravans queue up to five trips."],
+            ["Expedition planner and Hut foreman", "Each supervisor supports five repeats per route or five hut repeats. A hut repeat starts one hut. The foreman and the Laborer building it are separate assignments."],
+            ["Current and next trips", "When two values appear, the first is the active trip and the second is the next departure. Active trips keep their original crew, time and reward. Recall releases workers, forfeits the unfinished reward and cancels repeats."],
+        ]);
+        const tiers = new Set(equipmentStacks.flatMap(stack => stack.tiers));
+        for (const id of new Set([...Object.keys(improvementDefinitions), ...equipmentIds])) {
+            if (id === "overseer" || id === "hutForeman") continue; // Listed together under Automation.
+            if (scienceTools[id] && !discovered(scienceTools[id].research)) continue;
+            const item = tiers.has(id) ? equipmentProject(id) : scienceTools[id] || improvementDefinitions[id];
+            const group = groups.find(group => group.id === (item.resource === "fire" ? "energy" : item.resource));
+            const rule = item.description || item.effect;
+            if (group && item.name && rule) group.entries.push([item.name, id === "bellows" ? item.effect + ". " + rule : rule]);
+        }
+        return groups;
+    }
+    return {rulesAppendix, resourceEditor, editorHousing, editResources, startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setLaborers, buyProject, queueProject, removeQueuedProject, advance, shortageStatus,
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, changePlots, togglePlot, setFarmers, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
         workUpgradeIds, scrollKeep, writingView, composeScroll, equipScroll, mathView, investMath, scienceView, configureRanch, toggleBrewing,

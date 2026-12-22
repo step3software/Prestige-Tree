@@ -6,11 +6,7 @@
         <h3>{{group.title}}</h3>
     </div>
     <div class="project-grid">
-        <help-tip
-            v-for="upgrade in group.upgrades"
-            :key="upgrade.id"
-            :label="upgrade.name"
-            :text="upgrade.description">
+        <div class="control-wrap" v-for="upgrade in group.upgrades" :key="upgrade.id">
             <button
                 class="upg project-button"
                 :class="{can:upgrade.canBuy,locked:!upgrade.canBuy && !upgrade.owned,bought:upgrade.owned}"
@@ -23,6 +19,6 @@
                 </span>
                 <span v-if="!upgrade.owned" class="project-cost">{{upgrade.costText}}</span>
             </button>
-        </help-tip>
+        </div>
     </div>
 </div>

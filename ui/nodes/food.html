@@ -1,7 +1,5 @@
 <section v-if="civ.fire.available || civ.field || civ.fire.variety" class="food-quality" aria-label="Food quality">
-    <help-tip label="Food quality" text="Upkeep quality divides Food demand. Caravan quality multiplies payouts. Smoked Food and Beer give extra caravan value. Each extra ingredient gives up to +15% quality and improves Cooking by 25% at a 20% share.">
-        <h3>Upkeep quality {{number(100 * civ.fire.quality,1)}}%</h3>
-    </help-tip>
+    <h3>Upkeep quality {{number(100 * civ.fire.quality,1)}}%</h3>
     <span>Upkeep −{{number(100 - 100 / civ.fire.quality,1)}}% · Caravan quality {{number(100 * civ.fire.caravanQuality,1)}}% · Caravans ×{{number(civ.fire.caravanQuality,3)}}</span>
     <p v-if="player.civ.school.science.earned.preservation" class="processing">Smoked · +{{number(100 * civ.fire.smoked,1)}}% upkeep quality · +{{number(200 * civ.fire.smoked,1)}}% caravan quality · Best at 10 Fire</p>
     <template v-if="player.civ.school.science.earned.milling">
@@ -28,7 +26,7 @@
     </div>
     <div v-if="civ.rostersAvailable && civ.foodOrdersAvailable" class="order-controls">
         <div class="staffing-row">
-            <help-tip :label="overseerStaffing.name" :text="overseerStaffing.help">
+            <div class="control-wrap">
                 <range-control
                     :id="'overseer-workers-' + selected.id"
                     :label="overseerStaffing.name"
@@ -37,7 +35,7 @@
                     :color="selected.color"
                     :disabled="frozen"
                     @change="setOverseers(overseerStaffing.kind, $event)"></range-control>
-            </help-tip>
+            </div>
         </div>
     </div>
     <!-- @include shared/expeditions.html -->
@@ -69,17 +67,13 @@
 <section v-if="civ.field" class="fields" aria-labelledby="farm-title">
     <div class="field-heading">
         <h3 id="farm-title">Farming</h3>
-        <help-tip label="Farmers" text="Each plot takes 15 seconds to plant and 20 to harvest with one Farmer. More Farmers split that work. Crops grow for 25 seconds even without Farmers.">
-            <range-control id="farmers" label="Farmers" :value="staffing.farmers"
+        <range-control id="farmers" label="Farmers" :value="staffing.farmers"
                 :max="civ.workerLimit" :color="selected.color" :disabled="frozen"
                 @change="setFarmers($event)"></range-control>
-        </help-tip>
     </div>
     <p v-if="player.civ.school.science.earned.seeds">Seed Selection · {{player.civ.harvests}} harvests · ×{{number(civ.seedFactor,2)}} Grain</p>
     <div class="plot-plan">
-        <help-tip label="Seed plots" text="Click a plot to toggle it for next Planting. New plots cost 5 Food, then 10, 20 and so on. Remove an unplanted addition for a refund. Each standing plot reserves 5 Grain for the next Planting. Unused seed returns at the end of Harvest.">
-            <span>{{civ.field.plots}} planted · Next Planting <strong>{{civ.field.next}}</strong></span>
-        </help-tip>
+        <span>{{civ.field.plots}} planted · Next Planting <strong>{{civ.field.next}}</strong></span>
         <div class="plot-grid">
             <button v-for="(selectedPlot, index) in civ.field.plan" :key="index"
                 class="plot-tile" :class="{pending: index >= civ.field.plots}"

@@ -102,7 +102,7 @@ test('milestone ordering and the Dry stone preview show the revised gates and on
     await resource(page, 'Shelter').click();
     const timber = page.getByRole('button', {name: /^Dry stone walls/});
     await expect(timber).toContainText('per 2 Organization'); await timber.click();
-    await resource(page, 'Craft').click(); await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('1 built huts');
+    await resource(page, 'Craft').click(); await expect(page.locator('.prestige-box details')).toContainText('1 built huts');
     await page.getByRole('button', {name: 'Develop Craft', exact: true}).click();
     await page.getByRole('button',{name:'Confirm development',exact:true}).click();
     expect(await page.evaluate(() => gameUI.session.saveState.player.shelter.homes)).toBe(1);

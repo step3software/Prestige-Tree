@@ -10,16 +10,12 @@
     :send-label="action.id === 'water' ? action.name : 'Send ' + action.name"
     :recall-label="'Recall ' + action.name"
     :send-help="!action.canDispatch ? (selected.value.gt(civ.storage[selected.id]) ? 'Storage is above capacity. Wait for consumption or spend resources before sending another crew.' : 'Requires ' + action.workers + ' free workers. Wait for a crew or recall an action.') : ''"
-    repeat-help="One successful automatic start uses one repeat. 0 stops new trips; active trips finish. Busy routes, insufficient room for the full return, and missing workers keep the count."
+
     @send="dispatch(action.id)"
     @recall="recall(action.id)"
     @repeat="setRepeat(action.id,$event)">
     <template #controls>
-        <help-tip
-            v-if="action.id === 'water'"
-            class="crew-control"
-            label="Water collectors"
-            :text="'Choose 1–' + civ.workerLimit + ' collectors for the next trip. Each brings a full load; crew size does not change trip duration. Active trips keep their current crew and load.'">
+        <div class="control-wrap crew-control" v-if="action.id === 'water'">
             <range-control
                 id="water-workers"
                 label="Collectors"
@@ -29,11 +25,8 @@
                 :color="selected.color"
                 :disabled="frozen"
                 @change="setWaterWorkers($event)"></range-control>
-        </help-tip>
-        <help-tip
-            v-if="action.routeAvailable"
-            :label="action.id === 'gather' ? 'Explore farther afield levels' : 'Hunt bigger game levels'"
-            text="Choose how many purchased levels to apply to the next trip. Zero uses the base route. Maximum includes newly purchased levels. Active trips stay unchanged; stats show Current > Next when different.">
+        </div>
+        <div class="control-wrap" v-if="action.routeAvailable">
             <range-control
                 :id="'route-level-' + action.id"
                 :label="action.name + ' route levels: ' + action.level + ' / ' + action.routeMaximum"
@@ -42,6 +35,6 @@
                 :color="selected.color"
                 :disabled="frozen"
                 @change="setRouteLevel(action.id, $event)"></range-control>
-        </help-tip>
+        </div>
     </template>
 </job-row>

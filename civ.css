@@ -14,7 +14,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .game-header { position: sticky; top: 0; z-index: 101; background: var(--background); padding: 10px 0 6px; border-bottom: 1px solid var(--color); }
 .masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin-bottom: 4px; }
 .game-title { margin: 0; font-size: 17px; }
-.masthead nav { display: flex; gap: 6px; align-items: center; margin: 0; }
+.masthead nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; }
 .masthead .tabButton, #app .text-button, .automation-controls button { min-height: 30px; margin: 0; padding: 4px 8px; font-size: 13px; }
 #save-status { display: inline-block; width: 7ch; font-size: 12px; }
 .negative, .current-blocker { color: #ff8f8f; }
@@ -32,14 +32,13 @@ progress::-moz-progress-bar { background: var(--node-color); }
 .growth-overview progress { width: 60px; height: 6px; }
 .growth-help .control-tooltip { white-space: pre-line; }
 .header-work { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; font-size: 12px; }
-.header-work > .help-anchor { margin: 0; }
 .work-overview { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
-.work-overview > span { width: 9ch; flex-shrink: 0; text-align: right; }
+.work-overview > span { width: 10ch; flex-shrink: 0; text-align: right; }
 #app .resume-project { width: 100%; padding: 0; font-size: 12px; }
 .work-overview progress { width: 80px; height: 6px; }
 #app .cancel-project { width: 28px; min-height: 30px; padding: 2px; font-size: 20px; text-decoration: none; }
 .cancel-project:disabled { opacity: .4; }
-.population-banner:has(.heat-warning) { flex-wrap: wrap; }
+.population-banner { flex-wrap: wrap; }
 #app .heat-warning .text-button { color: #ff9393; font-weight: bold; }
 .shortage-warning { display: inline-flex; align-items: center; gap: 6px; color: #ff8f8f; margin-left: auto; white-space: nowrap; }
 .shortage-warning .text-button { color: var(--color); }
@@ -80,7 +79,7 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .projects { margin-top: 26px; }
 .projects h3, .organization-milestones h3 { display: block; font-size: 19px; margin: 0 0 8px; }
 .project-grid { display: grid; grid-template-columns: repeat(auto-fit,180px); justify-content: start; align-items: start; gap: 8px; }
-.project-grid > .help-anchor { width: 100%; margin: 0; align-self: start; }
+.project-grid > :is(.control-wrap,.help-anchor) { width: 100%; margin: 0; align-self: start; }
 /* One purchase height; square upgrades and rounded buyables retain distinct types. */
 .resource-panel { --purchase-height: 200px; }
 .project-button { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; gap: 4px; height: var(--purchase-height); margin: 0; padding: 12px; font-size: 12px; line-height: 1.3; color: #000; overflow-wrap: anywhere; }
@@ -110,7 +109,7 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .automation-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; margin: 12px 0; }
 .automation-controls > * { margin: 0; }
 .event-log, .offline-note { font-size: 12px; margin: 8px 0; }
-.event-feedback { width: 100%; height: 44px; align-items: flex-start; }
+.event-feedback { width: 100%; min-height: 44px; overflow-wrap: anywhere; align-items: flex-start; }
 .event-feedback .event-log { min-height: 28px; line-height: 14px; }
 footer { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 11px; }
 footer > * { margin: 0; }
@@ -121,7 +120,7 @@ footer > * { margin: 0; }
 .settings { padding: 8px; border-bottom: 1px solid var(--color); }
 .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0; }
 .actions button { min-height: 36px; padding: 6px 10px; font-size: 13px; }
-.help-anchor { display: inline-flex; align-items: center; min-width: 0; position: relative; }
+.control-wrap, .help-anchor { display: inline-flex; align-items: center; min-width: 0; position: relative; }
 .control-tooltip, .help-content { color: var(--color); background: #202020; border: 1px solid #aaa; border-radius: 6px; padding: 10px; font-size: 13px; line-height: 1.45; font-weight: normal; box-shadow: 0 3px 12px #000; z-index: 100; text-align: left; }
 .control-tooltip { position: fixed; visibility: hidden; overflow-y: auto; overflow-wrap: anywhere; pointer-events: none; }
 .control-tooltip.scrollable-help { pointer-events: auto; overscroll-behavior-y: contain; touch-action: pan-y; scrollbar-gutter: stable; }
@@ -240,7 +239,6 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 .range-control > input[type="range"] { width: 140px; min-height: 36px; }
 .route-controls .range-control { width: auto; }
 .control-feedback { display: flex; width: 100%; height: 28px; align-items: flex-start; font-size: 12px; line-height: 14px; color: #ff8f8f; }
-.control-feedback .touch-help { position: absolute; right: 0; top: 0; min-height: 24px; min-width: 24px; }
 /* @include nodes/organization.css */
 .foundation-nodes .resource-node.treeNode { max-width: 72px; }
 
@@ -316,7 +314,7 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 
 .route-controls .crew-control .range-label { position: static; width: auto; height: auto; padding: 0; margin: 0; overflow: visible; clip-path: none; white-space: nowrap; }
 
-.resource-tracker.help-anchor { flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0; }
+.resource-tracker { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0; }
 /* @include nodes/energy.css */
 .tracker-help { cursor: help; }
 .tracker-help .control-tooltip { white-space: normal; font-variant-numeric: tabular-nums; }
@@ -330,7 +328,7 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 .control-tooltip .ledger-note { color: #ccc; font-size: 12px; }
 
 .construction-queue-button { align-self: flex-end; }
-.project-grid > .help-anchor:has(.construction-queue-button), .cooking-vessels > .help-anchor:has(.construction-queue-button) { flex-direction: column; align-items: stretch; }
+.project-grid > :is(.control-wrap,.help-anchor):has(.construction-queue-button), .cooking-vessels > .control-wrap:has(.construction-queue-button) { flex-direction: column; align-items: stretch; }
 
 /* School Knowledge uses the same purchase, milestone and challenge states as earlier tiers. */
 .knowledge { margin: 12px auto; max-width: 640px; }
@@ -375,4 +373,25 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
     .research-dots i { width: 9px; height: 9px; }
     .discoveries .milestone { padding: 6px; }
     .discoveries .milestone.child::before { left: -11px; width: 7px; }
+}
+
+.cancel-project:disabled + .cancel-cost { visibility: hidden; }
+.cancel-cost { font-size: 11px; color: #ffb0a6; }
+.rules-page { margin: auto; width: min(800px, calc(100% - 18px)); padding: 0; }
+.rules-sheet { display: flex; flex-direction: column; height: min(80dvh, 800px); padding: 16px; gap: 12px; }
+.rules-sheet > * { margin: 0; width: 100%; }
+.rules-sheet input { font: inherit; color: #eee; background: #181818; border: 1px solid #777; border-radius: 4px; padding: 10px; }
+.rules-pages { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.rules-pages details { border-bottom: 1px solid #555; margin: 0; }
+.rules-pages summary { cursor: pointer; padding: 12px 4px; font-size: 16px; text-align: left; }
+.rules-pages summary:hover, .rules-pages details[open] summary { color: #a8caff; }
+.rules-pages dl { margin: 0 4px; }
+.rules-pages dt, .rules-pages dd { text-align: left; line-height: 1.5; overflow-wrap: anywhere; }
+.rules-pages dt { margin: 0; color: #eee; }
+.rules-pages dd { margin: 2px 0 15px; font-size: 13px; color: #ccc; }
+@media (max-width: 600px) {
+    .rules-sheet { padding: 10px; }
+    .masthead .tabButton { padding-inline: 4px; }
+    .header-work { flex-wrap: wrap; }
+    .work-overview > span { max-width: 13ch; }
 }

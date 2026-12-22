@@ -23,8 +23,7 @@ test('migrated Food has no fishing controls, releases workers and saves the curr
     await expect(page.locator('#save-recovery')).toBeHidden();
     await expect(page.getByTestId('population')).toHaveText('12');
     await expect(page.getByRole('status').filter({hasText: 'Removed construction cancelled without compensation'})).toBeVisible();
-    await page.getByLabel('Activity', {exact: true}).focus();
-    await expect(page.getByRole('tooltip').filter({hasText: 'Removed construction cancelled without compensation. Its Laborers are available again.'})).toBeVisible();
+    await expect(page.locator('.event-log')).toContainText('Removed construction cancelled without compensation. Its Laborers are available again.');
     await page.keyboard.press('Escape');
     const state = await page.evaluate(() => {
         const p = gameUI.session.saveState.player;

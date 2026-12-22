@@ -1,6 +1,4 @@
-<help-tip
-    label="Irrigation"
-    text="Once during Growing, spend 20 Water above household reserves for 50% more Grain from this crop.">
+<help-tip label="Irrigation" :text="irrigationHelp">
     <button
         class="tabButton"
         :disabled="!civ.field.canIrrigate"

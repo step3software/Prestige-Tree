@@ -43,7 +43,7 @@ test('Fire has separate keyboard tending and Cooking controls that persist with 
  await tenders.locator('input[value="3"]').press('Space');
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fireTenders)).toBe(3);
  await page.evaluate(()=>gameUI.session.advance(40));
- await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'3 Fire tenders'})).toBeVisible();await page.keyboard.press('Escape');
+ await page.getByLabel('Population details',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:/Fire tenders\s*3/})).toBeVisible();await page.keyboard.press('Escape');
  const cooking=page.locator('#cooks');await cooking.locator('input[value="5"]').press('Space');await expect(cooking.getByRole('checkbox',{checked:true})).toHaveCount(5);
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=new Decimal(7);});
  await page.getByRole('button',{name:/^Food,/}).click();await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.food.routes.gather=3;gameUI.session.modRules.civilization.setRouteLevel('gather',2);});
@@ -92,14 +92,14 @@ test('empty Fire leaves Food running, rejected staffing restores the indicators 
  const tenders=page.locator('#fire-tenders');await tenders.locator('input[value="5"]').click();await expect(tenders.getByRole('checkbox',{checked:true})).toHaveCount(0);
  await expect(page.locator('.event-log')).toContainText('needs available workers');
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(28);});await page.getByRole('button',{name:/^Organization,/}).click();
- await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Fire tenders and Cooks released (0 assigned)');
+ await expect(page.locator('.prestige-box details')).toContainText('Fire tenders and Cooks released (0 assigned)');
  await page.getByRole('button',{name:'Develop Organization'}).click();
  await page.getByRole('button',{name:'Confirm development',exact:true}).click();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(0);expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.cooks)).toBe(0);
  await page.getByRole('button',{name:/^Energy,/}).click();
  const cooks=page.locator('#cooks');await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(0);
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
- await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(0);await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'0 Cooks'})).toBeVisible();await page.keyboard.press('Escape');
+ await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(0);await page.getByLabel('Population details',{exact:true}).focus();await expect(page.getByRole('tooltip')).not.toContainText('Cooks');await page.keyboard.press('Escape');
  expect(errors).toEqual([]);
 });
 
@@ -110,7 +110,7 @@ test('Cooks reject unavailable staffing visibly and release before survival crew
  })).toBe(true);
  const cooks=page.locator('#cooks');await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(4);await cooks.locator('input[value="5"]').press('Space');await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(4);
  await expect(page.locator('.event-log')).toContainText('Cooks need available workers');
- await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'4 Cooks'})).toBeVisible();await page.keyboard.press('Escape');
+ await page.getByLabel('Population details',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:/Cooks\s*4/})).toBeVisible();await page.keyboard.press('Escape');
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.food.points=new Decimal(0);p.water.points=new Decimal(0);gameUI.session.advance(10);});
  await expect(cooks.getByRole('checkbox',{checked:true})).toHaveCount(3);await expect(page.locator('#fire-tenders').getByRole('checkbox',{checked:true})).toHaveCount(1);
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.hunt.workers)).toBe(3);expect(errors).toEqual([]);

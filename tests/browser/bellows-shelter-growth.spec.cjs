@@ -15,7 +15,7 @@ for(const width of [1280,320])test(`bellows purchase and Festival help remain us
     await page.getByRole('button',{name:/^Energy,/}).click();const bellows=page.getByTestId('buyable-bellows');
     await expect(bellows).toContainText("+50% per level");
     await expect(bellows).toBeVisible();await expect(bellows).toBeDisabled();
-    await bellows.locator('..').focus();await expect(page.getByRole('tooltip').filter({hasText:'Feed the flames with a steady draft.'})).toBeVisible();await page.keyboard.press('Escape');
+    await page.getByRole('button',{name:'Rules',exact:true}).click();await expect(page.locator('.rules-pages details[open]')).toContainText('Feed the flames with a steady draft.');await page.keyboard.press('Escape');
     await page.evaluate(()=>{gameUI.session.saveState.player.craft.points=new Decimal(3);});
     await page.locator('#fire-tenders input[value="1"]').press('Space');
     const costAlignment=await bellows.evaluate(el=>{const box=el.getBoundingClientRect(),cost=el.querySelector('.project-cost').getBoundingClientRect(),css=getComputedStyle(el);return {inset:box.bottom-cost.bottom,expected:parseFloat(css.paddingBottom)+parseFloat(css.borderBottomWidth)};});

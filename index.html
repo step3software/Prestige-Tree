@@ -45,37 +45,55 @@
         <h2 class="game-title">Civ Prestige Tree</h2>
         <nav aria-label="Game controls">
             <button class="tabButton" @click="save">Save</button>
-            <help-tip label="Save status" :text="saveFeedback.message">
-                <span
-                    id="save-status"
-                    data-bound="true"
-                    role="status"
-                    aria-live="polite"
-                    :class="{negative:saveFeedback.state === 'error'}">{{saveFeedback.state === 'error' ? 'Unsaved' : saveFeedback.state === 'idle' ? '' : saveFeedback.state === 'exported' ? 'Copied' : 'Saved'}}</span>
-            </help-tip>
+            <span
+                id="save-status"
+                data-bound="true"
+                role="status"
+                aria-live="polite"
+                :class="{negative:saveFeedback.state === 'error'}">{{saveFeedback.state === 'error' ? 'Unsaved' : saveFeedback.state === 'idle' ? '' : saveFeedback.state === 'exported' ? 'Copied' : 'Saved'}}</span>
             <button class="tabButton" @click="openSaves">Settlements</button>
+            <button class="tabButton" aria-haspopup="dialog" @click="openRules(selected.id)">Rules</button>
             <button class="tabButton" :aria-expanded="ui.settings" aria-controls="settings" @click="toggleSettings">Settings</button>
         </nav>
         </div>
         <section :inert="frozen" class="population-banner" aria-labelledby="population-title">
             <help-tip class="tracker-help" label="Population details" :text="populationHelp"><h1 id="population-title">Population <strong data-testid="population">{{number(civ.population,0)}}</strong><span>/ {{number(civ.housing,0)}}</span></h1></help-tip>
             <help-tip class="growth-help" label="Growth" :text="growthHelp"><span class="growth-overview"><span>{{civ.growing ? 'Growth' : 'Growth paused'}} <span class="growth-percent">{{number(player.civ.growth * 100,0)}}%</span></span><progress :value="player.civ.growth" max="1" aria-label="Progress toward the next person"></progress></span></help-tip>
-            <help-tip label="Workers" :text="civ.workers.food + civ.workers.water - civ.overseerWorkers + ' on trips · ' + civ.overseerWorkers + ' Expedition planner · ' + civ.foremanWorkers + ' Hut foreman · ' + civ.fire.tenders + ' Fire tenders · ' + civ.cooks + ' Cooks · ' + civ.councilWorkers + ' Council · ' + civ.laborers + ' Laborers · ' + civ.merchants + ' Merchants'"><span data-testid="worker-ledger"><span data-testid="available-workers">{{civ.availableWorkers}} workers available</span></span></help-tip>
+            <span data-testid="worker-ledger"><span data-testid="available-workers">{{civ.availableWorkers}} workers available</span></span>
             <span v-if="fireOverheated" class="heat-warning" role="status">
                 <button class="text-button" @click="select('energy')">Warning · Fire overheated</button>
             </span>
             <span v-if="civ.shortage.active" class="shortage-warning" role="status" data-testid="shortage-warning"><strong>{{civ.shortage.resources.join(' + ')}} empty</strong><span>{{civ.shortage.lastSurvivor ? 'Last survivor' : number(civ.shortage.remaining) + 's · ' + civ.shortage.losses + ' lost'}}</span><button class="text-button" @click="select('food')">Food</button><button class="text-button" @click="select('water')">Water</button></span>
             <div class="header-work" :inert="frozen" data-testid="header-work">
-                <help-tip label="Work progress" :text="workHelp">
-                    <span class="work-overview">
-                        <span><button v-if="civ.project?.paused" class="text-button resume-project" :disabled="frozen || civ.availableWorkers < civ.project.jobs" @click="resumeConstruction">Resume</button><template v-else><span class="work-label">Work </span>{{civ.project ? number(civ.project.progress * 100,0) + '%' : 'Idle'}}</template></span>
-                        <progress :value="civ.project ? civ.project.progress : 0" max="1" aria-label="Work progress" :aria-valuetext="civ.project ? number(civ.project.progress * 100,0) + '%' : 'No active work'"></progress>
-                    </span>
-                </help-tip>
-                <help-tip label="Cancel project" :text="civ.project ? 'Cancel ' + civ.project.name + '. Work and paid resources are lost.' : 'No active work to cancel.'"><button class="text-button cancel-project" aria-label="Cancel project" :disabled="!civ.project" @click="cancelProject">×</button></help-tip>
+                <span class="work-overview">
+                    <span><button v-if="civ.project?.paused" class="text-button resume-project" :disabled="frozen || civ.availableWorkers < civ.project.jobs" @click="resumeConstruction">Resume</button><template v-else><span class="work-label">Work </span>{{civ.project ? number(civ.project.progress * 100,0) + '%' : 'Idle'}}</template></span>
+                    <progress :value="civ.project ? civ.project.progress : 0" max="1" aria-label="Work progress" :aria-description="civ.project?.name" :aria-valuetext="civ.project ? number(civ.project.progress * 100,0) + '%' : 'No active work'"></progress>
+                </span>
+                <button class="text-button cancel-project" aria-label="Cancel project" aria-describedby="cancel-cost" :disabled="!civ.project" @click="cancelProject">×</button>
+                <span id="cancel-cost" class="cancel-cost">No refund</span>
             </div>
         </section>
     </header>
+    <dialog class="rules-page" ref="rules" aria-labelledby="rules-title" @close="ui.rules = null">
+        <div v-if="ui.rules" class="rules-sheet">
+            <div class="dialog-heading">
+                <h2 id="rules-title">Rules</h2>
+                <button class="tabButton" @click="$refs.rules.close()">Close</button>
+            </div>
+            <input type="search" v-model="ui.rules.query" aria-label="Search rules" placeholder="Search all rules" autofocus>
+            <div class="rules-pages" :key="ui.rules.query">
+                <p v-if="!ruleGroups.length" role="status">No matching rules.</p>
+                <details v-for="group in ruleGroups" :key="group.id" :open="!!ui.rules.query.trim() || group.id === ui.rules.topic">
+                    <summary>{{group.title}}</summary>
+                    <dl>
+                        <div v-for="([term, rule], index) in group.entries" :key="index">
+                            <dt>{{term}}</dt><dd>{{rule}}</dd>
+                        </div>
+                    </dl>
+                </details>
+            </div>
+        </div>
+    </dialog>
     <section v-if="ui.settings" id="settings" class="settings">
         <h2>Settlement settings</h2>
         <div class="actions"><button class="primary" @click="openResourceEditor" :disabled="frozen">Save editor</button><button @click="exportSave">Export save</button><button @click="importSave">Import save</button><button @click="player.autosave = !player.autosave">Autosave: {{player.autosave ? 'on' : 'off'}}</button><button @click="player.offlineProd = !player.offlineProd">Offline progress: {{player.offlineProd ? 'on' : 'off'}}</button></div>
@@ -148,10 +166,13 @@
                 aria-labelledby="resource-title">
                 <div class="resource-summary">
                     <h2 v-if="selected.id === 'energy' || selected.school" id="resource-title" :style="{color:selected.color}">{{selected.name}}</h2>
-                    <help-tip v-else :key="selected.id" class="tracker-help resource-tracker" :label="selected.name + ' details'" :text="resourceHelp" data-testid="resource-tracker">
+                    <component :is="['craft','money'].includes(selected.id) ? 'div' : 'help-tip'"
+                        v-else :key="selected.id" class="resource-tracker"
+                        v-bind="['craft','money'].includes(selected.id) ? {} : {class: 'tracker-help', label: selected.name + ' details', text: resourceHelp}"
+                        data-testid="resource-tracker">
                         <h2 id="resource-title" :style="{color:selected.color}">{{selected.name}}</h2>
                         <strong class="resource-total storage-line">{{number(selected.value, selected.id === 'craft' ? 2 : 1)}}<span v-if="civ.storage[selected.id]"> / {{number(civ.storage[selected.id])}}</span> <small>{{selected.unit}}</small></strong>
-                    </help-tip>
+                    </component>
                 </div><p v-if="selected.description" class="resource-description">{{selected.description}}</p>
                 <div v-if="!selected.unlocked" class="unlock-note" data-testid="tier-three-locked"><h3>{{selected.requirement}}</h3></div>
 
@@ -175,7 +196,10 @@
                     <!-- @node culture -->
                 </template>
 
-                <help-tip class="event-feedback" label="Activity" :text="player.civ.message"><p class="event-log" role="status">{{eventSummary}}</p></help-tip>
+                <div class="event-feedback">
+                <p v-if="saveFeedback.state === 'error'" class="negative" role="alert">{{saveFeedback.message}}</p>
+                <p class="event-log" role="status">{{eventSummary}}</p>
+            </div>
             </section>
         </div>
     </main>

@@ -58,7 +58,7 @@ test('Hunt shows the full haul and Food spoilage after an oversized return',asyn
     const send=hunt.getByRole('button',{name:'Send Hunt',exact:true});
     await expect(hunt.locator('.action-stats')).toContainText('192 Food');
     await send.focus();
-    await expect(hunt.getByRole('tooltip')).toContainText('Hunt returns the full haul');
+    await expect(hunt.getByRole('tooltip')).toContainText('+192 Food');
     await send.press('Enter');
     await page.evaluate(()=>gameUI.session.advance(40));
     await expect(send).toBeDisabled();

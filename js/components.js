@@ -67,7 +67,7 @@ function createJobRow() {
             frozen: {type: Boolean, default: false}, showSend: {type: Boolean, default: true},
             sendLabel: {type: String, required: true}, recallLabel: {type: String, required: true},
             details: {type: Function, required: true},
-            sendHelp: {type: String, default: ''}, repeatHelp: {type: String, required: true},
+            sendHelp: {type: String, default: ''},
         },
         emits: ['send', 'recall', 'repeat'],
         methods: {
@@ -79,12 +79,12 @@ function createJobRow() {
         },
         template: `<div class="action-row" :data-job="job.id">
             <h4>{{job.name}}</h4>
-            <span v-if="job.unlocked || job.active" class="action-stats" title="Current > Next when the next trip changes. Active trips keep their crew, total duration and yield."><template v-if="job.resource === 'food' || (job.active && job.crew !== job.workers)">{{stat(job.crew,job.workers)}} {{job.workers === 1 && (!job.active || job.crew === 1) ? 'worker' : 'workers'}} · </template>{{stat(job.runningDuration,job.duration)}}s · {{stat(job.runningReward,job.reward)}} {{unit}}</span>
+            <span v-if="job.unlocked || job.active" class="action-stats"><template v-if="job.resource === 'food' || (job.active && job.crew !== job.workers)">{{stat(job.crew,job.workers)}} {{job.workers === 1 && (!job.active || job.crew === 1) ? 'worker' : 'workers'}} · </template>{{stat(job.runningDuration,job.duration)}}s · {{stat(job.runningReward,job.reward)}} {{unit}}</span>
             <div v-if="$slots.controls || job.repeatAvailable" class="route-controls">
-                <help-tip v-if="job.repeatAvailable" :key="job.unlocked" :label="job.name + ' repeats'" :text="repeatHelp">
+                <div class="control-wrap" v-if="job.repeatAvailable" :key="job.unlocked">
                     <span v-if="job.repeatCap > 5" class="repeat-count" aria-hidden="true">{{job.repeat}}/{{job.repeatCap}}</span>
                     <range-control :id="'repeat-' + job.id" :label="job.name + ' repeats remaining: ' + job.repeat + ' / ' + job.repeatCap" :value="job.repeat" :max="Math.max(job.repeatCap,job.repeat)" color="white" :disabled="frozen || !job.repeatCanSet" @change="$emit('repeat',$event)"></range-control>
-                </help-tip>
+                </div>
                 <slot name="controls"></slot>
             </div>
             <div v-if="job.active || showSend" class="action-controls">
@@ -132,8 +132,8 @@ function jobRows(view, job, problem) {
     if (job.active) {
         payout('Current trip', job.runningReward, job.runningDuration);
         line('Returning in', n(job.remaining) + 's');
-        note(caravan ? 'Recall forfeits the payout and provisions and stops repeats.' :
-            'Recall returns workers immediately and forfeits the unfinished yield. Repeats stop.');
+        note(caravan ? 'Recall loses payout and provisions and stops repeats.' :
+            'Recall loses this haul and stops repeats.');
     } else if (problem) note(problem);
     if (!job.unlocked) return rows;
     if (!job.active) payout(job.name, job.reward, job.duration);
@@ -173,19 +173,16 @@ function jobRows(view, job, problem) {
             if (owns.buckets) factor('Carrying yokes', 2);
             line('Each collector', n(job.reward / job.workers));
         }
-        if (food && owns.autonomousFood) note('Autonomous food production removes crew requirements.');
         factor('Education · trip yield', s.tracker.knowledge);
         const challenge = state.festival.challenge, season = s.festival.effects;
         factor(challenge.charAt(0).toUpperCase() + challenge.slice(1) + ' challenge · output', food ? season.foodProduction : season.waterProduction);
-        note(food ? job.name + ' returns the full haul. Food above capacity spoils over time.' :
-            'Collectors return the full haul. Water above capacity seeps away over time.');
     }
     workSpeedRows(s, factor);
     return rows;
 }
 
 function hutRows(view) {
-    const {rows,n,signed,line,heading,note,factor} = breakdown(view);
+    const {rows,n,signed,line,heading,factor} = breakdown(view);
     const s = view.civ, state = view.staffing, eq = state.equipment, owns = state.improvements;
     const facts = s.tracker, org = view.player.organization.points.toNumber(), count = view.player.shelter.homes;
     const hut = view.selected.projects.find(item => item.id === 'shelter-home');
@@ -209,8 +206,6 @@ function hutRows(view) {
         factor('Spring challenge · speed', s.festival.effects.construction);
         workSpeedRows(s, factor);
     }
-    if (hut) note(hut.description);
-    note('One active buyable at a time. Work queue lets the card queue unpaid jobs while busy; they pay at start. An unstaffed job takes one free Laborer. Set zero to pause this job. Laborers stay assigned between jobs. Cancellation loses paid resources.');
     return rows;
 }
 
@@ -279,8 +274,6 @@ function trackerRows(view, id) {
         if (food && owns.rootCellars) line('Root cellars · storage', signed(facts.cellarStorage));
         if (food) factor('Autumn Festival · storage', season.foodStorage);
         line(overflow ? 'Above capacity' : 'Available space', n(Math.abs(flow.room)));
-        if (overflow) note('Excess is lost per minute. The loss slows as the excess falls.');
-        if (food && s.foodOrdersAvailable) note('Queued trips wait until their full yield fits, including Food already on the way from Gather and Hunt.');
         heading('Growth reserve', n(s.reserve));
         line(flow.room + s.reserve <= cap ? 'Surplus' : 'Shortfall', n(Math.abs(view.selected.value.toNumber() - s.reserve)));
         line('Upkeep covered', n(s.abundance[id].coverageSeconds) + 's');
@@ -318,7 +311,6 @@ function trackerRows(view, id) {
         copies('completed huts', p.shelter.homes, p.shelter.homes);
         if (s.hearth.enabled) line('Shared hearths · storage', signed(s.hearth.storage));
         line('Available space', n(f.maximum - f.current));
-        note('Prestige clears stored Fire.');
     }
     function housing() {
         const cap = trade.cap;
@@ -336,14 +328,16 @@ function trackerRows(view, id) {
         line('Unlocked potential', n(s.start.shelter + cap * (4 + (owns.crafting ? 5 : 0) + (owns.clay ? 6 : 0))));
         heading('Kept on prestige');
         if (trade.active.retention) line('Retention supplies', trade.active.retention + ' per tier');
-        if (owns.dryStone) line('Dry stone walls', '1 per 4 Org');
-        if (owns.joinery) line('Timber frames', '+1 per 2 Org');
+        if (owns.dryStone) line('Dry stone walls', '1 hut per 2 Org');
+        if (owns.joinery) line('Timber frames', '1 House per 2 Org');
         for (const key of ['craft','organization']) {
             const plan = node(key).prestigePreview;
             line(node(key).name, plan.gain ? plan.retainedHuts + ' huts · ' + plan.retainedHousing + ' places' : 'Unavailable');
         }
-        note('Funding, Festivals and challenge starts clear huts without scroll protection.');
     }
+    const assignments = [['Farmers',state.farmers],['Ranchers',state.ranch.workers],['Food crews',s.workers.food - s.overseerWorkers - state.farmers - state.ranch.workers],['Water collectors',s.workers.water],
+                ['Expedition planners',s.overseerWorkers],['Hut foremen',s.foremanWorkers],['Laborers',s.laborers],['Merchants',s.merchants],
+                ['Fire tenders',s.fireTenders],['Cooks',s.cooks],['Council',s.councilWorkers],['Classes',s.schoolWorkers]];
     function population() {
         heading('Population', n(s.population) + ' / ' + n(s.housing));
         line('Growth', s.growing ? rate(60 * facts.growthRate, 2) : 'Paused · ' + s.bottleneck);
@@ -364,25 +358,15 @@ function trackerRows(view, id) {
         }
         if (owns.rationing) line('Emergency rations', '20s grace');
         if (owns.waterReserves) line('Emergency cistern', '20s grace');
-        note('Prestige restarts with ' + s.start.population + ' people.');
+        heading('Workers', s.availableWorkers + ' available');
+        for (const [label, count] of assignments) if (count) line(label, n(count));
     }
-    function prestigeResource() {
-        if (id === 'craft') {
-            note('Organization prestige keeps Craft.');
-        } else {
-            line('Upkeep divisor bonus', '+' + n(org * 0.06, 2));
-            line('Work speed', '×' + n(1 + org * 0.15, 2));
-            if (s.councilAvailable) line('Council limit', s.councilWorkerCap + ' workers');
-            if (owns.dryStone) line('Dry stone walls', Math.floor(org / 4) + ' huts');
-            if (owns.joinery) line('Timber frames', Math.floor(org / 2) + ' huts');
-            for (const m of view.selected.organizationMilestones.filter(m => m.earned && m.retains)) note(m.name + ' keeps its route levels.');
-            note('Craft prestige keeps Organization.');
-        }
-        note('Funding, Festivals and challenge starts reset this balance.');
-    }
-    function money() {
-        if (!view.selected.runAvailable) return note('New caravans need 10 Organization.');
-        note('Festivals keep Money.');
+    function organization() {
+        line('Upkeep divisor bonus', '+' + n(org * 0.06, 2));
+        line('Work speed', '×' + n(1 + org * 0.15, 2));
+        if (s.councilAvailable) line('Council limit', s.councilWorkerCap + ' workers');
+        if (owns.dryStone) line('Dry stone walls', Math.floor(org / 2) + ' huts');
+        if (owns.joinery) line('Timber frames', Math.floor(org / 2) + ' Houses');
     }
     function time() {
         const festival = s.festival;
@@ -391,14 +375,10 @@ function trackerRows(view, id) {
         if (!view.selected.runAvailable) note('Income paused until 10 Organization.');
         else {
             gain('Population potential', s.population);
-            for (const [label,count] of [['Farmers',state.farmers],['Ranchers',state.ranch.workers],['Food crews',s.workers.food - s.overseerWorkers - state.farmers - state.ranch.workers],['Water collectors',s.workers.water],
-                ['Expedition planners',s.overseerWorkers],['Hut foremen',s.foremanWorkers],['Laborers',s.laborers],['Merchants',s.merchants],
-                ['Fire tenders',s.fireTenders],['Cooks',s.cooks],['Council',s.councilWorkers],['Classes',s.schoolWorkers]]) if (count) loss(label,count);
+            for (const [label, count] of assignments) if (count) loss(label, count);
         }
         heading('Festival', n(festival.time) + ' Time held');
         if (!festival.hasFestival && !festival.qualifies) {
-            note('Finish Spring to earn your first Festival bonus.');
-            note('Funding keeps Time.');
             return;
         }
         for (const target of festival.targets) {
@@ -410,14 +390,12 @@ function trackerRows(view, id) {
             if (key === 'growth' || season[key] !== 1 || festival.nextEffects[key] !== 1)
                 line(label, n(season[key],3) + '× → ' + n(festival.nextEffects[key],3) + '×');
         }
-        note('Funding keeps Time.');
     }
     if (id === 'population') population();
     else if (id === 'food' || id === 'water') stock(id === 'food');
     else if (id === 'fire') fire();
     else if (id === 'shelter') housing();
-    else if (id === 'craft' || id === 'organization') prestigeResource();
-    else if (id === 'money') money();
+    else if (id === 'organization') organization();
     else if (id === 'freeTime') time();
     else if (id === 'education' || id === 'culture') {
         if (id === 'education') line('Trip yield and base spring', '×' + n(facts.knowledge,2));
@@ -435,7 +413,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let app;
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({researchOpen: {}, hideEarned: false, mathPreview: "", editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", supplyQuantities: {}});
+    const ui = effects.observe({rules: null, researchOpen: {}, hideEarned: false, mathPreview: "", editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", supplyQuantities: {}});
     const slider = effects.observe({draft: null});
     function previewRange(id, value) {
         if (value === null) {
@@ -484,11 +462,28 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         someConfirmed() { return Object.keys(confirmationLabels).some(needsConfirmation); },
         version() { return modRules.VERSION; },
         saveFeedback() { return saveCommands.saveStatus; },
-        workHelp() {
-            const project = this.civ.project;
-            if (!project) return 'No active buyable.';
-            const staffing = project.paused ? 'Paused: needs Laborers' : project.workers + (project.workers === 1 ? ' Laborer' : ' Laborers');
-            return project.name + ' · ' + staffing + ' · ' + this.number(this.player.civ.projectWork) + ' / ' + this.number(project.work) + ' work. Canceling loses work and paid resources.';
+        ruleGroups() {
+            if (!ui.rules) return [];
+            const {groups, query} = ui.rules;
+            const words = query.trim().toLowerCase().split(/\s+/);
+            if (!words[0]) return groups;
+            return groups.map(group => ({
+                ...group,
+                entries: group.entries.filter(entry => {
+                    const text = [group.title, ...entry].join(' ').toLowerCase();
+                    return words.every(word => text.includes(word));
+                }),
+            })).filter(group => group.entries.length);
+        },
+        irrigationHelp() {
+            const field = this.civ.field;
+            if (!field) return '';
+            return '20 Water · ×1.5 Grain · +' + this.number(field.harvest / (field.irrigated ? 3 : 2), 2) + ' Grain';
+        },
+        festivalHelp() {
+            const festival = this.civ.festival;
+            return this.number(festival.time, 3) + ' Time · ' + this.number(festival.bonus, 3) + '× strength · ' +
+                this.number(festival.nextEffects.growth, 3) + '× growth';
         },
         prestigeHelp() {
             const {id, prestigePreview} = this.selected;
@@ -505,7 +500,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             if (id === 'organization' && this.player.civ.school.math.spent.numberTheory) {
                 gain += ' Number Theory carry after prestige: ' + this.number(prestigePreview.organization.carry / 1000, 3) + '.';
             }
-            return gain + '\n\nRestart: ' + prestigePreview.resetText + '\n\nKeep: ' + prestigePreview.keepText;
+            return gain;
         },
         growthHelp() {
             const status = this.civ.growing ? 'Progress toward the next person.' : this.civ.bottleneck + ' limits growth.';
@@ -528,7 +523,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         eventSummary() {
             if (binding.player.offTime && binding.player.offTime.remain >= 1) return 'Offline progress: ' + Math.ceil(binding.player.offTime.remain) + 's';
             const message = binding.player.civ.message;
-            return message.startsWith('Send a Food expedition') ? '' : message.split('. ')[0];
+            return message.startsWith('Send a Food expedition') ? '' : message;
         },
         player() { return binding.player; }, allSaves() { return binding.allSaves; },
         selectionPreview() {
@@ -644,15 +639,13 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
         councilHelp() {
             const effect = 'Current effect: ' + this.civ.councilMultiplier + '× staffing limits (' + this.civ.workerLimit + ' per job).';
-            return [effect, 'One Council worker per 5 Organization. Lower limits release excess workers and trim queues.', this.ui.councilFeedback].filter(Boolean).join(' ');
+            return [effect, this.ui.councilFeedback].filter(Boolean).join(' ');
         },
         overseerStaffing() {
             const food = this.selected.id === 'food';
             const kind = food ? 'food' : 'huts';
             const workers = this.staffing.overseers[kind];
             return {kind, name: food ? 'Expedition planner' : 'Hut foreman', workers,
-                help: 'Current capacity: ' + workers * 5 + (food ? ' repeats per route.' : ' hut repeats.') +
-                    ' Each worker supports 5 repeats. Lowering staffing trims excess orders.',
                 max: Math.max(workers, this.civ.workerLimit)};
         },
         rows() { return [0,1,2,3].map(tier => this.civ.nodes.filter(node => node.tier === tier)); },
@@ -710,6 +703,14 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
         setAllConfirmations(enabled) {
             for (const id of Object.keys(confirmationLabels)) binding.player.prestigeConfirmations[id] = enabled;
+        },
+        openRules(id) {
+            const topic = ['math', 'writing', 'science'].includes(id) ? 'school' : id;
+            const groups = modRules.civilization.rulesAppendix();
+            const current = groups.findIndex(group => group.id === topic);
+            if (current > 0) groups.unshift(...groups.splice(current, 1));
+            ui.rules = {topic, groups, query: ''};
+            this.$nextTick(() => this.$refs.rules.showModal());
         },
         toggleSettings() {
             ui.settings = !ui.settings;
@@ -818,7 +819,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         recallCaravan() { return actionable(() => modRules.civilization.recallCaravan()); },
         setSupplyQuantity(id, value) { ui.supplyQuantities[id] = value; },
         fundingHelp() {
-            const {rows, heading, line, note, n} = breakdown(this);
+            const {rows, heading, line, n} = breakdown(this);
             heading('Selected supplies', n(this.expeditionFunding.price) + ' Money');
             for (const supply of this.civ.trade.supplies) {
                 const count = this.supplySelection[supply.id];
@@ -827,7 +828,6 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 const resource = purchase.resourceCost ? ' + ' + n(purchase.resourceCost) + ' ' + this.civ.nodes.find(node => node.id === supply.resource).name : '';
                 line(count + ' × ' + supply.name, n(purchase.price) + ' Money' + resource);
             }
-            note('Funding spends all remaining Money. Festivals keep Money.');
             return rows;
         },
         startFestivalChallenge(id) {
@@ -944,7 +944,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     // Keep covered controls clickable while letting readers hover or scroll the rest of the tooltip.
                     const coversControl = inside && effects.document.elementsFromPoint(x, y).some(element =>
                         !tip.contains(element) && element.closest('button, input, select, textarea, a[href], summary, [role="button"]'));
-                    tip.style.pointerEvents = inside && !coversControl && event.pointerType !== 'touch' ? 'auto' : '';
+                    tip.style.pointerEvents = coversControl ? 'none' : inside && event.pointerType !== 'touch' ? 'auto' : '';
                 },
                 place(event) {
                     const tip = this.$refs.tip;
@@ -959,9 +959,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     // Measure at normal width without losing the reader's scroll position.
                     const scrollTop = tip.scrollTop;
                     tip.style.width = width + 'px';
-                    const craft = tip.closest('.resource-panel.craft');
-                    const heightLimit = craft ? Math.min(320, Math.floor(effects.window.innerHeight * 0.45)) : Infinity;
-                    tip.style.maxHeight = craft ? heightLimit + 'px' : 'none';
+                    const heightLimit = Math.min(320, Math.floor(effects.window.innerHeight * 0.45));
+                    tip.style.maxHeight = heightLimit + 'px';
                     const height = tip.getBoundingClientRect().height;
                     const spaces = [
                         {side: 'above', w: width, h: bounds.top - gap - top},
@@ -988,7 +987,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     tip.style.left = x + 'px';
                     tip.style.top = y + 'px';
                     tip.scrollTop = scrollTop;
-                    tip.classList.toggle('scrollable-help', !!craft && tip.scrollHeight > tip.clientHeight);
+                    tip.classList.toggle('scrollable-help', tip.scrollHeight > tip.clientHeight);
                     tip.style.visibility = 'visible';
                 },
                 syncControls() {

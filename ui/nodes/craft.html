@@ -10,7 +10,7 @@
         :key="row.id"
         class="material-row"
         :data-testid="'material-' + row.id">
-        <help-tip :label="row.name" :text="row.description">
+        <div class="control-wrap">
             <button
                 class="upg project-button material-unlock"
                 :style="{'--purchase-color':selected.color}"
@@ -23,7 +23,7 @@
                 </span>
                 <span v-if="!row.owned" class="project-cost">{{row.costText}}</span>
             </button>
-        </help-tip>
+        </div>
     </section>
 </div>
 

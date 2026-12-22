@@ -11,7 +11,7 @@
         :send-label="'Send caravan · ' + civ.trade.caravan.cost + ' Food'"
         recall-label="Recall caravan · no payout"
         :send-help="civ.trade.caravan.problem"
-        repeat-help="Queue up to 5 caravans. Each successful automatic departure uses one repeat. Missing Organization, workers or Food keeps the count. Zero lets the current trip finish; Recall clears the queue and forfeits its payout."
+
         @send="sendCaravan"
         @recall="recallCaravan"
         @repeat="setCaravanRepeat($event)">
@@ -20,7 +20,7 @@
                 v-if="selected.runAvailable"
                 class="crew-control"
                 label="Merchants"
-                :text="'Send up to ' + civ.workerLimit + ' workers per trip. Each costs ' + civ.trade.caravan.foodPerMerchant + ' Food, returns ' + civ.trade.caravan.moneyPerMerchant + ' Money. All crew sizes take ' + civ.trade.caravan.baseSeconds + 's before worker speed. Provisions are paid once; recall gives no payout or refund and stops repeats. Changing Merchants affects the next trip, not the current crew.'">
+                :text="civ.trade.caravan.foodPerMerchant + ' Food → ' + number(civ.trade.caravan.moneyPerMerchant,3) + ' Money per Merchant · ' + civ.trade.caravan.baseSeconds + 's base'">
                 <range-control
                     id="merchants"
                     label="Merchants"
@@ -61,14 +61,12 @@
             </div>
             <div class="next-supplies">
                 <h4>Next-run supplies</h4>
-                <p>Incoming: {{expeditionFunding.incomingText}}. Replaces active supplies.</p>
+                <p>Incoming: {{expeditionFunding.incomingText}}. Replaces active supplies. Spends all Money.</p>
             </div>
             <div v-for="supply in civ.trade.supplies" :key="supply.id" class="supply-row">
-                <help-tip
-                    :label="supply.name"
-                    :text="supply.description + ' Gold rings show current levels. White dots show your next purchase. Prepaid levels: ' + supply.pending + '. Supplies take effect on Fund expedition.'">
-                    <strong>{{supply.name}}</strong>
-                </help-tip>
+                <div class="control-wrap">
+                    <strong>{{supply.name}}<small v-if="supply.pending"> · {{supply.pending}} prepaid</small></strong>
+                </div>
                 <range-control
                     :id="'supply-' + supply.id"
                     :label="supply.name + ': ' + supplySelection[supply.id]"

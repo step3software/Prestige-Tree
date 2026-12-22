@@ -35,7 +35,7 @@ test('Council of Elders lives in Organization, keeps independent staffing and re
  await resource(page,'Energy').click();const fire=slider(page,'fire-tenders');await end(page,fire);await expect(fire).toHaveValue('25');
  await expect(page.getByTestId('worker-ledger')).toContainText('20 workers available');
  await expect(slider(page,'cooks')).toHaveAttribute('max','25');await home(page,slider(page,'cooks'));await slider(page,'cooks').press('ArrowRight');await slider(page,'cooks').press('ArrowRight');
- await expect(page.getByTestId('worker-ledger')).toContainText('18 workers available');await page.getByLabel('Workers',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:'2 Cooks'})).toBeVisible();await page.keyboard.press('Escape');
+ await expect(page.getByTestId('worker-ledger')).toContainText('18 workers available');await page.getByLabel('Population details',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:/Cooks\s*2/})).toBeVisible();await page.keyboard.press('Escape');
  await resource(page,'Food').click();await expect(page.getByLabel('Gather expedition length')).toHaveCount(0);
  await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
  await resource(page,'Organization').click();await expect(checked).toHaveCount(5);await resource(page,'Food').click();await expect(food).toHaveValue('25');await expect(gather).toHaveValue('125');
@@ -101,7 +101,7 @@ test('Council and hut controls show effects in help and Laborers need explicit R
  const staff=page.locator('#overseer-workers-shelter');
  await expect(staff.locator('.range-label')).toHaveText('Hut foreman');
  await staff.locator('input[value="2"]').press('Space');
- await expect(page.getByRole('tooltip').filter({hasText:'Current capacity: 10 hut repeats'})).toBeVisible();
+ await expect(page.locator('.work-orders .repeat-count')).toHaveText('0/10');
  await page.keyboard.press('Escape');
  await expect(page.locator('#repeat-huts .range-label')).toHaveText('Hut repeats');
  await resource(page,'Organization').click();

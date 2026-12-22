@@ -40,7 +40,7 @@ for(const width of [1280,320])test(`Civic purchase, multi-gain confirmation and 
     const civic=page.getByRole('button',{name:/^Civil administration/});
     await expect(page.getByRole('heading',{name:'Administrative upgrades',exact:true})).toBeVisible();
     await expect(page.getByRole('heading',{name:'Supply upgrades',exact:true})).toBeVisible();
-    await expect(civic).toContainText('500 Money');await civic.locator('..').focus();await expect(page.getByRole('tooltip').filter({hasText:'Gain the maximum available Organization'})).toContainText('Gain the maximum available Organization on each prestige.');await page.keyboard.press('Escape');await expect(civic).toBeDisabled();
+    await expect(civic).toContainText('500 Money');await page.getByRole('button',{name:'Rules',exact:true}).click();await expect(page.locator('.rules-pages details[open]')).toContainText('Gain the maximum available Organization');await page.keyboard.press('Escape');await expect(civic).toBeDisabled();
     await page.evaluate(()=>{gameUI.session.saveState.player.money.points=new Decimal(500);});await civic.press('Enter');await expect(civic).toContainText('Owned');
     await page.getByRole('button',{name:/^Organization,/}).click();
     await expect(page.getByRole('heading',{name:'Prestige · Gain 3 Organization',exact:true})).toBeVisible();
