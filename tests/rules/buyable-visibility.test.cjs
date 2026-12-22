@@ -44,6 +44,11 @@ test('locked next equipment tiers retain built levels until an available purchas
         assert.equal(engine.exportPlayer(), before, 'Reading display state does not change the saved settlement');
         assert.equal(rules.startProject(next), false);
         p.civ.improvements[material] = true;
+        if (next === 'copperPipes') {
+            assert.equal(views(resource).some(project => project.id === next), false);
+            assert.equal(views(resource).find(project => project.id === built).level, 3);
+            p.civ.improvements.gravity = true;
+        }
         assert.equal(views(resource).some(project => project.id === built), false);
         assert.equal(views(resource).find(project => project.id === next).canStart, true);
         assert.equal(rules.startProject(next), true);

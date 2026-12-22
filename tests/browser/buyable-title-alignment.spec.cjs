@@ -14,6 +14,7 @@ for (const width of [1280, 320]) {
             p.civ.fire = 10;
             p.civ.improvements.crafting = true;
             p.civ.improvements.clay = true;
+            p.civ.improvements.gravity = true;
             p.civ.trade.active.slots = 3;
             p.civ.equipment['water-storage'] = 6;
             p.civ.equipment.jars = 2;

@@ -53,6 +53,8 @@ test('Fired-clay pipes show and charge Fire, blocking construction below the pri
  await learnMaterial(page,'clay');
  await node(page,'Water').click();
  const pipes=page.getByTestId('buyable-pipes');
+ await expect(pipes).toHaveCount(0);
+ await page.getByRole('button',{name:/^Gravity-fed spring/}).click();
  await expect(pipes).toContainText('2 Craft');await expect(pipes).toContainText('2 Fire');
  await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=1.99;});
  await expect(pipes).toBeDisabled();
@@ -123,6 +125,7 @@ test('equipment families stay as resource stacks and material knowledge never up
  const errors=[];page.on('pageerror',error=>errors.push(error.message));await settlement(page);
  for(const id of ['crafting','clay','copper'])await learnMaterial(page,id);
  await expect(page.getByTestId('material-rows').getByRole('button')).toHaveCount(4);await expect(page.locator('.material-items')).toHaveCount(0);
+ await page.evaluate(()=>{gameUI.session.saveState.player.civ.improvements.gravity=true;});
  const groups={Food:['Woven food baskets','Wooden spears','Digging sticks'],Water:['Tightly woven baskets','Fired-clay pipes'],Shelter:['Build a new hut','Copper axes']};
  for(const [tab,names] of Object.entries(groups)){
   await node(page,tab).click();const panel=page.getByTestId(tab.toLowerCase()+'-buyables');

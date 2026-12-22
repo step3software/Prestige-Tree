@@ -87,7 +87,7 @@ function createCivilizationRules({ saveState }) {
         copperFoodVessels: {effect: "+" + containerCapacity.copperFoodVessels + " Food storage per vessel", resource: "food", name: "Copper vessels", description: "Each vessel adds " + containerCapacity.copperFoodVessels + " Food storage alongside existing baskets and jars.", costs: {craft: 3, fire: 3}},
         buckets: {effect: "Carrying capacity ×2 per worker", resource: "water", name: "Carrying yokes", description: "Double each worker’s Water load, including container bonuses. Trip duration is unchanged.", costs: {craft: 1}},
         hutForeman: {effect: "Hut repeats: 5", resource: "shelter", name: "Hut foreman", description: "Queue up to 5 hut repeats, one at a time. Each successful start uses one repeat. Queued orders reserve one foreman; each Hut still needs a worker and its full Work cost.", costs: {food: 18, craft: 1}},
-        gravity: {effect: "Automatic spring flow", resource: "water", name: "Gravity-fed spring", description: "Continuous reservoir refill, without orders or workers. Pipes improve the flow.", costs: {craft: 2}},
+        gravity: {effect: "Automatic spring flow", resource: "water", name: "Gravity-fed spring", description: "Continuous reservoir refill without workers. Buy this spring before building fired-clay or copper pipes.", costs: {craft: 2}},
         sluice: {effect: "Unlock auto-irrigation", resource: "water", name: "Automatic sluice", description: "Spend 20 surplus Water once per crop during Growing.", costs: {money: 8, craft: 3}},
         waterReserves: {effect: "Water shortage grace 20s", resource: "water", name: "Emergency cistern", description: "Double Water shortage grace and subsequent loss intervals: 20 seconds before the first loss.", costs: {water: 100, craft: 2, organization: 1}},
         rationing: {effect: "Food shortage grace 20s", resource: "food", name: "Emergency rations", description: "Double Food shortage grace and subsequent loss intervals: 20 seconds before the first loss.", costs: {food: 20, craft: 2}},
@@ -1690,6 +1690,9 @@ function createCivilizationRules({ saveState }) {
             efficiency: {food: 3 * knowledgeEffect(), water: 3.2 * knowledgeEffect()},
             idle: labor.spare, laborUsed: labor.laborUsed};
     }
+    function needsSpring(id) {
+        return (id === "pipes" || id === "copperPipes") && !owns("gravity");
+    }
     function equipmentRequirement(id, stack) {
         if (equipmentLevel(id) >= equipmentCap()) return "All tiers complete.";
         const material = materialFor(id).id;
@@ -1698,6 +1701,7 @@ function createCivilizationRules({ saveState }) {
             if (equipmentLevel(previous) < equipmentCap()) return "Complete " + equipmentCap() + " " + (previous === "water-storage" ? "Tightly woven baskets" : improvementDefinitions[previous].name) + ".";
         }
         if (["jars", "foodJars", "pipes", ...copperStorageIds].includes(id) && !fireAvailable()) return "Reach Organization milestone 3 to unlock Fire.";
+        if (needsSpring(id)) return "Buy Gravity-fed spring.";
         if (id === "clayPots" && !fireAvailable()) return "Needs Fire.";
         if (id === "sickles" && !owns("farming")) return "Buy Cultivated fields.";
         return "Needs its material and prerequisites.";
@@ -1734,8 +1738,8 @@ function createCivilizationRules({ saveState }) {
             jars: "Each jar adds 40 Water storage. Only the first also adds 40 to manual collection; earlier baskets keep their effect.",
             copperWaterVessels: improvementDefinitions.copperWaterVessels.description,
             copperPots: "Each vessel reduces Cooking fuel use by 25% and increases the Cooking quality bonus by 25%.",
-            pipes: "Each pipe adds 5 Water/min to spring flow. Fire is paid once, with no ongoing fuel use.",
-            copperPipes: "Each pipe adds 10 Water/min to spring flow; clay pipes keep their bonus.",
+            pipes: "Requires Gravity-fed spring. Each pipe adds 5 Water/min to spring flow. Fire is paid once, with no ongoing fuel use.",
+            copperPipes: "Requires Gravity-fed spring. Each pipe adds 10 Water/min to spring flow. clay pipes keep their bonus.",
             copperAxes: "Each copy doubles construction speed for Huts and Houses.",
         };
         const fireCost = definition.costs.fire || 0;
@@ -1984,6 +1988,7 @@ function createCivilizationRules({ saveState }) {
         if (id === "bricks" && !owns("roofs")) return false;
         if (id === "clayPots" && !fireAvailable()) return false;
         if (id === "copperPots" && !owns("clayPots")) return false;
+        if (needsSpring(id)) return false;
         if (id === "pipes" && !fireAvailable()) return false;
         if ((id === "sickles" || id === "cropTending") && !owns("farming")) return false;
         return resourceMilestoneAvailable("organization", upgradeRequirement(id));

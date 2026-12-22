@@ -9,6 +9,24 @@ function game(t, save, mode = 'prod') {
     return {engine, p, rules, D};
 }
 
+test('both pipe tiers require a purchased Gravity-fed spring to build or queue', t => {
+    for (const id of ['pipes', 'copperPipes']) {
+        const {engine, p, rules, D} = game(t);
+        p.organization.points = new D(10);
+        p.craft.points = new D(30);
+        p.civ.fire = 10;
+        Object.assign(p.civ.improvements, {crafting: true, clay: true, copper: true, workQueue: true});
+        if (id === 'copperPipes') p.civ.equipment.pipes = 3;
+        const before = engine.exportPlayer();
+        assert.equal(rules.startProject(id), false);
+        assert.equal(rules.queueProject(id), false);
+        assert.equal(engine.exportPlayer(), before);
+        assert.equal(rules.buyUpgrade('gravity'), true);
+        assert.equal(rules.canStartProject(id), true);
+        assert.equal(rules.queueProject(id), true);
+    }
+});
+
 test('each clay and copper pipe adds fixed Water per minute, independently of Knowledge and upkeep', t => {
     const {p, rules, D} = game(t);
     p.civ.improvements.clay = true; p.civ.improvements.copper = true;
@@ -30,7 +48,7 @@ test('each clay and copper pipe adds fixed Water per minute, independently of Kn
 
 test('copper pipe construction requires Copper and three clay pipes, charges once and caps at three', t => {
     const {engine, p, rules, D} = game(t);
-    p.civ.improvements.clay = true; p.craft.points = new D(30);
+    p.civ.improvements.gravity = p.civ.improvements.clay = true; p.craft.points = new D(30);
     p.civ.equipment.pipes = 3;
     assert.equal(rules.startProject('copperPipes'), false);
     assert.equal(rules.projects('water').some(item => item.id === 'copperPipes'), false);
@@ -58,7 +76,7 @@ test('copper pipe construction requires Copper and three clay pipes, charges onc
 
 test('missing copper pipe counters hydrate to zero while existing clay and paid work survive both policies', t => {
     const {engine, p, rules, D} = game(t);
-    p.organization.points = new D(4); p.civ.improvements.clay = true;
+    p.organization.points = new D(5); p.civ.improvements.gravity = p.civ.improvements.clay = true;
     p.civ.equipment.pipes = 2; p.craft.points = new D(2); p.civ.fire = 2;
     assert.equal(rules.startProject('pipes'), true);
     const raw = JSON.parse(atob(engine.exportPlayer()));

@@ -36,6 +36,7 @@ test('housing builds three of each future-only tier for 53 capacity and nine Cra
 test('materials reveal nine resource stacks and copies use their material prices with exact three-copy caps',t=>{
     const g=game(t);fund(g);const {e,p}=g;
     for(const material of ['crafting','clay','copper']){p.civ.fire={crafting:0,clay:20,copper:30}[material];assert.equal(e.buyUpgrade(material),true);}p.civ.fire=10;
+    p.civ.improvements.gravity=true;
     assert.equal(e.equipmentProjects().length,9);assert.equal(e.projects('craft').length,0);
     assert.equal(e.projects('water').length,2);assert.equal(e.projects('shelter').length,3);assert.equal(e.projects('fire').length,2);
     for(const id of ['hunting','digging','pipes','copperAxes','butchery']){
