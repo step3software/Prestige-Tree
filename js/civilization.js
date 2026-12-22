@@ -105,6 +105,10 @@ function createCivilizationRules({ saveState }) {
         joinery: {effect: "Keep 1 House per 2 Organization", resource: "shelter", name: "Timber frames", description: "Keep a completed House per 2 current Organization, rounded down, on Craft and Organization resets. Count Organization gained by this reset. Adds to retention supplies.", costs: {craft: 3, organization: 1}},
         dancingFirelight: {effect: "Growth +20% × √Fire", resource: "fire", name: "Dancing firelight", description: "Growth is multiplied by 1 + 0.2 × √Fire up to safe capacity. Updates as Fire rises or falls; consumes no extra fuel. Stacks with Chimneys, Abundance and Festivals; supplies and housing still limit growth.", costs: {fire: 1}},
         chimneys: {effect: "Growth +20% × √huts", resource: "shelter", name: "Chimneys", description: "Vent hearth smoke outside. Growth is multiplied by 1 + 0.2 × √completed huts. Stacks with Abundance and Festivals; supplies and housing still limit growth. Unlocks with Fire.", costs: {craft: 3, fire: 1}},
+        highFiring: {
+            resource: "fire", research: "kilns", name: "High-temperature firing", costs: {craft: 5, fire: 8},
+            description: "Hotter kilns seal porous clay. Each point of Fire capacity adds 5% to earthenware jar storage and fired-clay pipe flow. Glazing doubles the bonus. Spending Fire leaves the multiplier intact.",
+        },
         bellows: {effect: "Fire per tender +50% per level", resource: "fire", name: "Leather bellows", description: "Feed the flames with a steady draft.", costs: {craft: 1}},
         workSongs: {effect: "Work speed +25%", resource: "shelter", name: "Work songs", description: "Each Laborer contributes 25% more Work per second to any buyable.", costs: {organization: 2}},
         laborerCrews: {effect: "Assign Laborers to buyables", resource: "shelter", name: "Laborers", description: "Assign up to five Laborers to any buyable. Council raises this limit. An unstaffed job takes one free worker. Laborers stay assigned between jobs. Set zero to release them and pause this job.", costs: {organization: 1}},
@@ -121,10 +125,6 @@ function createCivilizationRules({ saveState }) {
     tool("ovens", "baking", "food", "Bread ovens", "Bake 20% of incoming Grain with Fire", 6, 5, 5);
     tool("vats", "fermentation", "food", "Leavening vats", "Ferment 20% of incoming Grain with Water", 8, 5, 5);
     tool("pits", "charcoal", "fire", "Charcoal pits", "+0.1 base Fire per tender per minute", 4, 5);
-    tool("firedFood", "kilns", "food", "Fired food vessels", "+160 Food storage", 5, 8);
-    tool("firedWater", "kilns", "water", "Fired water vessels", "+100 Water storage", 5, 8);
-    tool("glazedFood", "glazing", "food", "Glazed food vessels", "+320 Food storage", 8, 15);
-    tool("glazedWater", "glazing", "water", "Glazed water vessels", "+200 Water storage", 8, 15);
     tool("insulation", "refractory", "fire", "Insulated furnaces", "Reduce extra burnout beyond 50 Fire by 15% per level", 12, 20);
     tool("fittings", "smelting", "water", "Copper fittings", "+20 Water/min from springs", 5);
     tool("molds", "casting", "shelter", "Molded tools", "+15% construction speed", 6);
@@ -688,8 +688,8 @@ function createCivilizationRules({ saveState }) {
     ]);
     family("Pyrotechnology", [
         ["charcoal", "Charcoal", 5, "Build Charcoal pits for stronger cold fires.", [["fire",5000]]],
-        ["kilns", "Kilns", 20, "Build fired vessels for Food and Water.", [["fire",15000],["construction",100]]],
-        ["glazing", "Glazing", 125, "Build glazed storage vessels.", [["fire",50000],["water",1000000]]],
+        ["kilns", "Kilns", 20, "Unlock High-temperature firing in Energy to improve clay jars and pipes.", [["fire",15000],["construction",100]]],
+        ["glazing", "Glazing", 125, "Double the firing bonus for clay jars and pipes to 10% per Fire capacity.", [["fire",50000],["water",1000000]]],
         ["refractory", "Refractory Masonry", 400, "Unlock Firebricks and Insulated furnaces.", [["fire",150000],["construction",500]]],
     ]);
     family("Metallurgy", [
@@ -1159,8 +1159,12 @@ function createCivilizationRules({ saveState }) {
         }
     }
     const knowledgeEffect = () => 1 + amount("education") * 0.12;
+    const firingPercent = () => discovered("glazing") ? 10 : 5;
+    const firingBonus = () => fireCapacity() * firingPercent();
+    const firedClayOutput = base => owns("highFiring") ? base * (100 + firingBonus()) / 100 : base;
+    const clayPipeFlow = () => firedClayOutput(5) * equipmentLevel("pipes");
     const waterFlow = () => personUpkeep() * 8 * knowledgeEffect() + 20 * equipmentLevel("fittings") +
-        (5 * equipmentLevel("pipes") + 10 * equipmentLevel("copperPipes")) * (1 + 0.25 * equipmentLevel("bronzeValves"));
+        (clayPipeFlow() + 10 * equipmentLevel("copperPipes")) * (1 + 0.25 * equipmentLevel("bronzeValves"));
     function fireAvailable(data = player()) {
         return resourceMilestoneAvailable("organization", 3, data);
     }
@@ -1350,11 +1354,12 @@ function createCivilizationRules({ saveState }) {
             growth: enabled ? 1 + 0.1 * Math.min(player().civ.fire, fireCapacity()) : 1};
     }
     const storageBase = {food: 100, water: 50};
-    const containerStorage = id => containerCapacity[id] * equipmentLevel(id);
+    const containerSize = id => id === "foodJars" || id === "jars" ? firedClayOutput(containerCapacity[id]) : containerCapacity[id];
+    const containerStorage = id => containerSize(id) * equipmentLevel(id);
     const cellarStorage = () => owns("rootCellars") ? 5 * player().shelter.homes : 0;
-    const storageCapacity = () => ({food: (storageBase.food + 160 * equipmentLevel("firedFood") + 320 * equipmentLevel("glazedFood") + cellarStorage() + containerStorage("foodBaskets") + containerStorage("foodJars") +
+    const storageCapacity = () => ({food: (storageBase.food + cellarStorage() + containerStorage("foodBaskets") + containerStorage("foodJars") +
         containerStorage("copperFoodVessels")) * seasonalEffects().foodStorage,
-        water: storageBase.water + 100 * equipmentLevel("firedWater") + 200 * equipmentLevel("glazedWater") + containerStorage("water-storage") + containerStorage("jars") + containerStorage("copperWaterVessels")});
+        water: storageBase.water + containerStorage("water-storage") + containerStorage("jars") + containerStorage("copperWaterVessels")});
     function missingSurvivalSupplies(data) {
         return ["food", "water"].filter(id => data[id].points.lte(0));
     }
@@ -1722,24 +1727,24 @@ function createCivilizationRules({ saveState }) {
         const effects = {
             bellows: "Fire per tender +50% per level (additive)",
             roofs: "+1 housing per hut per level.", bricks: "+2 housing per hut per level.",
-            foodBaskets: "+40 Food storage per level", foodJars: "+80 Food storage per level",
+            foodBaskets: "+40 Food storage per level", foodJars: "+" + containerSize("foodJars") + " Food storage per level",
             hunting: "Hunt speed ×1.1 · crew ÷1.2 per level",
-            "water-storage": "+20 storage" + (level === 0 ? " · +20 carrying capacity" : ""), jars: "+40 storage" + (level === 0 ? " · +40 carrying capacity" : ""),
+            "water-storage": "+20 storage" + (level === 0 ? " · +20 carrying capacity" : ""), jars: "+" + containerSize("jars") + " storage" + (level === 0 ? " · +40 carrying capacity" : ""),
             copperWaterVessels: improvementDefinitions.copperWaterVessels.effect +
                 (level === 0 ? " · +" + containerCapacity.copperWaterVessels + " carrying capacity" : ""),
             digging: "Gather yield ×1.25 per level", butchery: "Hunt yield ×1.5 per level",
             clayPots: "Cooking fuel ×0.75 per level", copperPots: "Fuel ×0.75 · Cooking quality bonus +25% per level",
-            pipes: "Spring flow +5 Water/min per pipe.", copperPipes: "Spring flow +10 Water/min per pipe.", copperAxes: "Construction speed ×2 per level",
+            pipes: "Spring flow +" + firedClayOutput(5) + " Water/min per pipe.", copperPipes: "Spring flow +10 Water/min per pipe.", copperAxes: "Construction speed ×2 per level",
         };
         const descriptions = {
             bellows: improvementDefinitions.bellows.description,
-            foodJars: "Each jar adds 80 Food storage; earlier baskets keep their capacity.",
+            foodJars: "Each jar adds 80 base Food storage before firing bonuses. Earlier baskets keep their capacity.",
             hunting: "Each level makes new hunts 1.1 times faster and divides the bigger-game crew by 1.2. Round up to whole workers, minimum one. Yield is unchanged.",
             "water-storage": "Each basket adds 20 Water storage. Only the first also adds 20 to manual collection.",
-            jars: "Each jar adds 40 Water storage. Only the first also adds 40 to manual collection; earlier baskets keep their effect.",
+            jars: "Each jar adds 40 base Water storage before firing bonuses. The first also adds 40 to manual collection.",
             copperWaterVessels: improvementDefinitions.copperWaterVessels.description,
             copperPots: "Each vessel reduces Cooking fuel use by 25% and increases the Cooking quality bonus by 25%.",
-            pipes: "Requires Gravity-fed spring. Each pipe adds 5 Water/min to spring flow. Fire is paid once, with no ongoing fuel use.",
+            pipes: "Requires Gravity-fed spring. Each pipe adds 5 Water/min to spring flow before firing bonuses. Fire is paid once, with no ongoing fuel use.",
             copperPipes: "Requires Gravity-fed spring. Each pipe adds 10 Water/min to spring flow. clay pipes keep their bonus.",
             copperAxes: "Each copy doubles construction speed for Huts and Houses.",
         };
@@ -2000,8 +2005,10 @@ function createCivilizationRules({ saveState }) {
         const superseded = false;
         const prerequisite = id === "jars" ? "Needs a completed Water basket and Fire." : id === "bricks" ? "Needs Thatched roofs." :
             id === "copperPots" ? "Needs Clay cooking pots." : id === "clayPots" ? "Needs Fire." : id === "sickles" ? "Needs Farming." : "Needs its material capability.";
-        const currentItem = item;
-        return {id, ...item, name: currentItem.name, description: currentItem.description, available, owned: owns(id), superseded,
+        const effect = id === "highFiring"
+            ? "Clay jars and pipes +" + firingBonus() + "% · +" + firingPercent() + "% per Fire capacity"
+            : item.effect;
+        return {id, ...item, effect, available, owned: owns(id), superseded,
             requirement: available ? "" : id === "masonry" ? "Learn Copper working." : prerequisite,
             canBuy: available && !owns(id) && Object.entries(item.costs).every(([key, cost]) => costAmount(key) >= cost),
             costText: Object.entries(item.costs).map(([key, cost]) => cost + " " + (key === "fire" ? "Fire" : names[key])).join(" · ") || "Free"};
@@ -2538,7 +2545,7 @@ function createCivilizationRules({ saveState }) {
             const net = Math.max(-amount(id) * 60, passive - s.consumption[id] - s.spoilage[id]);
             flows[id] = {room, passive, net};
         }
-        return {flows, storageBase, cellarStorage: cellarStorage(), hutWriting: writingWork(p.civ, "shelter-home", p.civ.projectTier || housingProject().tier), schoolFactors: knowledgeFactors(p), containers: Object.fromEntries(Object.keys(containerCapacity).map(id => [id, containerStorage(id)])),
+        return {flows, storageBase, clayPipeFlow: clayPipeFlow(), firingBonus: owns("highFiring") ? firingBonus() : 0, cellarStorage: cellarStorage(), hutWriting: writingWork(p.civ, "shelter-home", p.civ.projectTier || housingProject().tier), schoolFactors: knowledgeFactors(p), containers: Object.fromEntries(Object.keys(containerCapacity).map(id => [id, containerStorage(id)])),
             start: settlementStart(), knowledge: knowledgeEffect(), cookingBonus: cookingBonusFactor(),
             growthRate: s.growing ? growthRate(s) : 0, buildingRate: buildingRate(p), basic: basicHuts(p.shelter.homes, p.civ.equipment),
             organizationRequired: organizationPopulationRequirement(),
@@ -2949,6 +2956,21 @@ function createCivilizationRules({ saveState }) {
         const earned = civ.school?.science?.earned;
         if (earned) {
             for (const old of ["combustion", "hydraulics", "steam"]) delete earned[old];
+        }
+        // Convert paid vessel work once, before the exact equipment inventory check.
+        const retiredVessels = ["firedFood", "firedWater", "glazedFood", "glazedWater"];
+        if (civ.equipment && retiredVessels.some(id => Object.hasOwn(civ.equipment, id))) {
+            const building = retiredVessels.includes(civ.project);
+            if (building || retiredVessels.some(id => civ.equipment[id] > 0)) civ.improvements.highFiring = true;
+            for (const id of retiredVessels) delete civ.equipment[id];
+            if (building) {
+                Object.assign(civ, {project: "", projectRequiredWork: 0, projectWork: 0, projectJobs: 1});
+                if (!civ.improvements.laborerCrews) civ.laborers = 1;
+            }
+            if (Array.isArray(civ.projectQueue)) {
+                if (retiredVessels.includes(civ.projectQueue[0])) civ.queueHeadPaused = false;
+                civ.projectQueue = civ.projectQueue.filter(id => !retiredVessels.includes(id));
+            }
         }
         if (civ.equipment) for (const id of Object.keys(scienceTools)) {
             if (!Object.hasOwn(civ.equipment, id)) civ.equipment[id] = 0;
@@ -3378,6 +3400,7 @@ function createCivilizationRules({ saveState }) {
                 !school.science.earned[item.research]) throw new Error("Missing research for " + item.name);
             if (civ.equipment[item.id] > item.limit) throw new Error("Invalid " + item.name);
         }
+        if (imp.highFiring && !school.science.earned.kilns) throw new Error("High-temperature firing requires Kilns");
         for (const material of scienceMaterials) {
             if (imp[material.id] && !school.science.earned[material.research]) throw new Error("Invalid research material");
         }
@@ -3461,7 +3484,8 @@ function createCivilizationRules({ saveState }) {
         const tiers = new Set(equipmentStacks.flatMap(stack => stack.tiers));
         for (const id of new Set([...Object.keys(improvementDefinitions), ...equipmentIds])) {
             if (id === "overseer" || id === "hutForeman") continue; // Listed together under Automation.
-            if (scienceTools[id] && !discovered(scienceTools[id].research)) continue;
+            const research = (scienceTools[id] || improvementDefinitions[id])?.research;
+            if (research && !discovered(research)) continue;
             const item = tiers.has(id) ? equipmentProject(id) : scienceTools[id] || improvementDefinitions[id];
             const group = groups.find(group => group.id === (item.resource === "fire" ? "energy" : item.resource));
             const rule = item.description || item.effect;

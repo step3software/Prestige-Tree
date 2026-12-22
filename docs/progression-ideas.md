@@ -71,8 +71,8 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 | | 20 | Baking | Kilns, mill 250,000 Grain and burn 5,000 Fire cooking | Bread ovens |
 | | 40 | Fermentation | Bake 500,000 Flatbread and produce 250,000 Water | Leavening vats |
 | Pyrotechnology | 5 | Charcoal | Generate 5,000 Fire | Charcoal pits |
-| | 20 | Kilns | Generate 15,000 Fire and finish 100 builds | Fired storage vessels |
-| | 125 | Glazing | Generate 50,000 Fire and produce 1,000,000 Water | Glazed vessels |
+| | 20 | Kilns | Generate 15,000 Fire and finish 100 builds | High-temperature firing in Energy (+5% clay jar storage and clay pipe flow per Fire capacity, 5 Craft + 8 Fire) |
+| | 125 | Glazing | Generate 50,000 Fire and produce 1,000,000 Water | Double the firing bonus to +10% per Fire capacity |
 | | 400 | Refractory Masonry | Generate 150,000 Fire and finish 500 builds | Firebricks and Insulated furnaces |
 | Metallurgy | 50 | Smelting | Kilns, generate 25,000 Fire and build 50 Copper items | Refined Copper |
 | | 150 | Casting | Mortar, build 50 advanced metal items and finish 250 builds | Cast metal |

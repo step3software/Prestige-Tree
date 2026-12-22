@@ -159,3 +159,66 @@ test('Historical Science saves retain Knowledge and start new counters at zero',
         assert.equal(Object.values(s.earned).some(Boolean),false);
     }
 });
+
+test('High-temperature firing scales only earthenware storage and clay pipe flow with Fire capacity', t => {
+    const {p, D, rules:r, engine, science:s} = game(t);
+    Object.assign(p.civ.improvements, {crafting:true, clay:true, copper:true, gravity:true});
+    Object.assign(p.civ.equipment, {foodJars:2, jars:1, pipes:3, copperPipes:1});
+    p.civ.fire = 10;
+    assert.equal(r.buyUpgrade('highFiring'), false);
+    Object.assign(s.progress, {fire:15000, construction:100});
+    engine.advance(1);
+    assert.ok(s.earned.kilns);
+    const base = r.summary();
+    const water = r.actionDefinition('water').reward;
+    const flow = r.supply().passiveProduction.water;
+    p.civ.fire = 8;
+    p.craft.points = new D(5);
+    assert.equal(r.buyUpgrade('highFiring'), true);
+    assert.equal(p.civ.fire, 0);
+    assert.equal(p.craft.points.toNumber(), 0);
+    assert.equal(r.buyUpgrade('highFiring'), false);
+    function check(bonus) {
+        const view = r.summary();
+        close(view.storage.food, base.storage.food + 160 * bonus);
+        close(view.storage.water, base.storage.water + 40 * bonus);
+        close(r.supply().passiveProduction.water, flow + 15 * bonus);
+        assert.equal(r.actionDefinition('water').reward, water);
+    }
+    check(0.5);
+    const restored = game(t,engine.exportPlayer());
+    assert.equal(restored.p.civ.improvements.highFiring,true);
+    p.shelter.homes = 3;
+    check(0.65);
+    p.civ.improvements.hearth = true;
+    check(0.8);
+    s.knowledge = 125;
+    Object.assign(s.progress, {fire:50000, water:1000000});
+    engine.advance(1);
+    assert.ok(s.earned.glazing);
+    check(1.6);
+});
+
+test('retired vessel purchases become one firing upgrade and leave unrelated queued work intact', t => {
+    const {engine, science:s} = game(t);
+    Object.assign(s.progress, {fire:15000, construction:100});
+    engine.advance(1);
+    const raw = JSON.parse(atob(engine.exportPlayer()));
+    delete raw.civ.improvements.highFiring;
+    Object.assign(raw.civ.equipment, {firedFood:0, firedWater:0, glazedFood:0, glazedWater:0});
+    for (const mode of ['prod', 'dev']) {
+        const load = () => game(t,btoa(JSON.stringify(raw)),mode).p.civ;
+        assert.equal(load().improvements.highFiring,false);
+        raw.civ.equipment.firedFood = 1;
+        assert.equal(load().improvements.highFiring,true);
+        raw.civ.equipment.firedFood = 0;
+        Object.assign(raw.civ.improvements,{workQueue:true, crafting:true});
+        Object.assign(raw.civ,{project:'firedWater', projectWork:3, projectRequiredWork:16, projectQueue:['firedFood','digging']});
+        const civ = load();
+        assert.equal(civ.improvements.highFiring,true);
+        assert.equal(civ.project,'');
+        assert.equal(civ.projectQueue.join(),'digging');
+        assert.equal(Object.hasOwn(civ.equipment,'firedFood'),false);
+        Object.assign(raw.civ,{project:'', projectWork:0, projectRequiredWork:0, projectQueue:[]});
+    }
+});

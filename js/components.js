@@ -253,7 +253,7 @@ function trackerRows(view, id) {
             factor('Education · base spring', facts.knowledge);
             if (eq.fittings) gain('Copper fittings', 20 * eq.fittings);
             if (eq.bronzeValves) factor('Bronze valves · pipes', 1 + 0.25 * eq.bronzeValves);
-            if (eq.pipes) gain(eq.pipes + ' × clay pipes', 5 * eq.pipes);
+            if (eq.pipes) line(eq.pipes + ' × clay pipes', rate(facts.clayPipeFlow, 2), 'gain');
             if (eq.copperPipes) gain(eq.copperPipes + ' × copper pipes', 10 * eq.copperPipes);
         }
         heading('Consumption', rate(-s.consumption[id] - overflow));
@@ -267,10 +267,9 @@ function trackerRows(view, id) {
             const key = containers[index];
             copies(label, eq[key], facts.containers[key]);
         }
-        const fired = food ? eq.firedFood : eq.firedWater;
-        const glazed = food ? eq.glazedFood : eq.glazedWater;
-        if (fired) copies('fired vessels', fired, fired * (food ? 160 : 100));
-        if (glazed) copies('glazed vessels', glazed, glazed * (food ? 320 : 200));
+        if (facts.firingBonus && (food ? eq.foodJars : eq.jars || eq.pipes)) {
+            line('High-temperature firing · included', '+' + n(facts.firingBonus) + '%');
+        }
         if (food && owns.rootCellars) line('Root cellars · storage', signed(facts.cellarStorage));
         if (food) factor('Autumn Festival · storage', season.foodStorage);
         line(overflow ? 'Above capacity' : 'Available space', n(Math.abs(flow.room)));
