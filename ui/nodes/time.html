@@ -46,9 +46,9 @@
                 <p v-else>Reward: +10% Festival bonus</p>
             </div>
             <button
-                v-if="selected.runAvailable"
+                v-if="selected.runAvailable || target.canStart"
                 class="festival-action"
-                :disabled="frozen || !target.canStart"
+                :disabled="frozen || !target.canStart || (target.active && civ.festival.qualifies && !civ.festival.canHold)"
                 :aria-label="target.completed ? target.name + ' completed' : !target.canStart ? 'Locked · ' + target.name : target.active && civ.festival.qualifies ? (target.deadline === null ? 'Finish ' + target.name + ' festival' : 'Hold festival · Finish ' + target.name + ' level ' + target.nextLevel) : (target.active ? 'Retry' : 'Start') + ' ' + target.name + (target.deadline === null ? ' festival preparation' : ' level ' + target.nextLevel)"
                 :aria-describedby="'festival-status-' + target.id"
                 @click="target.active && civ.festival.qualifies ? prestige('freeTime') : startFestivalChallenge(target.id)">

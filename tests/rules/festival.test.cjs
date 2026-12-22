@@ -214,8 +214,9 @@ test('seasons appear together and calendar challenges appear on entry, with comp
     assert.deepEqual(visible(e), seasons);
     for (const chain of [[...seasons, 'year', 'month', 'week', 'day', 'hour', 'minute', 'second']]) {
         for (let index = 0; index < chain.length; index++) {
-            regainMilestoneTen(p, D);
             const id = chain[index], next = chain[index + 1];
+            if (index === 0 || !seasons.includes(id)) regainMilestoneTen(p, D);
+            else assert.equal(p.organization.points.toNumber(), 0);
             if (next) {
                 assert.equal(visible(e).includes(next), seasons.includes(next));
                 const unchanged = JSON.stringify(p);
@@ -226,7 +227,7 @@ test('seasons appear together and calendar challenges appear on entry, with comp
             assert.equal(p.organization.points.toNumber(), 0);
             if (next) {
                 assert.equal(visible(e).includes(next), true, 'visible during Organization rebuild');
-                assert.equal(e.startFestivalChallenge(next), false, 'visibility does not bypass Organization');
+                assert.equal(e.startFestivalChallenge(next), false, 'visibility does not bypass the preceding challenge');
             }
             assert.equal(p.civ.festival.levels[id], 0, 'entry does not award completion');
             regainMilestoneTen(p, D);
@@ -245,8 +246,12 @@ test('seasons appear together and calendar challenges appear on entry, with comp
             p.freeTime.points = new D(1); p.civ.festival.earned = 1;
             assert.equal(e.prestige('freeTime'), true);
             assert.equal(p.civ.festival.levels[id], 1);
-            regainMilestoneTen(p, D);
-            if (next) assert.equal(e.summary().festival.targets.find(item => item.id === next).canStart, true);
+            if (next) {
+                const canPrepare = seasons.includes(next);
+                assert.equal(e.summary().festival.targets.find(item => item.id === next).canStart, canPrepare);
+                if (!canPrepare) assert.equal(e.startFestivalChallenge(next), false);
+            }
+
         }
     }
     regainMilestoneTen(p, D);

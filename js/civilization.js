@@ -508,7 +508,8 @@ function createCivilizationRules({ saveState }) {
         const research = calendarResearch[id];
         const previousComplete = !target.predecessor || p.civ.festival.levels[target.predecessor] > 0;
         const researched = !research || discovered(research.id);
-        const unlocked = resourceAvailable("freeTime") && previousComplete && researched;
+        const access = target.deadline === null ? resourceVisible("freeTime") : resourceAvailable("freeTime");
+        const unlocked = access && previousComplete && researched;
         const nextLevel = completed ? level : level + 1;
         const required = nextLevel * nextLevel;
         const seasonal = seasonalEffects();
@@ -519,7 +520,7 @@ function createCivilizationRules({ saveState }) {
             winter: {constraint: "Cold: Food output and work speed ×0.5", reward: "Festival Food efficiency: +10% × strength bonus", effect: seasonal.foodConsumption},
         }[id];
         let requirement = "";
-        if (!resourceAvailable("freeTime")) requirement = "Reach Organization milestone 10";
+        if (!access) requirement = "Reach Organization milestone 10";
         else if (!previousComplete) requirement = "Complete a level of " + festivalTargets.find(item => item.id === target.predecessor).name;
         else if (!researched) requirement = "Discover " + research.name + " · " + research.required + " Scientific Knowledge";
         return {...target, ...season, level, nextLevel, required, visible, unlocked, completed, requirement,
@@ -2480,7 +2481,7 @@ function createCivilizationRules({ saveState }) {
         return id === "freeTime" && data.civ.festival.runs > 0;
     }
     function resourceVisible(id, data = player()) {
-        // Retained contracts stay inspectable without granting another run.
+        // Retained progress keeps the node visible. Seasonal preparation can start from a visible Time node.
         if (resourceAvailable(id, data) || retainedRunEffects(id, data)) return true;
         // Currency alone can accrue before the player starts either branch.
         if (id === "money") return data.civ.trade.caravan.remaining > 0;
@@ -3435,7 +3436,7 @@ function createCivilizationRules({ saveState }) {
         ]);
         section("freeTime", "Time", [
             ["Time income", "Each free worker generates one Time per minute before bonuses. Income pauses below the required Organization."],
-            ["Season challenges", "Prepare for Spring, Summer, Autumn and Winter in order. Spring unlocks Hold festival. Each completed season adds its effect until the next subject prestige."],
+            ["Season challenges", "Prepare for Spring, Summer, Autumn and Winter in order. While Time is visible, you can start or retry a season below 10 Organization. Earning Time, finishing a season and starting calendar challenges still require milestone 10. Spring unlocks Hold festival. Each completed season adds its effect until the next subject prestige."],
             ["Hold festival", "Spend all Time. Strength is 1 + √(Time / 100) × (1 + 0.1 × completed calendar levels). Let B be strength minus one. Spring multiplies growth by 1 + 2B. Summer divides Water upkeep, Autumn multiplies Food storage and Winter divides Food upkeep by 1 + 0.1B."],
             ["Calendar challenges", "Starting Winter reveals Year. Year, Month, Week, Day, Hour, Minute and Second each need the preceding completion and the matching Astronomy discovery. Each start reveals the next challenge."],
             ["Deadlines", "Earn and spend the level squared in fresh Time at one Festival. Seasons have no deadline. Calendar deadlines are fixed and include simulated offline time. Funding or holding a Festival restarts the attempt clock and fresh Time count."],
