@@ -87,6 +87,7 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .project-button.upg { width: 144px; border-radius: 0; }
 /* Keep purchase names fixed when ownership hides costs or tier counts change. */
 .project-button.buyable { width: 180px; }
+.project-button.material-upgrade { padding: 6px; line-height: 1.2; height: auto; min-height: var(--purchase-height); }
 .project-button > * { margin: 0; }
 .project-button.can { background: var(--purchase-color, var(--points)); }
 .project-button:disabled { opacity: 1; }

@@ -5,7 +5,11 @@
     <template v-if="player.civ.school.science.earned.milling">
         <p class="processing">Grain processing · +{{number(civ.fire.processing * 100,1)}}% quality</p>
         <p class="processing">Flour {{number(player.civ.processing.flour * 100,1)}}% · Flatbread {{number(player.civ.processing.flatbread * 100,1)}}% · Leavened bread {{number(player.civ.processing.bread * 100,1)}}% · Beer {{number(player.civ.processing.beer * 100,1)}}%</p>
-        <button v-if="player.civ.equipment.vats" :disabled="frozen" class="reset" @click="toggleBrewing">Ferment into {{player.civ.brew ? 'Beer' : 'Leavened bread'}} · Switch</button>
+        <template v-for="(name,id) in {mills:'Mill', ovens:'Bake', vats:'Ferment'}" :key="id">
+            <button v-if="player.civ.improvements[id]" :disabled="frozen" class="reset"
+                :aria-pressed="!player.civ.pausedStages[id]" @click="toggleProcessing(id)">{{name}} · {{player.civ.pausedStages[id] ? 'Off' : 'On'}}</button>
+        </template>
+        <button v-if="player.civ.improvements.vats" :disabled="frozen" class="reset" @click="toggleBrewing">Ferment into {{player.civ.brew ? 'Beer' : 'Leavened bread'}} · Switch</button>
     </template>
     <div class="ingredients" role="group" aria-label="Food composition">
         <span v-if="!foodMix.length" class="empty-mix">No Food</span>
@@ -60,7 +64,7 @@
                 <option v-for="(name,key) in civ.ranch.breeds" :key="key" :value="key">{{name}}</option>
             </select>
         </label>
-        <p>Cattle give 50% more Meat. Sheep breed 50% faster. Goats eat half as much. Every 10 Oxen help as one additional Farmer.</p>
+        <p>Cattle +{{number(50*civ.ranch.experience,1)}}% Meat · Sheep +{{number(50*civ.ranch.experience,1)}}% growth · Goats ÷{{number(1+civ.ranch.experience,2)}} feed · 10 Oxen = {{number(civ.ranch.experience,2)}} Farmers</p>
     </template>
 </section>
 

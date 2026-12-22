@@ -3,7 +3,8 @@
 <div class="material-rows" data-testid="material-rows">
     <div class="section-heading">
         <h3>Materials</h3>
-        <p class="section-description">Learn materials to unlock new equipment.</p>
+        <p v-if="player.civ.school.science.knowledge && player.civ.improvements.copper" class="section-description">{{number(civ.metalXP)}} metal XP · +{{civ.metalPerBuild}} per Copper build</p>
+        <p v-else class="section-description">Learn materials to unlock equipment and upgrades.</p>
     </div>
     <section
         v-for="row in civ.materialRows"
@@ -14,7 +15,7 @@
             <button
                 class="upg project-button material-unlock"
                 :style="{'--purchase-color':selected.color}"
-                :class="{can:row.canBuy,locked:!row.canBuy && !row.owned,bought:row.owned}"
+                :class="{'material-upgrade':row.research,can:row.canBuy,locked:!row.canBuy && !row.owned,bought:row.owned}"
                 :disabled="!row.canBuy"
                 @click="buyUpgrade(row.id)">
                 <strong>{{row.name}}{{row.owned ? ' · Learned' : ''}}</strong>

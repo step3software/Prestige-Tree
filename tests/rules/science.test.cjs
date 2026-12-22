@@ -116,10 +116,13 @@ test('All six families resolve cross-chain dependencies and unlock Craft project
     p.craft.points = new D(1000);
     p.civ.fire = 100;
     assert.ok(r.buyUpgrade('bronze'));
-    assert.ok(r.buyProject('bronzeValves'));
-    engine.advance(60);
-    assert.equal(p.civ.equipment.bronzeValves,1);
-    assert.equal(s.progress.bronzeTools,3000001);
+    assert.ok(r.buyUpgrade('bronzeAxes'));
+    assert.equal(r.buyUpgrade('bronzeAxes'),false);
+    assert.equal(r.buyProject('bronzeAxes'),false);
+    assert.ok(r.upgrades('freeTime').some(item=>item.id==='monument'));
+    for(const resource of ['food','fire','water','shelter','freeTime']) {
+        for(const upgrade of r.upgrades(resource).filter(item=>item.scaling)) assert.match(upgrade.effect,/Currently /);
+    }
 });
 
 test('Processing applies once to fresh Grain and switches only future batches to Beer', t => {
@@ -127,21 +130,26 @@ test('Processing applies once to fresh Grain and switches only future batches to
     for (const key of Object.keys(s.progress)) s.progress[key] = 1000000;
     engine.advance(1);
     p.civ.improvements.farming = true;
-    Object.assign(p.civ.equipment,{mills:5,ovens:5,vats:5});
-    p.civ.fire = 10;
+    p.civ.fire = 20;
+    for(const id of ['mills','ovens','vats']) assert.ok(r.buyUpgrade(id),id);
+    assert.ok(r.setCooks(2));
     const harvest = () => {
         p.civ.field = {elapsed:40,plots:1,plan:[1],irrigated:false,tended:0};
         assert.ok(r.setFarmers(1));
         engine.advance(20);
     };
     harvest();
-    close(p.civ.processing.bread,1);
-    close(s.progress.flour,1000025);
-    close(s.progress.flatbread,1000025);
+    assert.ok(p.civ.processing.bread>0 && p.civ.processing.bread<0.5);
+    close(s.progress.flour,1000012.5);
+    assert.ok(s.progress.flatbread>1000000 && s.progress.flatbread<1000012.5);
     assert.ok(r.toggleBrewing());
     harvest();
     assert.ok(p.civ.processing.bread>0 && p.civ.processing.beer>0);
-    close(p.civ.processing.beer+p.civ.processing.bread,1);
+    const before = s.progress.flour;
+    assert.ok(r.toggleProcessing('mills'));
+    harvest();
+    close(s.progress.flour,before);
+    assert.ok(game(t,engine.exportPlayer()).p.civ.pausedStages.mills);
     assert.ok(r.fireStatus().caravanQuality>r.fireStatus().quality);
     close(game(t,engine.exportPlayer()).p.civ.processing.bread,p.civ.processing.bread);
 });
@@ -258,8 +266,8 @@ test('Bronze working scales copper storage and pipes with metal builds until sub
     const {p, D, rules:r, engine, science:s} = game(t);
     s.knowledge = 500;
     for (const key of Object.keys(s.progress)) s.progress[key] = 3000000;
-    s.progress.metal = 150;
-    s.progress.bronzeTools = 149;
+    s.progress.metal = 750;
+    s.progress.bronzeTools = 745;
     engine.advance(1);
     assert.ok(s.earned.alloying);
     for (const id of working) assert.equal(r.buyUpgrade(id),false);
@@ -267,7 +275,7 @@ test('Bronze working scales copper storage and pipes with metal builds until sub
     assert.ok(r.buyUpgrade('bronze'));
     Object.assign(p.civ.improvements,{crafting:true, clay:true, copper:true, gravity:true, workQueue:true});
     Object.assign(p.civ.equipment,{foodJars:3, jars:3, pipes:3, foodBaskets:3, 'water-storage':3,
-        copperFoodVessels:1, copperWaterVessels:2, copperPipes:2, bronzeValves:1});
+        copperFoodVessels:1, copperWaterVessels:2, copperPipes:2});
     const base = r.summary().storage;
     const hauling = r.actionDefinition('water').reward;
     const flow = r.supply().passiveProduction.water;
@@ -275,7 +283,7 @@ test('Bronze working scales copper storage and pipes with metal builds until sub
     assert.ok(r.buyUpgrade('bronzePipes'));
     close(r.summary().storage.food,base.food);
     close(r.summary().storage.water,base.water);
-    close(r.supply().passiveProduction.water,flow + 25 * 0.2 * Math.sqrt(150));
+    close(r.supply().passiveProduction.water,flow + 20 * 0.2 * Math.sqrt(150));
     assert.ok(r.buyUpgrade('bronzeCisterns'));
     close(r.summary().storage.food,base.food);
     close(r.summary().storage.water,base.water + 120 * 0.2 * Math.sqrt(150));
@@ -288,24 +296,172 @@ test('Bronze working scales copper storage and pipes with metal builds until sub
         const storage = r.summary().storage;
         close(storage.food, base.food + 120 * bonus);
         close(storage.water, base.water + 120 * bonus);
-        close(r.supply().passiveProduction.water, flow + 20 * bonus * 1.25);
+        close(r.supply().passiveProduction.water, flow + 20 * bonus);
         assert.equal(r.actionDefinition('water').reward, hauling);
     }
     check(0.2 * Math.sqrt(150));
     assert.ok(r.removeQueuedProject(0));
     p.craft.points = new D(10);
-    assert.ok(r.startProject('bronzeAxes'));
+    p.civ.fire = 5;
+    assert.ok(r.startProject('copperAxes'));
     engine.advance(20);
-    assert.equal(s.progress.metal,151);
+    assert.equal(s.progress.metal,755);
     assert.ok(s.earned.annealing);
     check(0.4 * Math.sqrt(151));
     assert.equal(r.projects('water').find(item=>item.id==='copperPipes').name,'Tempered bronze pipes');
     const loaded = game(t,engine.exportPlayer());
     close(loaded.rules.summary().storage.food,r.summary().storage.food);
     assert.ok(r.prestige('craft'));
-    assert.equal(s.progress.metal,151);
+    assert.equal(s.progress.metal,755);
     p.civ.school.study = 1;
     assert.ok(r.prestigeSubject('science'));
     assert.equal(s.progress.metal,0);
     assert.equal(s.earned.annealing,true);
+});
+
+function developed(t) {
+    const state = game(t);
+    const {p, D, science, engine} = state;
+    science.knowledge = 1000;
+    for (const key of Object.keys(science.progress)) science.progress[key] = 3000000;
+    engine.advance(1);
+    Object.assign(p.civ.improvements,{crafting:true,clay:true,copper:true,farming:true,gravity:true});
+    p.craft.points = new D(2000);
+    p.civ.fire = 500;
+    return state;
+}
+
+test('Charcoal strengthens cold fires only and lining moves the burnout threshold', t => {
+    const {p,rules:r} = developed(t);
+    p.shelter.homes=40;
+    assert.ok(r.buyUpgrade('pits'));
+    assert.ok(r.buyUpgrade('firebricks'));
+    assert.ok(r.buyUpgrade('insulation'));
+    p.civ.fire=0;
+    close(r.fireStatus().tenderBase,0.5+0.1*Math.sqrt(50));
+    p.civ.fire=50;
+    close(r.fireStatus().tenderBase,2);
+    close(r.fireStatus().burnout,2500/60+0.035*12**2);
+    assert.equal(r.projects('fire').some(item=>item.id==='pits'),false);
+});
+
+test('Housing upgrades use houses built, house type and held Organization, including after reload', t => {
+    const {p,science:s,rules:r,engine,D} = developed(t);
+    s.progress.houses=250;
+    p.organization.points=new D(25);
+    p.civ.improvements.masonry=true;
+    Object.assign(p.civ.equipment,{longhouse:1,roundhouse:1,domus:1});
+    assert.equal(r.buyUpgrade('courtyards'),false);
+    assert.ok(r.buyUpgrade('storeys'));
+    close(r.summary().housing,62);
+    assert.ok(r.buyUpgrade('courtyards'));
+    close(r.summary().housing,79);
+    assert.ok(r.buyUpgrade('districts'));
+    close(r.summary().housing,94);
+    assert.ok(r.buyUpgrade('foundations'));
+    close(r.summary().tracker.toolSpeed,1+0.15*Math.sqrt(3));
+    close(game(t,engine.exportPlayer()).rules.summary().housing,94);
+    assert.ok(r.startProject('longhouse'));
+    close(r.summary().housing,2+Math.floor(77*(1+0.04*Math.sqrt(24))));
+});
+
+test('Copper builds grant only the highest learned metal XP and molds scale future equipment work', t => {
+    const {p,science:s,rules:r,engine} = developed(t);
+    s.progress.metal=100;
+    assert.equal(r.buyUpgrade('molds'),false);
+    assert.ok(r.buyUpgrade('castMetal'));
+    assert.ok(r.buyUpgrade('molds'));
+    p.civ.equipment.copperAxes=1;
+    close(r.projects('shelter').find(x=>x.id==='copperAxes').work,15);
+    assert.ok(r.startProject('copperAxes'));
+    engine.advance(10);
+    close(s.progress.metal,103);
+    p.civ.fire=100;
+    assert.ok(r.buyUpgrade('iron'));
+    assert.ok(r.startProject('copperAxes'));
+    engine.advance(10);
+    close(s.progress.metal,115);
+    close(s.progress.bronzeTools,3000012);
+});
+
+test('Spring fittings multiply only base flow, Monuments multiply Time and tool bonuses use existing levels', t => {
+    const {p,rules:r,science:s} = developed(t);
+    for(const id of ['refined','bronze','annealed','iron']) assert.ok(r.buyUpgrade(id),id);
+    const base=r.supply().passiveProduction.water;
+    Object.assign(p.civ.equipment,{pipes:3,copperPipes:3,bellows:1,copperAxes:1,sickles:1,butchery:1});
+    assert.ok(r.buyUpgrade('fittings'));
+    close(r.supply().passiveProduction.water,base*1.9+45);
+    s.progress.construction=1600;
+    const time=r.summary().festival.rate;
+    assert.ok(time>0);
+    assert.ok(r.buyUpgrade('monument'));
+    close(r.summary().festival.rate,time*2);
+    const meat=r.summary().ranch.meat;
+    for(const id of ['bronzeKnives','bronzeAxes','bronzeSickles','bronzeBellows','ironAxes','ironSickles','ironBellows']) assert.ok(r.buyUpgrade(id),id);
+    close(r.summary().ranch.meat,meat*1.25);
+    close(r.summary().tracker.axeSpeed,2**1.5);
+    close(r.summary().tracker.toolSpeed,1.1);
+    close(r.fireStatus().bellowsFactor,(1.5+0.05*Math.sqrt(10))*1.1);
+    p.civ.field={elapsed:40,plots:1,plan:[1],irrigated:false,tended:0};
+    assert.ok(r.setFarmers(1));
+    close(r.summary().field.speed,1.25*1.1/0.75);
+});
+
+test('Grazing and breed specializations scale with active plots and births', t => {
+    const {p,rules:r,science:s} = developed(t);
+    s.progress.livestock=10000;
+    p.civ.equipment.hunting=3;
+    p.civ.field={elapsed:15,plots:4,plan:[1,1,1,1],irrigated:false,tended:0};
+    assert.ok(r.buyUpgrade('pastures'));
+    assert.ok(r.configureRanch('workers',1));
+    close(r.summary().ranch.capacity,60);
+    close(r.summary().ranch.meat,24);
+    assert.ok(r.configureRanch('breed','goats'));
+    close(r.summary().ranch.demand,0.2);
+});
+
+test('Retired Science levels and paid work convert once without blocking other orders', t => {
+    const {p,engine,science:s} = developed(t);
+    s.progress.metal=10;
+    p.civ.improvements.workQueue=true;
+    const raw=JSON.parse(atob(engine.exportPlayer()));
+    Object.assign(raw.civ.equipment,{pits:2,foundations:0,storeys:1});
+    Object.assign(raw.civ,{project:'foundations',projectWork:2,projectRequiredWork:16,projectQueue:['pits','digging']});
+    delete raw.civ.pausedStages;
+    for (const mode of ['dev','prod']) {
+        const loaded=game(t,btoa(JSON.stringify(raw)),mode);
+        const civ=loaded.p.civ;
+        assert.ok(civ.improvements.pits && civ.improvements.foundations && civ.improvements.storeys);
+        assert.equal(civ.project,'');
+        assert.equal(civ.projectQueue.join(),'digging');
+        assert.equal(civ.pausedStages.mills,false);
+        assert.equal(game(t,loaded.engine.exportPlayer(),mode).science.progress.metal,50);
+    }
+});
+
+test('Processing quality is weighted separately for households and caravan provisions', t => {
+    const {p, rules:r} = developed(t);
+    p.civ.ingredients={produce:0,meat:0,grain:1};
+    for(const [stage,households,trade] of [['flour',0.15,0.15],['flatbread',0.4,0.4],['bread',1,0.6],['beer',0.3,1.5]]) {
+        p.civ.processing[stage]=1;
+        close(r.fireStatus().quality,1+households);
+        close(r.fireStatus().caravanQuality,1+trade);
+        p.civ.processing[stage]=0;
+    }
+});
+
+test('Each metal milestone waits for its own XP goal', t => {
+    const {science:s,engine} = game(t);
+    s.knowledge=1000;
+    for(const key of Object.keys(s.progress)) s.progress[key]=3000000;
+    s.progress.bronzeTools=0;
+    for(const [discovery,counter,goal] of [['casting','metal',100],['alloying','metal',450],
+        ['annealing','bronzeTools',750],['ironworking','metal',1800]]) {
+        s.progress[counter]=goal-1;
+        engine.advance(1);
+        assert.equal(s.earned[discovery],false);
+        s.progress[counter]=goal;
+        engine.advance(1);
+        assert.equal(s.earned[discovery],true);
+    }
 });

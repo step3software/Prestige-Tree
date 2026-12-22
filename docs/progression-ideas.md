@@ -64,25 +64,25 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 | Family | Knowledge | Discovery | Additional goals in this run | Unlock |
 | --- | ---: | --- | --- | --- |
 | Agriculture | 5 | Seed Selection | Grow 100,000 Grain | Harvest experience |
-| | 10 | Animal Husbandry | Produce 250,000 Meat and grow 200,000 Grain | Ranching replaces Hunt |
+| | 10 | Animal Husbandry | Produce 250,000 Meat and grow 200,000 Grain | Ranching replaces Hunt, Grazing lands |
 | | 80 | Selective Breeding | Raise 2,000 newborn animals | Breed selection |
 | Food Science | 5 | Food Preservation | Produce 50,000 Meat and burn 1,000 Fire cooking | Smoked Food |
 | | 10 | Milling | Grow 250,000 Grain | Grinding stones |
 | | 20 | Baking | Kilns, mill 250,000 Grain and burn 5,000 Fire cooking | Bread ovens |
-| | 40 | Fermentation | Bake 500,000 Flatbread and produce 250,000 Water | Leavening vats |
-| Pyrotechnology | 5 | Charcoal | Generate 5,000 Fire | Charcoal pits |
+| | 40 | Fermentation | Bake 500,000 Flatbread and produce 250,000 Water | Leavened bread or Beer |
+| Pyrotechnology | 5 | Charcoal | Generate 5,000 Fire | Charcoal burning |
 | | 20 | Kilns | Generate 15,000 Fire and finish 100 builds | Separate High-temperature firing upgrades for food jars, water jars and clay pipes (+5% per Fire capacity, 5 Craft + 8 Fire in total) |
 | | 125 | Glazing | Generate 50,000 Fire and produce 1,000,000 Water | Doubles the bonuses from **High-temperature firing**. |
-| | 400 | Refractory Masonry | Generate 150,000 Fire and finish 500 builds | Firebricks and Insulated furnaces |
-| Metallurgy | 50 | Smelting | Kilns, generate 25,000 Fire and build 50 Copper items | Refined Copper |
-| | 150 | Casting | Mortar, build 50 advanced metal items and finish 250 builds | Cast metal |
-| | 260 | Alloying | Build 150 advanced metal items and generate 100,000 Fire | Bronze and Bronze working |
-| | 500 | Heat Treatment | Build 150 Bronze items | Double the Bronze working bonus and unlock Tempered bronze |
-| | 850 | Ironworking | Refractory Masonry, build 500 advanced metal items and generate 300,000 Fire | Iron |
+| | 400 | Refractory Masonry | Generate 150,000 Fire and finish 500 builds | Firebricks and Firebrick lining |
+| Metallurgy | 50 | Smelting | Kilns, generate 25,000 Fire and build 50 Copper items | Refined Copper and Copper fittings |
+| | 150 | Casting | Mortar, earn 100 metal XP and finish 250 builds | Cast metal and Reusable molds |
+| | 260 | Alloying | Earn 450 metal XP and generate 100,000 Fire | Bronze and Bronze working |
+| | 500 | Heat Treatment | Earn 750 metal XP with Bronze or better | Double the Bronze working bonus and unlock Tempered bronze |
+| | 850 | Ironworking | Refractory Masonry, earn 1,800 metal XP and generate 300,000 Fire | Iron |
 | Construction | 10 | Mortar | Finish 100 builds and produce 50,000 Water | Mortared foundations |
-| | 65 | Load-bearing Walls | Build 100 houses | Storeys |
-| | 220 | Arch Construction | Kilns, build 200 houses and finish 400 builds | Courtyard houses |
-| | 350 | Surveying | Build 300 houses and finish 800 builds | Planned settlements |
+| | 65 | Load-bearing Walls | Build 100 houses | Upper storeys |
+| | 220 | Arch Construction | Kilns, build 200 houses and finish 400 builds | Vaulted ceilings |
+| | 350 | Surveying | Build 300 houses and finish 800 builds | Urban planning |
 | | 600 | Monumental Masonry | Build 500 houses and finish 1,500 builds | Monuments |
 | Astronomy | 30 | Solar Calendar | Complete Winter | Year |
 | | 100 | Lunar Cycles | Complete Year | Month |
@@ -92,13 +92,45 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 | | 700 | Water Clocks | Glazing, complete Hour and produce 2,500,000 Water | Minute |
 | | 1,000 | Precision Timekeeping | Complete Minute | Second |
 
-**Metallurgy.** Learn Bronze in Craft after Alloying, then upgrade granaries, cisterns and copper pipes separately in Energy for a combined 25 Craft and 30 Fire. Each upgraded type gains 20% × √(advanced metal items built this Tier 4 run). Heat Treatment automatically raises the coefficient to 40%. Learning Tempered bronze in Craft separately unlocks Reinforced bellows.
+### Science upgrades
 
-**Agriculture.** Gross Grain yield multiplies by `1 + 0.1 × √completed harvests` before seed reservation. Harvest experience resets with the farm. Each Rancher supports ten animals. Fed animals consume 0.3 Grain and produce 0.1 offspring per minute each. Above the breeding target, surplus livestock becomes Meat. Goats halve feed costs, sheep increase births by 50%, cattle increase Meat by 50% after Selective Breeding, and oxen contribute field labor.
+Research permanently unlocks one-time upgrades. Buy them on the relevant resource node. Craft teaches advanced materials. The values on upgrade cards preview the current rate before purchase. Existing equipment keeps its levels when a technique renames it.
 
-**Food Science.** Smoked peaks at 10 Fire with +20 percentage points of upkeep quality and +40 of caravan quality. Both fall linearly to zero at 0 or 20 Fire. Each processing level handles up to 20% of fresh Grain. Ovens use one Fire per 100 baked, vats one Water per ten fermented. Flour, Flatbread, Leavened bread and Beer add 10, 25, 50 and 25 quality points respectively, weighted by their share of Food. Beer adds another 50 points for caravans. Switching vats affects future batches.
+**Metallurgy.** Each completed Copper-tier item, including a Roundhouse, earns metal XP once at the highest learned grade. Copper awards 1, Refined Copper 2, Cast metal 3, Bronze 5, Tempered bronze 8 and Iron 12. Bronze or higher also advances Heat Treatment. Lower prestiges preserve progress. Converting Study clears these counters. Construction already underway keeps its quoted Work.
 
-**Construction and materials.** A queued project counts only when completed. Huts count as builds. Houses start at Longhouses. Advanced metal items start at Refined Copper. Unlocking a material reveals its purchase in Craft. Learn it there to build its equipment on the corresponding resource node.
+| Upgrade | Effect |
+| --- | --- |
+| Copper fittings | Multiply base spring flow by `1 + 0.3 × √(clay pipes + 2 × copper pipes)` before adding pipes. |
+| Reusable molds | Equipment and expedition Work scale per copy by `1.15 + 0.20 / (1 + √(metal XP / 100))`. Huts retain their own scaling. |
+| Bronze working | Granaries, cisterns and pipes each have an upgrade. Each adds `20% × √(metal XP / 5)`. Heat Treatment doubles the coefficient. |
+| Bronze axes | Add `0.5 × √axes` effective axe levels to housing speed. |
+| Bronze sickles and knives | Add `25% × √levels` to harvest speed or Meat per animal respectively, using sickles or butchery levels. |
+| Reinforced bellows | Each Bellows adds `50% + 5% × √Fire capacity` to tender output. |
+| Iron axes, sickles and bellows | Each adds `10% × levels^1.25` as a separate multiplier to all construction, harvest speed or tender output respectively. |
+
+**Pyrotechnology.** Charcoal burning adds `0.1 × √Fire capacity × empty fraction` to base Fire per tender per minute. At or above capacity the bonus is zero. Firebrick lining moves accelerated burnout from 30 Fire to `30 + 0.4 × max(0, capacity − 30)`. Firing and Glazing retain their [separate clay upgrades](civilization.md#materials-and-equipment).
+
+**Construction.** Huts count as builds. Houses start at Longhouses. Only completed jobs count.
+
+| Upgrade | Effect |
+| --- | --- |
+| Mortared foundations | All construction gains `15% × √(standing Huts + Houses)` speed. |
+| Upper storeys | Each House gains `floor(2 × √(Houses built this Tier 4 reset / 10))` Shelter. |
+| Vaulted ceilings | Multiply extra storey space by 1.25 for Longhouses, 1.5 for Roundhouses and 2 for Domus. Round down per House. |
+| Urban planning | Add `4% × √held Organization` to total building capacity, round down, then add the base 2 Shelter. |
+| Monuments | Time production gains `2.5% × √builds this Tier 4 reset`. |
+
+**Agriculture.** Gross Grain yield multiplies by `1 + 0.1 × √completed harvests` before seed reservation. Harvest experience resets with the farm. Each Rancher supports ten animals. Grazing lands multiplies fenced capacity by `1 + 0.25 × √active plots`, rounded down. Surplus becomes Meat when plots are retired. Fed animals consume 0.3 Grain and produce 0.1 offspring per minute each. Selective Breeding uses `E = 1 + 0.01 × √births this Tier 4 reset`. Cattle gain 50% × E Meat, Sheep gain 50% × E births, Goats divide feed by 1 + E, and every ten Oxen contribute E Farmers while staffed.
+
+**Food Science.** Smoked peaks at 10 Fire with +20 percentage points of upkeep quality and +40 of caravan quality. Both fall linearly to zero at 0 or 20 Fire. Each stage processes only fresh harvests. A paused stage passes nothing to later stages. The unprocessed remainder stays at the last completed stage.
+
+| Upgrade | Fraction processed | Cost |
+| --- | --- | --- |
+| Grinding stones | Cooks / (Cooks + 2) of Grain | No extra fuel |
+| Bread ovens | Fire / (Fire + 10) of Flour | 1 Fire per 100 baked |
+| Fermentation | √Water / (√Water + 10) of Flatbread | 1 Water per 10 fermented |
+
+Flour, Flatbread, Leavened bread and Beer add 15, 40, 100 and 30 quality points for upkeep and 15, 40, 60 and 150 for caravans, weighted by their share of all Food. Switching between Bread and Beer affects future batches.
 
 **Astronomy.** A discovery persists after a Tier 4 reset. Starting a calendar challenge also requires the preceding challenge completed in the current run and access to Time.
 

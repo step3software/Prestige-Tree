@@ -330,7 +330,7 @@ for (const width of [1280, 320]) test('Bronze working updates the existing stack
     await page.evaluate(()=>{
         const p=gameUI.session.saveState.player;
         Object.assign(p.civ.school.science.earned,{alloying:true, kilns:true, glazing:true});
-        p.civ.school.science.progress.metal=400;
+        p.civ.school.science.progress.metal=2000;
         Object.assign(p.civ.improvements,{crafting:true,clay:true,copper:true,gravity:true,fireFoodJars:true,fireWaterJars:true,fireClayPipes:true});
         Object.assign(p.civ.equipment,{foodBaskets:3, 'water-storage':3, jars:3, foodJars:3, pipes:3,
             copperFoodVessels:1, copperWaterVessels:1, copperPipes:1});
@@ -341,7 +341,7 @@ for (const width of [1280, 320]) test('Bronze working updates the existing stack
     const upgrade=page.getByRole('button',{name:/^Bronze pipes/});
     await expect(upgrade).toContainText('9 Craft · 10 Fire');
     await expect(upgrade).toContainText('Upgrades copper pipes based on metalworking experience.');
-    await expect(upgrade).toContainText('+20% × √(advanced metal items built this Tier 4 reset).');
+    await expect(upgrade).toContainText('+20% × √(metal XP this Tier 4 reset ÷ 5).');
     await expect(upgrade).toContainText('Currently 400%.');
     await upgrade.click();
     await expect(upgrade).toBeDisabled();

@@ -58,7 +58,7 @@
         <div class="control-wrap" v-for="upgrade in civ.fireUpgrades" :key="upgrade.id">
             <button
                 class="upg project-button"
-                :class="{'material-upgrade':upgrade.product,can:upgrade.canBuy,locked:!upgrade.canBuy && !upgrade.owned,bought:upgrade.owned}"
+                :class="{'material-upgrade':upgrade.scaling,can:upgrade.canBuy,locked:!upgrade.canBuy && !upgrade.owned,bought:upgrade.owned}"
                 :disabled="!upgrade.canBuy"
                 @click="buyUpgrade(upgrade.id)">
                 <strong>{{upgrade.name}}{{upgrade.owned ? ' · Owned' : ''}}</strong>

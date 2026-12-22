@@ -201,13 +201,15 @@ test('Science unlocks live Ranching, processing and Craft controls on mobile', a
         p.civ.school.science.knowledge=1000;
         for(const key of Object.keys(p.civ.school.science.progress)) p.civ.school.science.progress[key]=3000000;
         s.advance(1);
-        p.civ.fire=100;
+        p.civ.fire=500;
         p.craft.points=new Decimal(1000);
-        p.civ.equipment.vats=1;
+        for(const id of ['mills','ovens','vats','refined','castMetal','firebricks','annealed','iron']) r.buyUpgrade(id);
     });
     await page.getByRole('button',{name:/^Food(?:,|$)/}).click();
     await expect(page.locator('.ranch')).toBeVisible();
     await page.locator('.ranch select').selectOption('goats');
+    await page.getByRole('button',{name:/^Mill · On/}).click();
+    await expect(page.getByRole('button',{name:/^Mill · Off/})).toBeVisible();
     await page.getByRole('button',{name:/Ferment into/}).click();
     await expect(page.getByRole('button',{name:/Ferment into Beer/})).toBeVisible();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.ranch.breed)).toBe('goats');
@@ -216,5 +218,27 @@ test('Science unlocks live Ranching, processing and Craft controls on mobile', a
     await page.getByTestId('material-bronze').locator('.material-unlock').click();
     await expect(page.getByTestId('material-bronze')).toContainText('Learned');
     await page.getByRole('button',{name:/^Water(?:,|$)/}).click();
-    await expect(page.getByRole('button',{name:/^Bronze valves:/})).toBeVisible();
+    await expect(page.getByRole('button',{name:/^Bronze pipes/})).toHaveCount(0);
+    await page.getByRole('button',{name:/^Energy(?:,|$)/}).click();
+    await expect(page.getByRole('button',{name:/^Bronze pipes/})).toBeVisible();
+    await page.getByRole('button',{name:/^Shelter(?:,|$)/}).click();
+    await expect(page.getByRole('button',{name:/^Mortared foundations/})).toContainText('Currently');
+    await page.getByRole('button',{name:/^Time(?:,|$)/}).click();
+    await expect(page.getByRole('button',{name:/^Monuments/})).toContainText('Currently');
+    let total=0;
+    for(const name of ['Energy','Food','Water','Shelter','Time','Craft']) {
+        await page.getByRole('button',{name:new RegExp('^'+name+'(?:,|$)')}).click();
+        if(name==='Shelter') await page.getByRole('button',{name:/^Upper storeys/}).click();
+        const cards=page.locator('.material-upgrade');
+        const measurements=await cards.evaluateAll(items=>items.map(el=>({
+            label:el.innerText, fits:el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1
+        })));
+        for (const {label,fits} of measurements) {
+            expect(fits,label).toBe(true);
+            if(name!=='Craft') expect(label).toContain('Currently');
+        }
+        if(name!=='Craft') total+=measurements.length;
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
+    expect(total).toBe(26);
 });

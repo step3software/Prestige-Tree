@@ -202,7 +202,8 @@ function hutRows(view) {
         if (owns.workSongs) factor('Work songs', 1.25);
         factor('Writing · housing Work', facts.hutWriting);
         factor('Geometry · speed', facts.schoolFactors.geometry);
-        factor('Copper axes · speed', 2 ** eq.copperAxes);
+        factor(owns.bronzeAxes ? 'Bronze axes · speed' : 'Copper axes · speed', facts.axeSpeed);
+        if (owns.foundations || owns.ironAxes) factor('Construction upgrades', facts.toolSpeed);
         factor('Spring challenge · speed', s.festival.effects.construction);
         workSpeedRows(s, factor);
     }
@@ -255,8 +256,7 @@ function trackerRows(view, id) {
             factor('Waterworks · output', facts.schoolFactors.waterworks);
             factor('Upkeep scaling', s.upkeep);
             factor('Education · base spring', facts.knowledge);
-            if (eq.fittings) gain('Copper fittings', 20 * eq.fittings);
-            if (eq.bronzeValves) factor('Bronze valves · pipes', 1 + 0.25 * eq.bronzeValves);
+            if (owns.fittings) factor('Copper fittings · base spring', facts.springFactor);
             if (eq.pipes) line(eq.pipes + ' × ' + productLabel('pipes'), rate(facts.clayPipeFlow, 2), 'gain');
             if (eq.copperPipes) line(eq.copperPipes + ' × ' + productLabel('copperPipes'), rate(facts.copperPipeFlow, 2), 'gain');
         }
@@ -288,15 +288,14 @@ function trackerRows(view, id) {
         heading('Net Fire', rate(facts.fireNet, 3));
         line('Tending · ' + f.tenders + (f.tenders === 1 ? ' worker' : ' workers'), rate(f.gain, 3), 'gain');
         line('Fire fullness', n(f.fill * 100) + '%');
-        line('Base per tender', n(0.5 + 0.1 * eq.pits + 1.5 * f.fill ** 2, 3) + '/min');
+        line('Base per tender', n(f.tenderBase, 3) + '/min');
         factor('Calculus · tending', s.tracker.schoolFactors.calculus);
         factor('Hearth Lore · tending', facts.schoolFactors.hearth);
-        if (eq.pits) line('Charcoal pits · included in base', '+' + n(eq.pits * 0.1, 1) + '/min');
-        factor(eq.ironBellows || eq.bronzeBellows ? 'Bellows' : 'Leather bellows', f.bellowsFactor);
-        if (eq.insulation) factor('Furnaces · extra quadratic burnout above 50', 0.85 ** eq.insulation);
+        if (owns.pits) line('Charcoal burning · included in base', '+' + n(f.charcoalGain, 2) + '/min');
+        factor(owns.ironBellows || owns.bronzeBellows ? 'Bellows' : 'Leather bellows', f.bellowsFactor);
         if (f.net - facts.fireNet > 1e-8) line('Capacity · unused', n(f.net - facts.fireNet, 3) + '/min');
         loss('Burnout', f.burnout, 3);
-        note('Burnout per minute is Fire² ÷ 60. Above 30 Fire, add 0.035 × (Fire − 30)².');
+        note('Burnout per minute is Fire² ÷ 60. Above ' + n(f.burnoutThreshold, 1) + ' Fire, add 0.035 × (Fire − ' + n(f.burnoutThreshold, 1) + ')².');
         loss('Cooking · ' + s.cooks + ' Cooks', f.actualConsumption, 3);
         if (s.cooks) {
             line('Fuel before pots', n(f.consumption / (0.75 ** (eq.clayPots + eq.copperPots)), 3) + '/min');
@@ -318,9 +317,10 @@ function trackerRows(view, id) {
         for (const [label, owned, places, unlocked] of [['Basic',facts.basic,4,true],['Thatched',eq.roofs,5,owns.crafting],['Brick',eq.bricks,6,owns.clay]]) {
             if (unlocked || owned) line(label + ' · ' + owned + '/' + cap + ' × ' + places, signed(owned * places));
         }
-        if (eq.storeys) copies('storeys', eq.storeys, 8 * eq.storeys);
-        if (eq.courtyards) copies('courtyard houses', eq.courtyards, 24 * eq.courtyards);
-        if (eq.districts) copies('planned settlements', eq.districts, 40 * eq.districts);
+        for (const [id, places] of Object.entries(facts.housePlaces)) {
+            if (eq[id]) copies(id, eq[id], places * eq[id]);
+        }
+        if (owns.districts) factor('Urban planning', facts.urbanFactor);
         line('Occupied', n(Math.min(s.population, s.housing)));
         line(s.population > s.housing ? 'Housing deficit' : 'Free places', n(Math.abs(s.housing - s.population)));
         if (trade.active.slots) line('Equipment slots per tier', signed(trade.active.slots));
@@ -370,6 +370,7 @@ function trackerRows(view, id) {
     function time() {
         const festival = s.festival;
         factor('Calculus · income', s.tracker.schoolFactors.calculus);
+        if (owns.monument) factor('Monuments', facts.monumentFactor);
         heading('Time income', rate(festival.rate));
         if (!view.selected.runAvailable) note('Income paused until 10 Organization.');
         else {
@@ -748,6 +749,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         togglePlot(index) { return actionable(() => modRules.civilization.togglePlot(index)); },
         changePlots(delta) { return actionable(() => modRules.civilization.changePlots(delta)); },
         configureRanch(key, value) { return actionable(() => modRules.civilization.configureRanch(key, value)); },
+        toggleProcessing(id) { return actionable(() => modRules.civilization.toggleProcessing(id)); },
         toggleBrewing() { return actionable(() => modRules.civilization.toggleBrewing()); },
         setFarmers(value) {
             const changed = actionable(() => modRules.civilization.setFarmers(value));

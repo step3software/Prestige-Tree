@@ -121,7 +121,7 @@ Under Energy → Fire upgrades, buy each equipment upgrade separately. Each purc
 
 Kilns unlocks **High-temperature firing**. Upgraded clay jar storage and clay pipe flow scale by `1 + Fire capacity × 0.05`. Glazing raises the rate to 0.10 automatically. At 40 capacity, a clay food jar stores 240 Food, a clay water jar stores 120 Water, and a clay pipe adds 15 Water/min. Glazing raises these to 400, 200 and 25 respectively. The bonus changes with capacity, so spending Fire leaves it intact. Carrying capacity, baskets, copper equipment and the base spring flow are unchanged.
 
-Alloying unlocks Bronze in Craft. Learn Bronze to unlock the three **Bronze working** upgrades. Each multiplies its equipment’s storage or flow by `1 + 0.20 × √N`. N counts completed advanced metal equipment from Refined Copper onward. It survives lower prestiges and resets when converting Study. Heat Treatment doubles the coefficient to 0.40 immediately. The separate Tempered bronze material purchase unlocks Reinforced bellows. Bronze valves multiply both pipe contributions after these bonuses.
+Alloying unlocks Bronze in Craft. Learn Bronze to unlock the three **Bronze working** upgrades. Each multiplies its equipment’s storage or flow by `1 + 0.20 × √N`. N is [metal XP](progression-ideas.md#science-upgrades) divided by five. It survives lower prestiges and resets when converting Study. Heat Treatment doubles the coefficient to 0.40 immediately. The separate Tempered bronze material purchase unlocks Reinforced bellows. Copper fittings improve the base spring independently of both pipes.
 
 Existing levels, prices and work stay with the same equipment when its name changes. High-temperature firing changes Earthenware food jars, Earthenware water jars and Clay pipes to Kiln-fired versions. Glazing changes those to Glazed versions. Bronze working changes Copper granaries, Copper cisterns and Copper pipes to Bronze versions, then Heat Treatment changes those to Tempered bronze versions.
 
@@ -166,18 +166,24 @@ Shared hearths and Dancing firelight count Fire up to safe capacity. Surplus Fir
 ```text
 maximum = 10 + huts * (2 with Shared hearths, otherwise 1)
 fill = min(1, Fire/maximum)
-gain/min = tenders * (0.5 + 0.1*pits + 1.5*fill^2) * (1 + 0.5*bellows + 0.75*bronzeBellows + ironBellows) * hearthLore * calculus
+charcoal = 0.1 * sqrt(maximum) * (1 - fill) with Charcoal burning, otherwise 0
+bellowsRate = 0.5 + 0.05 * sqrt(maximum) with Reinforced bellows, otherwise 0.5
+ironFactor = 1 + 0.1 * bellows^1.25 with Iron bellows, otherwise 1
+gain/min = tenders * (0.5 + charcoal + 1.5*fill^2) * (1 + bellowsRate*bellows) * ironFactor * hearthLore * calculus
 hearthLore = 1.05 with Hearth Lore equipped, otherwise 1
-burnout/min = Fire^2 / 60 + 0.035 * (max(0, Fire - 30)^2 - (1 - 0.85^insulation) * max(0, Fire - 50)^2)
+threshold = 30 + 0.4 * max(0, maximum - 30) with Firebrick lining, otherwise 30
+burnout/min = Fire^2 / 60 + 0.035 * max(0, Fire - threshold)^2
 base upkeep/min = Population / (1 + 0.06*heldOrganization + 0.04*Culture)
 Food demand/min = 1.25 * base upkeep * Winter Festival consumption factor
 Cooking fuel/min = cooks*(cooks+3)/8 * Population/30 * 0.75^(clayPotLevels + copperPotLevels)
 cooking = base bonus * fundedFraction * (1 + 0.25*copperPotLevels) * varietyMultiplier
 quality = 1 + variety bonus + cooking + processing + smoked
-caravan quality = quality + smoked + 0.5 * Beer share of Food
+caravan quality = quality + smoked + 1.2 * Beer share of Food - 0.4 * Leavened bread share of Food
 Food upkeep/min = Food demand/quality
 Water upkeep/min = base upkeep * Summer Festival consumption factor
 ```
+
+See [Science upgrades](progression-ideas.md#science-upgrades) for processing, housing, metal XP and changes to Work scaling.
 
 Cooking runs continuously. The first five Cooks give 20%, 35%, 47%, 56% or 63% before variety and pots. Additional Cooks approach an 84% base bonus with diminishing returns. Three fully fueled Cooks and three balanced ingredients give 200.5% quality. Expedition yields stay unchanged.
 
@@ -189,7 +195,7 @@ Cooks yield before survival crews after Population loss. Craft and Organization 
 
 Collect water remains available after purchasing Gravity-fed spring, with its normal crew and active-job guards. There is no automatic Water repeat queue. Water-container stacks on the Water tab own carrying and storage capacity; material knowledge remains in Craft.
 
-Gravity-fed spring unlocks at milestone 5 and costs 2 Craft only, without spending Food or Organization. Emergency cistern also unlocks at 5 and costs 2 Craft, 100 Water and 1 Organization. With actual per-person upkeep `u`, passive Water/min before firing, Bronze working, valves, fittings and other modifiers is `u * 8 * knowledgeEffect + 5 * clayPipeLevels + 10 * copperPipeLevels`. The base contribution per pipe is independent of Knowledge and upkeep. They supply no Water until the spring is purchased. Three clay pipes unlock the Copper working tier in the same Water stack; each copper pipe costs 3 Craft and 3 Fire with a base cap of three. Clay pipes retain their additive bonus. With no pipes or Knowledge the spring sustains exactly eight people at any Organization balance. Hauling supplements it above that level. Removed wells no longer alter manual collection or spring flow. Previously bought Carrying yokes remains owned and now doubles each collector’s capacity.
+Gravity-fed spring unlocks at milestone 5 and costs 2 Craft only, without spending Food or Organization. Emergency cistern also unlocks at 5 and costs 2 Craft, 100 Water and 1 Organization. With actual per-person upkeep `u`, passive Water/min before firing, Bronze working, fittings and other modifiers is `u * 8 * knowledgeEffect + 5 * clayPipeLevels + 10 * copperPipeLevels`. The base contribution per pipe is independent of Knowledge and upkeep. They supply no Water until the spring is purchased. Three clay pipes unlock the Copper working tier in the same Water stack; each copper pipe costs 3 Craft and 3 Fire with a base cap of three. Clay pipes retain their additive bonus. With no pipes or Knowledge the spring sustains exactly eight people at any Organization balance. Hauling supplements it above that level. Removed wells no longer alter manual collection or spring flow. Previously bought Carrying yokes remains owned and now doubles each collector’s capacity.
 
 At Organization 15, pay 20 surplus Water once during Growing for 50% more Grain that Harvest. Both Food and Water control the same crop and protect the household reserve. The Automatic sluice costs 8 Money and 3 Craft and can repeat this payment whenever a growing crop has enough surplus Water.
 
@@ -406,7 +412,7 @@ For each resource, `spoilage/min = max(0, current stock - current capacity)`. Th
 
 ### Leather bellows and control layout (1.08)
 
-Basic crafting unlocks Leather bellows in Energy Buyables. Each completed copy costs 1 Craft and uses `12 * 1.35^level` work, with the ordinary three-copy cap extended by Equipment slots. Description: “Feed the flames with a steady draft.” Gross Fire generation per tender is multiplied by `1 + 0.5 * bellows`. Three copies give 2.5×. Bellows needs no additional tenders and does not alter burnout, cooking fuel or Fire capacity. Ordinary equipment retention applies.
+Basic crafting unlocks Leather bellows in Energy Buyables. Each completed copy costs 1 Craft and uses `12 * 1.35^level` work, with the ordinary three-copy cap extended by Equipment slots. Description: “Feed the flames with a steady draft.” Before Science upgrades, gross Fire generation per tender is multiplied by `1 + 0.5 * bellows`. Three copies give 2.5×. Bellows needs no additional tenders and does not alter burnout, cooking fuel or Fire capacity. Ordinary equipment retention applies.
 
 Two permanent shelter spaces remain through all resets. Completed huts and Houses add to that base. Starvation stops at one survivor, who can regrow to two without buildings once supplies recover. Festival's effective multiplier, including Spring, appears in Growth help even while growth is paused. Abundance independently caps at 4×; final growth may exceed that through other multipliers.
 
