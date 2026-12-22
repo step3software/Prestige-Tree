@@ -1187,7 +1187,8 @@ function createCivilizationRules({ saveState }) {
     const firingPercent = () => discovered("glazing") ? 10 : 5;
     const firingBonus = () => fireCapacity() * firingPercent();
     const metalItems = () => player().civ.school.science.progress.metal;
-    const bronzeBonus = () => (discovered("annealing") ? 0.4 : 0.2) * Math.sqrt(metalItems());
+    const bronzePercent = () => discovered("annealing") ? 40 : 20;
+    const bronzeBonus = () => bronzePercent() / 100 * Math.sqrt(metalItems());
     function productBonus(id) {
         const upgrade = upgradeForProduct[id];
         if (!upgrade || !owns(upgrade.id)) return 0;
@@ -2044,8 +2045,11 @@ function createCivilizationRules({ saveState }) {
         let effect = item.effect;
         if (item.product) {
             const percent = item.clay ? firingBonus() : Number((100 * bronzeBonus()).toFixed(1));
-            const source = item.clay ? "+" + firingPercent() + "% per Fire capacity" : metalItems() + " advanced metal items";
-            effect += " +" + percent + "% · " + source;
+            const target = item.clay ? "clay " + upgradeForProduct[item.product].label : improvementDefinitions[item.product].name.toLowerCase();
+            const rule = item.clay
+                ? "maximum achievable firing temperature.\n+" + firingPercent() + "% per Fire capacity."
+                : "metalworking experience.\n+" + bronzePercent() + "% × √(advanced metal items built this Tier 4 reset).";
+            effect = "Upgrades " + target + " based on " + rule + "\nCurrently " + percent + "%.";
         }
         return {id, ...item, effect, available, owned: owns(id), superseded,
             requirement: available ? "" : id === "masonry" ? "Learn Copper working." : prerequisite,

@@ -56,6 +56,7 @@
 
 .fire-panel .fire-upgrades { display: grid; grid-template-columns: repeat(auto-fit,144px); gap: 8px; }
 .fire-panel .cooking-vessels { display: grid; grid-template-columns: repeat(auto-fit,180px); gap: 8px; }
+.fire-panel .material-upgrade { padding: 6px; line-height: 1.2; height: auto; min-height: var(--purchase-height); }
 .fire-panel .project-button small { display: block; font-size: 12px; margin: 0; }
 
 .fire-panel { padding-top: 18px; margin-top: 20px; }

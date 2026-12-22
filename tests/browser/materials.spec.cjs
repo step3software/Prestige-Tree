@@ -296,7 +296,12 @@ for (const width of [1280,320]) test('High-temperature firing upgrades existing 
         Object.assign(p.civ.equipment,{foodBaskets:3,'water-storage':3,jars:1,foodJars:1,pipes:1});
     });
     await expect(upgrade).toContainText('2 Craft · 3 Fire');
-    await expect(upgrade).toContainText('+50%');
+    await expect(upgrade).toContainText('Upgrades clay food jars based on maximum achievable firing temperature.');
+    await expect(upgrade).toContainText('+5% per Fire capacity.');
+    await expect(upgrade).toContainText('Currently 50%.');
+    await page.evaluate(()=>{gameUI.session.saveState.player.shelter.homes=36;});
+    await expect(upgrade).toContainText('Currently 230%.');
+    await page.evaluate(()=>{gameUI.session.saveState.player.shelter.homes=0;});
     await upgrade.click();
     await expect(upgrade).toBeDisabled();
     expect(await upgrade.evaluate(el=>el.scrollHeight<=el.clientHeight && el.scrollWidth<=el.clientWidth)).toBe(true);
@@ -335,7 +340,9 @@ for (const width of [1280, 320]) test('Bronze working updates the existing stack
     await node(page,'Energy').click();
     const upgrade=page.getByRole('button',{name:/^Bronze pipes/});
     await expect(upgrade).toContainText('9 Craft · 10 Fire');
-    await expect(upgrade).toContainText('+400%');
+    await expect(upgrade).toContainText('Upgrades copper pipes based on metalworking experience.');
+    await expect(upgrade).toContainText('+20% × √(advanced metal items built this Tier 4 reset).');
+    await expect(upgrade).toContainText('Currently 400%.');
     await upgrade.click();
     await expect(upgrade).toBeDisabled();
     await node(page,'Water').click();
@@ -348,6 +355,13 @@ for (const width of [1280, 320]) test('Bronze working updates the existing stack
     await page.getByRole('button',{name:/^Bronze granaries/}).click();
     await node(page,'Water').click();
     await page.evaluate(()=>{gameUI.session.saveState.player.civ.school.science.earned.annealing=true;});
+    await node(page,'Energy').click();
+    await expect(upgrade).toContainText('+40% ×');
+    await expect(upgrade).toContainText('Currently 800%.');
+    const jars=page.getByRole('button',{name:/^Kiln-fired water jars/});
+    await expect(jars).toContainText('+10% per Fire capacity.');
+    await expect(jars).toContainText('Currently 100%.');
+    await node(page,'Water').click();
     await expect(pipes).toContainText('Tempered bronze pipes: 1/3');
     await expect(pipes).toContainText('+90 Water/min');
     const cisterns=page.getByTestId('buyable-copperWaterVessels');
