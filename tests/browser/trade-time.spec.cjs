@@ -13,6 +13,29 @@ async function open(page, branch){
     await page.getByRole('button',{name:new RegExp(`^${branch},`)}).tap();
     return errors;
 }
+test('Money glows when a caravan can depart, including after returning', async ({page}) => {
+    const errors = await open(page, 'Money');
+    const money = page.getByRole('button', {name: /^Money,/});
+    const send = page.getByRole('button', {name: /^Send caravan/});
+    await page.evaluate(() => { gameUI.session.saveState.player.civ.trade.merchants = 0; });
+    await expect(send).toBeDisabled();
+    await expect(money).not.toHaveClass(/resetNotify/);
+    await page.locator('#merchants input').first().tap();
+    await expect(send).toBeEnabled();
+    await expect(money).toHaveClass(/resetNotify/);
+    await send.tap();
+    await page.getByRole('button', {name: /^Food,/}).tap();
+    await expect(money).not.toHaveClass(/resetNotify/);
+    await page.evaluate(() => {
+        const s = gameUI.session;
+        s.advance(s.saveState.player.civ.trade.caravan.remaining);
+    });
+    await expect(money).toHaveClass(/resetNotify/);
+    await page.evaluate(() => { gameUI.session.saveState.player.food.points = new Decimal(99); });
+    await expect(money).not.toHaveClass(/resetNotify/);
+    expect(errors).toEqual([]);
+});
+
 for(const width of [1280,320]) test('supply rings stay independent of next-run choices at '+width,async({page})=>{
     await page.setViewportSize({width,height:900});
     const errors=await open(page,'Money');

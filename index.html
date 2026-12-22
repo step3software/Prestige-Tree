@@ -146,7 +146,7 @@
                             <div class="node-cell" v-for="node in row" :key="node.id">
                                 <button
                                     class="treeNode resource-node"
-                                    :class="{selected: player.tab === node.id, locked: !node.unlocked, can: node.unlocked, resetNotify: node.canPrestige,
+                                    :class="{selected: player.tab === node.id, locked: !node.unlocked, can: node.unlocked, resetNotify: node.canPrestige || (node.id === 'money' && !frozen && civ.trade.caravan.canSend),
                                              'fire-lit': node.id === 'energy' && fireGlow,
                                              'heat-alert': node.id === 'energy' && fireOverheated}"
                                     :style="[{backgroundColor: node.unlocked ? node.color : undefined}, node.id === 'energy' && fireGlow]"
