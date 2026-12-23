@@ -301,7 +301,7 @@ All four seasons appear when Time unlocks. Calendar challenges appear when their
 
 ### Calendar challenges
 
-Winter leads into Year → Month → Week → Day → Hour → Minute → Second. Starting Winter reveals Year. Solar Calendar requires 30 Scientific Knowledge and a completed Winter. It also unlocks Seasonal Rites in Writing. An equipped scroll with this subject keeps completed seasons through Study conversion. Calendar levels and Festival strength reset. Later challenges follow the same reveal rule and require their own discovery plus the previous completion to start. Each deadline is fixed across every level of that challenge.
+Winter leads into Year → Month → Week → Day → Hour → Minute → Second. Starting Winter reveals Year. Solar Calendar requires 30 Scientific Knowledge and a completed Winter. It also unlocks Seasonal Rites in Writing. An equipped work with this subject keeps completed seasons through Study conversion. Editions II and III also keep up to one and three calendar levels respectively, starting with Year. Festival strength resets. Later challenges follow the same reveal rule and require their own discovery plus the previous completion to start. Each deadline is fixed across every level of that challenge.
 
 | Challenge | Literal simulated deadline | Available levels | Last Festival requirement |
 | --- | --- | --- | --- |

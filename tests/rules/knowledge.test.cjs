@@ -527,7 +527,7 @@ test('Solar Calendar unlocks nine pairs independently of library milestones',t=>
     engine.advance(1);
     assert.ok(science.earned.solar);
     assert.equal(r.writingView().components.length,6);
-    assert.equal(r.writingView().total,45);
+    assert.equal(r.writingView().total,55);
     writing.knowledge=180;
     for(let i=0;i<9;i++)assert.ok(r.composeScroll(i+'9'));
     const save=engine.exportPlayer();
@@ -585,4 +585,140 @@ test('Seasonal Rites cannot finish an active or unearned season',t=>{
     assert.deepEqual(Array.from(r.summary().festival.targets.filter(x=>x.level),x=>x.id),['spring']);
     assert.equal(p.civ.festival.started.summer,false);
     assert.equal(p.civ.festival.challenge,'');
+});
+
+function libraryGame(t) {
+    const state=game(t);
+    const {rules:r,writing}=state;
+    writing.knowledge=1000;
+    for(const id of ['14','02','46']) assert.ok(r.composeScroll(id),id);
+    assert.ok(r.unlockFormat(1));
+    return state;
+}
+
+test('Formats count distinct works, rebind once for the difference and keep the equipped slot',t=>{
+    const {rules:r,writing,engine}=libraryGame(t);
+    assert.equal(writing.knowledge,910);
+    assert.ok(r.equipScroll('14'));
+    for(const id of ['024','144','1246','416','1x4']) assert.equal(r.composeScroll(id,'14'),false);
+    assert.equal(r.unlockFormat(2),false);
+    assert.equal(r.composeScroll('0146'),false);
+    assert.equal(writing.knowledge,910);
+    assert.ok(r.composeScroll('146','14'));
+    assert.equal(writing.knowledge,880);
+    assert.equal(writing.equipped,'146');
+    assert.equal(r.equipScroll('14'),false);
+    assert.equal(r.composeScroll('146','46'),false);
+    assert.equal(r.writingView().library.length,3);
+    assert.ok(r.composeScroll('024'));
+    assert.ok(r.composeScroll('026'));
+    assert.equal(writing.knowledge,780);
+    assert.ok(r.unlockFormat(2));
+    assert.equal(writing.knowledge,705);
+    assert.ok(r.composeScroll('0146','146'));
+    assert.equal(writing.equipped,'0146');
+    assert.equal(writing.knowledge,655);
+    assert.ok(r.composeScroll('0246'));
+    assert.equal(writing.knowledge,555);
+    const loaded=game(t,engine.exportPlayer());
+    assert.equal(loaded.writing.equipped,'0146');
+    assert.equal(loaded.rules.writingView().formats.length,3);
+    assert.equal(loaded.rules.equipScroll('146'),false);
+    assert.equal(loaded.rules.writingView().library.length,6);
+    assert.ok(loaded.rules.composeScroll('14'));
+    assert.equal(loaded.rules.writingView().components.length,7);
+});
+
+test('Edition prices, Codex requirements and global Keeps apply to old and new works',t=>{
+    const {rules:r,writing,p,engine}=libraryGame(t);
+    assert.equal(r.upgradeEdition('3'),false);
+    assert.ok(r.upgradeEdition('4'));
+    assert.equal(r.upgradeEdition('4'),false);
+    assert.ok(r.equipScroll('14'));
+    assert.equal(r.scrollKeep().organization,5);
+    assert.ok(r.composeScroll('146'));
+    assert.ok(r.upgradeEdition('4'));
+    assert.equal(r.upgradeEdition('4'),false);
+    assert.equal(writing.knowledge,790);
+    assert.equal(r.scrollKeep().organization,7);
+    assert.ok(r.equipScroll('146'));
+    for(const id of ['1','6']) {
+        assert.ok(r.upgradeEdition(id));
+        assert.ok(r.upgradeEdition(id));
+    }
+    p.civ.improvements.crafting=true;
+    Object.assign(p.civ.equipment,{bellows:5,digging:3});
+    p.civ.school.study=1;
+    assert.ok(r.prestigeSubject('science'));
+    assert.equal(p.organization.points.toNumber(),7);
+    assert.equal(p.civ.equipment.bellows,5);
+    assert.equal(p.civ.equipment.digging,3);
+    const state=game(t,engine.exportPlayer());
+    assert.equal(state.writing.editions['4'],2);
+    assert.equal(state.rules.writingView().library.filter(book=>book.labels.includes('Civic Charter III')).length,3);
+});
+
+test('Seed Selection unlocks the Almanac and editions retain only paid plots, huts and pipes',t=>{
+    const {rules:r,science,p,engine,D}=libraryGame(t);
+    assert.equal(r.composeScroll('23a'),false);
+    science.earned.seeds=true;
+    assert.ok(r.composeScroll('23a'));
+    assert.ok(r.equipScroll('23a'));
+    for(const key of '23a') {
+        assert.ok(r.upgradeEdition(key));
+        assert.ok(r.upgradeEdition(key));
+    }
+    Object.assign(p.civ.improvements,{clay:true,farming:true,gravity:true});
+    p.civ.equipment.bricks=2;
+    p.civ.equipment.pipes=2;
+    p.shelter.homes=6;
+    p.shelter.points=new D(30);
+    p.civ.field.plan=[1,0,1];
+    p.civ.school.study=1;
+    assert.ok(r.prestigeSubject('math'));
+    assert.equal(p.civ.field.plots,2);
+    assert.equal(p.shelter.homes,5);
+    assert.equal(p.civ.equipment.pipes,2);
+    assert.ok(p.civ.improvements.clay && p.civ.improvements.farming);
+    assert.equal(game(t,engine.exportPlayer()).p.shelter.homes,5);
+});
+
+test('Seasonal Rites editions keep limited calendar progress and Guild Customs keeps staff',t=>{
+    const {rules:r,science,p,engine}=libraryGame(t);
+    science.earned.solar=true;
+    science.earned.lunar=true;
+    science.knowledge=100;
+    assert.ok(r.composeScroll('049'));
+    assert.ok(r.equipScroll('049'));
+    for(const key of '09') {
+        assert.ok(r.upgradeEdition(key));
+        assert.ok(r.upgradeEdition(key));
+    }
+    p.civ.improvements.laborerCrews=true;
+    assert.ok(r.setLaborers(2));
+    p.civ.festival.runs=10;
+    Object.assign(p.civ.festival.levels,{spring:1,summer:1,autumn:1,winter:1,year:1,month:5});
+    p.civ.school.study=1;
+    assert.ok(r.prestigeSubject('writing'));
+    assert.equal(p.civ.laborers,2);
+    assert.equal(p.civ.festival.levels.year,1);
+    assert.equal(p.civ.festival.levels.month,2);
+    assert.equal(game(t,engine.exportPlayer()).p.civ.laborers,2);
+});
+
+test('A legacy library loads without editions and purchases reject insufficient funds',t=>{
+    const {rules:r,engine,writing}=game(t);
+    assert.ok(r.composeScroll('01'));
+    writing.knowledge=19;
+    assert.equal(r.upgradeEdition('0'),false);
+    const raw=JSON.parse(atob(engine.exportPlayer()));
+    const w=raw.civ.school.writing;
+    for(const key of ['format','books','editions','rebound']) delete w[key];
+    for(const key of Object.keys(w.library)) if(key.includes('a'))delete w.library[key];
+    for(const mode of ['prod','dev']) {
+        const state=game(t,btoa(JSON.stringify(raw)),mode);
+        assert.equal(state.rules.writingView().library.length,1);
+        assert.equal(state.writing.knowledge,19);
+        assert.equal(state.writing.format,0);
+    }
 });

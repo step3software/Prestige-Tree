@@ -415,7 +415,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let app;
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({rules: null, researchOpen: {}, hideEarned: false, mathPreview: "", editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", supplyQuantities: {}});
+    const ui = effects.observe({rules: null, researchOpen: {}, hideEarned: false, mathPreview: "", editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", writingFormat: 0, bindingBook: "", supplyQuantities: {}});
     const slider = effects.observe({draft: null});
     function previewRange(id, value) {
         if (value === null) {
@@ -445,7 +445,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     };
     let supplyOwner;
     function bind() {
-        if (binding.player !== saveState.player) { ui.researchOpen = {}; ui.hideEarned = false; ui.classroomSelections = {}; ui.scrollSelection = "01"; }
+        if (binding.player !== saveState.player) { ui.researchOpen = {}; ui.hideEarned = false; ui.classroomSelections = {}; ui.scrollSelection = "01"; ui.writingFormat = 0; ui.bindingBook = ""; }
         if (supplyOwner !== saveState.player) {
             supplyOwner = saveState.player;
             ui.supplyQuantities = {};
@@ -583,7 +583,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         fireOverheated() { return this.civ.fire.current > this.civ.fire.maximum; },
         civ() { return this.selectionPreview?.summary ?? (binding.player && modRules.civilization.summary()); },
         selected() { return this.selectionPreview?.summary.nodes.find(node => node.id === binding.player.tab) ?? modRules.civilization.node(binding.player.tab); },
-        writing() { return modRules.civilization.writingView(ui.scrollSelection); },
+        writing() { return modRules.civilization.writingView(ui.scrollSelection, ui.writingFormat, ui.bindingBook); },
         math() {
             return modRules.civilization.mathView().map(row => ({
                 ...row, preview: row.shares.find(share => this.ui.mathPreview === row.id + share.label && share.amount),
@@ -792,9 +792,33 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
         selectComponent(index) {
             const key = String(index), current = ui.scrollSelection;
-            ui.scrollSelection = current.includes(key) ? current.replace(key, "") : current.slice(-1) + key;
+            if (ui.bindingBook.includes(key)) return;
+            const size = this.writing.current.size;
+            if (current.includes(key)) ui.scrollSelection = current.replace(key, "");
+            else if (current.length < size) ui.scrollSelection = current + key;
+            else ui.scrollSelection = (ui.bindingBook || current.slice(1)) + key;
         },
-        composeScroll(id) { return actionable(() => modRules.civilization.composeScroll(id)); },
+        chooseFormat(index) {
+            ui.bindingBook = "";
+            ui.writingFormat = index;
+            ui.scrollSelection = ui.scrollSelection.slice(0, index + 2);
+        },
+        learnFormat(index) {
+            if (actionable(() => modRules.civilization.unlockFormat(index))) this.chooseFormat(index);
+        },
+        rebindBook(id) {
+            ui.bindingBook = id;
+            ui.writingFormat = id.length - 1;
+            ui.scrollSelection = id;
+            this.$nextTick(() => this.$refs.composerHeading?.focus());
+        },
+        upgradeEdition(id) { return actionable(() => modRules.civilization.upgradeEdition(id)); },
+        composeScroll(id) {
+            if (actionable(() => modRules.civilization.composeScroll(id, ui.bindingBook))) {
+                ui.bindingBook = "";
+                ui.scrollSelection = "";
+            }
+        },
         equipScroll(id) { return actionable(() => modRules.civilization.equipScroll(id)); },
         investMath(id, label) {
             if (this.frozen) return false;

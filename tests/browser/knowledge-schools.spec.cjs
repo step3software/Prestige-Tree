@@ -249,3 +249,52 @@ test('Science unlocks live Ranching, processing and Craft controls on mobile', a
     }
     expect(total).toBe(26);
 });
+
+for(const width of [320,1280]) test('Writing editions, Codex rebinding and Bound Books at '+width, async({page})=>{
+    await page.setViewportSize({width,height:900});
+    await installPausedClock(page);
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player,r=s.modRules.civilization;
+        s.runtimeServices.gameRuntime.stop();
+        p.organization.points=new Decimal(20);
+        p.money.points=new Decimal(10000);
+        r.foundSchool('school');
+        p.civ.school.writing.knowledge=500;
+        for(const id of ['14','02','46'])r.composeScroll(id);
+        r.equipScroll('14');
+    });
+    const click=name=>page.getByRole('button',{name,exact:true}).click();
+    await click('Writing');
+    await click('Civic Charter Edition II · 20');
+    await click('Unlock Codex · 30');
+    await click('Rebind The Oath of the First Flame · 30');
+    await expect(page.locator('#scroll-1 input')).toBeDisabled();
+    await click('Cancel rebinding');
+    await click('Rebind The Oath of the First Flame · 30');
+    await page.locator('#scroll-6 input').press('Space');
+    const draft=page.locator('.composer .project-button');
+    await expect(draft).toContainText('The Founders’ Codex');
+    await draft.click();
+    await click('Civic Charter Edition III · 50');
+    await expect(page.locator('.library-entry.equipped')).toContainText('Civic Charter III');
+    await page.evaluate(()=>{
+        const r=gameUI.session.modRules.civilization;
+        r.composeScroll('024');
+        r.composeScroll('026');
+    });
+    await page.locator('.writing-library').screenshot({path:'test-results/codex-'+width+'.png'});
+    await click('Unlock Bound Book · 75');
+    await click('Rebind The Founders’ Codex · 50');
+    await page.locator('#scroll-0 input').press('Space');
+    await expect(draft).toContainText('Keep 7 Organization');
+    await draft.click();
+    await expect(page.locator('.library-entry.equipped')).toContainText('Bound Book');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.evaluate(()=>gameUI.commands.save());
+    await page.reload();
+    await expect(page.locator('.library-entry.equipped')).toContainText('The Book of the First City');
+    await expect(page.locator('.library-entry.equipped')).toContainText('Civic Charter III');
+    await expect(page.getByRole('button',{name:/^Bound Book · 4/})).toBeVisible();
+});

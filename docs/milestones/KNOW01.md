@@ -61,6 +61,10 @@ fixes as new Knowledge rewards.
 
 ## Writing — compose, collect and equip
 
+See [Writing formats and editions](../progression-ideas.md#writing-formats-and-editions) for current progression, costs and Keep effects. The original prototype below records the first design.
+
+### Original scroll prototype
+
 Start with all five components. Each is a reusable idea. Select any two distinct
 ideas in either order. Preview the exact title, both bonuses and cost together.
 Composing deducts 20 Written Knowledge once and shelves the scroll **unequipped**.

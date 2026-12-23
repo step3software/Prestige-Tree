@@ -68,6 +68,7 @@ quotes for `foundSchool()`, `buildClassroom()`, `classQuote()`, `semesterPreview
 then checks all selected rooms before any charge or reservation. `startClass()` is the single-room command used by the
 existing balance policy and delegates to the same semester transaction.
 `player.civ.school` owns the shared classrooms, timers, founding flag and Study. Math, Writing and Science each own Knowledge and their subject rewards.
+Writing stores pair flags in library, larger combinations in books, and replaced works in rebound. writtenWorks counts unique combinations even after rebinding. writingView excludes replaced works from the shelf. scrollKeep combines editions with ordinary retention and schoolPrestigePreview applies Seasonal Rites.
 Follow `writingView`, `mathView`, `scienceView` and `knowledgeFactors` in
 `js/civilization.js`. `mathView` and `investMath` share the same purchase calculation. Each spent total includes the unlock fee. Zero means locked. The saved Organization remainder is in thousandths. Only a successful Organization prestige updates it. Caravans store the Economics rate at departure.
 `awardDiscoveries` checks settled stocks after each tick, reset and load.

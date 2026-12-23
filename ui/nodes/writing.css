@@ -1,12 +1,32 @@
-.writing-library { max-width: 640px; }
-.composer { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
-.composer .components { flex: 1 1 205px; margin: 0; }
-.composer .range-control { padding: 5px 0; }
+.writing-library { max-width: 680px; margin-inline: auto; text-align: left; --ink: #ceb5ff; }
+.writing-library .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; border-top: 1px solid #555; margin: 16px 0 10px; padding-top: 12px; justify-content: space-between; }
+.writing-library small { font-size: 12px; line-height: 1.4; }
+.writing-library :is(.format-options, .writing-row, .composer) { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.writing-library :is(.format-options, .writing-row) button, .cancel-binding {
+    background: #252525; border: 2px solid #666; color: #eee; padding: 7px 10px; border-radius: 5px; font-size: 12px; margin: 0;
+}
+.writing-library :is(.format-options button[aria-pressed=true], .writing-row:not(.library-entry) button:enabled) {
+    background: #a78be0; color: #170f21; border-color: #896ebc;
+}
+.writing-library .writing-row button:disabled { background: #373737; opacity: 1; cursor: default; }
+.writing-library .format-options small { margin-left: auto; }
+.writing-library .writing-row { padding: 10px 0; border-bottom: 1px solid #444; }
+.writing-row > div { flex: 1 1 175px; min-width: 0; margin: 0; }
+.writing-row div small, .composer aside > small { display: block; margin: 4px 0 0; }
+.writing-row progress { display: block; width: 100%; margin-top: 6px; accent-color: #a78be0; }
+.writing-library .composer { align-items: flex-start; gap: 18px; }
+.composer .components { flex: 1 1 245px; min-width: 0; margin: 0; }
+.composer .range-control { padding: 7px 0; border-bottom: 1px solid #383838; }
 .composer .range-label { margin: 0; flex: 1 1 165px; white-space: pre-line; line-height: 1.35; }
-.composer .range-label::first-line { font-size: 14px; color: #c9afff; }
-.composer .project-button.upg { width: min(240px,100%); margin-inline: auto; justify-content: center; gap: 6px; padding: 8px; }
-.composer .project-button .project-cost { margin-top: 0; }
-.library-entry { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
-.library-entry div { margin: 0; flex: 1; }
-.library-entry small { display: block; }
-.library-entry .primary { text-align: center; }
+.composer .range-label::first-line, .writing-row strong { font-size: 14px; color: var(--ink); }
+.composer aside { width: min(215px,100%); margin: 0 auto; text-align: center; }
+.composer .project-button.upg { width: 100%; height: auto; min-height: 200px; justify-content: center; gap: 10px; padding: 12px; }
+.composer .project-button strong { font-size: 16px; }
+.composer .project-button .project-cost { width: 100%; border-top: 1px solid currentColor; padding-top: 9px; margin-top: 0; }
+.composer .cancel-binding { margin-top: 8px; }
+.writing-library .library-entry.equipped { border-left: 4px solid #79bf60; padding-left: 10px; }
+.writing-library .library-entry button.active { color: #93e073; }
+
+.writing-library .section-heading > :is(h3, small) { margin: 0; width: auto; flex: 0 1 auto; }
+.writing-library .composer button.project-button.locked { background: #373737; color: #eee; border-color: #666; }
+.writing-library .composer button.project-button.can { background: #a78be0; color: #170f21; border-color: #896ebc; }

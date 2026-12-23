@@ -42,21 +42,43 @@ interrupting supply work.
 
 School shows banked Study. Each subject node shows its own Knowledge. The active 20 Organization milestone reveals all four nodes. During rebuilding, School stays visible once founded and each subject stays visible once it has earned Knowledge. Owned scrolls preserve Writing access even at zero Written Knowledge.
 
-- **Writing** combines two distinct components for 20 Written Knowledge.
-  Start with five components. Owning 2 scrolls unlocks Fieldcraft and Toolmaking, 4 unlocks Kilncraft and 6 unlocks Coppersmithing.
-  Solar Calendar independently unlocks Seasonal Rites, bringing the library from 36 to 45 possible pairs.
-  Equip one scroll at a time. Swapping is free and changes future rates.
+- **Writing** combines subjects in [Scrolls, Codices and Bound Books](#writing-formats-and-editions). Equip one work at a time. Editions improve a subject across the entire library.
 - **Math** spends Mathematical Knowledge to unlock seven independent bonuses.
   Each starts at +5%. Invest one point or a fraction of the remaining balance
   to raise the bonus permanently. [See costs and rates](milestones/KNOW01.md#applied-mathematics).
 - **Science** previews discoveries within reach of your current Study. Earn them through [production, construction and calendar challenges](#science-discovery-chains).
 
-With Seasonal Rites equipped, converting Study preserves completed Spring, Summer, Autumn and Winter challenges. The Festival returns at 1× strength. Time, calendar levels and active attempts reset. Unequipping after a reset affects future prestiges only.
+## Writing formats and editions
 
-Milestone scrolls keep their named active Organization milestone and the upgrades already purchased under it. Civic Charter keeps up to 3 held Organization. Spending it can deactivate milestones. Swapping scrolls leaves the kept milestones in place until the next such reset. Council capacity, payments and scaling still use held Organization.
+Compose distinct combinations with Written Knowledge. Subject order does not matter. Switching works is free. It changes live bonuses immediately and affects future resets. The library, formats, editions, equipped selection and discoveries survive prestige.
 
-Prestige keeps scrolls, the equipped selection, Math investments and discoveries. See [KNOW01](milestones/KNOW01.md)
-for requirements, effects and screenshots.
+| Format | Subjects | Learn | Compose | Rebind from previous format |
+| --- | ---: | --- | ---: | ---: |
+| Scroll | 2 | Starting format | 20 | — |
+| Codex | 3 | Compose 3 different scrolls, then pay 30 | 50 | 30 |
+| Bound Book | 4 | Compose 3 different codices, then pay 75 | 100 | 50 |
+
+Rebinding replaces the original, locks its subjects, adds one and preserves the equipped slot. The original still counts toward unlocks. Recreating it costs full price and does not count twice.
+
+Start with five subjects. Composing two different scrolls unlocks Fieldcraft and Toolmaking, four unlock Kilncraft, and six unlock Coppersmithing. Seed Selection unlocks Agricultural Almanac. Solar Calendar unlocks Seasonal Rites.
+
+Edition II costs 20 once a work contains the subject. Edition III costs 50 after Edition II and requires a Codex or Bound Book containing that subject. Each purchase applies to all existing and future works. Rate bonuses stay the same across editions.
+
+| Subject | I | II | III |
+| --- | --- | --- | --- |
+| Guild Customs | Communal labor | Also 1 assigned Laborer | Also 2 assigned Laborers |
+| Hearth Lore | Fire | Also 1 Bellows | Also 3 Bellows |
+| Waterworks | Gravity-fed spring | Also 1 clay pipe | Also 3 clay pipes |
+| Timber Framing | Build huts | Also 2 huts | Also 5 huts |
+| Civic Charter | 3 Organization | 5 Organization | 7 Organization |
+| Fieldcraft | Farming | Also 1 level per Food route | Also 3 levels per Food route |
+| Toolmaking, Kilncraft, Coppersmithing | Corresponding material and 1 extra level per matching buyable | 2 extra levels | 3 extra levels |
+| Agricultural Almanac | 1 seeded plot | 2 seeded plots | 3 seeded plots |
+| Seasonal Rites | Completed seasons | Also 1 calendar level | Also 3 calendar levels |
+
+Named milestones keep only active milestones and purchased related upgrades. Equipment allowances add after ordinary retention, up to the owned amount, and preserve the material needed by each retained tier. Huts favor brick, then thatched, then basic. Seeded plots restart at planting with Farming. Guild Customs needs purchased Laborer crews and assigned workers. Civic Charter keeps at most the held Organization.
+
+On Study conversion Seasonal Rites keeps completed seasons and applies the calendar allowance from Year toward Second. Festival strength returns to 1× and active attempts end. Unequipping after a reset affects future prestiges only.
 
 ## Science discovery chains
 
@@ -66,7 +88,7 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 
 | Family | Knowledge | Discovery | Additional goals in this run | Unlock |
 | --- | ---: | --- | --- | --- |
-| Agriculture | 5 | Seed Selection | Grow 100,000 Grain | Harvest experience |
+| Agriculture | 5 | Seed Selection | Grow 100,000 Grain | Harvest experience and Agricultural Almanac |
 | | 10 | Animal Husbandry | Produce 250,000 Meat and grow 200,000 Grain | Ranching replaces Hunt, Grazing lands |
 | | 80 | Selective Breeding | Raise 2,000 newborn animals | Breed selection |
 | Food Science | 5 | Food Preservation | Produce 50,000 Meat and burn 1,000 Fire cooking | Smoked Food |
