@@ -818,9 +818,6 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             ui.writingFormat = index;
             ui.scrollSelection = ui.scrollSelection.slice(0, index + 2);
         },
-        learnFormat(index) {
-            if (actionable(() => modRules.civilization.unlockFormat(index))) this.chooseFormat(index);
-        },
         rebindBook(id) {
             ui.bindingBook = id;
             ui.writingFormat = id.length - 1;

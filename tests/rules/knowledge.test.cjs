@@ -655,34 +655,33 @@ function libraryGame(t) {
     const {rules:r,writing}=state;
     writing.knowledge=1000;
     for(const id of ['14','02','46']) assert.ok(r.composeScroll(id),id);
-    assert.ok(r.unlockFormat(1));
+    assert.equal(r.writingView().formats.length,2);
     return state;
 }
 
 test('Formats count distinct works, rebind once for the difference and keep the equipped slot',t=>{
     const {rules:r,writing,engine}=libraryGame(t);
-    assert.equal(writing.knowledge,910);
+    assert.equal(writing.knowledge,940);
     assert.ok(r.equipScroll('14'));
     for(const id of ['024','144','1246','416','1x4']) assert.equal(r.composeScroll(id,'14'),false);
-    assert.equal(r.unlockFormat(2),false);
+    assert.equal(r.writingView().formats.length,2);
     assert.equal(r.composeScroll('0146'),false);
-    assert.equal(writing.knowledge,910);
+    assert.equal(writing.knowledge,940);
     assert.ok(r.composeScroll('146','14'));
-    assert.equal(writing.knowledge,880);
+    assert.equal(writing.knowledge,910);
     assert.equal(writing.equipped,'146');
     assert.equal(r.equipScroll('14'),false);
     assert.equal(r.composeScroll('146','46'),false);
     assert.equal(r.writingView().library.length,3);
     assert.ok(r.composeScroll('024'));
     assert.ok(r.composeScroll('026'));
-    assert.equal(writing.knowledge,780);
-    assert.ok(r.unlockFormat(2));
-    assert.equal(writing.knowledge,705);
+    assert.equal(writing.knowledge,810);
+    assert.equal(r.writingView().formats.length,3);
     assert.ok(r.composeScroll('0146','146'));
     assert.equal(writing.equipped,'0146');
-    assert.equal(writing.knowledge,655);
+    assert.equal(writing.knowledge,760);
     assert.ok(r.composeScroll('0246'));
-    assert.equal(writing.knowledge,555);
+    assert.equal(writing.knowledge,660);
     const loaded=game(t,engine.exportPlayer());
     assert.equal(loaded.writing.equipped,'0146');
     assert.equal(loaded.rules.writingView().formats.length,3);
@@ -690,6 +689,34 @@ test('Formats count distinct works, rebind once for the difference and keep the 
     assert.equal(loaded.rules.writingView().library.length,6);
     assert.ok(loaded.rules.composeScroll('14'));
     assert.equal(loaded.rules.writingView().components.length,7);
+});
+
+test('Writing keeps full library value, unlocks formats without fees and refunds old saves once',t=>{
+    const {rules:r,writing,engine}=game(t);
+    writing.knowledge=270;
+    for(const id of ['14','02','46']) assert.ok(r.composeScroll(id));
+    assert.equal(writing.knowledge,210);
+    assert.ok(r.upgradeEdition('4'));
+    assert.ok(r.composeScroll('146','14'));
+    assert.ok(r.upgradeEdition('4'));
+    for(const id of ['024','026']) assert.ok(r.composeScroll(id));
+    assert.equal(writing.knowledge,10);
+    assert.equal(r.writingView().formats.length,3);
+    assert.equal(r.node('writing').value,270);
+    assert.equal(r.node('writing').library.works,190);
+    assert.equal(r.node('writing').library.editions,70);
+    writing.knowledge+=50;
+    assert.ok(r.composeScroll('0146','146'));
+    assert.equal(r.node('writing').value,320);
+    const raw=JSON.parse(atob(engine.exportPlayer()));
+    raw.civ.school.writing.format=2;
+    for(const mode of ['prod','dev']){
+        const loaded=game(t,btoa(JSON.stringify(raw)),mode);
+        const saved=game(t,loaded.engine.exportPlayer(),mode);
+        assert.equal(saved.writing.knowledge,115);
+        assert.equal(saved.rules.node('writing').value,425);
+        assert.equal(saved.rules.writingView().formats.length,3);
+    }
 });
 
 test('Edition prices, Codex requirements and global Keeps apply to old and new works',t=>{
@@ -702,7 +729,7 @@ test('Edition prices, Codex requirements and global Keeps apply to old and new w
     assert.ok(r.composeScroll('146'));
     assert.ok(r.upgradeEdition('4'));
     assert.equal(r.upgradeEdition('4'),false);
-    assert.equal(writing.knowledge,790);
+    assert.equal(writing.knowledge,820);
     assert.equal(r.scrollKeep().organization,7);
     assert.ok(r.equipScroll('146'));
     for(const id of ['1','6']) {
@@ -782,7 +809,7 @@ test('A legacy library loads without editions and purchases reject insufficient 
         const state=game(t,btoa(JSON.stringify(raw)),mode);
         assert.equal(state.rules.writingView().library.length,1);
         assert.equal(state.writing.knowledge,19);
-        assert.equal(state.writing.format,0);
+        assert.equal(state.rules.writingView().formats.length,1);
     }
 });
 

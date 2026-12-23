@@ -16,12 +16,10 @@
         </div>
         <div class="writing-row" v-if="writing.nextFormat">
             <div>
-                Next · {{writing.nextFormat.name}}
+                Unlock {{writing.nextFormat.name}}
                 <small>{{writing.progress}} / 3 different {{writing.formats[writing.formats.length-1].plural}} composed</small>
                 <progress :value="writing.progress" max="3" :aria-label="writing.nextFormat.name + ' progress'"></progress>
             </div>
-            <button :disabled="frozen || !writing.canUnlock" @click="learnFormat(writing.formats.length)"
-                :aria-label="'Unlock '+writing.nextFormat.name+' · '+writing.nextFormat.price">Unlock · {{writing.nextFormat.price}}</button>
         </div>
         <div class="section-heading">
             <h3 ref="composerHeading" tabindex="-1">{{ui.bindingBook ? 'Rebind as ' + writing.current.name : 'Compose a ' + writing.current.name.toLowerCase()}}</h3>
@@ -58,7 +56,7 @@
         </div>
         <div class="section-heading">
             <h3>Library</h3>
-            <small>{{writing.library.length}} works · {{player.civ.school.writing.equipped ? 1 : 0}}/1 equipped</small>
+            <small>{{selected.library.works}} Knowledge · {{writing.library.length}} works · {{player.civ.school.writing.equipped ? 1 : 0}}/1 equipped</small>
         </div>
         <small v-if="writing.nextUnlock">{{writing.nextUnlock}}</small>
         <p v-if="!writing.library.length">Your first scroll will appear here.</p>
@@ -75,7 +73,7 @@
         </div>
         <div class="section-heading">
             <h3>Editions</h3>
-            <small>{{writing.editionCount}} upgrades</small>
+            <small>{{selected.library.editions}} Knowledge · {{writing.editionCount}} upgrades</small>
         </div>
         <p>{{writing.library.length ? 'An edition improves every book containing its subject.' : 'Compose a scroll to unlock Edition II for both subjects.'}}</p>
         <div class="writing-row edition-row" v-for="row in writing.editions" :key="row.id">

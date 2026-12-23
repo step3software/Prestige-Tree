@@ -632,8 +632,8 @@ function createCivilizationRules({ saveState }) {
     ];
     const formats = [
         {name: "Scroll", plural: "scrolls", size: 2, cost: 20},
-        {name: "Codex", plural: "codices", size: 3, cost: 50, price: 30},
-        {name: "Bound Book", plural: "bound books", size: 4, cost: 100, price: 75},
+        {name: "Codex", plural: "codices", size: 3, cost: 50},
+        {name: "Bound Book", plural: "bound books", size: 4, cost: 100},
     ];
     const editionNames = ["I", "II", "III"];
     const editionPrices = [20, 50];
@@ -662,6 +662,19 @@ function createCivilizationRules({ saveState }) {
     // a work from the shelf without erasing its credit toward unlocks.
     function writtenWorks(writing) {
         return Object.keys(scrolls).filter(id => writing.library[id]).concat(writing.books);
+    }
+    function unlockedFormat(history) {
+        if (history.filter(key => key.length === 2).length < 3) return 0;
+        return history.filter(key => key.length === 3).length < 3 ? 1 : 2;
+    }
+    // Rebound works count toward milestones. Only their replacements hold value.
+    function libraryValue(writing) {
+        const retired = new Set(writing.rebound);
+        const works = writtenWorks(writing).reduce((sum, key) =>
+            sum + (retired.has(key) ? 0 : formats[key.length - 2].cost), 0);
+        const editions = Object.values(writing.editions).reduce((sum, rank) =>
+            sum + editionPrices.slice(0, rank).reduce((total, price) => total + price, 0), 0);
+        return {works, editions, total: works + editions};
     }
     function validWork(id) {
         return typeof id === "string" && id.length >= 2 && id.length <= 4 &&
@@ -939,7 +952,7 @@ function createCivilizationRules({ saveState }) {
     function emptySubject(id) {
         const school = {knowledge: 0};
         const flags = ids => Object.fromEntries(ids.map(key => [key, false]));
-        if (id === "writing") return {...school, library: flags(Object.keys(scrolls)), books: [], rebound: [], format: 0,
+        if (id === "writing") return {...school, library: flags(Object.keys(scrolls)), books: [], rebound: [],
             editions: Object.fromEntries(components.map(item => [item.id, 0])), equipped: "", kept: emptyKeeps()};
         if (id === "science") return {...school, progress: blankProgress(), earned: flags(discoveries.map(item => item.id))};
         return {...school, unlockedThrough: 0, invested: emptyAllocations(), carry: 0, studyCarry: 0};
@@ -947,6 +960,7 @@ function createCivilizationRules({ saveState }) {
     function writingView(selection = "", format = 0, binding = "") {
         const school = player().civ.school, writing = school.writing;
         const history = writtenWorks(writing);
+        const learned = unlockedFormat(history);
         const count = size => history.filter(id => id.length === size).length;
         const scrollCount = count(2);
         const available = components.filter(item => (!item.unlock || item.unlock <= scrollCount) &&
@@ -965,7 +979,7 @@ function createCivilizationRules({ saveState }) {
             return {id, title: workTitle(id), subjects: parts, format: formats[tier].name,
                 effects: parts.map(item => "Keep " + item.keep + " · " + item.bonus),
                 labels: parts.map(item => item.label).join(" · "),
-                rebindCost: tier < writing.format ? formats[tier + 1].cost - formats[tier].cost : 0,
+                rebindCost: tier < learned ? formats[tier + 1].cost - formats[tier].cost : 0,
                 owned: onShelf.has(id), equipped: writing.equipped === id};
         };
         const current = formats[format];
@@ -974,8 +988,8 @@ function createCivilizationRules({ saveState }) {
             [...binding].every(key => id.includes(key)));
         const draft = validWork(id) && id.length === current.size && [...id].every(key => byId[key]) ? work(id) : null;
         const cost = current.cost - (binding && format > 0 ? formats[format - 1].cost : 0);
-        const nextFormat = formats[writing.format + 1];
-        const progress = Math.min(3, count(writing.format + 2));
+        const nextFormat = formats[learned + 1];
+        const progress = Math.min(3, count(learned + 2));
         const editions = subjects.filter(item => shelf.some(key => key.includes(item.id))).map(item => {
             const rank = item.rank + 1;
             const price = editionPrices[item.rank];
@@ -986,17 +1000,9 @@ function createCivilizationRules({ saveState }) {
         return {components: subjects, selection, draft, library: shelf.map(work).sort((a, b) => Number(b.equipped) - Number(a.equipped)),
             total: Object.keys(scrolls).length, nextUnlock, cost, editions,
             editionCount: Object.values(writing.editions).reduce((a,b) => a+b, 0),
-            formats: formats.slice(0, writing.format + 1), current, nextFormat, progress,
+            formats: formats.slice(0, learned + 1), current, nextFormat, progress,
             selected: [...selection].map(key => byId[key]).filter(Boolean),
-            canUnlock: !!nextFormat && progress === 3 && writing.knowledge >= nextFormat.price,
-            canCompose: !!draft && !draft.owned && validBinding && format <= writing.format && school.founded && writing.knowledge >= cost};
-    }
-    function unlockFormat(index) {
-        const writing = player().civ.school.writing;
-        if (index !== writing.format + 1 || !writingView().canUnlock) return false;
-        writing.knowledge -= formats[index].price;
-        writing.format = index;
-        return true;
+            canCompose: !!draft && !draft.owned && validBinding && format <= learned && school.founded && writing.knowledge >= cost};
     }
     function upgradeEdition(id) {
         const writing = player().civ.school.writing;
@@ -1148,9 +1154,8 @@ function createCivilizationRules({ saveState }) {
         const {writing, math, science} = data.civ.school;
         if (Object.keys(writing.library).some(key => !Object.hasOwn(scrolls, key) || typeof writing.library[key] !== "boolean") ||
             Object.keys(writing.editions).length !== components.length ||
-            !Number.isInteger(writing.format) || !formats[writing.format] ||
             !Array.isArray(writing.books) || !Array.isArray(writing.rebound) ||
-            writing.books.some(id => !validWork(id) || id.length < 3 || id.length > writing.format + 2) ||
+            writing.books.some(id => !validWork(id) || id.length < 3) ||
             new Set(writing.books).size !== writing.books.length || new Set(writing.rebound).size !== writing.rebound.length) {
             throw new Error("Invalid book format");
         }
@@ -1158,9 +1163,8 @@ function createCivilizationRules({ saveState }) {
         const owned = history.filter(id => !writing.rebound.includes(id));
         if (writing.rebound.some(id => !history.includes(id) || !history.some(book =>
             book.length === id.length + 1 && [...id].every(key => book.includes(key))))) throw new Error("Invalid rebinding");
-        for (let tier = 0; tier < writing.format; tier++) {
-            if (history.filter(id => id.length === tier + 2).length < 3) throw new Error("Unavailable book format");
-        }
+        const highest = unlockedFormat(history);
+        if (writing.books.some(id => id.length > highest + 2)) throw new Error("Unavailable book format");
         for (const item of components) {
             const rank = writing.editions[item.id];
             if (!Number.isInteger(rank) || rank < 0 || rank > 2 ||
@@ -1244,8 +1248,9 @@ function createCivilizationRules({ saveState }) {
             requirement: "Reach Organization milestone 20."};
         if (id !== "school") {
             const knowledge = school[id].knowledge;
-            const invested = id === "math" ? investedTotal(school.math) : 0;
-            return {...common, value: knowledge + invested, knowledge, canPrestige: canConvertStudy(id)};
+            const library = id === "writing" ? libraryValue(school.writing) : null;
+            const invested = id === "math" ? investedTotal(school.math) : library?.total ?? 0;
+            return {...common, value: knowledge + invested, knowledge, library, canPrestige: canConvertStudy(id)};
         }
         const cost = schools.school.cost;
         const classroomEntries = Object.entries(school.classrooms);
@@ -3387,6 +3392,15 @@ function createCivilizationRules({ saveState }) {
         }
         if (!(Number(data.version) >= 1.13)) mergeSchools(civ.school);
         migrateMath(civ.school?.math);
+        // Paid formats were cumulative. Removing the old field makes the refund one-time.
+        const writing = civ.school?.writing;
+        if (writing && Object.hasOwn(writing, "format")) {
+            const tier = writing.format;
+            if (![0, 1, 2].includes(tier) || tier > unlockedFormat(writtenWorks(writing)))
+                throw new Error("Invalid paid book format");
+            writing.knowledge += [0, 30, 105][tier];
+            delete writing.format;
+        }
         const earned = civ.school?.science?.earned;
         if (earned) {
             for (const old of ["combustion", "hydraulics", "steam"]) delete earned[old];
@@ -3957,7 +3971,7 @@ function createCivilizationRules({ saveState }) {
         section("prestige", "Prestige and retention", [
             ["Craft and Organization", "Each keeps the other balance. Population and stocks restart, Fire clears and running classes end. See Reset and Keeps for the exact changes before developing."],
             ["Funding and Festivals", "Funding keeps Time. Festivals keep Money. Both reset lower layers, including Craft and Organization. Time challenge starts also clear lower progress."],
-            ["Writing", "Equip one work to protect its subjects. Three distinct scrolls allow Codices, and three distinct Codices allow Bound Books. Rebinding replaces the original and preserves its unlock credit. Editions improve every work containing a subject. Solar Calendar unlocks Seasonal Rites. Equip it to keep completed seasons through subject prestiges. Festival strength resets. Later editions keep one or three calendar levels. Changing scrolls affects future resets. School, Knowledge, books, Math investments and discoveries survive subject prestige."],
+            ["Writing", "Equip one work to protect its subjects. Three distinct Scrolls unlock Codices for free. Three distinct Codices unlock Bound Books. Written Knowledge includes your available balance and the value of your works and Editions. Rebinding replaces the original and preserves its unlock credit. Editions improve every work containing a subject. Solar Calendar unlocks Seasonal Rites. Equip it to keep completed seasons through subject prestiges. Festival strength resets. Later editions keep one or three calendar levels. Changing scrolls affects future resets. School, Knowledge, books, Math investments and discoveries survive subject prestige."],
         ]);
         section("queues", "Automation and queues", [
             ["Work queue", "One buyable runs at a time. Queue up to five unpaid jobs. Jobs pay when they start. Capped jobs are skipped. Canceling a started job loses paid resources and progress."],
@@ -3981,7 +3995,7 @@ function createCivilizationRules({ saveState }) {
     return {rulesAppendix, resourceEditor, editorHousing, editResources, startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setLaborers, buyProject, queueProject, removeQueuedProject, advance, shortageStatus,
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, changePlots, togglePlot, setFarmers, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
-        workUpgradeIds, scrollKeep, writingView, composeScroll, equipScroll, unlockFormat, upgradeEdition, mathKnown, mathView, investMath, scienceView, configureRanch, toggleProcessing, toggleBrewing,
+        workUpgradeIds, scrollKeep, writingView, composeScroll, equipScroll, upgradeEdition, mathKnown, mathView, investMath, scienceView, configureRanch, toggleProcessing, toggleBrewing,
         energyColor, schools, foundSchool, buildClassroom, classQuote, semesterPreview, startSemester, startClass, schoolPrestigePreview, prestigeSubject,
         prestige, prestigeGain, prestigeRequirements, prestigePreview, organizationMilestones, organizationPopulationRequirement, investments, canInvest, invest, renameSaveFields, migrateData, validateData};
 }

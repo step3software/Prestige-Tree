@@ -5,7 +5,8 @@
 
 <div class="section-heading school-balances">
     <span>{{number(selected.study)}} Study</span>
-    <span>{{number(selected.knowledge)}} {{selected.field}} Knowledge</span>
+    <span v-if="selected.library?.total">{{number(selected.knowledge)}} Written Knowledge available · {{number(selected.library.total)}} in library</span>
+    <span v-else>{{number(selected.knowledge)}} {{selected.field}} Knowledge</span>
 </div>
 
 <p class="section-description">{{selected.available ? 'Spend all Study on ' + selected.name + ' at 1:1.' : selected.requirement}}</p>

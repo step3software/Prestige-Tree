@@ -279,7 +279,8 @@ for(const width of [320,1280]) test('Writing editions, Codex rebinding and Bound
     const click=name=>page.getByRole('button',{name,exact:true}).click();
     await click('Writing');
     await click('Civic Charter Edition II · 20');
-    await click('Unlock Codex · 30');
+    await expect(page.getByRole('button',{name:/^Codex · 3/})).toBeVisible();
+    await expect(page.locator('.school-balances')).toContainText('80 in library');
     await click('Rebind The Oath of the First Flame · 30');
     await expect(page.locator('#scroll-1 input')).toBeDisabled();
     await click('Cancel rebinding');
@@ -296,7 +297,7 @@ for(const width of [320,1280]) test('Writing editions, Codex rebinding and Bound
         r.composeScroll('026');
     });
     await page.locator('.writing-library').screenshot({path:'test-results/codex-'+width+'.png'});
-    await click('Unlock Bound Book · 75');
+    await expect(page.getByRole('button',{name:/^Bound Book · 4/})).toBeVisible();
     await click('Rebind The Founders’ Codex · 50');
     await page.locator('#scroll-0 input').press('Space');
     await expect(draft).toContainText('Keep 7 Organization');
@@ -306,6 +307,8 @@ for(const width of [320,1280]) test('Writing editions, Codex rebinding and Bound
     await page.evaluate(()=>gameUI.commands.save());
     await page.reload();
     await expect(page.locator('.library-entry.equipped')).toContainText('The Book of the First City');
+    await expect(page.locator('.school-balances')).toContainText('190 Written Knowledge available · 310 in library');
+    await expect(page.locator('.node-cell').filter({has:page.getByRole('button',{name:'Writing',exact:true})}).locator('.node-value')).toHaveText('500');
     await expect(page.locator('.library-entry.equipped')).toContainText('Civic Charter III');
     await expect(page.getByRole('button',{name:/^Bound Book · 4/})).toBeVisible();
 });

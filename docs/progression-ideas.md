@@ -48,15 +48,17 @@ School shows banked Study. Each subject node shows its own Knowledge. The active
 
 ## Writing formats and editions
 
+The Writing node shows the sum of available Written Knowledge and library value. Each work on the shelf holds its full composition cost. Each subject holds its Edition investments once, regardless of how many works use it. Edition III retains Edition II’s 20 and adds 50 for a total of 70. Formats unlock automatically. Older saves recover the 30 and 75 Knowledge format fees once.
+
 Compose distinct combinations with Written Knowledge. Subject order does not matter. Switching works is free. It changes live bonuses immediately and affects future resets. The library, formats, editions, equipped selection and discoveries survive prestige.
 
-| Format | Subjects | Learn | Compose | Rebind from previous format |
+| Format | Subjects | Automatic unlock | Compose | Rebind from previous format |
 | --- | ---: | --- | ---: | ---: |
 | Scroll | 2 | Starting format | 20 | — |
-| Codex | 3 | Compose 3 different scrolls, then pay 30 | 50 | 30 |
-| Bound Book | 4 | Compose 3 different codices, then pay 75 | 100 | 50 |
+| Codex | 3 | Compose 3 different scrolls | 50 | 30 |
+| Bound Book | 4 | Compose 3 different codices | 100 | 50 |
 
-Rebinding replaces the original, locks its subjects, adds one and preserves the equipped slot. The original still counts toward unlocks. Recreating it costs full price and does not count twice.
+Rebinding transfers the original value to the new work. For example, a 20 Knowledge Scroll plus 30 Knowledge becomes a 50 Knowledge Codex. Rebinding replaces the original, locks its subjects, adds one and preserves the equipped slot. The original still counts toward unlocks. Recreating it costs full price and does not count twice.
 
 Start with five subjects. Composing two different scrolls unlocks Fieldcraft and Toolmaking, four unlock Kilncraft, and six unlock Coppersmithing. Seed Selection unlocks Agricultural Almanac. Solar Calendar unlocks Seasonal Rites.
 
