@@ -37,7 +37,7 @@ const sections = [
   ...['math','writing','science'].map(id=>({id:id+'-knowledge',name:id+' Knowledge earned',test:p=>p.civ.school[id].knowledge>0})),
   {id:'scroll-composed',name:'First scroll composed',test:p=>Object.values(p.civ.school.writing.library).some(Boolean)},
   {id:'scroll-equipped',name:'First scroll equipped',test:p=>!!p.civ.school.writing.equipped},
-  {id:'math-invested',name:'Geometry strengthened',test:p=>p.civ.school.math.spent.geometry>10},
+  {id:'math-invested',name:'Geometry strengthened',test:p=>p.civ.school.math.invested.geometry>0},
   ...['seeds','preservation','charcoal'].map(id=>({id:'discovery-'+id,name:id+' earned',test:p=>p.civ.school.science.earned[id]})),
   {id:'money-prestige',name:'First funded expedition',test:p=>p.civ.trade.runs>0},
   {id:'food-supplies',name:'Food expedition supplies active',test:p=>p.civ.trade.active.food>0},

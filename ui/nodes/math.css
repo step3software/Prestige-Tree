@@ -1,5 +1,5 @@
 .math-disciplines { --math: #88acff; text-align: left; }
-.math-disciplines .math-note { color: #ccc; font-size: 13px; line-height: 1.45; }
+.math-disciplines { max-width: 680px; margin-inline: auto; }
 .math-disciplines article { border-top: 1px solid #555; padding: 14px 0; margin-top: 6px; }
 .math-disciplines header, .math-effect { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; }
 .math-disciplines h4 { margin: 0; font-size: 18px; color: var(--math); }
@@ -9,14 +9,40 @@
 .math-disciplines button:hover:enabled { background: #b8ceff; }
 .math-disciplines button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 .math-disciplines button:disabled { cursor: not-allowed; background: #343434; border-color: #555; color: #ccc; }
-.math-shares { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; margin-top: 10px; }
+
+.math-disciplines :is(header, .math-effect) { justify-content: space-between; font-size: 13px; }
+.math-disciplines :is(header, .math-effect) > * { margin: 0; }
+.math-disciplines article header { flex-wrap: nowrap; }
+.math-disciplines h4 { flex: none; }
+.math-disciplines .math-quote { color: #bfd1f8; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.math-disciplines .math-ledger div, .math-disciplines .math-ledger b { text-align: center; }
+.math-disciplines .math-shares button:disabled { background: #373737; color: #eee; opacity: 1; }
+.math-disciplines .math-shares button:disabled:hover { background: #373737; }
+.math-ledger { display: grid; grid-template-columns: repeat(3,1fr); background: #191919; border-top: 1px solid #555; padding: 10px 0; text-align: center; font-size: 12px; }
+.math-ledger div { margin: 0; }
+.math-ledger div + div { border-left: 1px solid #555; }
+.math-ledger b, .math-options b { display: block; font-size: 17px; }
+.math-ledger div:first-child b, .math-options b, .math-effect strong { color: #b5cdff; }
+.math-shares { display: grid; grid-template-columns: clamp(36px,9%,56px) repeat(5,minmax(0,1fr)); gap: 6px; margin: 9px 0; }
 .math-shares button { padding-inline: 0; }
-.math-effect { justify-content: space-between; margin-top: 8px; font-size: 14px; }
-.learned .math-effect { background: #1a2842; border-left: 3px solid var(--math); padding: 8px 10px; }
-.math-effect strong { color: #abc6ff; font-size: 16px; }
-.math-disciplines .math-quote { margin: 0; padding: 5px 10px; color: #bfd1f8; font-size: 12px; background: #121b2c; text-align: left; }
-@media (max-width: 480px) {
-    .math-disciplines small:last-child { flex-basis: 100%; }
+.minus .math-shares button:enabled { background: #ee9996; color: #211010; border-color: #b86865; }
+.minus .math-shares button:hover:enabled { background: #ffc8c4; }
+.math-shares .toggle:enabled { background: #192b50; color: #c5d8ff; border-color: #7399ef; font-size: 20px; }
+.minus .math-shares .toggle:enabled { background: #482422; color: #ffc4c0; border-color: #ed9690; }
+.math-stats { margin: 8px 0; background: #1a2842; border-left: 3px solid var(--math); padding: 6px 10px; }
+.math-effect { padding: 3px 0; }
+.math-disciplines progress { width: 100%; height: 9px; accent-color: #698df0; }
+.math-disciplines :is(details, .math-discover) { border-top: 1px solid #555; padding: 14px 0; }
+.math-disciplines summary { cursor: pointer; color: #b5cdff; }
+.math-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.math-options button { flex: 1 1 145px; background: #212121; color: white; border-color: #555; text-align: left; }
+.math-options button:is([aria-pressed=true], :hover:enabled) { background: #1a2842; border-color: var(--math); }
+@media (max-width: 520px) {
+    .math-ledger { font-size: 10px; }
+    .math-disciplines article header { display: block; }
+    .math-disciplines .math-quote { display: block; min-height: 16px; line-height: 16px; }
+    .math-disciplines .math-quote:empty { display: block !important; }
+    .math-shares { gap: 3px; }
+    .math-shares button { min-height: 40px; font-size: 12px; }
     .math-effect button { width: 100%; }
-    .math-shares button { min-height: 42px; }
 }

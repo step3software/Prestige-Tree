@@ -15,7 +15,7 @@ The [shared School rules](../progression-ideas.md#school-tier) supersede the ori
 
 ## Owner direction and current behavior
 
-Math now uses permanent investments. The linked prototypes show the earlier design.
+Math now uses reversible investments and permanent discoveries. The linked prototypes show the earlier design.
 Writing starts with five components with individual effects. Combine two for
 **20 Written Knowledge** and equip the scroll to activate both benefits.
 Science checks cumulative production within a Tier 4 run and completed calendar challenges.
@@ -50,7 +50,7 @@ panel as the next conversion's input.
 
 Include one small playable catalog per branch, explicit prices/prerequisites,
 canonical saved ownership, permanent investments, compact UI and proportionate
-balance coverage. Start with ten pairings, seven Math disciplines and three
+balance coverage. Start with ten pairings, ten Math disciplines and three
 discoveries. Validate a legal route to each target before shipping.
 
 Exclude new paper/ink/printing currencies, a second construction queue, arbitrary
@@ -114,28 +114,34 @@ management. Binding price and availability are outside the first release.
 
 ## Applied Mathematics
 
-Each discipline costs Mathematical Knowledge to unlock and immediately gives +5%.
-Buy them in any order. The unlock price is separate from the amount shown as invested.
+Start with Arithmetic. Discoveries permanently spend unassigned Knowledge once their
+prerequisites are known. Investments are uncapped and refundable. Toggle **+** to
+**−** on any discipline to withdraw. **1** moves one point. **10%**, **25%**,
+**50%** and **All** use the unassigned balance for investments and that discipline's
+balance for withdrawals, rounded down.
 
-| Discipline | Unlock | Each extra point | Applies to |
-| --- | ---: | ---: | --- |
-| Arithmetic | 5 | +1% | Gather, Hunt, Farm and Collect water |
-| Geometry | 10 | +1% | Laborer speed on all construction jobs |
-| Algebra | 15 | +0.5% | Population growth |
-| Statistics | 25 | +1% | Craft prestige, including the basis for Crafting Guild |
-| Economics | 40 | +0.5% | Merchant payouts |
-| Calculus | 60 | +0.5% | Spring and pipes, Fire tending, idle-worker Time and Crafting Guild |
-| Number Theory | 100 | +0.1% | Organization prestige, including Civil administration |
+Each threshold activates at the listed investment and uses the entire balance.
+Falling below that level switches it off. Each percentage is per invested point.
+Separate multipliers multiply. A divisor of 0.5% means divide by 1 + 0.005 × points.
 
-Use **+1**, **10%**, **25%**, **50%** or **All** above each unlocked effect.
-Fractions round down from the current balance. Zero purchases are disabled.
-Hover or focus to preview the spend and resulting bonus. With 30 Knowledge,
-unlock Arithmetic for 5 and choose 25% to spend 6. That leaves 19 and gives +11%.
+| Discipline | Requires | Cost | Effects by threshold |
+| --- | --- | ---: | --- |
+| Arithmetic | — | 0 | 1 Food and Water yield +1%, 20 expedition base +0.25, 50 expedition yield +0.5%, 150 upkeep divisor 0.5% |
+| Geometry | Arithmetic | 10 | 1 construction speed +1%, 25 Food and Water storage +0.5%, 75 housing +0.25%, 200 construction Work divisor 0.2%, 500 buyable capacity +1 per 100 |
+| Algebra | Arithmetic | 25 | 1 growth +0.5%, 30 worker speed +0.25%, 100 available workers +1 per 50 |
+| Statistics | Algebra | 50 | 1 Craft prestige +1%, 50 Crafting Guild cap +0.5%, 125 Guild income +0.25% |
+| Economics | Statistics | 75 | 1 Merchant payouts +0.5%, 75 caravan speed +0.25%, 150 provision cost divisor 0.1% |
+| Calculus | Geometry + Algebra | 150 | 1 passive production +0.5%, 100 harvest speed +0.25%, 250 Time production +0.2% |
+| Number Theory | Algebra | 250 | 1 Organization prestige +0.1%, 150 Population requirement divisor 0.05%, 300 Study production +0.1% |
+| Engineering | Geometry + Calculus | 400 | 1 construction speed +0.5%, 200 housing +0.2% |
+| Probability | Statistics + Number Theory | 600 | 1 expedition yield +0.5%, 250 Merchant payouts +0.25% |
+| Applied Mathematics | Calculus + Probability | 1000 | 1 worker speed +0.2%, 500 Study production +0.1% |
 
-Bonuses add within a discipline and multiply other effects. Investments are
-permanent and uncapped. A trip keeps its quoted payout. Number Theory adds
-fractional gains to a saved remainder on each successful Organization prestige.
-Every whole point pays out immediately. Previewing a reset does not change it.
+Paid trips and construction retain their starting quotes. Free any occupied bonus
+workers before withdrawing the Algebra points that support them. Fractional
+Organization carries between successful prestiges and fractional Study between
+completed classes. Previously paid discovery prices stay spent, except Arithmetic's
+former fee becomes withdrawable investment.
 
 ## Science discovery chains
 
@@ -164,7 +170,7 @@ review, not a claim of a live Mario playthrough or a pacing evaluation.
 | 0 — requested node fix | Show each school's Knowledge on its node; keep panel Study unchanged | `index.html`; targeted three-school display/conversion/reload journey |
 | 1 — first Knowledge catalog | Define stable book/discipline/discovery IDs and one authoritative effect model | `js/civilization.js`, current save codec, `docs/progression-ideas.md`; rule/save tests |
 | 2 — Writing and Science | Implement scrolls and discovery chains with clear ownership, costs and reveal/earn states | Same rules owner; `js/components.js`, `index.html`, `civ.css`; resource boundary and atomic purchase tests |
-| 3 — Math | Spend Knowledge on seven disciplines | Check quotes, payments, effects, reset and reload |
+| 3 — Math | Allocate Knowledge across ten disciplines | Check quotes, payments, effects, reset and reload |
 | 4 — balance and finish | Run legal seeded entry scenarios and a compact end-to-end Knowledge loop | `scripts/balance/` and focused balance/browser tests; keep CI paused until owner changes that instruction |
 
 Knowledge-use state belongs to the existing schools, not Vue state or the old

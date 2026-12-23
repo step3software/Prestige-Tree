@@ -116,6 +116,7 @@ function breakdown(view) {
 
 function workSpeedRows(s, factor) {
     if (s.trade.active.speed) factor('Worker speed supplies', 1 + s.trade.active.speed * 0.25);
+    factor('Math · worker speed', s.tracker.schoolFactors.workersSpeed);
     factor('Winter challenge · speed', s.festival.effects.workSpeed);
 }
 
@@ -150,10 +151,16 @@ function jobRows(view, job, problem) {
         if (state.trade.upgrades['bigger-wagons']) line('Bigger wagons', '×2 payout and cost');
         line(state.trade.upgrades['mapped-trade-routes'] ? 'Mapped trade routes' : 'Base travel time', trip.baseSeconds + 's');
         factor('Economics · payout', s.tracker.schoolFactors.economics);
+        factor('Probability · payout', s.tracker.schoolFactors.merchants);
+        factor('Economics · speed', s.tracker.schoolFactors.caravan);
         line('Provisions', '−' + n(trip.cost) + ' Food');
         if (trip.repeatAvailable) line('Caravan office', trip.repeat + ' queued');
     } else {
-        factor('Arithmetic · yield', s.tracker.schoolFactors.arithmetic);
+        const math = s.tracker.schoolFactors;
+        if (math.flatYield) line('Arithmetic · base', signed(math.flatYield));
+        factor('Arithmetic · yield', math.arithmetic);
+        factor('Arithmetic · multiplier', math.yieldBonus);
+        factor('Probability · yield', math.probability);
         if (food) factor('Fieldcraft · yield', s.tracker.schoolFactors.fieldcraft);
         if (job.id === 'gather') {
             factor('Explore farther · yield', 1.5 ** job.level);
@@ -202,6 +209,7 @@ function hutRows(view) {
         if (owns.workSongs) factor('Work songs', 1.25);
         factor('Writing · housing Work', facts.hutWriting);
         factor('Geometry · speed', facts.schoolFactors.geometry);
+        factor('Engineering · speed', facts.schoolFactors.engineering);
         factor(owns.bronzeAxes ? 'Bronze axes · speed' : 'Copper axes · speed', facts.axeSpeed);
         if (owns.foundations || owns.ironAxes) factor('Construction upgrades', facts.toolSpeed);
         factor('Spring challenge · speed', s.festival.effects.construction);
@@ -223,7 +231,8 @@ function trackerRows(view, id) {
         line(n(s.population) + ' people · base', n(food ? s.fire.foodBeforeModifiers : s.population, 2) + '/min');
         if (org) line('Organization', '+' + n(org * 0.06, 2) + ' divisor');
         if (culture) line('Culture', '+' + n(culture * 0.04, 2) + ' divisor');
-        if (org || culture) line('Combined upkeep', '÷' + n(1 / s.upkeep, 2));
+        if (facts.schoolFactors.upkeep > 1) line('Arithmetic · upkeep', '÷' + n(facts.schoolFactors.upkeep, 3));
+        if (org || culture || facts.schoolFactors.upkeep > 1) line('Combined upkeep', '÷' + n(1 / s.upkeep, 2));
         factor(food ? 'Winter Festival · upkeep' : 'Summer Festival · upkeep', food ? season.foodConsumption : season.waterConsumption);
         if (food && s.fire.quality > 1) {
             line('Food quality', '÷' + n(s.fire.quality, 3));
@@ -254,7 +263,7 @@ function trackerRows(view, id) {
             line('Base spring', '8/min');
             factor('Calculus · output', s.tracker.schoolFactors.calculus);
             factor('Waterworks · output', facts.schoolFactors.waterworks);
-            factor('Upkeep scaling', s.upkeep);
+            factor('Upkeep scaling', s.upkeep * facts.schoolFactors.upkeep);
             factor('Education · base spring', facts.knowledge);
             if (owns.fittings) factor('Copper fittings · base spring', facts.springFactor);
             if (eq.pipes) line(eq.pipes + ' × ' + productLabel('pipes'), rate(facts.clayPipeFlow, 2), 'gain');
@@ -271,6 +280,7 @@ function trackerRows(view, id) {
             copies(productLabel(key), eq[key], facts.containers[key]);
         }
         if (food && owns.rootCellars) line('Root cellars · storage', signed(facts.cellarStorage));
+        factor('Geometry · storage', facts.schoolFactors.storage);
         if (food) factor('Autumn Festival · storage', season.foodStorage);
         line(overflow ? 'Above capacity' : 'Available space', n(Math.abs(flow.room)));
         heading('Growth reserve', n(s.reserve));
@@ -321,6 +331,7 @@ function trackerRows(view, id) {
             if (eq[id]) copies(id, eq[id], places * eq[id]);
         }
         if (owns.districts) factor('Urban planning', facts.urbanFactor);
+        factor('Math · housing', facts.schoolFactors.housing);
         line('Occupied', n(Math.min(s.population, s.housing)));
         line(s.population > s.housing ? 'Housing deficit' : 'Free places', n(Math.abs(s.housing - s.population)));
         if (trade.active.slots) line('Equipment slots per tier', signed(trade.active.slots));
@@ -370,6 +381,7 @@ function trackerRows(view, id) {
     function time() {
         const festival = s.festival;
         factor('Calculus · income', s.tracker.schoolFactors.calculus);
+        factor('Calculus · Time', s.tracker.schoolFactors.time);
         if (owns.monument) factor('Monuments', facts.monumentFactor);
         if (season.timeProduction > 1) factor('Festival · Time production', season.timeProduction);
         heading('Time income', rate(festival.rate));
@@ -415,7 +427,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let app;
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({rules: null, researchOpen: {}, hideEarned: false, mathPreview: "", editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", writingFormat: 0, bindingBook: "", supplyQuantities: {}});
+    const ui = effects.observe({rules: null, researchOpen: {}, hideEarned: false, mathPreview: "", mathModes: {}, mathChoice: "", editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", writingFormat: 0, bindingBook: "", supplyQuantities: {}});
     const slider = effects.observe({draft: null});
     function previewRange(id, value) {
         if (value === null) {
@@ -585,9 +597,14 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         selected() { return this.selectionPreview?.summary.nodes.find(node => node.id === binding.player.tab) ?? modRules.civilization.node(binding.player.tab); },
         writing() { return modRules.civilization.writingView(ui.scrollSelection, ui.writingFormat, ui.bindingBook); },
         math() {
-            return modRules.civilization.mathView().map(row => ({
-                ...row, preview: row.shares.find(share => this.ui.mathPreview === row.id + share.label && share.amount),
-            }));
+            const rows = modRules.civilization.mathView(ui.mathModes);
+            const options = rows.filter(row => row.eligible);
+            return {rows, options, choice: options.find(row => row.id === ui.mathChoice) || options[0],
+                known: rows.filter(row => row.unlocked).map(row => ({
+                    ...row, preview: row.shares.find(share => ui.mathPreview === row.id + share.label && share.amount),
+                })),
+                invested: rows.reduce((total, row) => total + row.invested, 0),
+                spent: rows.reduce((total, row) => total + row.paid, 0)};
         },
         discoveries() { return modRules.civilization.scienceView(); },
         researchFamilies() {
@@ -823,7 +840,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         investMath(id, label) {
             if (this.frozen) return false;
             ui.mathPreview = "";
-            return actionable(() => modRules.civilization.investMath(id, label));
+            return actionable(() => modRules.civilization.investMath(id, label, label !== "Unlock" && !!ui.mathModes[id]));
         },
         prestigeSubject() {
             const {id, field} = this.selected;

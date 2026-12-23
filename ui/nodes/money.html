@@ -20,7 +20,7 @@
                 v-if="selected.runAvailable"
                 class="crew-control"
                 label="Merchants"
-                :text="civ.trade.caravan.foodPerMerchant + ' Food → ' + number(civ.trade.caravan.moneyPerMerchant,3) + ' Money per Merchant · ' + civ.trade.caravan.baseSeconds + 's base'">
+                :text="number(civ.trade.caravan.foodPerMerchant,2) + ' Food → ' + number(civ.trade.caravan.moneyPerMerchant,3) + ' Money per Merchant · ' + civ.trade.caravan.baseSeconds + 's base'">
                 <range-control
                     id="merchants"
                     label="Merchants"

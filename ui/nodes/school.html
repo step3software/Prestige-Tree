@@ -51,7 +51,7 @@
                 color="#dfdfdf"
                 :disabled="frozen || !!room.remaining"
                 @change="setClassStaff(room.id, 'students', $event)"></range-control>
-            <span class="class-quote">{{room.remaining ? room.study + ' Study on completion' : '$' + number(room.quote.money) + ' · ' + number(room.quote.time) + ' Time · ' + room.quote.seconds + 's'}}</span>
+            <span class="class-quote">{{room.remaining ? room.quote.study + ' Study on completion' : '$' + number(room.quote.money) + ' · ' + number(room.quote.time) + ' Time · ' + room.quote.seconds + 's'}}</span>
             <span class="class-status" role="status">{{room.remaining ? room.remaining + 's left' : room.teachers && room.students ? '+' + room.quote.study + ' Study' : 'Not selected'}}</span>
         </article>
         <button

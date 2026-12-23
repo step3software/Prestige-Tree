@@ -1,47 +1,63 @@
 <button v-if="!selected.founded" class="reset primary prestige-button" @click="select('school')">Go to School</button>
 
 <template v-else>
-    <!-- @include shared/subject-prestige.html -->
+    <button class="reset primary prestige-button" :disabled="frozen || !selected.canPrestige"
+        @click="prestigeSubject">Tier 4 prestige<br>+{{number(selected.study)}} Knowledge</button>
     <section class="knowledge math-disciplines">
-        <h3>Applied Mathematics</h3>
-        <p class="math-note">Unlock for +5%. Invest a share of your remaining Knowledge. All bonuses are permanent.</p>
-        <article
-            v-for="row in math"
-            :key="row.id"
-            :aria-labelledby="'math-' + row.id"
-            :class="{learned:row.unlocked}">
+        <div class="math-ledger">
+            <div><b>{{number(selected.knowledge,0)}}</b>Unassigned</div>
+            <div><b>{{number(math.invested,0)}}</b>Invested</div>
+            <div><b>{{number(math.spent,0)}}</b>Spent</div>
+        </div>
+        <article v-for="row in math.known" :key="row.id" :aria-labelledby="'math-' + row.id" :class="{minus:row.withdraw}">
             <header>
-                <h4 :id="'math-' + row.id">{{row.name}}</h4>
-                <small v-if="row.unlocked">{{number(row.invested,0)}} invested</small>
-                <small>+{{number(row.rate / 10,1)}}% per Knowledge</small>
+                <h4 :id="'math-' + row.id">{{row.name}} <strong>{{number(row.invested,0)}}</strong></h4>
+                <small class="math-quote" role="status">{{row.preview?.preview}}</small>
             </header>
-            <div v-if="row.unlocked" class="math-shares">
-                <button
-                    v-for="share in row.shares"
-                    :key="share.label"
+            <div class="math-shares">
+                <button class="toggle" :aria-label="row.name + ' withdrawal mode'" :aria-pressed="row.withdraw"
+                    :disabled="frozen" @click="ui.mathModes[row.id] = !row.withdraw">{{row.withdraw ? '−' : '+'}}</button>
+                <button v-for="share in row.shares" :key="share.label"
                     :disabled="frozen || !share.amount"
-                    :aria-label="row.name + ' · ' + share.label + ' · Invest ' + share.amount + ' Knowledge'"
-                    @mouseenter="ui.mathPreview = row.id + share.label"
-                    @mouseleave="ui.mathPreview = ''"
-                    @focus="ui.mathPreview = row.id + share.label"
-                    @blur="ui.mathPreview = ''"
+                    :aria-label="row.name + ' · ' + share.label + (row.withdraw ? ' · Withdraw ' : ' · Invest ') + share.amount + ' Knowledge'"
+                    @mouseenter="ui.mathPreview = row.id + share.label" @mouseleave="ui.mathPreview = ''"
+                    @focus="ui.mathPreview = row.id + share.label" @blur="ui.mathPreview = ''"
                     @click="investMath(row.id,share.label)">{{share.label}}</button>
             </div>
-            <div class="math-effect">
-                <span>{{row.effect}}</span>
-                <strong v-if="row.unlocked">+{{number(row.percent,1)}}%</strong>
-                <button
-                    v-else
-                    :disabled="frozen || !row.canUnlock"
-                    :aria-label="'Unlock ' + row.name + ' · ' + row.cost + ' Knowledge'"
-                    @click="investMath(row.id,'Unlock')">Unlock · {{row.cost}} Knowledge</button>
+            <div v-if="row.active.length" class="math-stats">
+                <div class="math-effect" v-for="effect in row.active" :key="effect.label">
+                    <span>{{effect.label}}</span><strong>{{effect.value}}</strong>
+                </div>
             </div>
-            <p v-if="row.unlocked" class="math-quote">
-                <template v-if="row.preview">Spend {{number(row.preview.amount,0)}} Knowledge → +{{number(row.preview.percent,1)}}%</template>
-                <template v-else-if="row.id === 'numberTheory'">{{number(player.civ.school.math.carry / 1000,3)}} / 1 Organization carried</template>
-                <template v-else-if="row.id === 'calculus'">Water, Fire, Time and Crafting Guild</template>
-                <template v-else>{{number(selected.knowledge)}} Knowledge available</template>
-            </p>
+            <template v-if="row.next">
+                <div class="math-effect">
+                    <span>{{row.next.label}} <small>{{row.next.value}}</small></span><small>At {{row.next.at}}</small>
+                </div>
+                <progress :value="row.invested" :max="row.next.at" :aria-label="row.name + ' · ' + row.next.label"></progress>
+            </template>
+            <small v-if="row.id === 'algebra' && row.withdraw && row.invested && !row.shares[4].amount">
+                Free bonus workers to withdraw all.
+            </small>
         </article>
+        <section v-if="math.choice" class="math-discover">
+            <header><h4>Discover</h4><small>Permanent cost</small></header>
+            <div class="math-options">
+                <button v-for="row in math.options" :key="row.id" :aria-pressed="row.id === math.choice.id"
+                    @click="ui.mathChoice = row.id"><b>{{row.name}}</b>{{row.cost}} Knowledge</button>
+            </div>
+            <div class="math-effect">
+                <span>{{math.choice.first}}</span>
+                <button :disabled="frozen || selected.knowledge < math.choice.cost"
+                    :aria-label="'Discover ' + math.choice.name + ' for ' + math.choice.cost + ' Knowledge'"
+                    @click="investMath(math.choice.id,'Unlock')">{{selected.knowledge >= math.choice.cost
+                        ? 'Discover · ' + math.choice.cost : 'Need ' + (math.choice.cost - selected.knowledge) + ' more'}}</button>
+            </div>
+        </section>
+        <details>
+            <summary>Discipline requirements</summary>
+            <div class="math-effect" v-for="row in math.rows" :key="row.id">
+                <strong>{{row.name}}</strong><small>{{row.requires || 'Starting discipline'}}{{row.cost ? ' · ' + row.cost : ''}}</small>
+            </div>
+        </details>
     </section>
 </template>

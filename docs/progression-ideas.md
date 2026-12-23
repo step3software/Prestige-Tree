@@ -43,9 +43,7 @@ interrupting supply work.
 School shows banked Study. Each subject node shows its own Knowledge. The active 20 Organization milestone reveals all four nodes. During rebuilding, School stays visible once founded and each subject stays visible once it has earned Knowledge. Owned scrolls preserve Writing access even at zero Written Knowledge.
 
 - **Writing** combines subjects in [Scrolls, Codices and Bound Books](#writing-formats-and-editions). Equip one work at a time. Editions improve a subject across the entire library.
-- **Math** spends Mathematical Knowledge to unlock seven independent bonuses.
-  Each starts at +5%. Invest one point or a fraction of the remaining balance
-  to raise the bonus permanently. [See costs and rates](milestones/KNOW01.md#applied-mathematics).
+- **Math** starts with Arithmetic. Discover nine more disciplines and redistribute Knowledge to activate scaling bonuses. [See costs and rates](milestones/KNOW01.md#applied-mathematics).
 - **Science** previews discoveries within reach of your current Study. Earn them through [production, construction and calendar challenges](#science-discovery-chains).
 
 ## Writing formats and editions
