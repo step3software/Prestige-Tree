@@ -427,7 +427,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let app;
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({rules: null, researchOpen: {}, hideEarned: false, mathPreview: "", mathModes: {}, mathChoice: "", editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", writingFormat: 0, bindingBook: "", supplyQuantities: {}});
+    const ui = effects.observe({rules: null, researchOpen: {}, hideEarned: false, mathPreview: "", mathModes: {}, editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", writingFormat: 0, bindingBook: "", supplyQuantities: {}});
     const slider = effects.observe({draft: null});
     function previewRange(id, value) {
         if (value === null) {
@@ -511,7 +511,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             if (id === 'craft' && this.civ.tracker.schoolFactors.statistics > 1) {
                 gain += ' Statistics ×' + this.number(this.civ.tracker.schoolFactors.statistics, 2) + '.';
             }
-            if (id === 'organization' && this.player.civ.school.math.spent.numberTheory) {
+            if (id === 'organization' && modRules.civilization.mathKnown(this.player.civ.school.math, "numberTheory")) {
                 gain += ' Number Theory carry after prestige: ' + this.number(prestigePreview.organization.carry / 1000, 3) + '.';
             }
             return gain;
@@ -598,13 +598,11 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         writing() { return modRules.civilization.writingView(ui.scrollSelection, ui.writingFormat, ui.bindingBook); },
         math() {
             const rows = modRules.civilization.mathView(ui.mathModes);
-            const options = rows.filter(row => row.eligible);
-            return {rows, options, choice: options.find(row => row.id === ui.mathChoice) || options[0],
+            return {rows, next: rows.find(row => !row.unlocked),
                 known: rows.filter(row => row.unlocked).map(row => ({
                     ...row, preview: row.shares.find(share => ui.mathPreview === row.id + share.label && share.amount),
                 })),
-                invested: rows.reduce((total, row) => total + row.invested, 0),
-                spent: rows.reduce((total, row) => total + row.paid, 0)};
+                invested: rows.reduce((total, row) => total + row.invested, 0)};
         },
         discoveries() { return modRules.civilization.scienceView(); },
         researchFamilies() {
@@ -840,7 +838,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         investMath(id, label) {
             if (this.frozen) return false;
             ui.mathPreview = "";
-            return actionable(() => modRules.civilization.investMath(id, label, label !== "Unlock" && !!ui.mathModes[id]));
+            return actionable(() => modRules.civilization.investMath(id, label, !!ui.mathModes[id]));
         },
         prestigeSubject() {
             const {id, field} = this.selected;

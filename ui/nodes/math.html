@@ -7,7 +7,10 @@
         <div class="math-ledger">
             <div><b>{{number(selected.knowledge,0)}}</b>Unassigned</div>
             <div><b>{{number(math.invested,0)}}</b>Invested</div>
-            <div><b>{{number(math.spent,0)}}</b>Spent</div>
+        </div>
+        <div v-if="math.next" class="math-next">
+            <div class="math-effect"><strong>{{math.next.name}}</strong><small>{{number(math.invested,0)}} / {{number(math.next.unlockAt,0)}} invested</small></div>
+            <progress :value="math.invested" :max="math.next.unlockAt" :aria-label="'Unlock ' + math.next.name"></progress>
         </div>
         <article v-for="row in math.known" :key="row.id" :aria-labelledby="'math-' + row.id" :class="{minus:row.withdraw}">
             <header>
@@ -39,24 +42,10 @@
                 Free bonus workers to withdraw all.
             </small>
         </article>
-        <section v-if="math.choice" class="math-discover">
-            <header><h4>Discover</h4><small>Permanent cost</small></header>
-            <div class="math-options">
-                <button v-for="row in math.options" :key="row.id" :aria-pressed="row.id === math.choice.id"
-                    @click="ui.mathChoice = row.id"><b>{{row.name}}</b>{{row.cost}} Knowledge</button>
-            </div>
-            <div class="math-effect">
-                <span>{{math.choice.first}}</span>
-                <button :disabled="frozen || selected.knowledge < math.choice.cost"
-                    :aria-label="'Discover ' + math.choice.name + ' for ' + math.choice.cost + ' Knowledge'"
-                    @click="investMath(math.choice.id,'Unlock')">{{selected.knowledge >= math.choice.cost
-                        ? 'Discover · ' + math.choice.cost : 'Need ' + (math.choice.cost - selected.knowledge) + ' more'}}</button>
-            </div>
-        </section>
         <details>
             <summary>Discipline requirements</summary>
             <div class="math-effect" v-for="row in math.rows" :key="row.id">
-                <strong>{{row.name}}</strong><small>{{row.requires || 'Starting discipline'}}{{row.cost ? ' · ' + row.cost : ''}}</small>
+                <strong>{{row.name}}</strong><small>{{row.unlockAt ? number(row.unlockAt,0) + ' invested' : 'Starting discipline'}}</small>
             </div>
         </details>
     </section>

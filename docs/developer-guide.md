@@ -70,7 +70,7 @@ existing balance policy and delegates to the same semester transaction.
 `player.civ.school` owns the shared classrooms, timers, founding flag and Study. Math, Writing and Science each own Knowledge and their subject rewards.
 Writing stores pair flags in library, larger combinations in books, and replaced works in rebound. writtenWorks counts unique combinations even after rebinding. writingView excludes replaced works from the shelf. scrollKeep combines editions with ordinary retention and schoolPrestigePreview applies Seasonal Rites.
 Follow `writingView`, `mathView`, `scienceView` and `knowledgeFactors` in
-`js/civilization.js`. `mathView` and `investMath` share the same purchase calculation. The Math ledger separates permanent discovery costs in `spent` from refundable `invested` balances. Arithmetic is always known. The `disciplines` table defines prerequisites and thresholds. `repriceMath` separates old combined balances on load. The saved Organization remainder is in thousandths. Only a successful Organization prestige updates it. Caravans store the Economics rate at departure.
+`js/civilization.js`. `mathView` and `investMath` share the same allocation calculation. Each discipline defines an `unlockAt` threshold. `unlockDisciplines` advances `unlockedThrough` from the current total invested across all disciplines. `migrateMath` returns old fees once. The saved Organization remainder is in thousandths. Only a successful Organization prestige updates it. Caravans store the Economics rate at departure.
 `awardDiscoveries` checks settled stocks after each tick, reset and load.
 `validateKnowledge` checks references on the detached save candidate.
 See [Knowledge](milestones/KNOW01.md) and the focused `knowledge.test.cjs`,

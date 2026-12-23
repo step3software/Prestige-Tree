@@ -1,7 +1,7 @@
 <div class="prestige-box">
     <h3>Prestige · Gain {{selected.prestigeGain}} {{selected.id === 'craft' ? 'Craft' : 'Organization'}}</h3>
     <p>{{selected.requirement}}</p>
-    <p v-if="selected.id === 'organization' && player.civ.school.math.spent.numberTheory">Number Theory · {{number(player.civ.school.math.carry / 1000,3)}} / 1 carried</p>
+    <p v-if="selected.id === 'organization' && math.known.some(row => row.id === 'numberTheory')">Number Theory · {{number(player.civ.school.math.carry / 1000,3)}} / 1 carried</p>
     <p v-if="selected.guildCap">Crafting Guild · {{selected.guildRate ? '+' + number(selected.guildRate,5) + ' Craft/s' : 'Paused'}} · Cap {{number(selected.guildCap,2)}} Craft</p>
     <help-tip
         class="prestige-action"

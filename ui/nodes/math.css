@@ -18,11 +18,11 @@
 .math-disciplines .math-ledger div, .math-disciplines .math-ledger b { text-align: center; }
 .math-disciplines .math-shares button:disabled { background: #373737; color: #eee; opacity: 1; }
 .math-disciplines .math-shares button:disabled:hover { background: #373737; }
-.math-ledger { display: grid; grid-template-columns: repeat(3,1fr); background: #191919; border-top: 1px solid #555; padding: 10px 0; text-align: center; font-size: 12px; }
+.math-ledger { display: grid; grid-template-columns: repeat(2,1fr); background: #191919; border-top: 1px solid #555; padding: 10px 0; text-align: center; font-size: 12px; }
 .math-ledger div { margin: 0; }
 .math-ledger div + div { border-left: 1px solid #555; }
-.math-ledger b, .math-options b { display: block; font-size: 17px; }
-.math-ledger div:first-child b, .math-options b, .math-effect strong { color: #b5cdff; }
+.math-ledger b { display: block; font-size: 17px; }
+.math-ledger div:first-child b, .math-effect strong { color: #b5cdff; }
 .math-shares { display: grid; grid-template-columns: clamp(36px,9%,56px) repeat(5,minmax(0,1fr)); gap: 6px; margin: 9px 0; }
 .math-shares button { padding-inline: 0; }
 .minus .math-shares button:enabled { background: #ee9996; color: #211010; border-color: #b86865; }
@@ -32,11 +32,9 @@
 .math-stats { margin: 8px 0; background: #1a2842; border-left: 3px solid var(--math); padding: 6px 10px; }
 .math-effect { padding: 3px 0; }
 .math-disciplines progress { width: 100%; height: 9px; accent-color: #698df0; }
-.math-disciplines :is(details, .math-discover) { border-top: 1px solid #555; padding: 14px 0; }
+.math-disciplines details { border-top: 1px solid #555; padding: 14px 0; }
 .math-disciplines summary { cursor: pointer; color: #b5cdff; }
-.math-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-.math-options button { flex: 1 1 145px; background: #212121; color: white; border-color: #555; text-align: left; }
-.math-options button:is([aria-pressed=true], :hover:enabled) { background: #1a2842; border-color: var(--math); }
+.math-next { margin: 10px 0 14px; }
 @media (max-width: 520px) {
     .math-ledger { font-size: 10px; }
     .math-disciplines article header { display: block; }

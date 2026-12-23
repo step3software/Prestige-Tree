@@ -15,7 +15,7 @@ The [shared School rules](../progression-ideas.md#school-tier) supersede the ori
 
 ## Owner direction and current behavior
 
-Math now uses reversible investments and permanent discoveries. The linked prototypes show the earlier design.
+Math uses reversible investments and permanent unlocks. The linked prototypes show the earlier design.
 Writing starts with five components with individual effects. Combine two for
 **20 Written Knowledge** and equip the scroll to activate both benefits.
 Science checks cumulative production within a Tier 4 run and completed calendar challenges.
@@ -114,8 +114,12 @@ management. Binding price and availability are outside the first release.
 
 ## Applied Mathematics
 
-Start with Arithmetic. Discoveries permanently spend unassigned Knowledge once their
-prerequisites are known. Investments are uncapped and refundable. Toggle **+** to
+Start with Arithmetic. The highest total invested at once permanently unlocks
+disciplines. For example, 10 points in Arithmetic unlock Geometry. Adding 15
+in Geometry unlocks Algebra. Withdrawing all 25 leaves both available.
+Moving the same 10 points repeatedly never counts as 25.
+
+Investments are uncapped and refundable. Toggle **+** to
 **−** on any discipline to withdraw. **1** moves one point. **10%**, **25%**,
 **50%** and **All** use the unassigned balance for investments and that discipline's
 balance for withdrawals, rounded down.
@@ -124,24 +128,24 @@ Each threshold activates at the listed investment and uses the entire balance.
 Falling below that level switches it off. Each percentage is per invested point.
 Separate multipliers multiply. A divisor of 0.5% means divide by 1 + 0.005 × points.
 
-| Discipline | Requires | Cost | Effects by threshold |
-| --- | --- | ---: | --- |
-| Arithmetic | — | 0 | 1 Food and Water yield +1%, 20 expedition base +0.25, 50 expedition yield +0.5%, 150 upkeep divisor 0.5% |
-| Geometry | Arithmetic | 10 | 1 construction speed +1%, 25 Food and Water storage +0.5%, 75 housing +0.25%, 200 construction Work divisor 0.2%, 500 buyable capacity +1 per 100 |
-| Algebra | Arithmetic | 25 | 1 growth +0.5%, 30 worker speed +0.25%, 100 available workers +1 per 50 |
-| Statistics | Algebra | 50 | 1 Craft prestige +1%, 50 Crafting Guild cap +0.5%, 125 Guild income +0.25% |
-| Economics | Statistics | 75 | 1 Merchant payouts +0.5%, 75 caravan speed +0.25%, 150 provision cost divisor 0.1% |
-| Calculus | Geometry + Algebra | 150 | 1 passive production +0.5%, 100 harvest speed +0.25%, 250 Time production +0.2% |
-| Number Theory | Algebra | 250 | 1 Organization prestige +0.1%, 150 Population requirement divisor 0.05%, 300 Study production +0.1% |
-| Engineering | Geometry + Calculus | 400 | 1 construction speed +0.5%, 200 housing +0.2% |
-| Probability | Statistics + Number Theory | 600 | 1 expedition yield +0.5%, 250 Merchant payouts +0.25% |
-| Applied Mathematics | Calculus + Probability | 1000 | 1 worker speed +0.2%, 500 Study production +0.1% |
+| Discipline | Total invested | Effects by threshold |
+| --- | ---: | --- |
+| Arithmetic | 0 | 1 Food and Water yield +1%, 20 expedition base +0.25, 50 expedition yield +0.5%, 150 upkeep divisor 0.5% |
+| Geometry | 10 | 1 construction speed +1%, 25 Food and Water storage +0.5%, 75 housing +0.25%, 200 construction Work divisor 0.2%, 500 buyable capacity +1 per 100 |
+| Algebra | 25 | 1 growth +0.5%, 30 worker speed +0.25%, 100 available workers +1 per 50 |
+| Statistics | 50 | 1 Craft prestige +1%, 50 Crafting Guild cap +0.5%, 125 Guild income +0.25% |
+| Economics | 75 | 1 Merchant payouts +0.5%, 75 caravan speed +0.25%, 150 provision cost divisor 0.1% |
+| Calculus | 150 | 1 passive production +0.5%, 100 harvest speed +0.25%, 250 Time production +0.2% |
+| Number Theory | 250 | 1 Organization prestige +0.1%, 150 Population requirement divisor 0.05%, 300 Study production +0.1% |
+| Engineering | 400 | 1 construction speed +0.5%, 200 housing +0.2% |
+| Probability | 600 | 1 expedition yield +0.5%, 250 Merchant payouts +0.25% |
+| Applied Mathematics | 1000 | 1 worker speed +0.2%, 500 Study production +0.1% |
 
 Paid trips and construction retain their starting quotes. Free any occupied bonus
 workers before withdrawing the Algebra points that support them. Fractional
 Organization carries between successful prestiges and fractional Study between
-completed classes. Previously paid discovery prices stay spent, except Arithmetic's
-former fee becomes withdrawable investment.
+completed classes. Old saves receive previously paid discovery fees as unassigned
+Knowledge once and retain access through their highest previously purchased discipline.
 
 ## Science discovery chains
 
@@ -192,8 +196,8 @@ classes. A next-class cost discount does not reprice classes already paid for.
 - **KNOW01-AC03:** A crafted scroll stays in the library. Only equipped effects apply. Swapping removes both old effects and preserves progress already earned.
 - **KNOW01-AC04:** Held Knowledge plus Study previews a discovery only after its parent in the same family is earned. The first discovery in each family has no parent. Reaching the threshold with Knowledge reveals the additional requirements and progress.
 - **KNOW01-AC05:** Each Science milestone earns only when Knowledge and all extra conditions coexist; neither Knowledge nor required resources are consumed, and awards occur once outside rendering.
-- **KNOW01-AC06:** Each discipline charges its unlock cost once and begins at +5%.
-- **KNOW01-AC07:** Each purchase uses the current balance and applies its quoted bonus immediately. Paid trips keep their original rewards.
+- **KNOW01-AC06:** Disciplines unlock automatically at total investment milestones and stay available after withdrawals and reloads.
+- **KNOW01-AC07:** Investing and withdrawing change bonuses immediately. Paid trips keep their original rewards.
 - **KNOW01-AC08:** Books, Science records, Math investments and fractional Organization survive resets and reloads.
 - **KNOW01-AC09:** Current and migrated saves retain currencies, paid classroom crews and progress, queues and owned effects; malformed/duplicate grants fail safely without replacing good state.
 - **KNOW01-AC10:** Requirements/rewards cannot create self-unlocking loops or silently change held Organization/currency semantics. Every initial resource goal has a documented legal route.

@@ -60,18 +60,57 @@ test('Math separates historical discovery charges and allocations on load',t=>{
         math.spent={arithmetic:8,statistics:36,algebra:32,economics:40,calculus:64,geometry:0,numberTheory:0};
         const loaded=game(t,btoa(JSON.stringify(raw)),mode);
         for(const save of [loaded,game(t,loaded.engine.exportPlayer(),mode)]){
-            assert.equal(save.math.invested.arithmetic,version===1?36:8);
+            assert.equal(save.math.invested.arithmetic,version===1?21:3);
             assert.equal(save.math.invested.statistics,version===1?3:11);
             assert.ok(save.rules.investMath('statistics','All',true));
-            assert.equal(save.math.knowledge,version===1?43:51);
+            assert.equal(save.math.knowledge,version===1?163:196);
         }
     }
 });
 
-test('Math investments cross thresholds both ways and discovery charges stay spent',t=>{
+test('old paid disciplines refund once and keep their highest unlock',t=>{
+    const raw=JSON.parse(atob(game(t).engine.exportPlayer()));
+    const math=raw.civ.school.math;
+    delete math.unlockedThrough;
+    math.pricingVersion=3;
+    math.spent={geometry:10,algebra:25,calculus:150};
+    math.invested.geometry=7;
+    for(const mode of ['prod','dev']){
+        const loaded=game(t,btoa(JSON.stringify(raw)),mode);
+        const saved=game(t,loaded.engine.exportPlayer(),mode);
+        assert.equal(saved.math.knowledge,225);
+        assert.equal(saved.math.invested.geometry,7);
+        assert.equal(saved.math.unlockedThrough,150);
+        assert.ok(saved.rules.investMath('calculus','1'));
+    }
+});
+
+test('10 in Arithmetic then 15 in Geometry permanently unlocks Algebra even after withdrawal',t=>{
+    const {rules:r,math,engine}=game(t);
+    assert.ok(r.investMath('arithmetic','25%'));
+    assert.equal(math.unlockedThrough,10);
+    assert.ok(r.investMath('arithmetic','All',true));
+    assert.ok(r.investMath('arithmetic','25%'));
+    assert.equal(math.unlockedThrough,10);
+    assert.ok(r.investMath('geometry','50%'));
+    assert.equal(math.unlockedThrough,25);
+    assert.equal(math.knowledge,15);
+    for (const id of ['geometry','arithmetic']) assert.ok(r.investMath(id,'All',true));
+    const loaded=game(t,engine.exportPlayer());
+    assert.equal(loaded.math.knowledge,40);
+    assert.ok(loaded.rules.investMath('algebra','1'));
+    assert.equal(loaded.rules.investMath('statistics','1'),false);
+});
+
+function reachMilestones(r){
+    assert.ok(r.investMath('arithmetic','All'));
+    assert.ok(r.investMath('arithmetic','All',true));
+}
+
+test('Math investments cross thresholds both ways without fees',t=>{
     const {math,rules:r,engine,p,D}=game(t);
     const buy=(label,minus=false)=>r.investMath('arithmetic',label,minus);
-    assert.deepEqual(Array.from(r.mathView(),x=>x.cost),[0,10,25,50,75,150,250,400,600,1000]);
+    assert.deepEqual(Array.from(r.mathView(),x=>x.unlockAt),[0,10,25,50,75,150,250,400,600,1000]);
     assert.equal(buy('Unlock'),false);
     assert.equal(r.investMath('statistics','Unlock'),false);
     assert.equal(r.investMath('geometry','All'),false);
@@ -86,15 +125,13 @@ test('Math investments cross thresholds both ways and discovery charges stay spe
     close(r.actionDefinition('gather').reward,base*1.19);
     assert.ok(buy('25%',true));
     assert.equal(math.knowledge,25);
-    assert.ok(r.investMath('algebra','Unlock'));
-    assert.equal(r.investMath('algebra','Unlock'),false);
-    assert.equal(buy('All'),false);
+    assert.equal(r.investMath('algebra','1'),false);
     assert.ok(buy('All',true));
-    assert.equal(math.knowledge,15);
+    assert.equal(math.knowledge,40);
     assert.equal(buy('All',true),false);
-    math.knowledge=90;
-    assert.ok(r.investMath('statistics','Unlock'));
-    assert.ok(r.investMath('statistics','All'));
+    math.knowledge=80;
+    reachMilestones(r);
+    assert.ok(r.investMath('statistics','50%'));
     close(r.prestigeGain('craft'),15.4);
     p.organization.points=new D(0);
     const loaded=game(t,engine.exportPlayer());
@@ -104,12 +141,12 @@ test('Math investments cross thresholds both ways and discovery charges stay spe
     close(loaded.p.craft.points.toNumber(),115.4);
 });
 
-test('all ten disciplines scale, survive reload and unwind without refunding discoveries',t=>{
+test('all ten disciplines scale, survive reload and unwind without losing discoveries',t=>{
     const {rules:r,math,p,engine}=game(t);
     math.knowledge=20000;
     const initial=r.summary(),base=r.actionDefinition('gather').reward;
     for(const row of r.mathView()){
-        if(row.cost)assert.ok(r.investMath(row.id,'Unlock'));
+        assert.ok(r.mathKnown(math,row.id));
         assert.ok(r.investMath(row.id,'10%'));
     }
     assert.ok(r.mathView().every(row=>!row.next));
@@ -122,7 +159,7 @@ test('all ten disciplines scale, survive reload and unwind without refunding dis
     assert.ok(r.actionDefinition('gather').reward>base);
     const loaded=game(t,engine.exportPlayer());
     for(const row of loaded.rules.mathView()) assert.ok(loaded.rules.investMath(row.id,'All',true));
-    assert.equal(loaded.math.knowledge,20000-2560);
+    assert.equal(loaded.math.knowledge,20000);
     assert.equal(loaded.rules.summary().trade.cap,initial.trade.cap);
     close(loaded.rules.actionDefinition('gather').reward,base);
     assert.equal(loaded.p.shelter.points.toNumber(),2);
@@ -180,7 +217,7 @@ test('old school saves default cleanly and inconsistent grants reject in both mo
         invalid.civ.school.writing.equipped='12';
         assert.throws(()=>game(t,btoa(JSON.stringify(invalid)),mode));
         invalid.civ.school.writing.equipped='';
-        invalid.civ.school.math.spent.geometry=1;
+        invalid.civ.school.math.invested.geometry=1;
         assert.throws(()=>game(t,btoa(JSON.stringify(invalid)),mode));
     }
 });
@@ -188,6 +225,7 @@ test('old school saves default cleanly and inconsistent grants reject in both mo
 test('Geometry and Calculus multiply live work and passive rates, Algebra multiplies growth',t=>{
     const {math,rules:r,p,D}=game(t);
     math.knowledge=200;
+    reachMilestones(r);
     p.civ.improvements.gravity=true;
     p.civ.trade.upgrades['crafting-guild']=true;
     p.points=new D(8);
@@ -198,7 +236,6 @@ test('Geometry and Calculus multiply live work and passive rates, Algebra multip
     const before=r.summary(),fire=r.fireStatus().gain;
     assert.ok(before.tracker.growthRate>0 && before.tracker.buildingRate>0 && fire>0);
     for(const id of ['geometry','algebra','calculus']) {
-        assert.ok(r.investMath(id,'Unlock'));
         assert.ok(r.investMath(id,'1'));
     }
     const after=r.summary();
@@ -217,10 +254,10 @@ test('Geometry and Calculus multiply live work and passive rates, Algebra multip
 
 test('Arithmetic and Economics leave paid trips intact across save and reload',t=>{
     const {rules:r,p,D,engine}=game(t);
-    p.civ.school.math.knowledge=350;
+    p.civ.school.math.knowledge=200;
     p.food.points=new D(1000);
     assert.ok(r.setMerchants(2));
-    for(const id of ['algebra','statistics','economics'])assert.ok(r.investMath(id,'Unlock'));
+    reachMilestones(r);
     assert.ok(r.investMath('economics','All'));
     assert.ok(r.sendCaravan());
     assert.ok(r.dispatch('water'));
@@ -236,9 +273,9 @@ test('Arithmetic and Economics leave paid trips intact across save and reload',t
 
 test('Number Theory banks fractions only when the Organization reset succeeds',t=>{
     const {rules:r,p,D,math,engine}=game(t);
-    math.knowledge=425;
-    assert.ok(r.investMath('algebra','Unlock'));
-    assert.ok(r.investMath('numberTheory','Unlock'));
+    math.knowledge=250;
+    reachMilestones(r);
+    math.knowledge=150;
     assert.ok(r.investMath('numberTheory','All'));
     p.organization.points=new D(0);
     p.points=new D(40);
@@ -751,9 +788,9 @@ test('A legacy library loads without editions and purchases reject insufficient 
 
 test('occupied bonus workers prevent Algebra withdrawals until freed',t=>{
     const {rules:r,math,p,D,engine}=game(t);
-    math.knowledge=125;
+    math.knowledge=100;
     p.points=new D(2);
-    assert.ok(r.investMath('algebra','Unlock'));
+    reachMilestones(r);
     assert.ok(r.investMath('algebra','All'));
     assert.equal(r.summary().availableWorkers,4);
     assert.ok(r.setWaterWorkers(3));
@@ -768,9 +805,8 @@ test('occupied bonus workers prevent Algebra withdrawals until freed',t=>{
 
 test('Study bonus retains fractional credit without increasing classroom staffing',t=>{
     const {rules:r,math,p,D,engine}=game(t);
-    math.knowledge=575;
-    assert.ok(r.investMath('algebra','Unlock'));
-    assert.ok(r.investMath('numberTheory','Unlock'));
+    math.knowledge=300;
+    reachMilestones(r);
     assert.ok(r.investMath('numberTheory','All'));
     p.freeTime.points=new D(10000);
     assert.ok(r.buildClassroom('school'));

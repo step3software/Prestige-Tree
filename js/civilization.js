@@ -812,53 +812,53 @@ function createCivilizationRules({ saveState }) {
     }
     // Rates are percentages per point unless a flat amount, divisor or step is specified.
     const disciplines = {
-        arithmetic: {name: "Arithmetic", cost: 0, requires: [], effects: [
+        arithmetic: {name: "Arithmetic", unlockAt: 0, effects: [
             {key: "arithmetic", at: 1, label: "Food and Water yields", rate: 1},
             {key: "flatYield", at: 20, label: "Base yield per expedition", rate: 0.25, kind: "flat"},
             {key: "yieldBonus", at: 50, label: "Yield multiplier", rate: 0.5},
             {key: "upkeep", at: 150, label: "Upkeep divisor", rate: 0.5, kind: "divide"},
         ]},
-        geometry: {name: "Geometry", cost: 10, requires: ["arithmetic"], effects: [
+        geometry: {name: "Geometry", unlockAt: 10, effects: [
             {key: "geometry", at: 1, label: "Construction speed", rate: 1},
             {key: "storage", at: 25, label: "Storage capacity", rate: 0.5},
             {key: "housing", at: 75, label: "Housing capacity", rate: 0.25},
             {key: "workCost", at: 200, label: "Construction Work cost", rate: 0.2, kind: "divide"},
             {key: "slots", at: 500, label: "Buyable capacity", rate: 100, kind: "step"},
         ]},
-        algebra: {name: "Algebra", cost: 25, requires: ["arithmetic"], effects: [
+        algebra: {name: "Algebra", unlockAt: 25, effects: [
             {key: "algebra", at: 1, label: "Population growth", rate: 0.5},
             {key: "workersSpeed", at: 30, label: "Worker speed", rate: 0.25},
             {key: "workers", at: 100, label: "Available workers", rate: 50, kind: "step"},
         ]},
-        statistics: {name: "Statistics", cost: 50, requires: ["algebra"], effects: [
+        statistics: {name: "Statistics", unlockAt: 50, effects: [
             {key: "statistics", at: 1, label: "Craft prestige", rate: 1},
             {key: "craftCap", at: 50, label: "Craft capacity", rate: 0.5},
             {key: "guild", at: 125, label: "Crafting Guild income", rate: 0.25},
         ]},
-        economics: {name: "Economics", cost: 75, requires: ["statistics"], effects: [
+        economics: {name: "Economics", unlockAt: 75, effects: [
             {key: "economics", at: 1, label: "Merchant payouts", rate: 0.5},
             {key: "caravan", at: 75, label: "Caravan speed", rate: 0.25},
             {key: "provisions", at: 150, label: "Provision cost", rate: 0.1, kind: "divide"},
         ]},
-        calculus: {name: "Calculus", cost: 150, requires: ["geometry", "algebra"], effects: [
+        calculus: {name: "Calculus", unlockAt: 150, effects: [
             {key: "calculus", at: 1, label: "Passive production", rate: 0.5},
             {key: "harvest", at: 100, label: "Harvest speed", rate: 0.25},
             {key: "time", at: 250, label: "Time generation", rate: 0.2},
         ]},
-        numberTheory: {name: "Number Theory", cost: 250, requires: ["algebra"], effects: [
+        numberTheory: {name: "Number Theory", unlockAt: 250, effects: [
             {key: "numberTheory", at: 1, label: "Organization prestige", rate: 0.1},
             {key: "requirement", at: 150, label: "Population requirement", rate: 0.05, kind: "divide"},
             {key: "study", at: 300, label: "Study production", rate: 0.1},
         ]},
-        engineering: {name: "Engineering", cost: 400, requires: ["geometry", "calculus"], effects: [
+        engineering: {name: "Engineering", unlockAt: 400, effects: [
             {key: "engineering", at: 1, label: "Construction speed", rate: 0.5},
             {key: "engineeringHousing", at: 200, label: "Housing capacity", rate: 0.2},
         ]},
-        probability: {name: "Probability", cost: 600, requires: ["statistics", "numberTheory"], effects: [
+        probability: {name: "Probability", unlockAt: 600, effects: [
             {key: "probability", at: 1, label: "Expedition yields", rate: 0.5},
             {key: "merchants", at: 250, label: "Merchant payouts", rate: 0.25},
         ]},
-        applied: {name: "Applied Mathematics", cost: 1000, requires: ["calculus", "probability"], effects: [
+        applied: {name: "Applied Mathematics", unlockAt: 1000, effects: [
             {key: "applied", at: 1, label: "Worker speed", rate: 0.2},
             {key: "appliedStudy", at: 500, label: "Study production", rate: 0.1},
         ]},
@@ -942,7 +942,7 @@ function createCivilizationRules({ saveState }) {
         if (id === "writing") return {...school, library: flags(Object.keys(scrolls)), books: [], rebound: [], format: 0,
             editions: Object.fromEntries(components.map(item => [item.id, 0])), equipped: "", kept: emptyKeeps()};
         if (id === "science") return {...school, progress: blankProgress(), earned: flags(discoveries.map(item => item.id))};
-        return {...school, pricingVersion: 3, spent: emptyAllocations(), invested: emptyAllocations(), carry: 0, studyCarry: 0};
+        return {...school, unlockedThrough: 0, invested: emptyAllocations(), carry: 0, studyCarry: 0};
     }
     function writingView(selection = "", format = 0, binding = "") {
         const school = player().civ.school, writing = school.writing;
@@ -1040,9 +1040,15 @@ function createCivilizationRules({ saveState }) {
     function mathFactor(key, data = player()) {
         return 1 + mathValue(key, data) / 100;
     }
-    function mathKnown(math, id) { return id === "arithmetic" || math.spent[id] > 0; }
-    function canDiscover(math, id) {
-        return !mathKnown(math, id) && disciplines[id].requires.every(parent => mathKnown(math, parent));
+    function investedTotal(math) {
+        return Object.values(math.invested).reduce((sum, points) => sum + points, 0);
+    }
+    function mathKnown(math, id) { return math.unlockedThrough >= disciplines[id].unlockAt; }
+    function unlockDisciplines(math) {
+        const total = investedTotal(math);
+        for (const {unlockAt} of Object.values(disciplines)) {
+            if (total >= unlockAt) math.unlockedThrough = Math.max(math.unlockedThrough, unlockAt);
+        }
     }
     function mathAmount(math, id, share, withdraw) {
         const balance = withdraw ? math.invested[id] : math.knowledge;
@@ -1057,13 +1063,6 @@ function createCivilizationRules({ saveState }) {
     function investMath(id, label, withdraw = false) {
         const school = player().civ.school, math = school.math;
         if (!school.founded || typeof id !== "string" || !Object.hasOwn(disciplines, id) || typeof withdraw !== "boolean") return false;
-        if (label === "Unlock") {
-            const cost = disciplines[id].cost;
-            if (withdraw || !canDiscover(math, id) || math.knowledge < cost) return false;
-            math.knowledge -= cost;
-            math.spent[id] = cost;
-            return true;
-        }
         const share = mathShares.find(item => item.label === label);
         if (!share || !mathKnown(math, id)) return false;
         const amount = mathAmount(math, id, share, withdraw);
@@ -1071,6 +1070,7 @@ function createCivilizationRules({ saveState }) {
         const delta = withdraw ? -amount : amount;
         math.knowledge -= delta;
         math.invested[id] += delta;
+        if (!withdraw) unlockDisciplines(math);
         if (id === "geometry" || id === "engineering") updateHousing();
         return true;
     }
@@ -1085,10 +1085,7 @@ function createCivilizationRules({ saveState }) {
             const invested = math.invested[id], withdraw = modes[id] === true;
             const active = item.effects.filter(e => e.at <= invested);
             const next = item.effects[active.length];
-            return {id, name: item.name, cost: item.cost, paid: math.spent[id], invested, withdraw,
-                unlocked: mathKnown(math, id), eligible: canDiscover(math, id),
-                requires: item.requires.map(key => disciplines[key].name).join(" + "),
-                first: item.effects[0].label + " +" + item.effects[0].rate + "% per point",
+            return {id, name: item.name, unlockAt: item.unlockAt, invested, withdraw, unlocked: mathKnown(math, id),
                 active: active.map(e => ({label: e.label, value: score(e, invested)})),
                 next: next && {...next, value: score(next, next.at)},
                 shares: mathShares.map(share => {
@@ -1189,18 +1186,17 @@ function createCivilizationRules({ saveState }) {
         const validScroll = typeof writing.equipped === "string" && (!writing.equipped ||
             owned.includes(writing.equipped));
         if (!validScroll || (!data.civ.school.founded && history.length)) throw new Error("Invalid scroll library");
-        if (math.pricingVersion !== 3) throw new Error("Invalid Math pricing version");
-        const historical = {statistics: 5, algebra: 30, economics: 20, calculus: 50};
-        for (const id of new Set([...Object.keys(math.spent), ...Object.keys(math.invested)])) {
-            const paid = math.spent[id], points = math.invested[id];
-            if (!Object.hasOwn(disciplines, id) || !Number.isSafeInteger(paid) || !Number.isSafeInteger(points) || points < 0 ||
-                (paid && (id === "arithmetic" || ![disciplines[id].cost, previousPrices[id], historical[id]].includes(paid))) ||
-                ((paid || points) && !data.civ.school.founded) || (points && !mathKnown(math, id)))
+        if (!Object.values(disciplines).some(item => item.unlockAt === math.unlockedThrough) ||
+            (math.unlockedThrough && !data.civ.school.founded) || !Number.isSafeInteger(investedTotal(math)))
+            throw new Error("Invalid Math milestone");
+        for (const [id, points] of Object.entries(math.invested)) {
+            if (!Object.hasOwn(disciplines, id) || !Number.isSafeInteger(points) || points < 0 ||
+                (points && (!data.civ.school.founded || !mathKnown(math, id))))
                 throw new Error("Invalid Math investment");
         }
         if (!Number.isInteger(math.studyCarry) || math.studyCarry < 0 || math.studyCarry >= 1000000) throw new Error("Invalid Study carry");
         if (!Number.isInteger(math.carry) || math.carry < 0 || math.carry >= 1000 ||
-            (math.carry && !math.spent.numberTheory)) throw new Error("Invalid Organization carry");
+            (math.carry && !mathKnown(math, "numberTheory"))) throw new Error("Invalid Organization carry");
         if (!Object.values(science.progress).every(n => Number.isFinite(n) && n >= 0)) throw new Error("Invalid research progress");
         for (const item of discoveries) {
             if (science.earned[item.id] && (science.knowledge < item.required || !item.needs.every(key => science.earned[key]))) throw new Error("Invalid discovery");
@@ -1248,7 +1244,7 @@ function createCivilizationRules({ saveState }) {
             requirement: "Reach Organization milestone 20."};
         if (id !== "school") {
             const knowledge = school[id].knowledge;
-            const invested = id === "math" ? Object.values(school.math.invested).reduce((sum, n) => sum + n, 0) : 0;
+            const invested = id === "math" ? investedTotal(school.math) : 0;
             return {...common, value: knowledge + invested, knowledge, canPrestige: canConvertStudy(id)};
         }
         const cost = schools.school.cost;
@@ -2735,7 +2731,7 @@ function createCivilizationRules({ saveState }) {
     }
     function organizationPopulationRequirement() { return Math.ceil(4 * amount("organization") / mathFactor("requirement")); }
     function prestigeRequirements(id) {
-        if (id === "organization" && player().civ.school.math.spent.numberTheory) {
+        if (id === "organization" && mathKnown(player().civ.school.math, "numberTheory")) {
             return organizationPopulationRequirement() + " Population · Number Theory carries fractional gains";
         }
         return id === "craft" ? "Gain 1 Craft per 2 Population" : organizationPopulationRequirement() + " Population; " + (player().civ.trade.upgrades["civic-administration"] ? "+1 Organization per extra 4 Population" : "gain exactly 1 Organization");
@@ -2911,7 +2907,7 @@ function createCivilizationRules({ saveState }) {
         const school = data.civ.school;
         if (id === "school") return school.founded;
         if (Object.hasOwn(subjects, id)) {
-            if (id === "math" && (school.math.invested.arithmetic || Object.values(school.math.spent).some(Boolean))) return true;
+            if (id === "math" && (school.math.invested.arithmetic || school.math.unlockedThrough)) return true;
             return school[id].knowledge > 0 || (id === "writing" && Object.values(school.writing.library).some(Boolean));
         }
         return false;
@@ -3342,25 +3338,35 @@ function createCivilizationRules({ saveState }) {
         }
         Object.assign(school, {founded, study, classrooms: rooms});
     }
-    // Previous saves combined discovery and investment. Keep paid prices and refund
-    // Arithmetic's old fee into its allocation now that everyone starts with it.
-    const previousPrices = {arithmetic: 5, geometry: 10, algebra: 15, statistics: 25, economics: 40, calculus: 60, numberTheory: 100};
-    function repriceMath(math) {
-        if (!math?.spent || math.pricingVersion === 3) return;
-        const previous = math.spent;
-        const original = !Object.hasOwn(math, "pricingVersion");
-        if (!original && math.pricingVersion !== 2) throw new Error("Invalid Math pricing version");
-        const prices = original ? {...previousPrices, algebra: 30, economics: 20, calculus: 50} : previousPrices;
-        math.spent = emptyAllocations();
-        math.invested = emptyAllocations();
-        for (const [key, value] of Object.entries(previous)) {
+    // Older saves bundled fees with investments. Version 3 recorded fees separately.
+    // Return those fees once and preserve access through the highest purchase.
+    function migrateMath(math) {
+        if (!math || !Object.hasOwn(math, "spent")) return;
+        const version = Object.hasOwn(math, "pricingVersion") ? math.pricingVersion : 1;
+        if (![1, 2, 3].includes(version)) throw new Error("Invalid Math pricing version");
+        const prices = {arithmetic: 5, geometry: 10, algebra: 15, statistics: 25, economics: 40, calculus: 60, numberTheory: 100};
+        const original = {arithmetic: 15, statistics: 5, algebra: 30, economics: 20, calculus: 50};
+        if (version !== 3) math.invested = emptyAllocations();
+        math.unlockedThrough = 0;
+        for (const [key, value] of Object.entries(math.spent)) {
             if (value === 0) continue;
-            const id = original ? ({statistics: "arithmetic", arithmetic: "statistics"}[key] || key) : key;
-            if (!Object.hasOwn(prices, key) || !Number.isSafeInteger(value) || value < prices[key]) throw new Error("Invalid Math investment");
-            math.spent[id] = id === "arithmetic" ? 0 : prices[key];
-            math.invested[id] = value - math.spent[id];
+            const id = version === 1 ? ({statistics: "arithmetic", arithmetic: "statistics"}[key] || key) : key;
+            if (!Object.hasOwn(disciplines, id) || !Number.isSafeInteger(value)) throw new Error("Invalid Math investment");
+            const threshold = disciplines[id].unlockAt;
+            let fee = value;
+            if (version === 3) {
+                if (!threshold || ![threshold, prices[id], original[id]].includes(value)) throw new Error("Invalid Math fee");
+            } else {
+                fee = version === 1 ? original[id] ?? prices[id] : prices[id];
+                if (!fee || value < fee) throw new Error("Invalid Math investment");
+                math.invested[id] = value - fee;
+            }
+            math.knowledge += fee;
+            math.unlockedThrough = Math.max(math.unlockedThrough, threshold);
         }
-        math.pricingVersion = 3;
+        unlockDisciplines(math);
+        delete math.spent;
+        delete math.pricingVersion;
     }
     // Rename before dev-mode cleanup can discard the previous save keys.
     function renameSaveFields(data) {
@@ -3380,7 +3386,7 @@ function createCivilizationRules({ saveState }) {
             delete civ.irrigation;
         }
         if (!(Number(data.version) >= 1.13)) mergeSchools(civ.school);
-        repriceMath(civ.school?.math);
+        migrateMath(civ.school?.math);
         const earned = civ.school?.science?.earned;
         if (earned) {
             for (const old of ["combustion", "hydraulics", "steam"]) delete earned[old];
@@ -3623,11 +3629,11 @@ function createCivilizationRules({ saveState }) {
         // validates that contract only and never permits another dispatch.
         const economics = trip.economics;
         // Allocations can change after dispatch. Validate the paid amount against
-        // the largest bonus possible with all Knowledge earned, including fees.
+        // the largest bonus possible with all Knowledge earned.
         const math = civ.school.math;
-        const budget = [...Object.values(math.invested), ...Object.values(math.spent)].reduce((sum, n) => sum + n, math.knowledge);
+        const budget = investedTotal(math) + math.knowledge;
         const maxBonus = Math.max(50 + budget * 5, Math.ceil(((1 + budget * .005) * (1 + budget * .0025) - 1) * 1000));
-        if (!count(economics) || economics > maxBonus || (economics && (!trip.workers || !math.spent.economics && !math.spent.probability)))
+        if (!count(economics) || economics > maxBonus || (economics && (!trip.workers || !mathKnown(math, "economics"))))
             throw new Error("Invalid Economics bonus");
         // Bound departure quality including Smoked (+0.4), Beer (+1.5) and full Cooking.
         const maximumQuality = 1.3 + 1.9 + 0.84 * 1.5 * (1 + 0.25 * (3 + maximumPaidSupplyLevels));
@@ -3945,7 +3951,7 @@ function createCivilizationRules({ saveState }) {
         ]);
         section("school", "School and Knowledge", [
             ["Classrooms", "Start all selected classes together. Only one semester can run at a time. Each class needs one teacher and one to five students. After 60 seconds each student earns one Study. Interrupted classes give no refund or Study."],
-            ["Subjects", "Convert all Study into one subject at 1:1. Writing composes Scrolls, Codices and Bound Books. Math discoveries are permanent. Use + or − to invest or withdraw. Percentages round down from unassigned Knowledge or that discipline’s investment. Bonuses switch off below their thresholds. Free assigned bonus workers before withdrawing Algebra. Science awards discoveries for meeting goals during the current Tier 4 run."],
+            ["Subjects", "Convert all Study into one subject at 1:1. Writing composes Scrolls, Codices and Bound Books. Math disciplines unlock permanently from total Knowledge invested at once. Use + or − to invest or withdraw. Percentages round down from unassigned Knowledge or that discipline’s investment. Bonuses switch off below their thresholds. Free assigned bonus workers before withdrawing Algebra. Science awards discoveries for meeting goals during the current Tier 4 run."],
             ["Science", "Study previews reachable discoveries after their parent is earned. Production counts across lower prestiges. Converting Study in any subject resets those counters and keeps earned discoveries."],
         ]);
         section("prestige", "Prestige and retention", [
@@ -3975,7 +3981,7 @@ function createCivilizationRules({ saveState }) {
     return {rulesAppendix, resourceEditor, editorHousing, editResources, startingSettlement, growthSettings, equipmentProjects, defaults, supply, summary, previewSelection, node, resourceAvailable, projects, canStartProject, startProject, cancelProject, resumeConstruction, setLaborers, buyProject, queueProject, removeQueuedProject, advance, shortageStatus,
         councilAvailable, workerLimit, councilScaleProblem, setCouncilScale, materialRows, fireStatus, setFireTenders, setCooks, changePlots, togglePlot, setFarmers, setWaterWorkers, actionDefinition, canDispatch, dispatch, recall, setRepeat, setHutRepeat, setOverseers, setRouteLevel, upgrades, buyUpgrade, irrigate,
         setMerchants, setCaravanRepeat, sendCaravan, recallCaravan, supplyPurchase, buySupply, startFestivalChallenge, tierThreePreview, festivalMultiplier,
-        workUpgradeIds, scrollKeep, writingView, composeScroll, equipScroll, unlockFormat, upgradeEdition, mathView, investMath, scienceView, configureRanch, toggleProcessing, toggleBrewing,
+        workUpgradeIds, scrollKeep, writingView, composeScroll, equipScroll, unlockFormat, upgradeEdition, mathKnown, mathView, investMath, scienceView, configureRanch, toggleProcessing, toggleBrewing,
         energyColor, schools, foundSchool, buildClassroom, classQuote, semesterPreview, startSemester, startClass, schoolPrestigePreview, prestigeSubject,
         prestige, prestigeGain, prestigeRequirements, prestigePreview, organizationMilestones, organizationPopulationRequirement, investments, canInvest, invest, renameSaveFields, migrateData, validateData};
 }

@@ -1051,7 +1051,7 @@ test('Knowledge section uses scrolls, invests in Geometry and finishes Charcoal 
     assert.equal(writing.equipped,'01');
     assert.equal(writing.knowledge,20);
     if(goal==='math-invested'){
-     assert.equal(math.spent.geometry,10);
+     assert.equal(math.invested.arithmetic,10);
      assert.equal(math.invested.geometry,30);
      assert.equal(math.knowledge,0);
      assert.equal(engine.session.modRules.civilization.investMath('geometry','All'),false);

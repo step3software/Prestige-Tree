@@ -208,7 +208,7 @@ function createKnowledgePolicy(engine) {
     if (!writing.equipped) rules.equipScroll('01');
     rules.setCouncilScale(3);
     rules.setFireTenders(14);
-    if (!math.spent.geometry) rules.investMath('geometry','Unlock');
+    if (!rules.mathKnown(math,'geometry')) rules.investMath('arithmetic','25%');
     else if (math.knowledge) rules.investMath('geometry','All');
   }};
 }
