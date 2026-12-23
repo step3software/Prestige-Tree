@@ -36,6 +36,10 @@ test('Year shows active and next Festival Time income on mobile',async({page})=>
     await page.getByRole('button',{name:/^Time,/}).click();
     await expect(page.getByTestId('festival-bonus')).toContainText('Time production 1.11×');
     await expect(page.getByText('Next Festival Time production 1.22×')).toBeVisible();
-    await expect(page.getByText(/Time production .*of bonus per level/).first()).toBeVisible();
+    await expect(page.getByText(/Year · 1.11× Time production/)).toBeVisible();
+    await page.evaluate(()=>{gameUI.session.saveState.player.civ.festival.levels.month=2;});
+    await expect(page.getByText(/Month · 1.22× Time production/)).toBeVisible();
+    await expect(page.getByTestId('festival-bonus')).toContainText('Time production 1.354×');
+    await expect(page.getByText('Next Festival Time production 1.915×')).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

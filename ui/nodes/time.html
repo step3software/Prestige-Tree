@@ -45,7 +45,7 @@
                 <p v-if="target.deadline === null">{{target.completed ? 'Festival effect unlocked' : target.constraint}}</p>
                 <p v-else>Deadline: {{target.deadlineLabel}}</p>
                 <p v-if="target.deadline === null">{{target.reward}}</p>
-                <p v-else>+10% Festival bonus · Time production +10% of bonus per level</p>
+                <p v-else>+10% Festival bonus per level<br>{{target.name}} · {{number(target.timeMultiplier,3)}}× Time production</p>
             </div>
             <button
                 v-if="selected.runAvailable || target.canStart"

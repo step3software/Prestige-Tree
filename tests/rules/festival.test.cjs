@@ -408,11 +408,29 @@ test('calendar levels increase Festival Time production exactly once, including 
     regainMilestoneTen(p,D);
     p.freeTime.points=new D(100);
     festival.earned=100;
-    assert.equal(e.summary().festival.nextEffects.timeProduction,1.24);
+    assert.equal(e.summary().festival.nextEffects.timeProduction,1.12**2);
     assert.ok(e.prestige('freeTime'));
-    assert.equal(e.summary().festival.effects.timeProduction,1.24);
+    assert.equal(e.summary().festival.effects.timeProduction,1.12**2);
     regainMilestoneTen(p,D);
     p.freeTime.points=new D(400);
     assert.ok(e.prestige('freeTime'));
-    assert.equal(e.summary().festival.effects.timeProduction,1.48);
+    assert.equal(e.summary().festival.effects.timeProduction,1.24**2);
+});
+
+test('each interval multiplies Time independently while its own levels add', t => {
+    const {p,e}=game(t);
+    const festival=p.civ.festival;
+    festival.runs=1;
+    festival.bonus=2;
+    const base=e.supply().availableWorkers;
+    assert.ok(base>0);
+    let product=1;
+    for(const [id,level] of Object.entries({year:1,month:2,week:3,day:4,hour:5,minute:6,second:7})) {
+        festival.levels[id]=level;
+        product*=1+level/10;
+        const view=e.summary().festival;
+        assert.ok(Math.abs(view.targets.find(target=>target.id===id).timeMultiplier-(1+level/10))<1e-10);
+        assert.ok(Math.abs(view.effects.timeProduction-product)<1e-10);
+        assert.ok(Math.abs(view.rate-base*product)<1e-10);
+    }
 });

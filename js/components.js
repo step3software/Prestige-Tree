@@ -383,7 +383,7 @@ function trackerRows(view, id) {
             return;
         }
         for (const target of festival.targets) {
-            if (target.level && target.deadline !== null) line(target.name + ' · ' + target.level, '+' + n(10 * target.level) + '% bonus');
+            if (target.level && target.deadline !== null) line(target.name + ' · ' + target.level, '+' + n(10 * target.level) + '% bonus · ' + n(target.timeMultiplier,3) + '× Time');
         }
         line('Strength', n(state.festival.bonus,3) + '× → ' + n(festival.bonus,3) + '×');
         for (const [key,label] of [['growth',state.festival.levels.spring ? 'Spring · growth' : 'Growth'],['waterConsumption','Summer · Water upkeep'],

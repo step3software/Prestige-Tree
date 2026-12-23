@@ -467,6 +467,7 @@ function createCivilizationRules({ saveState }) {
         return {id, ...definition, owned, canBuy: !owned && resourceAvailable("money") && player().money.points.gte(definition.cost), costText: definition.cost + " Money"};
     }
     function emptyCaravan() { return {remaining: 0, duration: 0, workers: 0, reward: 0, economics: 0, quality: 1}; }
+    const intervalMultiplier = (strength, level) => 1 + 0.1 * (strength - 1) * level;
     function seasonalEffects(strength = player().civ.festival.bonus, levels = player().civ.festival.levels) {
         const {challenge} = player().civ.festival;
         const bonus = strength - 1;
@@ -474,7 +475,8 @@ function createCivilizationRules({ saveState }) {
             waterProduction: challenge === "summer" ? 0.5 : 1,
             foodProduction: ["autumn", "winter"].includes(challenge) ? 0.5 : 1,
             workSpeed: challenge === "winter" ? 0.5 : 1,
-            timeProduction: 1 + 0.1 * bonus * calendarLevels(levels),
+            timeProduction: calendarTargets.reduce((product, target) =>
+                product * intervalMultiplier(strength, levels[target.id]), 1),
             waterConsumption: 1 / (1 + 0.1 * bonus * levels.summer),
             foodStorage: 1 + 0.1 * bonus * levels.autumn, foodConsumption: 1 / (1 + 0.1 * bonus * levels.winter)};
     }
@@ -598,6 +600,7 @@ function createCivilizationRules({ saveState }) {
         else if (!previousComplete) requirement = "Complete a level of " + festivalTargets.find(item => item.id === target.predecessor).name;
         else if (!researched) requirement = "Discover " + research.name + " · " + research.required + " Scientific Knowledge";
         return {...target, ...season, level, nextLevel, required, visible, unlocked, completed, requirement,
+            timeMultiplier: season ? 1 : intervalMultiplier(p.civ.festival.bonus, level),
             canStart: unlocked && !completed && Number.isFinite(required), active: p.civ.festival.challenge === id};
     }
     function festivalMultiplier(time, levels = player().civ.festival.levels) {
@@ -3630,7 +3633,7 @@ function createCivilizationRules({ saveState }) {
             ["Time income", "Each free worker generates one Time per minute before bonuses. Income pauses below the required Organization."],
             ["Season challenges", "Prepare for Spring, Summer, Autumn and Winter in order. While Time is visible, you can start or retry a season below 10 Organization. Earning Time, finishing a season and starting calendar challenges still require milestone 10. Spring unlocks Hold festival. Each completed season adds its effect until the next subject prestige."],
             ["Hold festival", "Spend all Time. Strength is 1 + √(Time / 100) × (1 + 0.1 × completed calendar levels). Let B be strength minus one. Spring multiplies growth by 1 + 2B. Summer divides Water upkeep, Autumn multiplies Food storage and Winter divides Food upkeep by 1 + 0.1B."],
-            ["Calendar challenges", "Starting Winter reveals Year. Year, Month, Week, Day, Hour, Minute and Second each need the preceding completion and the matching Astronomy discovery. Each start reveals the next challenge. Each completed calendar level adds 10% of the Festival strength above 1× to Time production. The Festival that earns the level includes it immediately."],
+            ["Calendar challenges", "Starting Winter reveals Year. Year, Month, Week, Day, Hour, Minute and Second each need the preceding completion and the matching Astronomy discovery. Each start reveals the next challenge. Each level adds 10% of Festival strength above 1× to its interval’s Time multiplier. Multiply the seven interval multipliers together for total Time production. The Festival that earns the level includes it immediately."],
             ["Deadlines", "Earn and spend the level squared in fresh Time at one Festival. Seasons have no deadline. Calendar deadlines are fixed and include simulated offline time. Funding or holding a Festival restarts the attempt clock and fresh Time count."],
         ]);
         section("school", "School and Knowledge", [
