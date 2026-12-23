@@ -625,8 +625,12 @@ function createCivilizationRules({ saveState }) {
         {id: "6", name: "Toolmaking", keep: "Crafting and +1 level per Crafting buyable", bonus: "+5% Crafting Work", unlock: 2, material: "crafting"},
         {id: "7", name: "Kilncraft", keep: "Clay and +1 level per Clay buyable", bonus: "+5% Clay Work", unlock: 4, material: "clay"},
         {id: "8", name: "Coppersmithing", keep: "Copper working and +1 level per Copper buyable", bonus: "+5% Copper Work", unlock: 6, material: "copper"},
+        {id: "9", name: "Seasonal Rites", keep: "completed seasons", bonus: "Spring through Winter", research: "solar", seasons: true},
     ];
     const titles = {
+        "09": "The Guild Almanac", "19": "Fires of the Solstice", "29": "The Flood Calendar",
+        "39": "A Roof for Every Season", "49": "The Festival Charter", "59": "Seedtime and Harvest",
+        "69": "Tools for Every Season", "79": "The Potter’s Year", "89": "The Sundial Maker",
         "01": "Songs of the Night Shift", "02": "The Ditch Diggers’ Almanac", "03": "The Master Laborer’s Handbook",
         "04": "Articles of the Free Guilds", "07": "The Potter’s Wheel", "12": "On Steam and Boiling Water",
         "13": "A House for Winter", "14": "The Oath of the First Flame", "18": "The Copper Kettle",
@@ -783,7 +787,7 @@ function createCivilizationRules({ saveState }) {
         ["monuments", "Monumental Masonry", 600, "Unlock Monuments to scale Time with completed construction.", [["houses",500],["construction",1500]]],
     ]);
     family("Astronomy", [
-        ["solar", "Solar Calendar", 30, "Unlock the Year challenge in Time.", [["winter", 1]], [], "year"],
+        ["solar", "Solar Calendar", 30, "Unlock Year in Time and Seasonal Rites in Writing.", [["winter", 1]], [], "year"],
         ["lunar", "Lunar Cycles", 100, "Unlock the Month challenge in Time.", [["year", 1]], [], "month"],
         ["divisions", "Calendar Divisions", 180, "Unlock the Week challenge in Time.", [["month", 1]], [], "week"],
         ["gnomon", "Gnomon", 300, "Unlock the Day challenge in Time.", [["week", 1]], [], "day"],
@@ -823,11 +827,13 @@ function createCivilizationRules({ saveState }) {
     function writingView(selection = "") {
         const writing = player().civ.school.writing;
         const library = Object.keys(scrolls).filter(key => writing.library[key]).map(scrollView);
-        const available = components.filter(item => !item.unlock || item.unlock <= library.length);
+        const available = components.filter(item => (!item.unlock || item.unlock <= library.length) &&
+            (!item.research || discovered(item.research)));
         const next = components.find(item => item.unlock > library.length)?.unlock;
         const id = [...selection].sort().join("");
         const draft = Object.hasOwn(scrolls, id) && scrollSubjects(id).every(item => available.includes(item)) ? scrollView(id) : null;
-        const nextUnlock = next ? next + " scrolls unlock " + components.filter(item => item.unlock === next).map(item => item.name).join(" and ") : "";
+        const nextUnlock = next ? next + " scrolls unlock " + components.filter(item => item.unlock === next).map(item => item.name).join(" and ") :
+            discovered("solar") ? "" : "Solar Calendar unlocks Seasonal Rites";
         return {components: available, selection, draft, library, total: Object.keys(scrolls).length, nextUnlock, cost: scrollCost,
             canCompose: !!draft && !draft.owned && player().civ.school.founded && writing.knowledge >= scrollCost};
     }
@@ -934,6 +940,9 @@ function createCivilizationRules({ saveState }) {
     function validateKnowledge(data) {
         const {writing, math, science} = data.civ.school;
         const owned = Object.keys(scrolls).filter(id => writing.library[id]);
+        if (owned.some(id => scrollSubjects(id).some(item => item.research && !science.earned[item.research]))) {
+            throw new Error("Missing research for scroll");
+        }
         // A locked subject cannot count its own scroll toward its unlock.
         const unlocks = owned.map(id => Math.max(...scrollSubjects(id).map(item => item.unlock || 0))).sort((a, b) => a - b);
         if (unlocks.some((required, index) => required > index)) throw new Error("Unavailable scroll component");
@@ -1089,8 +1098,18 @@ function createCivilizationRules({ saveState }) {
     }
     function schoolPrestigePreview(id) {
         const keep = scrollKeep();
+        const seasons = scrollSubjects(player().civ.school.writing.equipped).some(item => item.seasons)
+            ? festivalTargets.filter(target => target.deadline === null && player().civ.festival.levels[target.id])
+            : [];
+        keep.seasons = seasons;
+        if (seasons.length) {
+            const names = seasons.map(target => target.name).join(", ");
+            keep.text += (keep.text ? " · " : "") + "Seasonal Rites keeps " + names;
+        }
         return {canPrestige: canConvertStudy(id), gain: player().civ.school.study, keep,
-            resetText: "Restart Population, Food, Water, Shelter, Craft and Organization" + (keep.organization ? " (keep " + keep.organization + ")" : "") + ". Clear all Money and Time progress, including supplies, upgrades, Festival bonuses and challenge rewards. End running classes.",
+            resetText: "Restart Population, Food, Water, Shelter, Craft and Organization" + (keep.organization ? " (keep " + keep.organization + ")" : "") + ". " +
+                (seasons.length ? "Clear Money, Time, supplies, upgrades, Festival strength and calendar levels." :
+                    "Clear all Money and Time progress, including supplies, upgrades, Festival bonuses and challenge rewards.") + " End running classes.",
             keepText: "Keep School, classrooms, Knowledge, Math investments and discoveries. Reset unfinished research progress." + (keep.text ? " " + keep.text : "")};
     }
     function prestigeSubject(id) {
@@ -1148,6 +1167,14 @@ function createCivilizationRules({ saveState }) {
         const p = player(), fresh = defaults();
         const trade = clearMoneyTime ? fresh.trade : p.civ.trade;
         const festival = clearMoneyTime ? fresh.festival : p.civ.festival;
+        // Each completed season represents one Festival. Restore access with fresh strength.
+        if (clearMoneyTime) {
+            for (const season of keep.seasons) {
+                festival.started[season.id] = true;
+                festival.levels[season.id] = 1;
+                festival.runs++;
+            }
+        }
         const supplies = settlementStart(trade.active);
         const resetIds = ["food", "water", "shelter", "craft", "organization"];
         if (clearMoneyTime) resetIds.push("money", "freeTime");
@@ -3644,7 +3671,7 @@ function createCivilizationRules({ saveState }) {
         section("prestige", "Prestige and retention", [
             ["Craft and Organization", "Each keeps the other balance. Population and stocks restart, Fire clears and running classes end. See Reset and Keeps for the exact changes before developing."],
             ["Funding and Festivals", "Funding keeps Time. Festivals keep Money. Both reset lower layers, including Craft and Organization. Time challenge starts also clear lower progress."],
-            ["Writing", "An equipped scroll protects the listed milestones, upgrades or equipment. Changing scrolls affects future resets. School, Knowledge, books, Math investments and discoveries survive subject prestige."],
+            ["Writing", "An equipped scroll protects the listed milestones, upgrades or equipment. Solar Calendar unlocks Seasonal Rites. Equip it to keep completed seasons through subject prestiges. Festival strength and calendar levels reset. Changing scrolls affects future resets. School, Knowledge, books, Math investments and discoveries survive subject prestige."],
         ]);
         section("queues", "Automation and queues", [
             ["Work queue", "One buyable runs at a time. Queue up to five unpaid jobs. Jobs pay when they start. Capped jobs are skipped. Canceling a started job loses paid resources and progress."],

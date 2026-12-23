@@ -164,8 +164,15 @@ for(const width of [320,390,1280])test('Writing late components and Keep preview
     });
     await page.getByRole('button',{name:'Writing',exact:true}).click();
     await expect(page.locator('.composer input')).toHaveCount(9);
+    await expect(page.getByText('Solar Calendar unlocks Seasonal Rites')).toBeVisible();
+    await page.evaluate(()=>{
+        const science=gameUI.session.saveState.player.civ.school.science;
+        science.knowledge=30;
+        science.earned.solar=true;
+    });
+    await expect(page.locator('#scroll-9 input')).toBeVisible();
     const button=page.locator('.composer button');
-    for(const id of ['02','24','04','68','48','78']){
+    for(const id of ['02','24','04','68','48','89','78']){
         while(await page.locator('.composer input:checked').count())await page.locator('.composer input:checked').first().press('Space');
         for(const key of id)await page.locator('#scroll-'+key+' input').press('Space');
         expect(await button.evaluate(el=>el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1)).toBe(true);

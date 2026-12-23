@@ -231,7 +231,7 @@ test('Number Theory banks fractions only when the Organization reset succeeds',t
     assert.equal(loaded.math.carry,100);
 });
 
-test('all 36 pairs require distinct subjects and unlock at 2, 4 and 6 real purchases',t=>{
+test('the 36 original pairs require distinct subjects and unlock at 2, 4 and 6 real purchases',t=>{
     const {rules:r,writing,engine}=game(t);
     writing.knowledge=720;
     const unlocked=()=>r.writingView().components.length;
@@ -516,4 +516,73 @@ test('Charter keeps Organization while only Waterworks keeps its milestone and p
     assert.ok(imp.gravity);
     assert.ok(!imp.hearth&&!imp.farming&&!imp.wattleDaub);
     assert.ok(loaded.rules.fireStatus().available);
+});
+
+test('Solar Calendar unlocks nine pairs independently of library milestones',t=>{
+    const {rules:r,p,engine,writing,science}=game(t);
+    assert.equal(r.composeScroll('09'),false);
+    assert.equal(r.writingView('09').draft,null);
+    Object.assign(p.civ.festival.levels,{spring:1,summer:1,autumn:1,winter:1});
+    p.civ.festival.runs=4;
+    engine.advance(1);
+    assert.ok(science.earned.solar);
+    assert.equal(r.writingView().components.length,6);
+    assert.equal(r.writingView().total,45);
+    writing.knowledge=180;
+    for(let i=0;i<9;i++)assert.ok(r.composeScroll(i+'9'));
+    const save=engine.exportPlayer();
+    assert.equal(game(t,save).rules.writingView().library.length,9);
+    const raw=JSON.parse(atob(save));
+    raw.civ.school.science.earned.solar=false;
+    assert.throws(()=>game(t,btoa(JSON.stringify(raw))),/Missing research|invalid|save/i);
+});
+
+test('Seasonal Rites protects only finished seasons on each subject prestige while equipped',t=>{
+    for(const id of ['writing','math','science']){
+        const {rules:r,p,engine,science}=game(t);
+        science.earned.solar=true;
+        const festival=p.civ.festival;
+        Object.assign(festival.levels,{spring:1,summer:1,autumn:1,winter:1,year:1,month:2});
+        festival.runs=8;
+        festival.bonus=7;
+        festival.challenge='week';
+        assert.ok(r.composeScroll('49'));
+        assert.ok(r.equipScroll('49'));
+        p.civ.school.study=1;
+        assert.match(r.schoolPrestigePreview(id).keepText,/Spring, Summer, Autumn, Winter/);
+        assert.ok(r.prestigeSubject(id));
+        const view=r.summary().festival;
+        assert.equal(p.organization.points.toNumber(),3);
+        assert.equal(view.hasFestival,true);
+        assert.equal(view.effects.growth,1);
+        assert.equal(view.effects.timeProduction,1);
+        assert.equal(view.time,0);
+        assert.equal(view.target,null);
+        assert.deepEqual(Array.from(view.targets.filter(x=>x.level),x=>x.id),['spring','summer','autumn','winter']);
+        const loaded=game(t,engine.exportPlayer());
+        assert.ok(loaded.rules.equipScroll(''));
+        assert.equal(loaded.p.civ.festival.levels.winter,1);
+        loaded.p.organization.points=new loaded.D(20);
+        loaded.p.civ.school.study=1;
+        assert.ok(loaded.rules.prestigeSubject(id));
+        assert.equal(loaded.p.civ.festival.levels.spring,0);
+        assert.equal(loaded.rules.summary().festival.hasFestival,false);
+    }
+});
+
+test('Seasonal Rites cannot finish an active or unearned season',t=>{
+    const {rules:r,p,science}=game(t);
+    science.earned.solar=true;
+    assert.ok(r.composeScroll('09'));
+    assert.ok(r.equipScroll('09'));
+    const festival=p.civ.festival;
+    festival.runs=1;
+    festival.levels.spring=1;
+    festival.challenge='summer';
+    festival.started.summer=true;
+    p.civ.school.study=1;
+    assert.ok(r.prestigeSubject('math'));
+    assert.deepEqual(Array.from(r.summary().festival.targets.filter(x=>x.level),x=>x.id),['spring']);
+    assert.equal(p.civ.festival.started.summer,false);
+    assert.equal(p.civ.festival.challenge,'');
 });

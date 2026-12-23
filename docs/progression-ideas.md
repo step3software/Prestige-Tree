@@ -43,12 +43,15 @@ interrupting supply work.
 School shows banked Study. Each subject node shows its own Knowledge. The active 20 Organization milestone reveals all four nodes. During rebuilding, School stays visible once founded and each subject stays visible once it has earned Knowledge. Owned scrolls preserve Writing access even at zero Written Knowledge.
 
 - **Writing** combines two distinct components for 20 Written Knowledge.
-  Start with five components. Owning 2, 4 and 6 scrolls unlocks the remaining four.
-  Equip one of 36 scrolls at a time. Swapping is free and changes future rates.
+  Start with five components. Owning 2 scrolls unlocks Fieldcraft and Toolmaking, 4 unlocks Kilncraft and 6 unlocks Coppersmithing.
+  Solar Calendar independently unlocks Seasonal Rites, bringing the library from 36 to 45 possible pairs.
+  Equip one scroll at a time. Swapping is free and changes future rates.
 - **Math** spends Mathematical Knowledge to unlock seven independent bonuses.
   Each starts at +5%. Invest one point or a fraction of the remaining balance
   to raise the bonus permanently. [See costs and rates](milestones/KNOW01.md#applied-mathematics).
 - **Science** previews discoveries within reach of your current Study. Earn them through [production, construction and calendar challenges](#science-discovery-chains).
+
+With Seasonal Rites equipped, converting Study preserves completed Spring, Summer, Autumn and Winter challenges. The Festival returns at 1× strength. Time, calendar levels and active attempts reset. Unequipping after a reset affects future prestiges only.
 
 Milestone scrolls keep their named active Organization milestone and the upgrades already purchased under it. Civic Charter keeps up to 3 held Organization. Spending it can deactivate milestones. Swapping scrolls leaves the kept milestones in place until the next such reset. Council capacity, payments and scaling still use held Organization.
 
@@ -84,7 +87,7 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 | | 220 | Arch Construction | Kilns, build 200 houses and finish 400 builds | Vaulted ceilings |
 | | 350 | Surveying | Build 300 houses and finish 800 builds | Urban planning |
 | | 600 | Monumental Masonry | Build 500 houses and finish 1,500 builds | Monuments |
-| Astronomy | 30 | Solar Calendar | Complete Winter | Year |
+| Astronomy | 30 | Solar Calendar | Complete Winter | Year and the Seasonal Rites Writing subject |
 | | 100 | Lunar Cycles | Complete Year | Month |
 | | 180 | Calendar Divisions | Complete Month | Week |
 | | 300 | Gnomon | Complete Week | Day |
