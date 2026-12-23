@@ -18,3 +18,24 @@ for(const width of [1280,320])test(`earned run effects remain visible and Season
  await expect(effects).toContainText('Growth 5×');await expect(effects).toContainText('Food storage 1.2×');await expect(page.getByTestId('tier-three-locked')).toHaveCount(0);
  await page.evaluate(()=>gameUI.commands.save());await page.reload();await expect(effects).toContainText('Growth 5×');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test('Year shows active and next Festival Time income on mobile',async({page})=>{
+    await page.setViewportSize({width:320,height:900});
+    await installPausedClock(page);
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player;
+        s.runtimeServices.gameRuntime.stop();
+        p.organization.points=new Decimal(10);
+        p.freeTime.points=new Decimal(400);
+        p.civ.festival.runs=1;
+        p.civ.festival.bonus=2.1;
+        Object.assign(p.civ.festival.levels,{spring:1,summer:1,autumn:1,winter:1,year:1});
+    });
+    await page.getByRole('button',{name:/^Time,/}).click();
+    await expect(page.getByTestId('festival-bonus')).toContainText('Time production 1.11×');
+    await expect(page.getByText('Next Festival Time production 1.22×')).toBeVisible();
+    await expect(page.getByText(/Time production .*of bonus per level/).first()).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

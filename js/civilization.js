@@ -415,6 +415,8 @@ function createCivilizationRules({ saveState }) {
         ["minute", "Minute", 60, "hour", 60, "1 minute"],
         ["second", "Second", 1, "minute", 60, "1 second"],
     ].map(([id, name, deadline, predecessor, maxLevels, deadlineLabel]) => ({id, name, deadline, predecessor, maxLevels, deadlineLabel}));
+    const calendarTargets = festivalTargets.filter(target => target.deadline !== null);
+    const calendarLevels = levels => calendarTargets.reduce((sum, target) => sum + levels[target.id], 0);
     const supplyDefinitions = {
         food: {name: "Food supplies", description: "+100 starting Food per active level. Each level also costs 100 Food.", resource: "food", price: 1, max: 5},
         water: {name: "Water supplies", description: "+100 starting Water per active level. Each level also costs 100 Water.", resource: "water", price: 1, max: 5},
@@ -472,6 +474,7 @@ function createCivilizationRules({ saveState }) {
             waterProduction: challenge === "summer" ? 0.5 : 1,
             foodProduction: ["autumn", "winter"].includes(challenge) ? 0.5 : 1,
             workSpeed: challenge === "winter" ? 0.5 : 1,
+            timeProduction: 1 + 0.1 * bonus * calendarLevels(levels),
             waterConsumption: 1 / (1 + 0.1 * bonus * levels.summer),
             foodStorage: 1 + 0.1 * bonus * levels.autumn, foodConsumption: 1 / (1 + 0.1 * bonus * levels.winter)};
     }
@@ -597,9 +600,8 @@ function createCivilizationRules({ saveState }) {
         return {...target, ...season, level, nextLevel, required, visible, unlocked, completed, requirement,
             canStart: unlocked && !completed && Number.isFinite(required), active: p.civ.festival.challenge === id};
     }
-    function festivalMultiplier(time) {
-        const levels = festivalTargets.filter(target => target.deadline !== null).reduce((sum, target) => sum + player().civ.festival.levels[target.id], 0);
-        return 1 + Math.sqrt(time / 100) * (1 + 0.1 * levels);
+    function festivalMultiplier(time, levels = player().civ.festival.levels) {
+        return 1 + Math.sqrt(time / 100) * (1 + 0.1 * calendarLevels(levels));
     }
     function schoolTierAvailable(data = player()) {
         return resourceMilestoneAvailable("organization", 20, data);
@@ -1105,11 +1107,10 @@ function createCivilizationRules({ saveState }) {
         const qualifies = !!target && !target.completed && (target.deadline === null || state.elapsed <= target.deadline + 1e-9) &&
             state.earned + 1e-9 >= target.required && time + 1e-9 >= target.required;
         const hasFestival = state.runs > 0;
-        const calendarReward = qualifies && target.deadline !== null ? Math.sqrt(time / 100) * 0.1 : 0;
         const canApply = hasFestival || qualifies;
-        const bonus = canApply ? festivalMultiplier(time) + calendarReward : 1;
         const nextLevels = {...state.levels};
         if (qualifies) nextLevels[target.id]++;
+        const bonus = canApply ? festivalMultiplier(time, nextLevels) : 1;
         return {effects: seasonalEffects(), nextEffects: seasonalEffects(bonus, nextLevels), time, rate: resourceAvailable("freeTime") ? passiveTimeRate() : 0, minimum, bonus,
             currentBonus: seasonalEffects().growth, elapsed: state.elapsed, earned: state.earned, target, qualifies,
             hasFestival, canHold: canApply && resourceAvailable("freeTime") && Number.isFinite(time) && Number.isFinite(bonus) && time >= minimum,
@@ -1209,7 +1210,8 @@ function createCivilizationRules({ saveState }) {
         return {cap, room, rate: room > 0 ? gain * mathFactor("calculus") / 100 : 0};
     }
     function passiveTimeRate() {
-        return occupiedWorkers().availableWorkers * mathFactor("calculus") * (1 + (owns("monument") ? monumentBonus() : 0));
+        return occupiedWorkers().availableWorkers * mathFactor("calculus") *
+            (owns("monument") ? 1 + monumentBonus() : 1) * seasonalEffects().timeProduction;
     }
     function advanceTierThree(seconds) {
         const guild = craftingGuildIncome();
@@ -3628,7 +3630,7 @@ function createCivilizationRules({ saveState }) {
             ["Time income", "Each free worker generates one Time per minute before bonuses. Income pauses below the required Organization."],
             ["Season challenges", "Prepare for Spring, Summer, Autumn and Winter in order. While Time is visible, you can start or retry a season below 10 Organization. Earning Time, finishing a season and starting calendar challenges still require milestone 10. Spring unlocks Hold festival. Each completed season adds its effect until the next subject prestige."],
             ["Hold festival", "Spend all Time. Strength is 1 + √(Time / 100) × (1 + 0.1 × completed calendar levels). Let B be strength minus one. Spring multiplies growth by 1 + 2B. Summer divides Water upkeep, Autumn multiplies Food storage and Winter divides Food upkeep by 1 + 0.1B."],
-            ["Calendar challenges", "Starting Winter reveals Year. Year, Month, Week, Day, Hour, Minute and Second each need the preceding completion and the matching Astronomy discovery. Each start reveals the next challenge."],
+            ["Calendar challenges", "Starting Winter reveals Year. Year, Month, Week, Day, Hour, Minute and Second each need the preceding completion and the matching Astronomy discovery. Each start reveals the next challenge. Each completed calendar level adds 10% of the Festival strength above 1× to Time production. The Festival that earns the level includes it immediately."],
             ["Deadlines", "Earn and spend the level squared in fresh Time at one Festival. Seasons have no deadline. Calendar deadlines are fixed and include simulated offline time. Funding or holding a Festival restarts the attempt clock and fresh Time count."],
         ]);
         section("school", "School and Knowledge", [

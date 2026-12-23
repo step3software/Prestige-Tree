@@ -7,6 +7,7 @@
         <p v-if="player.civ.festival.levels.summer">Water upkeep {{number(civ.festival.effects.waterConsumption,3)}}×</p>
         <p v-if="player.civ.festival.levels.autumn">Food storage {{number(civ.festival.effects.foodStorage,3)}}×</p>
         <p v-if="player.civ.festival.levels.winter">Food upkeep {{number(civ.festival.effects.foodConsumption,3)}}×</p>
+        <p v-if="civ.festival.effects.timeProduction > 1">Time production {{number(civ.festival.effects.timeProduction,3)}}×</p>
     </div>
     <template v-if="selected.runAvailable && civ.festival.hasFestival">
         <help-tip label="Festival growth" :text="festivalHelp">
@@ -15,6 +16,7 @@
         <p v-if="player.civ.festival.levels.summer">Next Festival Water upkeep {{number(civ.festival.nextEffects.waterConsumption,3)}}×</p>
         <p v-if="player.civ.festival.levels.autumn">Next Festival Food storage {{number(civ.festival.nextEffects.foodStorage,3)}}×</p>
         <p v-if="player.civ.festival.levels.winter">Next Festival Food upkeep {{number(civ.festival.nextEffects.foodConsumption,3)}}×</p>
+        <p v-if="civ.festival.nextEffects.timeProduction > 1 || civ.festival.effects.timeProduction > 1">Next Festival Time production {{number(civ.festival.nextEffects.timeProduction,3)}}×</p>
         <button
             class="reset primary prestige-button"
             :disabled="frozen || !selected.canPrestige"
@@ -43,7 +45,7 @@
                 <p v-if="target.deadline === null">{{target.completed ? 'Festival effect unlocked' : target.constraint}}</p>
                 <p v-else>Deadline: {{target.deadlineLabel}}</p>
                 <p v-if="target.deadline === null">{{target.reward}}</p>
-                <p v-else>Reward: +10% Festival bonus</p>
+                <p v-else>+10% Festival bonus · Time production +10% of bonus per level</p>
             </div>
             <button
                 v-if="selected.runAvailable || target.canStart"

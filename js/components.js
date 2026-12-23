@@ -371,6 +371,7 @@ function trackerRows(view, id) {
         const festival = s.festival;
         factor('Calculus · income', s.tracker.schoolFactors.calculus);
         if (owns.monument) factor('Monuments', facts.monumentFactor);
+        if (season.timeProduction > 1) factor('Festival · Time production', season.timeProduction);
         heading('Time income', rate(festival.rate));
         if (!view.selected.runAvailable) note('Income paused until 10 Organization.');
         else {
@@ -386,7 +387,8 @@ function trackerRows(view, id) {
         }
         line('Strength', n(state.festival.bonus,3) + '× → ' + n(festival.bonus,3) + '×');
         for (const [key,label] of [['growth',state.festival.levels.spring ? 'Spring · growth' : 'Growth'],['waterConsumption','Summer · Water upkeep'],
-            ['foodStorage','Autumn · Food storage'],['foodConsumption','Winter · Food upkeep']]) {
+            ['foodStorage','Autumn · Food storage'],['foodConsumption','Winter · Food upkeep'],
+            ['timeProduction','Calendar · Time production']]) {
             if (key === 'growth' || season[key] !== 1 || festival.nextEffects[key] !== 1)
                 line(label, n(season[key],3) + '× → ' + n(festival.nextEffects[key],3) + '×');
         }
