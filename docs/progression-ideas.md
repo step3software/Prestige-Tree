@@ -161,15 +161,127 @@ Flour, Flatbread, Leavened bread and Beer add 15, 40, 100 and 30 quality points 
 
 ## Following tier
 
-The next tier contains:
+The four proposed Tier 5 nodes are **Statecraft**, **Religion**, **Art** and
+**Philosophy**. Statecraft is the proposed entry point. The other three nodes,
+the tier name and the role of Culture remain open.
 
-- Religion
-- Statecraft
-- Art
-- Philosophy
+### Statecraft
 
-Their mechanics, costs, unlock conditions and effects have not been specified.
-No additional tier name or relationship to an existing Culture node is selected.
+**Design proposal.** The player learns to run one settlement, writes Laws to
+automate it through Study, then uses that government to run another settlement.
+Each Law uses an action the player already knows. Its normal requirements, costs,
+worker limits and timing still apply.
+
+#### Establish Government
+
+The Tier 5 prestige **Establish Government** awards **Authority** based on the
+geometric mean of the three Knowledge totals.
+
+```text
+Authority = ∛(Mathematical Knowledge × Written Knowledge × Scientific Knowledge)
+```
+
+- Math counts unassigned points plus all discipline investments.
+- Writing counts available Knowledge plus the value of works and shared Editions.
+  A rebound work contributes only through its replacement.
+- Science counts Scientific Knowledge. Unconverted Study contributes to none of the three.
+
+| Math | Writing | Science | Authority, rounded down for illustration |
+| ---: | ---: | ---: | ---: |
+| 10 | 10 | 10 | 10 |
+| 100 | 10 | 10 | 21 |
+| 100 | 100 | 10 | 46 |
+| 100 | 100 | 100 | 100 |
+| 500 | 500 | 500 | 500 |
+
+A zero in any subject gives zero Authority. With 100 Math and 100 Writing,
+raising Science from 10 to 100 more than doubles the reward. Moving points between
+disciplines or binding a Scroll into a Codex preserves the Knowledge already earned.
+
+#### Laws
+
+Write any number of Laws. Each pairs a condition with an action. Laws persist
+through prestiges and can be switched on or off individually. Enabled Laws reserve
+Authority even while waiting for their condition. Disabling a Law frees its full
+allocation. Running it repeatedly costs no additional Authority.
+
+| When | Then |
+| --- | --- |
+| Food falls below 50% of capacity | Assign 3 Farmers |
+| Fire exceeds 90% of capacity | Remove 1 Fire tender |
+| Population reaches housing capacity | Develop Organization |
+| Money reaches 10,000 | Build a classroom |
+| A semester can start | Start semester |
+| Study reaches 100 | Convert Study into Scientific Knowledge |
+
+Laws run in priority order. At Republic the player can set priorities and combine
+conditions. For example, a player could require both full housing and a Food
+reserve before allowing an Organization prestige.
+
+| Law action | Authority reserved per active Law |
+| --- | ---: |
+| Assign workers | 1 |
+| Queue buyables | 1 |
+| Purchase upgrades | 2 |
+| Assign workers conditionally | 3 |
+| Develop Craft | 5 |
+| Develop Organization | 5 |
+| Manage caravans | 5 |
+| Fund expeditions | 10 |
+| Complete challenges | 15 |
+| Manage classrooms | 20 |
+| Allocate Knowledge | 25 |
+| Establish Government | 100 |
+
+With 10 Authority and City-State unlocked, a player could automate both Tier 2
+prestiges. Turning off Develop Craft would free 5 Authority for a conditional
+Farmer assignment, a Water crew and a buyable queue.
+
+#### Government progression
+
+Lifetime Authority unlocks government capabilities permanently. Reassigning
+Authority between Laws leaves those milestones intact.
+
+| Lifetime Authority | Government | New capability |
+| ---: | --- | --- |
+| 1 | Tribal Council | Assign workers |
+| 5 | Chiefdom | Automate construction and purchases |
+| 10 | City-State | Automate Craft and Organization prestiges |
+| 25 | Kingdom | Automate Money and Time |
+| 50 | Republic | Combine conditions and set priorities |
+| 100 | Bureaucracy | Automate School and Knowledge through Tier 4 |
+| 250 | Empire | Found additional settlements |
+| 1,000 | Federation | Trade and coordinate government between settlements |
+
+The first government can staff Gathering, Water collection and Fire tending.
+Later governments can rebuild through construction, Organization, caravans,
+Festivals and semesters. The long-term goal is a settlement that can start with
+two people, reach Study and establish its next government under its own Laws.
+
+#### Constitutions and settlements
+
+A **Constitution** saves a complete configuration of Laws and priorities.
+Players can switch Constitutions as a settlement develops. **Governorship**
+lets them apply a Constitution to another settlement. Both capabilities should
+be available by the time players need to govern a second settlement.
+
+A farming village, mining settlement and university city could each run their own
+lower-tier economy. At Federation, caravans could carry goods between them.
+The player can adapt a proven Constitution to each settlement's specialty.
+
+#### Decisions for playtesting
+
+- What resets on Establish Government? How much Knowledge survives, and how does
+  the next award account for Knowledge that has already generated Authority?
+- How should fractional Authority round, and how much lifetime Authority can be
+  allocated at once? At 100 Authority, automating Establish Government alone
+  would reserve the entire budget.
+- When do Constitutions, Governorship and the Establish Government Law unlock?
+  Does founding another settlement require demonstrating an automated run?
+- How often do Laws run? How do conflicting orders, repeated triggers, prestige
+  confirmations and offline progress work? A Fire rule needs a way to remove
+  one tender without immediately dismissing the entire crew.
+- Do settlements share Authority, and what does it cost to found and supply one?
 
 ## Source and scope
 
@@ -183,9 +295,8 @@ The following tier was specified as:
 
 > Next tier religion statecraft art philosophy.
 
-The owner then requested basic documentation without assumed details. The earlier
-assistant-proposed commitments, policies, commissions, schools of thought,
-resource loops and specific lower-layer rewards are not adopted by these notes.
+The Statecraft proposal above expands on that list. Religion, Art and Philosophy
+remain placeholders. No Tier 5 mechanics are implemented.
 
 The preceding Trade/Time design is tracked separately in
 [PR #30](https://github.com/step3software/Prestige-Tree/pull/30). These notes do not
