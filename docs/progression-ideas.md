@@ -172,31 +172,55 @@ automate it through Study, then uses that government to run another settlement.
 Each Law uses an action the player already knows. Its normal requirements, costs,
 worker limits and timing still apply.
 
-#### Establish Government
+#### Authority
 
-The Tier 5 prestige **Establish Government** awards **Authority** based on the
-geometric mean of the three Knowledge totals.
+**Authority is the highest score the settlement has ever achieved.** It grows
+automatically during play. There is no government prestige, payment or reset.
+The record determines both the government milestones unlocked and the total
+capacity available for Laws.
+
+Calculate the score using resources held **at the same time**. Save only the best
+combined result. A settlement that reaches 82, drops to 4 after a prestige and
+then reaches 90 has 90 Authority. The drop leaves its Laws running, and the new
+record provides 8 more points of capacity.
 
 ```text
-Authority = ∛(Mathematical Knowledge × Written Knowledge × Scientific Knowledge)
+Score = (Population / 5) × Stability × Administration × Prosperity × Education
+Authority = max(previous Authority, Score)
 ```
 
-- Math counts unassigned points plus all discipline investments.
-- Writing counts available Knowledge plus the value of works and shared Editions.
-  A rebound work contributes only through its replacement.
-- Science counts Scientific Knowledge. Unconverted Study contributes to none of the three.
+| Tier | Factor | Proposed formula |
+| --- | --- | --- |
+| 1 | Stability | `1 + 0.25 × needs met` |
+| 2 | Administration | `1 + √(Organization × Craft) / 20` |
+| 3 | Prosperity | `1 + (Money × Time)^(1/4) / 30` |
+| 4 | Education | `1 + ∛(Math × Writing × Science) / 100` |
 
-| Math | Writing | Science | Authority, rounded down for illustration |
-| ---: | ---: | ---: | ---: |
-| 10 | 10 | 10 | 10 |
-| 100 | 10 | 10 | 21 |
-| 100 | 100 | 10 | 46 |
-| 100 | 100 | 100 | 100 |
-| 500 | 500 | 500 | 500 |
+Each of four conditions counts once toward Stability. Food and Water each count
+when their stock is positive. Housing counts when Shelter covers the population.
+Fire counts while burning at or below capacity. Meeting all four doubles the base.
 
-A zero in any subject gives zero Authority. With 100 Math and 100 Writing,
-raising Science from 10 to 100 more than doubles the reward. Moving points between
-disciplines or binding a Scroll into a Codex preserves the Knowledge already earned.
+Education uses total Knowledge in each subject. Math includes unassigned points
+and discipline investments. Writing includes available Knowledge, works currently
+on the shelf and shared Editions. Science uses Scientific Knowledge. Unconverted
+Study contributes to none of the three. A zero in any subject leaves Education at
+1×, so a settlement can earn Authority before it reaches School.
+
+#### Example settlements
+
+All four needs are met. Each subject has the same Knowledge in these examples.
+The last column shows the score rounded down for illustration, before comparing it
+with the saved record.
+
+| Population | Organization | Craft | Money | Time | Knowledge per subject | Score |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 2 | 5 | 0 | 0 | 0 | 4 |
+| 32 | 10 | 20 | 0 | 0 | 0 | 21 |
+| 50 | 15 | 50 | 500 | 500 | 0 | 82 |
+| 100 | 20 | 100 | 1,000 | 1,000 | 10 | 292 |
+| 150 | 30 | 200 | 5,000 | 5,000 | 50 | 1,472 |
+| 200 | 50 | 500 | 10,000 | 10,000 | 100 | 6,174 |
+| 500 | 100 | 1,000 | 100,000 | 100,000 | 500 | 232,822 |
 
 #### Laws
 
@@ -231,7 +255,6 @@ reserve before allowing an Organization prestige.
 | Complete challenges | 15 |
 | Manage classrooms | 20 |
 | Allocate Knowledge | 25 |
-| Establish Government | 100 |
 
 With 10 Authority and City-State unlocked, a player could automate both Tier 2
 prestiges. Turning off Develop Craft would free 5 Authority for a conditional
@@ -239,10 +262,12 @@ Farmer assignment, a Water crew and a buyable queue.
 
 #### Government progression
 
-Lifetime Authority unlocks government capabilities permanently. Reassigning
-Authority between Laws leaves those milestones intact.
+Reaching a threshold unlocks that government capability permanently, even if
+every point of Authority is reserved by Laws. These thresholds are initial tuning
+values. The 100-Population example already reaches Empire with just 10 Knowledge
+in each subject.
 
-| Lifetime Authority | Government | New capability |
+| Authority | Government | New capability |
 | ---: | --- | --- |
 | 1 | Tribal Council | Assign workers |
 | 5 | Chiefdom | Automate construction and purchases |
@@ -256,7 +281,7 @@ Authority between Laws leaves those milestones intact.
 The first government can staff Gathering, Water collection and Fire tending.
 Later governments can rebuild through construction, Organization, caravans,
 Festivals and semesters. The long-term goal is a settlement that can start with
-two people, reach Study and establish its next government under its own Laws.
+two people and automate the entire loop through Study and subject prestiges.
 
 #### Constitutions and settlements
 
@@ -271,12 +296,12 @@ The player can adapt a proven Constitution to each settlement's specialty.
 
 #### Decisions for playtesting
 
-- What resets on Establish Government? How much Knowledge survives, and how does
-  the next award account for Knowledge that has already generated Authority?
-- How should fractional Authority round, and how much lifetime Authority can be
-  allocated at once? At 100 Authority, automating Establish Government alone
-  would reserve the entire budget.
-- When do Constitutions, Governorship and the Establish Government Law unlock?
+- When should Statecraft become available? Should Authority records begin before
+  that point? Test Law costs and milestone thresholds against actual playthroughs.
+- Should the game round the combined score down before saving the record?
+- Keep **Sovereignty** deferred. Revisit a separate resource or Dynasty prestige
+  only if expansion needs a progression system beyond the Authority record.
+- When do Constitutions and Governorship unlock?
   Does founding another settlement require demonstrating an automated run?
 - How often do Laws run? How do conflicting orders, repeated triggers, prestige
   confirmations and offline progress work? A Fire rule needs a way to remove
