@@ -91,12 +91,15 @@ test('Calendar entry needs both Solar Calendar and the current Winter', t => {
     const festival = p.civ.festival;
     festival.runs = 1;
     Object.assign(festival.levels,{spring:1,summer:1,autumn:1,winter:1});
+    const yearVisible = () => r.summary().festival.targets.find(row => row.id === 'year').visible;
     s.knowledge = 29;
     engine.advance(1);
     assert.equal(r.startFestivalChallenge('year'),false);
+    assert.equal(yearVisible(),false);
     s.knowledge++;
     engine.advance(1);
     assert.ok(s.earned.solar);
+    assert.equal(yearVisible(),true);
     festival.levels.winter = 0;
     assert.equal(r.startFestivalChallenge('year'),false);
     festival.levels.winter = 1;

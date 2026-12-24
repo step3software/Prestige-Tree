@@ -65,10 +65,21 @@
             </span>
             <span v-if="civ.shortage.active" class="shortage-warning" role="status" data-testid="shortage-warning"><strong>{{civ.shortage.resources.join(' + ')}} empty</strong><span>{{civ.shortage.lastSurvivor ? 'Last survivor' : number(civ.shortage.remaining) + 's · ' + civ.shortage.losses + ' lost'}}</span><button class="text-button" @click="select('food')">Food</button><button class="text-button" @click="select('water')">Water</button></span>
             <div class="header-work" :inert="frozen" data-testid="header-work">
-                <span class="work-overview">
+                <div class="work-overview" @pointerenter="showWorkQueue" @pointerleave="leaveWorkQueue">
                     <span><button v-if="civ.project?.paused" class="text-button resume-project" :disabled="frozen || civ.availableWorkers < civ.project.jobs" @click="resumeConstruction">Resume</button><template v-else><span class="work-label">Work </span>{{civ.project ? number(civ.project.progress * 100,0) + '%' : 'Idle'}}</template></span>
-                    <progress :value="civ.project ? civ.project.progress : 0" max="1" aria-label="Work progress" :aria-description="civ.project?.name" :aria-valuetext="civ.project ? number(civ.project.progress * 100,0) + '%' : 'No active work'"></progress>
-                </span>
+                    <div class="work-bar">
+                        <progress :value="civ.project ? civ.project.progress : 0" max="1" aria-label="Work progress" :aria-description="civ.project?.name" :aria-valuetext="civ.project ? number(civ.project.progress * 100,0) + '%' : 'No active work'"></progress>
+                        <button v-if="civ.construction.queueAvailable" class="queue-trigger" type="button"
+                            aria-label="Show Work queue" popovertarget="work-queue" popovertargetaction="show"></button>
+                    </div>
+                    <div v-if="civ.construction.queueAvailable" ref="workQueue" id="work-queue" popover="auto"
+                        data-testid="construction-queue" @beforetoggle="positionWorkQueue">
+                        <p>Work queue {{civ.construction.queue.length}} / {{civ.construction.queueLimit}}</p>
+                        <ol v-if="civ.construction.queue.length">
+                            <li v-for="(job, index) in civ.construction.queue" :key="index">{{job}} <button class="text-button" :aria-label="'Remove ' + job + ' from queue'" @click="removeQueuedProject(index)">Remove</button></li>
+                        </ol>
+                    </div>
+                </div>
                 <button class="text-button cancel-project" aria-label="Cancel project" aria-describedby="cancel-cost" :disabled="!civ.project" @click="cancelProject">×</button>
                 <span id="cancel-cost" class="cancel-cost">No refund</span>
             </div>

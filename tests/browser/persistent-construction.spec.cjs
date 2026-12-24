@@ -1,5 +1,6 @@
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
+test.use({hasTouch:true});
 for(const width of [1280,320])test('assigned Laborers persist and the main buyable stays queueable at '+width+'px',async({page})=>{
     await page.setViewportSize({width,height:900});await installPausedClock(page);await page.goto('/');
     await expect(page.getByTestId('population')).toBeVisible();
@@ -19,7 +20,26 @@ for(const width of [1280,320])test('assigned Laborers persist and the main buyab
     await expect(hut).not.toContainText('Laborer');
     await expect(hut).toBeEnabled();await hut.click();
     await expect(hut).toBeEnabled();await expect(hut).toContainText('Queue');
-    await hut.click();await expect(page.getByTestId('construction-queue')).toContainText('Work queue 1 / 5');
+    await hut.click();
+    const queue=page.getByTestId('construction-queue');
+    const trigger=page.getByRole('button',{name:'Show Work queue',exact:true});
+    await expect(queue).toBeHidden();
+    await page.locator('.work-bar').hover();
+    await expect(queue).toBeVisible();
+    await expect(queue).toContainText('Work queue 1 / 5');
+    await queue.hover();
+    await expect(queue).toBeVisible();
+    expect(await queue.evaluate(el=>el.getBoundingClientRect().right<=innerWidth)).toBe(true);
+    await page.mouse.move(0,0);
+    await expect(queue).toBeHidden();
+    await trigger.press('Enter');
+    await expect(queue).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(queue).toBeHidden();
+    await trigger.tap();
+    await expect(queue).toBeVisible();
+    await page.getByTestId('population').tap();
+    await expect(queue).toBeHidden();
     await page.evaluate(()=>gameUI.session.advance(30));
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.project)).toBe('');
     await expect(workers.getByRole('checkbox',{checked:true})).toHaveCount(3);

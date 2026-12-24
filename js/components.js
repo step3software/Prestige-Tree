@@ -746,6 +746,21 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         build(id) { return actionable(() => modRules.civilization.buyProject(id)); },
         setLaborers(workers) { return actionable(() => modRules.civilization.setLaborers(workers)); },
         queueProject(id) { return actionable(() => modRules.civilization.queueProject(id)); },
+        showWorkQueue(event) {
+            if (event.pointerType === "mouse") this.$refs.workQueue?.showPopover();
+        },
+        leaveWorkQueue(event) {
+            const queue = this.$refs.workQueue;
+            if (event.pointerType === "mouse" && queue && !queue.matches(":focus-within")) queue.hidePopover();
+        },
+        positionWorkQueue(event) {
+            if (event.newState !== "open") return;
+            const panel = event.currentTarget;
+            const bar = panel.parentElement.getBoundingClientRect();
+            panel.style.left = "clamp(8px, " + bar.left + "px, 100vw - 308px)";
+            panel.style.top = bar.bottom - 1 + "px";
+            panel.style.maxHeight = "calc(100dvh - " + (bar.bottom + 8) + "px)";
+        },
         removeQueuedProject(index) { return actionable(() => modRules.civilization.removeQueuedProject(index)); },
         dispatch(id) { return actionable(() => modRules.civilization.dispatch(id)); },
         recall(id) { return actionable(() => modRules.civilization.recall(id)); },

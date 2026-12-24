@@ -298,7 +298,7 @@ test('older saves retain active and completed entry evidence; malformed start hi
 });
 
 
-test('retained calendar history stays visible without granting Winter completion or new Year entry', t => {
+test('retained Year history stays hidden before Solar Calendar without blocking existing attempts', t => {
     const {p, engine} = game(t);
     p.civ.festival.runs = 1;
     p.civ.festival.started.year = true;
@@ -306,7 +306,7 @@ test('retained calendar history stays visible without granting Winter completion
         const loaded = createBalanceEngine(engine.exportPlayer(), {migrationMode}); t.after(loaded.dispose);
         const rules = loaded.session.modRules.civilization;
         const year = rules.summary().festival.targets.find(row => row.id === 'year');
-        assert.equal(year.visible, true);
+        assert.equal(year.visible, false);
         assert.equal(year.canStart, false);
         assert.equal(rules.startFestivalChallenge('year'), false);
         assert.equal(loaded.player.civ.festival.levels.winter, 0);
@@ -320,7 +320,7 @@ test('retained calendar history stays visible without granting Winter completion
         const completed = createBalanceEngine(active.exportPlayer(), {migrationMode}); t.after(completed.dispose);
         assert.equal(completed.player.civ.festival.levels.year, 1);
         assert.equal(completed.player.civ.festival.levels.winter, 0);
-        assert.equal(completed.session.modRules.civilization.summary().festival.targets.find(row => row.id === 'year').visible, true);
+        assert.equal(completed.session.modRules.civilization.summary().festival.targets.find(row => row.id === 'year').visible, false);
     }
 });
 

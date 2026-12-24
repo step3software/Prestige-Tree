@@ -284,13 +284,11 @@ for(const width of [1280,390,320]){
         await expect(year).toHaveCount(0);
         const winter = page.getByRole('article', {name:'Prepare for Winter festival', exact: true});
         page.once('dialog', dialog => dialog.accept()); await winter.getByRole('button', {name: /^(Start Winter|Finish Winter)/}).tap();
-        await expect(year).toBeVisible();
         await page.evaluate(() => {
             const p = gameUI.session.saveState.player;
             p.organization.points = p.organization.best = new Decimal(10);
         });
-        await expect(year.getByRole('button')).toBeDisabled();
-        await expect(year).toContainText('Complete a level of Winter');
+        await expect(year).toHaveCount(0);
         await page.evaluate(() => {
             const p = gameUI.session.saveState.player;
             p.freeTime.points = new Decimal(1); p.civ.festival.earned = 1;
@@ -300,6 +298,7 @@ for(const width of [1280,390,320]){
             const p = gameUI.session.saveState.player;
             p.organization.points = p.organization.best = new Decimal(10);
         });
+        await expect(year).toBeVisible();
         await expect(year.getByRole('button')).toBeEnabled();
         await expect(year).toContainText('Deadline: 1 year (365 days)');
         await expect(month).toHaveCount(0);

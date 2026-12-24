@@ -395,6 +395,6 @@ and `npx playwright test tests/browser/persistent-construction.spec.cjs`.
 
 ### Laborers and Water collectors (1.12)
 
-Both use `workerLimit()`. `trimStaffing()` caps idle and active Laborers and the next Water selection. A dispatched trip keeps its crew and yield. Check total Population on reload. The Work queue and hut batches each keep their own five-job limit. Classrooms retain one teacher and five students. `renameSaveFields()` transfers staffing and upgrade ownership before either migration mode cleans up old keys.
+Both use `workerLimit()`. `trimStaffing()` caps idle and active Laborers and the next Water selection. A dispatched trip keeps its crew and yield. Check total Population on reload. The header Work bar in `index.html` opens the queue on hover, tap or keyboard activation. Shelter owns the Laborer control and the Work queue upgrade. The Work queue and hut batches each keep their own five-job limit. Classrooms retain one teacher and five students. `renameSaveFields()` transfers staffing and upgrade ownership before either migration mode cleans up old keys.
 
 Calculation tooltips use the smaller of 320px, 45% of the viewport height and the space beside the control. Wheel, touch, arrow keys, Page Up/Down and Home/End scroll overflowing text. The prestige help anchor follows the square button so short viewports can place details alongside it.

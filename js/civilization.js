@@ -582,10 +582,11 @@ function createCivilizationRules({ saveState }) {
         if (!target) return null;
         const level = p.civ.festival.levels[id];
         const completed = target.maxLevels !== null && level >= target.maxLevels;
-        const visible = target.deadline === null || challengeStarted(id) || challengeStarted(target.predecessor);
         const research = calendarResearch[id];
         const previousComplete = !target.predecessor || p.civ.festival.levels[target.predecessor] > 0;
         const researched = !research || discovered(research.id);
+        const revealed = target.deadline === null || challengeStarted(id) || challengeStarted(target.predecessor);
+        const visible = revealed && (id !== "year" || researched);
         const access = target.deadline === null ? resourceVisible("freeTime") : resourceAvailable("freeTime");
         const unlocked = access && previousComplete && researched;
         const nextLevel = completed ? level : level + 1;
@@ -3960,7 +3961,7 @@ function createCivilizationRules({ saveState }) {
             ["Time income", "Each free worker generates one Time per minute before bonuses. Income pauses below the required Organization."],
             ["Season challenges", "Prepare for Spring, Summer, Autumn and Winter in order. While Time is visible, you can start or retry a season below 10 Organization. Earning Time, finishing a season and starting calendar challenges still require milestone 10. Spring unlocks Hold festival. Each completed season adds its effect until the next subject prestige."],
             ["Hold festival", "Spend all Time. Strength is 1 + √(Time / 100) × (1 + 0.1 × completed calendar levels). Let B be strength minus one. Spring multiplies growth by 1 + 2B. Summer divides Water upkeep, Autumn multiplies Food storage and Winter divides Food upkeep by 1 + 0.1B."],
-            ["Calendar challenges", "Starting Winter reveals Year. Year, Month, Week, Day, Hour, Minute and Second each need the preceding completion and the matching Astronomy discovery. Each start reveals the next challenge. Each level adds 10% of Festival strength above 1× to its interval’s Time multiplier. Multiply the seven interval multipliers together for total Time production. The Festival that earns the level includes it immediately."],
+            ["Calendar challenges", "Year requires Solar Calendar and Winter. Year, Month, Week, Day, Hour, Minute and Second each need the preceding completion and the matching Astronomy discovery. Starting Year or a shorter interval reveals the next challenge. Each level adds 10% of Festival strength above 1× to its interval’s Time multiplier. Multiply the seven interval multipliers together for total Time production. The Festival that earns the level includes it immediately."],
             ["Deadlines", "Earn and spend the level squared in fresh Time at one Festival. Seasons have no deadline. Calendar deadlines are fixed and include simulated offline time. Funding or holding a Festival restarts the attempt clock and fresh Time count."],
         ]);
         section("school", "School and Knowledge", [
@@ -3974,7 +3975,7 @@ function createCivilizationRules({ saveState }) {
             ["Writing", "Equip one work to protect its subjects. Three distinct Scrolls unlock Codices for free. Three distinct Codices unlock Bound Books. Written Knowledge includes your available balance and the value of your works and Editions. Rebinding replaces the original and preserves its unlock credit. Editions improve every work containing a subject. Solar Calendar unlocks Seasonal Rites. Equip it to keep completed seasons through subject prestiges. Festival strength resets. Later editions keep one or three calendar levels. Changing scrolls affects future resets. School, Knowledge, books, Math investments and discoveries survive subject prestige."],
         ]);
         section("queues", "Automation and queues", [
-            ["Work queue", "One buyable runs at a time. Queue up to five unpaid jobs. Jobs pay when they start. Capped jobs are skipped. Canceling a started job loses paid resources and progress."],
+            ["Work queue", "Hover over or tap the Work bar to view and remove queued jobs. One buyable runs at a time. Queue up to five unpaid jobs. Jobs pay when they start. Capped jobs are skipped. Canceling a started job loses paid resources and progress."],
             ["Laborers", "Laborers stay assigned between jobs. An unstaffed queued job takes one available worker. Setting zero pauses that job until you resume it."],
             ["Repeat orders", "Each successful automatic start uses one repeat. Busy routes and missing resources or workers preserve the count. Set zero to finish an active job without starting another. Caravans queue up to five trips."],
             ["Expedition planner and Hut foreman", "Each supervisor supports five repeats per route or five hut repeats. A hut repeat starts one hut. The foreman and the Laborer building it are separate assignments."],

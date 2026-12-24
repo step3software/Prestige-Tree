@@ -617,6 +617,9 @@ test('Communal labor purchases show their Organization prices and unlock Laborer
     await expect(twoLaborers).toBeChecked();
     await page.getByRole('button', {name: 'Queue Longhouse', exact: true}).click();
     const queue = page.getByTestId('construction-queue');
+    await expect(queue).toBeHidden();
+    await page.locator('.work-bar').hover();
+    await expect(queue).toBeVisible();
     await expect(queue).toContainText('Work queue 1 / 5');
     await queue.getByRole('button', {name: 'Remove Longhouse from queue', exact: true}).click();
     await expect(queue).toContainText('Work queue 0 / 5');

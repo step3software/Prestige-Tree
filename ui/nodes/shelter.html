@@ -1,12 +1,11 @@
 <section
-    v-if="(civ.construction.crewAvailable || civ.construction.queueAvailable)"
+    v-if="civ.construction.crewAvailable"
     class="work-orders"
     aria-labelledby="construction-title">
     <div class="section-heading">
         <h3 id="construction-title">Work</h3>
     </div>
     <range-control
-        v-if="civ.construction.crewAvailable"
         id="laborers"
         label="Laborers"
         :value="civ.laborers"
@@ -14,12 +13,6 @@
         :color="selected.color"
         :disabled="frozen"
         @change="setLaborers($event)"></range-control>
-    <div v-if="civ.construction.queueAvailable" data-testid="construction-queue">
-        <p>Work queue {{civ.construction.queue.length}} / {{civ.construction.queueLimit}}</p>
-        <ol v-if="civ.construction.queue.length">
-            <li v-for="(job, index) in civ.construction.queue" :key="index">{{job}} <button class="text-button" :aria-label="'Remove ' + job + ' from queue'" @click="removeQueuedProject(index)">Remove</button></li>
-        </ol>
-    </div>
 </section>
 
 <section v-if="civ.hutRepeatAvailable" class="work-orders" aria-labelledby="orders-title">
