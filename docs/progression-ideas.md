@@ -180,21 +180,29 @@ The record determines both the government milestones unlocked and the total
 capacity available for Laws.
 
 Calculate the score using resources held **at the same time**. Save only the best
-combined result. A settlement that reaches 82, drops to 4 after a prestige and
-then reaches 90 has 90 Authority. The drop leaves its Laws running, and the new
-record provides 8 more points of capacity.
+combined result. A settlement that reaches 33, drops to 3 after a prestige and
+then reaches 40 has 40 Authority. The drop leaves its Laws running, and the new
+record provides 7 more points of capacity.
 
 ```text
-Score = (Population / 5) × Stability × Administration × Prosperity × Education
+Score = Population base × Stability × Administration × Prosperity × Education
 Authority = max(previous Authority, Score)
 ```
 
+All five factors use base-2 logarithms. Adding 1 inside each logarithm keeps
+the formula defined at zero. The divisors are initial tuning values.
+
 | Tier | Factor | Proposed formula |
 | --- | --- | --- |
-| 1 | Stability | `1 + 0.25 × needs met` |
-| 2 | Administration | `1 + √(Organization × Craft) / 20` |
-| 3 | Prosperity | `1 + (Money × Time)^(1/4) / 30` |
-| 4 | Education | `1 + ∛(Math × Writing × Science) / 100` |
+| 1 | Population base | `log₂(1 + Population / 5)` |
+| 1 | Stability | `1 + log₂(1 + needs met / 4)` |
+| 2 | Administration | `1 + log₂(1 + √(Organization × Craft) / 10) / 3` |
+| 3 | Prosperity | `1 + log₂(1 + √(Money × Time) / 1,000) / 3` |
+| 4 | Education | `1 + log₂(1 + ∛(Math × Writing × Science) / 20)` |
+
+The geometric means reward developing both resources in each pair and all three
+subjects. The logarithms slow the gain from each additional point. For example,
+20 Knowledge in each subject gives 2× Education, 60 gives 3× and 140 gives 4×.
 
 Each of four conditions counts once toward Stability. Food and Water each count
 when their stock is positive. Housing counts when Shelter covers the population.
@@ -209,18 +217,19 @@ Study contributes to none of the three. A zero in any subject leaves Education a
 #### Example settlements
 
 All four needs are met. Each subject has the same Knowledge in these examples.
-The last column shows the score rounded down for illustration, before comparing it
-with the saved record.
+Scores are rounded down for illustration before comparison with the saved record.
+The previous proposal used faster scaling. The proposed logarithmic curve delays
+advanced governments while leaving early worker automation within reach.
 
-| Population | Organization | Craft | Money | Time | Knowledge per subject | Score |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 | 2 | 5 | 0 | 0 | 0 | 4 |
-| 32 | 10 | 20 | 0 | 0 | 0 | 21 |
-| 50 | 15 | 50 | 500 | 500 | 0 | 82 |
-| 100 | 20 | 100 | 1,000 | 1,000 | 10 | 292 |
-| 150 | 30 | 200 | 5,000 | 5,000 | 50 | 1,472 |
-| 200 | 50 | 500 | 10,000 | 10,000 | 100 | 6,174 |
-| 500 | 100 | 1,000 | 100,000 | 100,000 | 500 | 232,822 |
+| Population | Organization | Craft | Money | Time | Knowledge per subject | Previous score | Log score |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 2 | 5 | 0 | 0 | 0 | 4 | 3 |
+| 32 | 10 | 20 | 0 | 0 | 0 | 21 | 8 |
+| 50 | 15 | 50 | 500 | 500 | 0 | 82 | 13 |
+| 100 | 20 | 100 | 1,000 | 1,000 | 10 | 292 | 33 |
+| 150 | 30 | 200 | 5,000 | 5,000 | 50 | 1,472 | 105 |
+| 200 | 50 | 500 | 10,000 | 10,000 | 100 | 6,174 | 194 |
+| 500 | 100 | 1,000 | 100,000 | 100,000 | 500 | 232,822 | 653 |
 
 #### Laws
 
@@ -264,8 +273,9 @@ Farmer assignment, a Water crew and a buyable queue.
 
 Reaching a threshold unlocks that government capability permanently, even if
 every point of Authority is reserved by Laws. These thresholds are initial tuning
-values. The 100-Population example already reaches Empire with just 10 Knowledge
-in each subject.
+values. The 100-Population example reaches Kingdom, the 150-Population example
+reaches Bureaucracy, and the 500-Population example reaches Empire. Federation
+remains a longer-term goal.
 
 | Authority | Government | New capability |
 | ---: | --- | --- |
