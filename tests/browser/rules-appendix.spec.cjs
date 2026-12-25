@@ -16,7 +16,8 @@ for (const width of [1280, 320]) test('Rules opens on the selected topic and sea
         const search = dialog.getByRole('searchbox');
         const topic = dialog.locator('details[open]');
         await expect(search).toBeFocused();
-        await expect(dialog.locator('details')).toHaveCount(12);
+        await expect(dialog.locator('details')).toHaveCount(15);
+        await expect(dialog.locator('summary')).toContainText(['Statecraft and settlements','Pantheon and Innovation','Wisdom and Time Crystals']);
         await expect(topic.locator('summary')).toHaveText('Food');
         await expect(topic).toContainText('Seed plots');
         await page.screenshot({path: 'test-results/rules-' + width + '.png'});

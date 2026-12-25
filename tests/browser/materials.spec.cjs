@@ -24,7 +24,9 @@ for (const width of [1280,320]) test(`buyables hide unbuilt locks and keep disab
  await learnMaterial(page,'clay');
  await node(page,'Water').click();
  await expect(page.getByTestId('buyable-water-storage')).toHaveCount(0);
- await expect(page.getByTestId('water-buyables')).not.toContainText('Learn');
+ // Clay alone unlocks neither the first basket nor pipes without the spring.
+ await expect(page.getByTestId('water-buyables')).toHaveCount(0);
+ await expect(page.getByTestId('buyable-pipes')).toHaveCount(0);
  await page.evaluate(()=>{gameUI.session.saveState.player.civ.improvements.clay=false;});
  await expect(page.getByTestId('water-buyables')).toHaveCount(0);
  await node(page,'Craft').click();await page.getByTestId('material-crafting').locator('.material-unlock').press('Enter');
