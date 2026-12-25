@@ -18,9 +18,15 @@ for (const width of [1280,360]) test('From School to alternate worlds at '+width
         for (const id of ['math','science','writing']) p.civ.school[id].knowledge = 50;
         p.points = new Decimal(100);
         p.craft.points = new Decimal(5000);
-        p.organization.points = new Decimal(25);
+        p.organization.points = new Decimal(99);
         p.money.points = new Decimal(100000);
         p.freeTime.points = new Decimal(2e12);
+        s.modRules.civilization.advance(1);
+    });
+    await expect(page.getByRole('button',{name:/^Statecraft,/})).toHaveCount(0);
+    await page.evaluate(()=>{
+        const s=gameUI.session;
+        s.saveState.player.organization.points = new Decimal(100);
         s.modRules.civilization.advance(1);
     });
     await select('Statecraft');

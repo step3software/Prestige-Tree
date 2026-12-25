@@ -7,9 +7,10 @@ values for playtesting.
 ## From School to Statecraft
 
 Reach 20 Organization, found School, build classrooms and complete semesters.
-Convert Study into one subject at a time. Earn at least **5 Knowledge in each
-subject**. Knowledge in Math disciplines, books and Editions counts. Converting
-the last subject or advancing a second unlocks Statecraft.
+Convert Study into one subject at a time. Statecraft unlocks permanently when
+you hold **100 Organization**. School and Knowledge are optional for this unlock.
+Knowledge still increases Authority, including points invested in Math disciplines,
+books and Editions.
 
 Authority records the best simultaneous [score](progression-ideas.md#authority)
 among settlements, rounded down with a minimum of one once unlocked. Each

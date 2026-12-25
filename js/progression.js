@@ -30,7 +30,7 @@ function createProgression(game) {
     }
     function record() {
         const e = state();
-        if (!e.authority && (!player().civ.school.founded || !Object.values(schoolTotals()).every(n => n >= 5))) return;
+        if (!e.authority && stock("organization") < 100) return;
         e.authority = Math.max(e.authority, 1, score());
     }
     function visible(id, e) {

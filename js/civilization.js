@@ -46,6 +46,11 @@ function createCivilizationRules({ saveState }) {
         shelter: Object.freeze({maxBonus: 1, thresholdSeconds: 60, fullSeconds: 300, exponent: 1}),
     });
     let activeTown;
+    function withTown(town, fn) {
+        const previous = activeTown;
+        activeTown = town;
+        try { fn(); } finally { activeTown = previous; }
+    }
     const player = () => activeTown || saveState.player;
     const amount = id => player()[id].points.toNumber();
     const housing = () => amount("shelter");
@@ -2873,6 +2878,7 @@ function createCivilizationRules({ saveState }) {
 
         if (plan.organization) player().civ.school.math.carry = plan.organization.carry;
         addResource(id, gain);
+        if (id === "organization") progression.record();
         syncResourceAccess(player());
         player()[id].unlocked = true;
         if (id === "organization" && chosen("kings")) { refreshTown(); return true; }
@@ -3944,6 +3950,7 @@ function createCivilizationRules({ saveState }) {
         }
         releaseUnavailableWorkers(data);
         awardDiscoveries(data);
+        if (!colony && !data.empire.authority) withTown(data, progression.record);
     }
     // Build the reference only when opened. Keep prices and live rates on the controls.
     function rulesAppendix() {
@@ -4022,7 +4029,7 @@ function createCivilizationRules({ saveState }) {
             ["Current and next trips", "When two values appear, the first is the active trip and the second is the next departure. Active trips keep their original crew, time and reward. Recall releases workers, forfeits the unfinished reward and cancels repeats."],
         ]);
         section("statecraft", "Statecraft and settlements", [
-            ["Authority", "Earn 5 Knowledge in each subject. Your highest simultaneous score sets the Law budget. Increase Population, meet Food, Water, Shelter and safe Fire needs, and balance Craft with Organization, Money with Time and all three subjects."],
+            ["Authority", "Reach 100 held Organization to unlock Statecraft permanently. Your highest simultaneous score sets the Law budget. Increase Population, meet Food, Water, Shelter and safe Fire needs, and balance Craft with Organization, Money with Time and all three subjects."],
             ["Laws", "Enabled Laws reserve Authority even while idle. They run in order each simulated second, including offline. A successful prestige ends the pass. Disable a Law to release its Authority."],
             ["Settlements", "Each settlement has its own workforce, Laws and economy through School. Visit one to manage it while the others continue. Constitutions copy Laws. Settlements share Tier 5 and later progress."],
         ]);
@@ -4152,11 +4159,7 @@ function createCivilizationRules({ saveState }) {
             if (id === "freeTime") player().civ.festival.earned = Math.min(player().civ.festival.earned,amount("freeTime"));
             if (id === "organization") refreshTown();
         },
-        withTown(town,fn) {
-            const previous = activeTown;
-            activeTown = town;
-            try { fn(); } finally { activeTown = previous; }
-        },
+        withTown,
     });
     const {chosen,age,speed,factor,worldFactor} = progression;
     function yieldFactor(resource) {

@@ -17,13 +17,27 @@ function educate(p,n) {
 }
 const law = {action:'gather',when:'always',threshold:0,and:'always',second:0,amount:1};
 
-test('Statecraft needs all subjects, records a simultaneous score and budgets persistent Laws',t=>{
-    const {p,tree,rules,act,e,save,set} = game(t);
-    educate(p,5);
-    p.civ.school.science.knowledge = 4;
+test('Statecraft needs 100 held Organization even with all three subjects',t=>{
+    const {p,rules,e,set} = game(t);
+    educate(p,50);
+    set('organization',99);
     rules.advance(1);
     assert.equal(e.authority,0);
-    p.civ.school.science.knowledge++;
+    p.points = new p.points.constructor(396);
+    assert.ok(rules.prestige('organization'));
+    assert.equal(p.organization.points.toNumber(),100);
+    assert.ok(e.authority > 0);
+});
+
+test('Loading a save at 100 Organization unlocks Statecraft before the first tick',t=>{
+    const {set,save} = game(t);
+    set('organization',100);
+    assert.ok(game(t,save()).e.authority > 0);
+});
+
+test('Statecraft without School records a simultaneous score and budgets persistent Laws',t=>{
+    const {p,tree,rules,act,e,save,set} = game(t);
+    set('organization',100);
     rules.advance(1);
     assert.equal(e.authority,1);
     assert.equal(act('add',law),true);
@@ -39,9 +53,12 @@ test('Statecraft needs all subjects, records a simultaneous score and budgets pe
     const best = e.authority;
     assert.ok(best > 1);
     set('money',0);
+    set('organization',0);
     rules.advance(1);
     assert.equal(e.authority,best);
-    assert.equal(game(t,save()).e.laws[0].enabled,false);
+    const loaded=game(t,save());
+    assert.equal(loaded.e.authority,best);
+    assert.equal(loaded.e.laws[0].enabled,false);
 });
 
 test('Parallel towns run separate Laws, trade, pool sacrifices, and survive switching and export',t=>{

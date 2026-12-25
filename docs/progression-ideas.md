@@ -212,7 +212,7 @@ Education uses total Knowledge in each subject. Math includes unassigned points
 and discipline investments. Writing includes available Knowledge, works currently
 on the shelf and shared Editions. Science uses Scientific Knowledge. Unconverted
 Study contributes to none of the three. A zero in any subject leaves Education at
-1×, so a settlement can earn Authority before it reaches School.
+1×. Reaching 100 held Organization permanently unlocks Statecraft, even without School.
 
 #### Example settlements
 
@@ -306,8 +306,7 @@ The player can adapt a proven Constitution to each settlement's specialty.
 
 #### Decisions for playtesting
 
-- When should Statecraft become available? Should Authority records begin before
-  that point? Test Law costs and milestone thresholds against actual playthroughs.
+- Test Law costs and milestone thresholds against actual playthroughs.
 - Should the game round the combined score down before saving the record?
 - Keep **Sovereignty** deferred. Revisit a separate resource or Dynasty prestige
   only if expansion needs a progression system beyond the Authority record.

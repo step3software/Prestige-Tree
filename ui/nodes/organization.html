@@ -29,4 +29,7 @@
         :data-earned="milestone.earned">
         <strong>{{milestone.requirement}} Organization · {{milestone.name}} · {{milestone.retained ? 'Kept' : milestone.earned ? 'Active' : 'Locked'}}</strong>
     </div>
+    <div v-if="selected.organizationHeld >= 20 || player.empire.authority" class="milestone" :class="{milestoneDone:player.empire.authority > 0}">
+        <strong>100 Organization · Statecraft · {{player.empire.authority ? 'Unlocked' : 'Locked'}}</strong>
+    </div>
 </div>
