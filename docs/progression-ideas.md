@@ -320,10 +320,26 @@ The player can adapt a proven Constitution to each settlement's specialty.
 
 ### Religion and the Pantheon
 
-Religion follows Statecraft. The player starts with an empty **Pantheon** and
-summons each god once by making a large, one-time sacrifice. Every god stays in
-the Pantheon through prestiges. All blessings work together across all settlements,
-with no equipment slots or upkeep.
+Religion follows Statecraft. A large, one-time sacrifice unlocks a god permanently.
+The player chooses a limited number of unlocked gods to form their **Pantheon**.
+Only the chosen gods grant blessings across settlements. Removing a god ends its
+blessing. The god remains available through prestiges without another sacrifice.
+
+For example, a player with one place in the Pantheon might choose Harvest to
+stockpile Food for a sacrifice, or Fertility to grow the workforce. The number
+of places and when players can change their choices are open for playtesting.
+
+#### Pantheon challenges
+
+**Example challenge — Reach 10,000 Population with only the Fire God.**
+The player can own any number of gods. For this attempt, the Fire God must be
+the sole active god from the start until the Population target is reached.
+Growing under Fertility and swapping to Fire just before reaching 10,000 would
+fail the challenge.
+
+One option is to lock the required Pantheon for the duration of the attempt and
+restore the player's previous choices on completion or abandonment. The starting
+conditions, settlement scope and rewards remain open.
 
 #### Sacrifices
 
@@ -345,11 +361,13 @@ would let players pursue temperatures that previously cost lives.
 
 #### Divine families
 
-The Pantheon grows as a family tree. Players see the founding gods first.
-Adding a god reveals descendants whose parents have all joined the Pantheon.
-Some descendants have one parent and others require two. Each descendant
-requires its own sacrifice. The parents stay in the Pantheon and keep granting
-their blessings.
+Players see the founding gods first. Unlocking all of a descendant's parents
+reveals that descendant and its sacrifice. Some descendants have one parent and
+others require two. Each descendant requires its own sacrifice.
+
+Family progress follows permanent unlocks. Parents can be inactive, so a player
+with only one place in the Pantheon can still reveal a two-parent descendant.
+Choosing the descendant alone grants only its own blessing.
 
 **Illustrative family branches.** The exact gods and relationships are proposals.
 
@@ -370,7 +388,7 @@ requiring every god in one group before the next.
 
 **Gods of the natural world**
 
-| God | Proposed sacrifice | Proposed permanent blessing |
+| God | Proposed sacrifice | Proposed blessing while chosen |
 | --- | --- | --- |
 | Goddess of the Harvest | 100,000 Food at 200% quality | Multiply Food production and storage by 10. Eliminate spoilage. |
 | God of the Sea | 250,000 Water | Multiply Water production and storage by 25. Irrigate every plot permanently. |
@@ -380,7 +398,7 @@ requiring every god in one group before the next.
 
 **Gods of civilization**
 
-| God | Proposed sacrifice | Proposed permanent blessing |
+| God | Proposed sacrifice | Proposed blessing while chosen |
 | --- | --- | --- |
 | God of the Forge | 10,000 Craft and 100 of each Copper buyable | Multiply Craft gain by 100. Buyable Work costs stop increasing with level. |
 | God of Commerce | 10,000,000 Money | Multiply caravan payouts by 100. Remove provision costs. |
