@@ -44,6 +44,7 @@ Run `npm test` for package integrity, syntax, lexical/type boundaries, sensitivi
 - [School and subjects](docs/progression-ideas.md#school-tier) unlock at 20 Organization. Classrooms earn shared Study. Prestige in Math, Writing or Science to convert all Study into that subject’s Knowledge at 1:1. [Math](docs/milestones/KNOW01.md#applied-mathematics) lets you discover ten disciplines and redistribute points between them.
 - [Tier 5 Statecraft proposal](docs/progression-ideas.md#statecraft) covers Authority, Laws, government milestones and additional settlements.
 - [Tier 5 Religion and the Pantheon](docs/progression-ideas.md#religion-and-the-pantheon) covers divine families, pooled sacrifices and proposed blessings.
+- [Node upgrades](docs/progression-ideas.md#transforming-earlier-nodes) and [Tiers 6 and 7](docs/progression-ideas.md#tier-6--chrono-engineering) outline the remaining progression through Chrono Engineering and Dimensional Engineering.
 - [Craft materials and Water implementation plan](docs/milestones/MAT01.md): material rows, costs, research and migration; see the verification companion for implementation evidence.
 - [Civilization design](docs/civilization.md): resource relationships, pacing coefficients, reset consequences and save isolation.
 - [Edit a node layout](docs/developer-guide.md#edit-a-node-layout) for links to each resource panel and its shared controls.

@@ -159,11 +159,11 @@ Flour, Flatbread, Leavened bread and Beer add 15, 40, 100 and 30 quality points 
 
 **Astronomy.** A discovery persists after a Tier 4 reset. Starting a calendar challenge also requires the preceding challenge completed in the current run and access to Time.
 
-## Following tier
+## Tier 5
 
-The four proposed Tier 5 nodes are **Statecraft**, **Religion**, **Art** and
-**Philosophy**. The nodes open in sequence, beginning with Statecraft and then
-Religion. The exact unlock conditions, tier name and role of Culture remain open.
+The nodes open in sequence, beginning with **Statecraft** and then **Religion**.
+The theme for upgrading earlier nodes, the role of Philosophy and the exact
+unlock conditions remain open.
 
 ### Statecraft
 
@@ -423,6 +423,30 @@ settlement and which need several. Decide how to measure Food quality across
 settlements, how Population sacrifices protect the last survivor, and whether
 Knowledge invested in disciplines, works or Editions can be offered.
 
+### Transforming earlier nodes
+
+Each earlier node can earn a permanent upgrade through a major undertaking.
+The upgraded node keeps its place in the tree and its existing resource, gains
+a new appearance and opens up new ways to use that resource. For example, an
+upgraded Energy node might turn excess Fire into power for other jobs.
+
+The original Wonder concept gives each node a unique landmark to build. The
+theme is still open. The goal is to make a familiar node worth exploring again
+after the player has automated it.
+
+## Tier 6 — Chrono Engineering
+
+Players progressively break prestige requirements until every prestige resource
+generates automatically. Population growth and construction can become instant.
+Later upgrades let players increase the tick speed of individual nodes and
+eventually the whole game.
+
+## Tier 7 — Dimensional Engineering
+
+In the final tier, players work toward crafting **Dimensional Cores**. They choose
+parameters for a core and use it to open a new world. Parameters can change
+numerical rules or the premise of the world itself. Examples include an underwater
+world and a world where everyone is a banana.
 
 ## Source and scope
 
@@ -436,8 +460,8 @@ The following tier was specified as:
 
 > Next tier religion statecraft art philosophy.
 
-The Statecraft and Religion sections expand on that list. Art and Philosophy
-remain placeholders. No Tier 5 mechanics are implemented.
+That list records the original Tier 5 idea. Art and Engineering are possible
+themes for node upgrades. The Tier 5–7 sections describe future gameplay.
 
 The preceding Trade/Time design is tracked separately in
 [PR #30](https://github.com/step3software/Prestige-Tree/pull/30). These notes do not
