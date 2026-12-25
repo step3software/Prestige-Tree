@@ -1,0 +1,10 @@
+<h3>{{wisdomLeft}} Wisdom unassigned after reflection</h3>
+<p>{{number(later.reflection.need)}} Study and {{number(later.reflection.need)}} Knowledge in each subject</p>
+<button class="reset primary prestige-button" :disabled="!later.reflection.ready" @click="progress('reflect',positions)">Reflect on Civilization<br>+1 Wisdom</button>
+<p>Plan the next run. Each step multiplies one effect by 4 and halves the other.</p>
+<div v-for="([left,right,a,b],id) in later.axes" :key="id" class="axis">
+    <button @click="shiftAxis(id,-1)" :disabled="!wisdomLeft && positions[id]<=0">{{left}}<br>{{a}}</button>
+    <span>{{later.e.axes[id]}} → {{positions[id]}}<br>{{positions[id]===0?'Neutral':(positions[id]<0?left:right)+' '+Math.abs(positions[id])}}</span>
+    <button @click="shiftAxis(id,1)" :disabled="!wisdomLeft && positions[id]>=0">{{right}}<br>{{b}}</button>
+</div>
+<button @click="ui.position=null">Undo plan</button>

@@ -161,8 +161,9 @@ Flour, Flatbread, Leavened bread and Beer add 15, 40, 100 and 30 quality points 
 
 ## Tier 5
 
-The planned unlock order is **Statecraft**, **Religion**, **Innovation** and
-**Philosophy**. The exact requirements for each node remain open.
+See [Playing from School to other worlds](later-game.md) for the implemented
+unlock order, costs and resets. The following design notes preserve the original
+proposals, including alternatives and open balance questions.
 
 ### Statecraft
 
@@ -499,7 +500,7 @@ The following tier was specified as:
 > Next tier religion statecraft art philosophy.
 
 That list records the original Tier 5 idea. The current plan assigns node
-upgrades to Innovation. The Tier 5–7 sections describe future gameplay.
+upgrades to Innovation. See the [playable rules](later-game.md) for the current balance.
 
 The preceding Trade/Time design is tracked separately in
 [PR #30](https://github.com/step3software/Prestige-Tree/pull/30). These notes do not

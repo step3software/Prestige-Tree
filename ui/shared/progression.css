@@ -1,0 +1,31 @@
+.treeNode.evolved { outline: 2px double #edc764; outline-offset: 3px; }
+.progression { width: min(100%, 900px); margin: 1rem auto; text-align: center; line-height: 1.5; }
+.progression h3, .progression p, .progression details { margin: .8em 0; }
+.progression summary { cursor: pointer; color: var(--node-color); }
+.progression .advances { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); align-items:stretch; gap: 12px; margin: 1rem 0; }
+.advances article { display: flex; flex-direction: column; justify-content: space-between; padding: 12px; background: #191919; border: 1px solid #555; }
+.progression .earned { border-color: var(--node-color); color: var(--node-color); }
+.progression button:not(.prestige-button), .progression input:not([type=checkbox]), .progression select {
+    padding: 9px; border: 1px solid #888; border-radius: 5px; background: #222; color: #eee; font: inherit; max-width: 100%;
+}
+.progression button:enabled:hover { border-color: var(--node-color); cursor:pointer; }
+.progression button:disabled { background: #333; color: #bbb; cursor: default; border-color:#555; }
+.progression .primary:enabled { background: var(--node-color); color: #101010; }
+.progression .advance-row, .progression .law-editor { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; padding:10px; }
+.advance-row { border-bottom: 1px solid #444; }
+.advance-row > :first-child { margin-right:auto; text-align:left; }
+.progression .axis { display:grid; align-items:center; grid-template-columns:1fr 1fr 1fr; gap:6px; margin:8px 0; overflow-wrap:anywhere; }
+.progression input[type=number] { width:8em; }
+.progression label { max-width:100%; }
+.progression select { width:min(100%, 16em); }
+.progression .axis button { min-width:0; width:100%; text-align:center; overflow-wrap:anywhere; }
+.progression .axis span, .progression > p, .progression h3 { text-align:center; }
+.progression .advances article { margin:0; min-width:0; overflow-wrap:anywhere; }
+.progression .advances button { text-align:center; width:100%; margin:0; }
+.progression .law-editor > *, .progression .advance-row > * { margin:0; }
+.progression .advance-row > :first-child { margin-right:auto; }
+.progression .law-editor label { display:grid; gap:4px; }
+.progression .law-editor { align-items:end; }
+.progression fieldset { min-width:0; display:flex; flex-wrap:wrap; gap:8px; }
+.progression fieldset label { display:inline; margin:0; }
+.progression button:focus-visible, .progression select:focus-visible { outline:2px solid var(--node-color); }

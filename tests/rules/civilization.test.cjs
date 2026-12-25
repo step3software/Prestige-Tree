@@ -16,7 +16,7 @@ function prepared(r) {
 
 test('fresh Population waits for purchased housing, without automatic Food or Water production',t=>{
     const r=game(t);
-    assert.deepEqual(read(r,'s.layerRegistry.LAYERS'),['food','water','shelter','craft','organization','money','freeTime','education','culture','energy','school','math','writing','science']);
+    assert.deepEqual(read(r,'s.layerRegistry.LAYERS'),['food','water','shelter','craft','organization','money','freeTime','education','culture','statecraft','religion','innovation','philosophy','chrono','dimensions','energy','school','math','writing','science']);
     r.run('s.advance(40)');
     assert.equal(r.run('p.points.toNumber()'),2);
     assert.equal(r.run('e.supply().bottleneck'),'Shelter');

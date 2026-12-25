@@ -1,8 +1,7 @@
 <button v-if="!selected.founded" class="reset primary prestige-button" @click="select('school')">Go to School</button>
 
 <template v-else>
-    <button class="reset primary prestige-button" :disabled="frozen || !selected.canPrestige"
-        @click="prestigeSubject">Tier 4 prestige<br>+{{number(selected.study)}} Knowledge</button>
+    <!-- @include shared/subject-prestige.html -->
     <section class="knowledge math-disciplines">
         <div class="math-ledger">
             <div><b>{{number(selected.knowledge,0)}}</b>Unassigned</div>

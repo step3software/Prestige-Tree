@@ -51,8 +51,8 @@
                 color="#dfdfdf"
                 :disabled="frozen || !!room.remaining"
                 @change="setClassStaff(room.id, 'students', $event)"></range-control>
-            <span class="class-quote">{{room.remaining ? room.quote.study + ' Study on completion' : '$' + number(room.quote.money) + ' · ' + number(room.quote.time) + ' Time · ' + room.quote.seconds + 's'}}</span>
-            <span class="class-status" role="status">{{room.remaining ? room.remaining + 's left' : room.teachers && room.students ? '+' + room.quote.study + ' Study' : 'Not selected'}}</span>
+            <span class="class-quote">{{room.remaining ? room.quote.study + ' Study on completion' : '$' + number(room.quote.money) + ' · ' + number(room.quote.time) + ' Time · ' + Math.ceil(room.quote.seconds/room.quote.speed) + 's'}}</span>
+            <span class="class-status" role="status">{{room.remaining ? Math.ceil(room.remaining/room.quote.speed) + 's left' : room.teachers && room.students ? '+' + room.quote.study + ' Study' : 'Not selected'}}</span>
         </article>
         <button
             v-if="selected.nextClassroomCost !== null"

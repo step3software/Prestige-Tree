@@ -118,7 +118,7 @@ test('raising only curve weights can produce multiple births per second without 
     p.food.points=new Decimal(260);p.water.points=new Decimal(130);
     // A source-only tuning experiment in memory; the actual game is unchanged.
     const fs=require('node:fs'),path=require('node:path');
-    const source=fs.readFileSync(path.join(__dirname,'../../js/civilization.js'),'utf8').replaceAll('maxBonus: 1','maxBonus: 9');
+    const source=['progression-data','progression','civilization'].map(id => fs.readFileSync(path.join(__dirname,'../../js/'+id+'.js'),'utf8')).join('\n').replaceAll('maxBonus: 1','maxBonus: 9');
     const createTunedRules=new Function('Decimal',source+'\nreturn createCivilizationRules;')(Decimal);
     const tuned=createTunedRules({saveState:{player:p}});
     close(tuned.supply().abundance.multiplier,28);

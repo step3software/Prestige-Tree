@@ -1,0 +1,11 @@
+<p v-if="!later.e.wisdom">Three advances unlock Philosophy. Temporal Mechanics requires one Wisdom.</p>
+<div class="advances">
+    <article v-for="item in later.ages" :key="item.id" :class="{earned:!item.title}">
+        <h3>{{item.name}} <small>{{item.current}}</small></h3>
+        <template v-if="item.title">
+            <p>{{item.effect}}</p>
+            <button @click="progress('advance',item.id)" :disabled="!item.ready">{{item.title}} · {{item.pending || number(item.price)+' '+(item.resource==='freeTime'?'Time':item.resource)}}</button>
+        </template>
+        <p v-else>Fully advanced</p>
+    </article>
+</div>

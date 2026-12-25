@@ -42,12 +42,13 @@ Run `npm test` for package integrity, syntax, lexical/type boundaries, sensitivi
 - [Science discovery chains](docs/progression-ideas.md#science-discovery-chains) lists all 28 discoveries and their Tier 4 goals.
 - [Writing](docs/progression-ideas.md#writing-formats-and-editions) covers composing, rebinding and equipping works, plus the Keep effects for each edition.
 - [School and subjects](docs/progression-ideas.md#school-tier) unlock at 20 Organization. Classrooms earn shared Study. Prestige in Math, Writing or Science to convert all Study into that subject’s Knowledge at 1:1. [Math](docs/milestones/KNOW01.md#applied-mathematics) lets you discover ten disciplines and redistribute points between them.
-- [Tier 5 Statecraft proposal](docs/progression-ideas.md#statecraft) covers Authority, Laws, government milestones and additional settlements.
-- [Tier 5 Religion and the Pantheon](docs/progression-ideas.md#religion-and-the-pantheon) covers divine families, pooled sacrifices and proposed blessings.
-- [Tier 5 Innovation](docs/progression-ideas.md#innovation) advances individual nodes through their own ages.
-- [Tier 5 Philosophy](docs/progression-ideas.md#philosophy) grants one Wisdom per reset to invest in opposing principles.
-- [Tier 6 Chrono Engineering](docs/progression-ideas.md#tier-6--chrono-engineering) opens when players advance Time through Innovation and prestige for Time Crystals.
-- [Tier 7 Dimensional Engineering](docs/progression-ideas.md#tier-7--dimensional-engineering) uses Dimensional Cores to open new worlds.
+- [Playing from School to other worlds](docs/later-game.md) covers unlocks, costs and reset boundaries. Statecraft opens at 5 Knowledge in each subject.
+- [Tier 5 Statecraft](docs/later-game.md#from-school-to-statecraft) covers Authority, Laws, government milestones and additional settlements.
+- [Tier 5 Religion and the Pantheon](docs/later-game.md#religion-and-innovation) covers divine families, pooled sacrifices and blessings.
+- [Tier 5 Innovation](docs/later-game.md#religion-and-innovation) advances individual nodes through their own ages.
+- [Tier 5 Philosophy](docs/later-game.md#philosophy-and-resets) grants one Wisdom per reset to invest in opposing principles.
+- [Tier 6 Chrono Engineering](docs/later-game.md#chrono-engineering) opens when players advance Time through Innovation and prestige for Time Crystals.
+- [Tier 7 Dimensional Engineering](docs/later-game.md#dimensional-engineering) uses Dimensional Cores to open new worlds.
 - [Craft materials and Water implementation plan](docs/milestones/MAT01.md): material rows, costs, research and migration; see the verification companion for implementation evidence.
 - [Civilization design](docs/civilization.md): resource relationships, pacing coefficients, reset consequences and save isolation.
 - [Edit a node layout](docs/developer-guide.md#edit-a-node-layout) for links to each resource panel and its shared controls.

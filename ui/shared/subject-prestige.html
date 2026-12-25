@@ -1,7 +1,7 @@
 <button
     class="reset primary prestige-button"
     :disabled="frozen || !selected.canPrestige"
-    @click="prestigeSubject">Tier 4 prestige<br>+{{number(selected.study)}} {{selected.field}} Knowledge</button>
+    @click="prestigeSubject">Tier 4 prestige<br><span v-for="grant in selected.conversion" :key="grant.id">+{{number(grant.amount)}} {{grant.field}} Knowledge<br></span></button>
 
 <div class="section-heading school-balances">
     <span>{{number(selected.study)}} Study</span>
@@ -9,4 +9,4 @@
     <span v-else>{{number(selected.knowledge)}} {{selected.field}} Knowledge</span>
 </div>
 
-<p class="section-description">{{selected.available ? 'Spend all Study on ' + selected.name + ' at 1:1.' : selected.requirement}}</p>
+<p class="section-description">{{selected.available ? (selected.allSubjects ? 'Wisdom converts Study to all subjects.' : 'Spend all Study on ' + selected.name + (selected.conversion[0].amount > selected.study ? ' at 1:2.' : ' at 1:1.')) : selected.requirement}}</p>

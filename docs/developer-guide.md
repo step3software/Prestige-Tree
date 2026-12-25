@@ -2,6 +2,12 @@
 
 Start at [README](../README.md), [AGENTS](../AGENTS.md) and [the design](civilization.md). The owner authorized this content replacement from `main` initially at `0098433b8a18dedbabca8605d96cd40f3e995371`, reconciled with published `d7d260fa66b270aae228dec2183f4df9da508b5f` and its source correction to `main`. No registry, permission, native milestone acceptance or deployment change follows.
 
+## Later tiers
+
+[Playable progression](later-game.md) starts at School. Balance values for governments, gods, ages, axes, breakthroughs and worlds live in `js/progression-data.js`. The session-owned `createProgression` factory in `js/progression.js` owns shared progress, village snapshots and guarded commands. The adapters in `js/civilization.js` call existing settlement rules. The save codec restores each detached economy before activation. Each node has a matching template under `ui/nodes/` and uses `ui/shared/progression.css`.
+
+Run `node --test tests/rules/progression.test.cjs` for reset, automation, income and save checks. After building, run `npx playwright test progression.spec.cjs` for desktop and narrow screens.
+
 ## Run and verify
 
 Use Node 24.22.1, npm 11.19.1, Vue 3.5.46 and the locked development dependencies. From this isolated worktree root:

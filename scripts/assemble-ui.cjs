@@ -3,7 +3,7 @@ const path = require('node:path');
 
 const nodeFiles = [
   'energy', 'food', 'water', 'shelter', 'craft', 'organization', 'money', 'time',
-  'school', 'writing', 'math', 'science', 'education', 'culture',
+  'school', 'writing', 'math', 'science', 'statecraft', 'religion', 'innovation', 'philosophy', 'chrono', 'dimensions', 'education', 'culture',
 ];
 
 const pad = (text, prefix) => text.split('\n').map(row => row ? prefix + row : '').join('\n');

@@ -15,6 +15,8 @@
 <script src="js/tree.js"></script>
 <script src="js/sc.js"></script>
 <script src="js/help.js"></script>
+<script src="js/progression-data.js"></script>
+<script src="js/progression.js"></script>
 <script src="js/civilization.js"></script>
 <script src="js/layers/resources.js"></script>
 <script src="js/layers/manifest.js"></script>
@@ -150,21 +152,21 @@
     <main :inert="frozen">
         <div class="game-layout">
             <section class="tree-section" aria-labelledby="tree-title">
-                <h2 id="tree-title">Resource tree</h2>
+                <h2 id="tree-title">{{Object.keys(player.empire.locations).length > 1 ? player.empire.active : 'Resource tree'}}</h2>
                 <div class="resource-tree">
                     <div class="resource-tier" v-for="(row,index) in rows" :key="index" v-show="row.length">
                         <div class="node-row" :class="{'foundation-nodes': row.length === 4}">
                             <div class="node-cell" v-for="node in row" :key="node.id">
                                 <button
                                     class="treeNode resource-node"
-                                    :class="{selected: player.tab === node.id, locked: !node.unlocked, can: node.unlocked, resetNotify: node.canPrestige || (node.id === 'money' && !frozen && civ.trade.caravan.canSend),
+                                    :class="{selected: player.tab === node.id, evolved: node.advancedAge, locked: !node.unlocked, can: node.unlocked, resetNotify: node.canPrestige || (node.id === 'money' && !frozen && civ.trade.caravan.canSend),
                                              'fire-lit': node.id === 'energy' && fireGlow,
                                              'heat-alert': node.id === 'energy' && fireOverheated}"
                                     :style="[{backgroundColor: node.unlocked ? node.color : undefined}, node.id === 'energy' && fireGlow]"
                                     :aria-pressed="player.tab === node.id"
                                     :aria-label="node.name + (node.school ? '' : node.unlocked ? ', ' + number(node.value, node.id === 'craft' ? 2 : 1) : ', locked. ' + node.requirement)"
                                     @click="select(node.id)">{{node.symbol}}</button>
-                                <span class="node-label">{{node.name}}</span>
+                                <span class="node-label">{{node.name}}<sup v-if="node.advancedAge"> {{node.advancedAge}}</sup></span>
                                 <span v-if="node.unlocked" class="node-value">{{number(node.value, node.id === 'craft' ? 2 : 1)}}</span>
                             </div>
                         </div>
@@ -177,9 +179,9 @@
                 aria-labelledby="resource-title">
                 <div class="resource-summary">
                     <h2 v-if="selected.id === 'energy' || selected.school" id="resource-title" :style="{color:selected.color}">{{selected.name}}</h2>
-                    <component :is="['craft','money'].includes(selected.id) ? 'div' : 'help-tip'"
+                    <component :is="selected.advanced || ['craft','money'].includes(selected.id) ? 'div' : 'help-tip'"
                         v-else :key="selected.id" class="resource-tracker"
-                        v-bind="['craft','money'].includes(selected.id) ? {} : {class: 'tracker-help', label: selected.name + ' details', text: resourceHelp}"
+                        v-bind="selected.advanced || ['craft','money'].includes(selected.id) ? {} : {class: 'tracker-help', label: selected.name + ' details', text: resourceHelp}"
                         data-testid="resource-tracker">
                         <h2 id="resource-title" :style="{color:selected.color}">{{selected.name}}</h2>
                         <strong class="resource-total storage-line">{{number(selected.value, selected.id === 'craft' ? 2 : 1)}}<span v-if="civ.storage[selected.id]"> / {{number(civ.storage[selected.id])}}</span> <small>{{selected.unit}}</small></strong>
@@ -187,14 +189,23 @@
                 </div><p v-if="selected.description" class="resource-description">{{selected.description}}</p>
                 <div v-if="!selected.unlocked" class="unlock-note" data-testid="tier-three-locked"><h3>{{selected.requirement}}</h3></div>
 
+                <section v-else-if="selected.advanced" class="progression">
+                    <!-- @node statecraft -->
+                    <!-- @node religion -->
+                    <!-- @node innovation -->
+                    <!-- @node philosophy -->
+                    <!-- @node chrono -->
+                    <!-- @node dimensions -->
+                </section>
                 <section v-else-if="selected.school" class="school-panel" aria-labelledby="resource-title">
                     <!-- @node school -->
                     <!-- @node writing -->
                     <!-- @node math -->
                     <!-- @node science -->
+                    <p v-if="selected.founded && !player.empire.authority">Statecraft · Earn 5 Knowledge in each subject.</p>
                 </section>
 
-                <template v-if="!selected.school && (selected.unlocked || selected.id === 'freeTime')">
+                <template v-if="!selected.advanced && !selected.school && (selected.unlocked || selected.id === 'freeTime')">
                     <!-- @node energy -->
                     <!-- @node food -->
                     <!-- @node water -->

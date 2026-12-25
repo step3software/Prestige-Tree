@@ -1,0 +1,13 @@
+<p>{{Number(player.freeTime.points).toExponential(3)}} Time · First crystal at 10³⁰</p>
+<button class="reset primary prestige-button" :disabled="!later.crystals" @click="progress('crystallize')">Crystallize Time<br>+{{number(later.crystals)}} Time Crystals</button>
+<h3>Breakthroughs</h3>
+<div class="advances">
+    <article v-for="([title,cost,effect],id) in later.breakthroughs" :key="id" :class="{earned:later.e.breakthroughs.includes(id)}">
+        <h3>{{title}}</h3><p>{{effect}}</p>
+        <button v-if="!later.e.breakthroughs.includes(id)" :disabled="later.e.crystals<cost" @click="progress('buy',id)">{{cost}} Crystals</button>
+        <select v-else-if="id==='local'" :value="later.e.focus" @change="progress('focus',$event.target.value)" aria-label="Accelerated node">
+            <option v-for="key in ['school','energy','food','water','shelter','money','freeTime']" :value="key">{{key==='freeTime'?'Time':key}}</option>
+        </select>
+    </article>
+</div>
+<p>Complete all seven breakthroughs to unlock Dimensional Engineering.</p>

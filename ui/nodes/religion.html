@@ -1,0 +1,15 @@
+<h3>Pantheon · {{later.e.chosen.length}} / {{later.slots}} chosen</h3>
+<p v-if="!later.e.gods.length">Summon a god to unlock Innovation. Offerings pool all settlements.</p>
+<p v-if="later.e.chosen.includes('sun') && later.e.chosen.includes('harvest')">Endless Summer · Farmers speed up Growing.</p>
+<div class="advances">
+    <article v-for="god in later.gods" :key="god.id" :class="{earned:later.e.chosen.includes(god.id)}">
+        <h3>{{god.name}}</h3><p>{{god.bonus}}</p>
+        <button v-if="!later.e.gods.includes(god.id)" :disabled="god.held<god.price" @click="progress('summon',god.id)">Offer {{number(god.price)}} {{god.resource==='freeTime'?'Time':god.resource}}</button>
+        <button v-else :disabled="later.e.trial || (!later.e.chosen.includes(god.id) && later.e.chosen.length>=later.slots)" @click="progress('choose',god.id)">{{later.e.chosen.includes(god.id)?'Dismiss':'Choose'}}</button>
+    </article>
+</div>
+<section v-if="later.e.gods.includes('sun')">
+    <h3>Trial of the Sun</h3>
+    <p>Reach 10,000 Population with only Sun · Permanent Fire ×10</p>
+    <button :disabled="later.e.champion || later.e.chosen.length!==1 || !later.e.chosen.includes('sun')" @click="progress('trial')">{{later.e.champion?'Completed':later.e.trial?'Abandon trial':'Start trial'}}</button>
+</section>

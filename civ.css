@@ -350,6 +350,7 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 /* @include nodes/math.css */
 .knowledge .festival-grid { margin-top: 10px; }
 /* @include nodes/writing.css */
+/* @include shared/progression.css */
 
 /* Science families share the existing milestone palette. */
 .discoveries { max-width: 960px; width: 100%; margin: 18px auto; }

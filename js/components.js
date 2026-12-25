@@ -427,7 +427,9 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     let app;
     let helpSequence = 0;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
-    const ui = effects.observe({rules: null, researchOpen: {}, hideEarned: false, mathPreview: "", mathModes: {}, editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", writingFormat: 0, bindingBook: "", supplyQuantities: {}});
+    const ui = effects.observe({
+        law:{when:"always",threshold:1,and:"always",second:1,action:"gather",amount:1},
+        workParts:[], position:null, charter:"Capital", climate:"normal", transfer:"food", rules: null, researchOpen: {}, hideEarned: false, mathPreview: "", mathModes: {}, editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", writingFormat: 0, bindingBook: "", supplyQuantities: {}});
     const slider = effects.observe({draft: null});
     function previewRange(id, value) {
         if (value === null) {
@@ -437,7 +439,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     const confirmationLabels = {
         craft: 'Craft', organization: 'Organization', money: 'Money (expeditions)',
         freeTime: 'Time (festivals)', festivalChallenge: 'Festival challenges',
-        writing: 'Writing', math: 'Math', science: 'Science',
+        writing: 'Writing', math: 'Math', science: 'Science', reflect:'Reflect', crystallize:'Crystallize Time', trial:'Sun trial',
     };
     function needsConfirmation(id) {
         return binding.player.prestigeConfirmations[id] !== false;
@@ -457,7 +459,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     };
     let supplyOwner;
     function bind() {
-        if (binding.player !== saveState.player) { ui.researchOpen = {}; ui.hideEarned = false; ui.classroomSelections = {}; ui.scrollSelection = "01"; ui.writingFormat = 0; ui.bindingBook = ""; }
+        if (binding.player !== saveState.player) { ui.law = {when:"always",threshold:1,and:"always",second:1,action:"gather",amount:1}; ui.position = null; ui.researchOpen = {}; ui.hideEarned = false; ui.classroomSelections = {}; ui.scrollSelection = "01"; ui.writingFormat = 0; ui.bindingBook = ""; }
         if (supplyOwner !== saveState.player) {
             supplyOwner = saveState.player;
             ui.supplyQuantities = {};
@@ -650,8 +652,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         caravanAction() {
             const trip = this.civ.trade.caravan;
             return {id: 'caravan', name: 'Caravan', unlocked: this.selected.runAvailable, active: trip.remaining > 0,
-                workers: trip.merchants, crew: trip.workers, remaining: trip.remaining, duration: trip.nextDuration, runningDuration: trip.duration,
-                reward: trip.nextReward, runningReward: trip.reward, progress: trip.duration ? 1 - trip.remaining / trip.duration : 0,
+                workers: trip.merchants, crew: trip.workers, remaining: trip.remaining / trip.speed, duration: trip.nextDuration / trip.speed, runningDuration: trip.duration / trip.speed,
+                reward: trip.nextReward * trip.commerce, runningReward: trip.reward * trip.commerce, progress: trip.duration ? 1 - trip.remaining / trip.duration : 0,
                 canDispatch: trip.canSend, repeatAvailable: trip.repeatAvailable, repeat: trip.repeat, repeatCap: 5, repeatCanSet: true};
         },
         councilHelp() {
@@ -665,7 +667,10 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             return {kind, name: food ? 'Expedition planner' : 'Hut foreman', workers,
                 max: Math.max(workers, this.civ.workerLimit)};
         },
-        rows() { return [0,1,2,3].map(tier => this.civ.nodes.filter(node => node.tier === tier)); },
+        rows() { return [0,1,2,3,4,5,6].map(tier => this.civ.nodes.filter(node => node.tier === tier)).filter(row => row.length); },
+        later() { return this.selected.advanced ? modRules.civilization.progression.view() : null; },
+        positions() { return ui.position || binding.player.empire.axes; },
+        wisdomLeft() { return binding.player.empire.wisdom + 1 - Object.values(this.positions).reduce((n,x)=>n+Math.abs(x),0); },
         frozen() { return binding.ruleStatus.gameEnded || gameRules.tickFaulted; },
         supplyOrder() {
             // Pending levels are already paid. Only order the difference by default.
@@ -681,6 +686,35 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         expeditionFunding() { return modRules.civilization.tierThreePreview('money', this.supplySelection); },
     };
     const methods = {
+        shiftAxis(id,dir) {
+            const next = this.positions[id] + dir;
+            if (this.wisdomLeft || Math.abs(next) < Math.abs(this.positions[id])) ui.position = {...this.positions,[id]:next};
+        },
+        lawLabel(law) {
+            const condition = (key,n) => this.later.conditions[key] + (this.later.numeric.includes(key) ? ' '+this.number(n) : '');
+            const extra = law.and === 'always' ? '' : ' and '+condition(law.and,law.second);
+            const quantity = this.lawQuantity(law.action) ? ' '+law.amount : '';
+            return condition(law.when,law.threshold)+extra+' → '+(law.title || this.later.actions[law.action][0])+quantity;
+        },
+        lawQuantity(key) { return ['tenders','farmers','cooks','laborers','seed','caravan','room','semester','ranch','collectors','council'].includes(key); },
+        progress(cmd,arg,value) {
+            const e = binding.player.empire;
+            if ((['reflect','crystallize'].includes(cmd) || (cmd === 'trial' && !e.trial)) && needsConfirmation(cmd) &&
+                !effects.confirm(confirmationLabels[cmd]+'? Reset '+e.active+' through School, including Knowledge, books and discoveries. Keep Tier 5 and above.')) return false;
+            if (cmd === 'summon' && !effects.confirm('Spend the offering across settlements to unlock '+arg+'?')) return false;
+            if (cmd === 'add' && arg.action === 'publish') arg = {...arg,work:[...ui.workParts].sort().join('')};
+            const ok = actionable(() => modRules.civilization.progression.act(cmd,arg,value));
+            if (ok && ['reflect','visit','crystallize','trial'].includes(cmd)) {
+                ui.position = null;
+                ui.classroomSelections = {};
+                ui.supplyQuantities = {};
+                ui.scrollSelection = "01";
+                ui.bindingBook = "";
+                ui.writingFormat = 0;
+            }
+            binding.player.civ.message = ok ? '' : 'Requirements not met. Check resources and available Authority.';
+            return ok;
+        },
         jobHelp(job, problem) { return jobRows(this, job, problem); },
         hutHelp() { return hutRows(this); },
         investmentHelp() {
@@ -693,6 +727,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         populationHelp() { return trackerRows(this, 'population'); },
         number(value, digits = 1) {
             const amount = value instanceof Decimal ? value.toNumber() : Number(value);
+            if (Number.isFinite(amount) && Math.abs(amount) >= 1e12) return amount.toExponential(3);
             return Number.isFinite(amount) ? amount.toLocaleString('en-US', {maximumFractionDigits: digits}) : gameHelpers.format(value);
         },
         signed(value) { return (value >= 0 ? '+' : '') + this.number(value); },
@@ -853,10 +888,10 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             return actionable(() => modRules.civilization.investMath(id, label, !!ui.mathModes[id]));
         },
         prestigeSubject() {
-            const {id, field} = this.selected;
+            const {id} = this.selected;
             const rules = modRules.civilization, plan = rules.schoolPrestigePreview(id);
             if (gameRules.tickFaulted || !plan.canPrestige) return false;
-            const gains = plan.gain + ' Study → ' + plan.gain + ' ' + field + ' Knowledge';
+            const gains = plan.gain + ' Study → ' + this.selected.conversion.map(g => g.amount+' '+g.field).join(', ') + ' Knowledge';
             if (needsConfirmation(id) && !effects.confirm(gains + '\n\n' + plan.resetText + '\n' + plan.keepText)) return false;
             const changed = actionable(() => rules.prestigeSubject(id));
             if (changed) ui.supplyQuantities = {};
