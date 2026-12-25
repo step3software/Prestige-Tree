@@ -162,8 +162,8 @@ Flour, Flatbread, Leavened bread and Beer add 15, 40, 100 and 30 quality points 
 ## Following tier
 
 The four proposed Tier 5 nodes are **Statecraft**, **Religion**, **Art** and
-**Philosophy**. Statecraft is the proposed entry point. The other three nodes,
-the tier name and the role of Culture remain open.
+**Philosophy**. The nodes open in sequence, beginning with Statecraft and then
+Religion. The exact unlock conditions, tier name and role of Culture remain open.
 
 ### Statecraft
 
@@ -318,6 +318,82 @@ The player can adapt a proven Constitution to each settlement's specialty.
   one tender without immediately dismissing the entire crew.
 - Do settlements share Authority, and what does it cost to found and supply one?
 
+### Religion and the Pantheon
+
+Religion follows Statecraft. The player starts with an empty **Pantheon** and
+summons each god once by making a large, one-time sacrifice. Every god stays in
+the Pantheon through prestiges. All blessings work together across all settlements,
+with no equipment slots or upkeep.
+
+#### Sacrifices
+
+The player must have the entire offering available at once. Summoning consumes
+the offering in one transaction. There are no partial donations. Production
+determines how quickly the player can gather the offering, and storage determines
+how much can be held together before losses set in.
+
+A single settlement can supply the sacrifice. If multiple settlements are
+available, the player can pool their contributions. For example, a capital holding
+15,000 Food, a farming village holding 40,000, a fishing village holding 25,000
+and a mountain settlement holding 20,000 could offer 100,000 Food together.
+Statecraft Laws could coordinate harvests and pause caravans so the settlements
+reach that total at the same time.
+
+A blessing should change what the civilization can achieve. A Law can already
+assign Fire tenders after a reset. A blessing that removes overheating deaths
+would let players pursue temperatures that previously cost lives.
+
+#### Divine families
+
+The Pantheon grows as a family tree. Players see the founding gods first.
+Adding a god reveals descendants whose parents have all joined the Pantheon.
+Some descendants have one parent and others require two. Each descendant
+requires its own sacrifice. The parents stay in the Pantheon and keep granting
+their blessings.
+
+**Illustrative family branches.** The exact gods and relationships are proposals.
+
+- Sun and Harvest together reveal Fertility. Fertility reveals Kings, and Kings
+  reveals Commerce.
+- Sun and Earth together reveal the Forge.
+
+Summoning Sun first opens two possible routes. A player preparing a Population
+sacrifice might pursue Harvest next. A player building toward a large Copper
+offering might choose Earth. Each route should have a reachable first sacrifice
+without relying on a blessing further down that same branch.
+
+#### Proposed sacrifices and blessings
+
+These examples illustrate the intended scale. The roster, requirements, numbers
+and effects are open for balancing. The two groups describe themes, not a rule
+requiring every god in one group before the next.
+
+**Gods of the natural world**
+
+| God | Proposed sacrifice | Proposed permanent blessing |
+| --- | --- | --- |
+| Goddess of the Harvest | 100,000 Food at 200% quality | Multiply Food production and storage by 10. Eliminate spoilage. |
+| God of the Sea | 250,000 Water | Multiply Water production and storage by 25. Irrigate every plot permanently. |
+| God of the Sun | Hold 1,000 Fire for 60 seconds, then offer it | Multiply Fire capacity by 10. Eliminate burnout and overheating deaths. |
+| Goddess of Fertility | 1,000 Population | Multiply Population growth by 25. Each person provides two workers. |
+| God of the Earth | 500 buildings | Multiply housing capacity by 10. Remove the basic Hut purchase limit. |
+
+**Gods of civilization**
+
+| God | Proposed sacrifice | Proposed permanent blessing |
+| --- | --- | --- |
+| God of the Forge | 10,000 Craft and 100 of each Copper buyable | Multiply Craft gain by 100. Buyable Work costs stop increasing with level. |
+| God of Commerce | 10,000,000 Money | Multiply caravan payouts by 100. Remove provision costs. |
+| God of Kings | 1,000 Organization | Multiply Organization gain by 10. Developing Organization preserves lower tiers. |
+| Goddess of Time | 1,000,000 Time | Run all settlements at three times normal game speed. |
+| Goddess of Wisdom | 10,000 Knowledge in each subject | Multiply Study production by 25. Each Study prestige grants all three kinds of Knowledge. |
+
+Before fixing these requirements, test which offerings are attainable with one
+settlement and which need several. Decide how to measure Food quality across
+settlements, how Population sacrifices protect the last survivor, and whether
+Knowledge invested in disciplines, works or Editions can be offered.
+
+
 ## Source and scope
 
 Earlier subject-design notes record the price rule and Writing's effect:
@@ -330,7 +406,7 @@ The following tier was specified as:
 
 > Next tier religion statecraft art philosophy.
 
-The Statecraft proposal above expands on that list. Religion, Art and Philosophy
+The Statecraft and Religion sections expand on that list. Art and Philosophy
 remain placeholders. No Tier 5 mechanics are implemented.
 
 The preceding Trade/Time design is tracked separately in
