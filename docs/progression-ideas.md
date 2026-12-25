@@ -161,9 +161,8 @@ Flour, Flatbread, Leavened bread and Beer add 15, 40, 100 and 30 quality points 
 
 ## Tier 5
 
-The nodes open in sequence, starting with **Statecraft**, then **Religion**,
-then **Innovation**. The role of Philosophy and the exact unlock conditions
-remain open.
+The planned unlock order is **Statecraft**, **Religion**, **Innovation** and
+**Philosophy**. The exact requirements for each node remain open.
 
 ### Statecraft
 
@@ -439,7 +438,41 @@ Innovation carries forward the goal of the original Wonders proposal, where
 players built a unique landmark for each node. A familiar node should give
 players fresh decisions even after they've automated it.
 
+### Philosophy
+
+**Reflect on Civilization** resets the civilization for exactly **1 Wisdom**.
+Exceeding the requirement still earns one point. Each successive point should
+require a more developed civilization and make a noticeable difference to the
+next run.
+
+Each axis pairs two opposing principles. The center is neutral. Each point of
+Wisdom buys one step away from center in either direction on one axis. Players
+can spread points across several axes or push one principle to an extreme.
+Each step strengthens both the benefit and the drawback.
+
+For example, Materialism could boost physical production at the expense of
+Knowledge generation. Idealism would reverse that tradeoff. With two Wisdom,
+a player could take Materialism II or combine Materialism I with one step
+toward another principle, such as Tradition. A Pantheon blessing could offset
+the resulting weakness or amplify the strength.
+
+Playtest whether these choices stay meaningful alongside Religion. One proposal
+is to let players redistribute Wisdom only when they Reflect on Civilization,
+so each choice shapes a full run. The axes, effects, escalating requirements
+and what survives the reset remain open.
+
 ## Tier 6 — Chrono Engineering
+
+Use **Innovation** to advance the **Time** node to its final age, provisionally
+called **Temporal Mechanics**. This unlocks **Crystallize Time**, the prestige
+that opens Tier 6. Accumulate an extraordinary reserve of Time and prestige
+to turn it into **Time Crystals**, the primary resource for Chrono Engineering.
+
+The first crystal should take a civilization optimized for Time production.
+**10³⁰ Time** is a starting point for balance testing. The conversion formula,
+subsequent costs and reset scope remain open.
+
+Spend Time Crystals on breakthroughs that remove limits from earlier tiers.
 
 Players progressively break prestige requirements until every prestige resource
 generates automatically. Population growth and construction can become instant.

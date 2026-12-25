@@ -45,7 +45,9 @@ Run `npm test` for package integrity, syntax, lexical/type boundaries, sensitivi
 - [Tier 5 Statecraft proposal](docs/progression-ideas.md#statecraft) covers Authority, Laws, government milestones and additional settlements.
 - [Tier 5 Religion and the Pantheon](docs/progression-ideas.md#religion-and-the-pantheon) covers divine families, pooled sacrifices and proposed blessings.
 - [Tier 5 Innovation](docs/progression-ideas.md#innovation) advances individual nodes through their own ages.
-- [Tiers 6 and 7](docs/progression-ideas.md#tier-6--chrono-engineering) outline Chrono Engineering and Dimensional Engineering.
+- [Tier 5 Philosophy](docs/progression-ideas.md#philosophy) grants one Wisdom per reset to invest in opposing principles.
+- [Tier 6 Chrono Engineering](docs/progression-ideas.md#tier-6--chrono-engineering) opens when players advance Time through Innovation and prestige for Time Crystals.
+- [Tier 7 Dimensional Engineering](docs/progression-ideas.md#tier-7--dimensional-engineering) uses Dimensional Cores to open new worlds.
 - [Craft materials and Water implementation plan](docs/milestones/MAT01.md): material rows, costs, research and migration; see the verification companion for implementation evidence.
 - [Civilization design](docs/civilization.md): resource relationships, pacing coefficients, reset consequences and save isolation.
 - [Edit a node layout](docs/developer-guide.md#edit-a-node-layout) for links to each resource panel and its shared controls.
