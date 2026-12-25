@@ -161,9 +161,9 @@ Flour, Flatbread, Leavened bread and Beer add 15, 40, 100 and 30 quality points 
 
 ## Tier 5
 
-The nodes open in sequence, beginning with **Statecraft** and then **Religion**.
-The theme for upgrading earlier nodes, the role of Philosophy and the exact
-unlock conditions remain open.
+The nodes open in sequence, starting with **Statecraft**, then **Religion**,
+then **Innovation**. The role of Philosophy and the exact unlock conditions
+remain open.
 
 ### Statecraft
 
@@ -423,16 +423,21 @@ settlement and which need several. Decide how to measure Food quality across
 settlements, how Population sacrifices protect the last survivor, and whether
 Knowledge invested in disciplines, works or Editions can be offered.
 
-### Transforming earlier nodes
+### Innovation
 
-Each earlier node can earn a permanent upgrade through a major undertaking.
-The upgraded node keeps its place in the tree and its existing resource, gains
-a new appearance and opens up new ways to use that resource. For example, an
-upgraded Energy node might turn excess Fire into power for other jobs.
+Each earlier node advances through its own ages. Players choose which node
+to advance next. Each advance permanently changes the node's appearance and
+can introduce new jobs, upgrades or ways to use its resource. The node keeps
+its resource and its place in the tree.
 
-The original Wonder concept gives each node a unique landmark to build. The
-theme is still open. The goal is to make a familiar node worth exploring again
-after the player has automated it.
+For example, Energy could advance from Fire to Steam while Food still relies
+on hand farming. Steam could then make mechanized farming possible, leaving
+the player to decide when to advance Food. The ages, prerequisites and rewards
+are open for tuning.
+
+Innovation carries forward the goal of the original Wonders proposal, where
+players built a unique landmark for each node. A familiar node should give
+players fresh decisions even after they've automated it.
 
 ## Tier 6 — Chrono Engineering
 
@@ -460,8 +465,8 @@ The following tier was specified as:
 
 > Next tier religion statecraft art philosophy.
 
-That list records the original Tier 5 idea. Art and Engineering are possible
-themes for node upgrades. The Tier 5–7 sections describe future gameplay.
+That list records the original Tier 5 idea. The current plan assigns node
+upgrades to Innovation. The Tier 5–7 sections describe future gameplay.
 
 The preceding Trade/Time design is tracked separately in
 [PR #30](https://github.com/step3software/Prestige-Tree/pull/30). These notes do not
