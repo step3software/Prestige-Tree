@@ -329,13 +329,25 @@ For example, a player with one place in the Pantheon might choose Harvest to
 stockpile Food for a sacrifice, or Fertility to grow the workforce. The number
 of places and when players can change their choices are open for playtesting.
 
+#### Combination bonuses
+
+Specific combinations of gods grant an extra bonus on top of their individual
+blessings. The bonus activates automatically while every required god is in the
+active Pantheon. Removing any member ends the bonus immediately. Other selected
+gods keep their own blessings.
+
+**Proposed example — Endless Summer.** Unlocking Sun and Harvest reveals
+Fertility in the family tree. Selecting Sun and Harvest together also lets
+Farmers speed up the Growing phase of crops. Swapping out Sun ends Endless
+Summer, while Fertility stays revealed. The pairing and effect are illustrative.
+
 #### Pantheon challenges
 
 **Example challenge — Reach 10,000 Population with only the Fire God.**
 The player can own any number of gods. For this attempt, the Fire God must be
 the sole active god from the start until the Population target is reached.
 Growing under Fertility and swapping to Fire just before reaching 10,000 would
-fail the challenge.
+fail the challenge. With only Fire active, no combination bonus applies.
 
 One option is to lock the required Pantheon for the duration of the attempt and
 restore the player's previous choices on completion or abandonment. The starting
