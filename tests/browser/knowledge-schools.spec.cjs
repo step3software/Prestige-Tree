@@ -282,7 +282,12 @@ test('Science unlocks live Ranching, processing and Craft controls on mobile', a
     await mix.hover();
     const tip=page.locator('.food-quality').getByRole('tooltip');
     await expect(tip.locator('.ledger-heading')).toHaveText([/^Grain/,/^Flour/,/^Flatbread/,/^Leavened bread/,/^Beer/,/^Meat/,/^Smoked Meat/]);
-    await expect(tip).toContainText('Spoilage −10%');
+    const quality = page.locator('.quality-number');
+    await expect(quality).toHaveText('100Q');
+    await expect(tip).not.toContainText(/Spoilage|Growth|Work|Food efficiency|Trade value|Time production/);
+    await page.evaluate(()=>gameUI.session.modRules.civilization.setCooks(1));
+    await expect(quality).toHaveText('120Q');
+    await expect(tip).toContainText('Spoilage −2%');
     await page.keyboard.press('Escape');
     await page.getByRole('button',{name:/^Smoke · On/}).click();
     await expect(page.getByRole('button',{name:/^Smoke · Off/})).toBeVisible();

@@ -175,10 +175,11 @@ test('abundance shows independent supply and Shelter bonuses and still pauses fo
         p.food.points=new Decimal(100);p.water.points=new Decimal(50);p.civ.growth=0;
         s.advance(12);
     });
-    // 12 seconds at 4× Abundance and 1.5× Berries gives six births.
-    await expect(page.getByTestId('population')).toHaveText('11');
+    // At 100Q only Abundance accelerates growth, giving four births in 12 seconds.
+    await expect(page.getByTestId('population')).toHaveText('9');
     await growth.focus();
-    await expect(growthHelp).toContainText('Food · 1.5× growth');
+    await expect(growthHelp).toContainText('Abundance: 4× growth');
+    await expect(growthHelp).not.toContainText('Food · ');
     for(const width of [1280,320]){
         await page.setViewportSize({width,height:800});
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

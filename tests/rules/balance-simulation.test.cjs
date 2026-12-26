@@ -297,7 +297,11 @@ test('Cooking and burnout section agrees across active/regular checks, rough/fix
    for(let part=0;part<cadence;part+=step)engine.advance(Math.min(step,cadence-part));
    if(elapsed+cadence===40){const saved=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(saved);}
   }
-  assert.ok(engine.player.food.points.gt(engine.player.water.points));
+  // Forty seconds of 163Q Grain, then twenty at neutral 100Q.
+  const upkeep = engine.session.modRules.civilization.supply().demand;
+  const spent = 1.25 * upkeep * (40 / 1.315 + 20) / 60;
+  assert.ok(Math.abs(engine.player.food.points.toNumber() - (40 - spent)) < 1e-8);
+  assert.ok(Math.abs(engine.player.water.points.toNumber() - (40 - upkeep)) < 1e-8);
   assert.equal(engine.player.civ.actions.gather.completed,0);
   assert.equal(engine.player.civ.cooks,0);engine.assertIsolated();
   outcomes.push(engine.exportPlayer());
