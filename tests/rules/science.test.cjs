@@ -32,6 +32,7 @@ test('Only an earned parent reveals the next discovery, including Study previews
     s.progress.fuel = 1000;
     engine.advance(1);
     assert.ok(visible('milling').preview);
+    assert.ok(visible('fermentation').preview);
     assert.equal(visible('baking'), undefined);
     s.knowledge = 40;
     assert.equal(visible('baking'), undefined);
@@ -39,7 +40,51 @@ test('Only an earned parent reveals the next discovery, including Study previews
     engine.advance(1);
     assert.ok(visible('milling').earned);
     assert.match(visible('baking').detail, /Needs Kilns/);
-    assert.equal(visible('fermentation'), undefined);
+    assert.equal(visible('fermentation').earned, false);
+});
+
+test('Preservation opens Beer without Milling and Baking separately enables bread', t => {
+    const {p, rules:r, science:s, engine, D} = game(t);
+    s.knowledge = 10;
+    s.progress.water = 250000;
+    engine.advance(1);
+    assert.equal(s.earned.fermentation, false);
+    Object.assign(s.progress, {meat:50000, fuel:1000});
+    engine.advance(1);
+    assert.ok(s.earned.fermentation);
+    assert.equal(s.earned.milling, false);
+    p.civ.fire = 30;
+    assert.ok(r.buyUpgrade('vats'));
+    assert.equal(r.summary().fermentationLabel, 'Beer');
+    assert.ok(r.setCooks(2));
+    p.civ.ingredients = {grain:1, meat:0, produce:0};
+    engine.advance(1);
+    assert.ok(p.civ.ingredients.beer > 0);
+    assert.equal(game(t, engine.exportPlayer()).p.civ.fermentationTarget, 'beer');
+    s.progress.grain = 250000;
+    engine.advance(1);
+    assert.ok(r.buyUpgrade('mills'));
+    assert.ok(r.toggleBrewing());
+    assert.equal(r.summary().fermentationLabel, 'Wine');
+    assert.ok(r.toggleBrewing());
+    assert.equal(r.summary().fermentationLabel, 'Beer');
+    p.food.points = new D(100);
+    p.civ.ingredients = {grain:0.01, meat:0, produce:0.99};
+    engine.advance(1);
+    close(p.civ.ingredients.beer, 0.005);
+    close(p.civ.ingredients.flour, 0.005);
+    close(p.civ.ingredients.grain, 0);
+    s.knowledge = 20;
+    Object.assign(s.progress, {flour:250000, fuel:5000, fire:15000, construction:100});
+    engine.advance(1);
+    assert.ok(s.earned.baking);
+    assert.equal(p.civ.fermentationTarget, 'beer');
+    assert.ok(r.toggleBrewing());
+    assert.equal(r.summary().fermentationLabel, 'Wine');
+    assert.ok(r.toggleBrewing());
+    p.civ.ingredients = {flatbread:1, grain:0, meat:0, produce:0};
+    engine.advance(1);
+    assert.ok(p.civ.ingredients.bread > 0);
 });
 
 test('Grain grown counts gross harvest including seed, exactly once', t => {
@@ -145,6 +190,61 @@ test('All six families resolve cross-chain dependencies and unlock Craft project
     }
 });
 
+test('Wine uses Berries and Water before Baking, preserves growth and adds trade value', t => {
+    const {p, rules:r, science:s, engine, D} = game(t);
+    s.knowledge = 10;
+    Object.assign(s.progress, {meat:50000, fuel:1000, water:250000});
+    engine.advance(1);
+    p.civ.fire = 30;
+    assert.ok(r.buyUpgrade('vats'));
+    assert.ok(r.toggleBrewing());
+    assert.ok(r.setCooks(2));
+    p.water.points = new D(0);
+    engine.advance(1);
+    assert.equal(p.civ.ingredients.wine, undefined);
+    p.water.points = new D(40);
+    const stock = p.food.points.toNumber();
+    close(r.summary().tracker.processWater, 12);
+    engine.advance(1);
+    const share = 2 / stock;
+    close(p.civ.ingredients.wine, share);
+    close(p.civ.ingredients.produce, 1 - share);
+    const facts = r.fireStatus();
+    close(facts.foodGrowth, 0.5 * facts.quality);
+    close(facts.tradeValue, 2 * share * facts.quality);
+    close(facts.beerTime, 0);
+    const restored = game(t, engine.exportPlayer());
+    assert.equal(restored.rules.summary().fermentationLabel, 'Wine');
+    close(restored.p.civ.ingredients.wine, share);
+});
+
+test('Old fermentation switches migrate once and preserve their selected recipe', t => {
+    const {engine, rules:r} = developed(t);
+    assert.ok(r.buyUpgrade('vats'));
+    for (const brew of [true, false]) {
+        const raw = JSON.parse(atob(engine.exportPlayer()));
+        delete raw.civ.fermentationTarget;
+        raw.civ.brew = brew;
+        const restored = game(t, btoa(JSON.stringify(raw)));
+        assert.equal(restored.rules.summary().fermentationLabel, brew ? 'Beer' : 'Leavened bread');
+        assert.equal(Object.hasOwn(restored.p.civ, 'brew'), false);
+        assert.equal(game(t, restored.engine.exportPlayer()).p.civ.fermentationTarget, brew ? 'beer' : 'bread');
+    }
+});
+
+test('Baking alone enables Flatbread but cannot unlock Leavened bread', t => {
+    const {p, rules:r, engine, science:s} = game(t);
+    Object.assign(s.progress, {meat:50000, grain:250000, flour:250000, fuel:5000, fire:15000, construction:100});
+    engine.advance(1);
+    assert.ok(s.earned.baking);
+    assert.equal(s.earned.fermentation, false);
+    p.civ.fire = 30;
+    assert.ok(r.buyUpgrade('ovens'));
+    assert.equal(r.buyUpgrade('vats'), false);
+    assert.equal(r.summary().processing.some(stage => stage.id === 'vats'), false);
+    assert.equal(r.toggleBrewing(), false);
+});
+
 test('Stored Grain advances one stage per tick with one shared crew and separate final foods', t => {
     const {p,rules:r,science:s,engine} = game(t);
     for (const key of Object.keys(s.progress)) s.progress[key] = 1000000;
@@ -235,7 +335,7 @@ test('Historical Science saves retain Knowledge and start new counters at zero',
     const raw = JSON.parse(atob(game(t).engine.exportPlayer()));
     delete raw.civ.school.science.progress;
     raw.civ.school.science.earned = {combustion:true,hydraulics:true,steam:true};
-    for (const id of ['processing','ranch','harvests','brew']) delete raw.civ[id];
+    for (const id of ['processing','ranch','harvests','fermentationTarget']) delete raw.civ[id];
     delete raw.civ.equipment.mills;
     for (const mode of ['dev','prod']) {
         const {science:s} = game(t,btoa(JSON.stringify(raw)),mode);

@@ -17,7 +17,7 @@
             :aria-pressed="!player.civ.pausedStages[stage.id]" @click="toggleProcessing(stage.id)">
             {{stage.name}} · {{player.civ.pausedStages[stage.id] ? 'Off' : 'On · ' + number(stage.quantity,2) + '/s'}}
         </button>
-        <button v-if="player.civ.improvements.vats" :disabled="frozen" class="text-button" @click="toggleBrewing">Ferment into {{player.civ.brew ? 'Beer' : 'Leavened bread'}} · Switch</button>
+        <button v-if="player.civ.improvements.vats" :disabled="frozen" class="text-button" @click="toggleBrewing">Ferment into {{civ.fermentationLabel}} · Switch</button>
     </template>
 </section>
 

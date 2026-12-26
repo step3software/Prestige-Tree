@@ -11,6 +11,7 @@
 .food [data-ingredient="flour"] { --food-color: #f8de83; }
 .food [data-ingredient="flatbread"] { --food-color: #efc34c; }
 .food [data-ingredient="bread"] { --food-color: #e8b54b; }
+.food [data-ingredient="wine"] { --food-color: #dc669c; }
 .food [data-ingredient="beer"] { --food-color: #f6ca73; }
 .food [data-ingredient="smoked"] { --food-color: #e96159; }
 .food [data-ingredient="fish"], .food [data-job="fish"] > progress { --food-color: #64b9ff; }
