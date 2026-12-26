@@ -97,7 +97,7 @@ test('Council scales every staffed job and preserves paid Merchants when limits 
             assert.equal(assign(limit+1),false);
         }
     }
-    const quote = Math.round(50 * rules.fireStatus().quality * 1000) / 1000;
+    const quote = Math.round(50 * (1 + rules.fireStatus().tradeValue) * 1000) / 1000;
     assert.equal(rules.sendCaravan(),true);
     const paid = {...p.civ.trade.caravan};
     assert.equal(paid.workers,10); assert.equal(paid.reward,quote); assert.equal(paid.duration,30);

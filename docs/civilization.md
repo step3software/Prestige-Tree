@@ -6,7 +6,7 @@ Population is the base resource. Food, Water and Shelter are the opening nodes, 
 
 Start with 2 Population, 10 Food, 10 Water and 2 permanent housing spaces. Growth waits until purchased huts provide enough space. Send Gather and Collect water; their crews return automatically with the yield. Earn the first Organization point immediately to unlock hut construction; buy Crafting for 10 Craft to reveal repeatable equipment. Hunt is available at current Organization 2 without Craft or equipment. Wooden spears improve later hunts. The two expedition buyables arrive at Organization 2 and both overseer queues at 4. Materials are purchased in Craft; equipment buyables stay on their resource tabs. Fishing and river traps remain removed. Dispatching a busy route or overbooking workers fails without spending anything.
 
-Each person consumes 1.25 Food and 1 Water per minute before modifiers. Normal growth takes 12 supported game seconds per person. Chimneys multiplies growth by `1 + 0.2 × √completed huts`; Dancing firelight multiplies it by `1 + 0.2 × √current Fire`. Both unlock with Fire at Organization 3. At milestone 7, Abundance activates automatically: independent Food, Water and Shelter bonuses supply a separate multiplier up to 4×. Chimneys, Dancing firelight, Shared hearths and the current Festival multiply that rate. Growth still needs housing plus a reserve of each supply equal to max(3, a quarter-minute of the next population's upkeep). An empty Food or Water stockpile starts the shortage countdown described below. Shared hearths adds 1 Fire storage per hut and multiplies growth by `1 + 0.1 × Fire up to capacity`. Fractional Fire and Fire above capacity count. Base shelter and Houses do not count as huts.
+Each person consumes 1.25 Food and 1 Water per minute before modifiers. Base growth takes 12 supported game seconds per person. Starting Berries shorten this to 8 seconds when housing and reserves allow growth. Chimneys multiplies growth by `1 + 0.2 × √completed huts`; Dancing firelight multiplies it by `1 + 0.2 × √current Fire`. Both unlock with Fire at Organization 3. At milestone 7, Abundance activates automatically: independent Food, Water and Shelter bonuses supply a separate multiplier up to 4×. Chimneys, Dancing firelight, Shared hearths and the current Festival multiply that rate. Growth still needs housing plus a reserve of each supply equal to max(3, a quarter-minute of the next population's upkeep). An empty Food or Water stockpile starts the shortage countdown described below. Shared hearths adds 1 Fire storage per hut and multiplies growth by `1 + 0.1 × Fire up to capacity`. Fractional Fire and Fire above capacity count. Base shelter and Houses do not count as huts.
 
 ## Abundance growth curves
 
@@ -86,7 +86,22 @@ Each route saves its active job snapshot separately from a remaining-repeat coun
 
 Food is a single inventory. Starting provisions count as Berries. Gather adds Berries, Hunt adds Meat, and Harvest adds Grain. The composition bar and job progress use purple for Berries, red for Meat and yellow for Grain. Blue is reserved for Fish. New deliveries mix by weight. Eating, spoilage, construction and caravans remove the same proportion of every ingredient.
 
-Each additional ingredient contributes up to 15 percentage points of quality and 25% more Cooking effectiveness at 20% of stock. Smaller shares earn proportional credit. A 60/20/20 mix adds 30 points and multiplies Cooking by 1.5. Dividing Food demand by quality saves Food, and multiplying caravan revenue by departure quality raises Money. Neither a later menu change nor a reload changes a paid trip.
+Cooking sets Food quality. Ingredient shares set the effects. The contribution of each food is its fraction of total Food times quality times the bonus below. Add contributions to the same effect, then apply that effect once. An empty stock provides no bonuses. Variety has no multiplier.
+
+| Food | Effect at 100% share and 100% quality |
+| --- | --- |
+| Berries | +50% Population growth |
+| Meat | +50% construction Work speed |
+| Grain, including all processed Grain | +50% Food efficiency |
+| Flour | +25% trade value |
+| Flatbread | +50% trade value and +25% growth |
+| Leavened bread | +100% trade value and +50% growth |
+| Beer | +200% trade value and +50% passive Time production |
+| Smoked Meat | +100% trade value and −50% Food spoilage at 10 Fire |
+
+Processed Grain retains its base efficiency. Each portion uses only its latest processing stage. For example, if 40% of Food is Grain and half of that is Beer, Beer contributes 20% of the full effect before quality. Smoking retains Meat's Work bonus. Food Preservation activates smoking for the current Meat stock. Its strength peaks at 10 Fire and falls linearly to zero at 0 or 20 Fire. Food spoilage reduction stops at 100%.
+
+A diet of 20% Berries, 30% Meat, 30% Leavened bread and 20% Beer at 200% quality and full smoking gives +50% growth, +30% Work, +50% Food efficiency, +200% trade value, +20% Time and −30% Food spoilage. Food demand is divided by 1.5 and new caravan payouts triple. A later menu change or reload preserves each paid trip's departure multiplier.
 
 Cultivated fields unlock at Organization 6. Seed the first plot manually for 5 Food. Each additional plot costs twice as much. The plan locks when Planting begins. Click a plot to toggle it for the next Planting. Grey plots finish the current crop and skip replanting. The remaining plots are renumbered at the start of the new cycle. Cancelling a paid addition before it starts returns its Food. Each plot yields 30 Grain before bonuses and puts aside 5 Grain during Harvest to plant again. Deselected plots return that seed as Grain at the end of Harvest. Set the next count to zero to stop after the current crop.
 
@@ -176,18 +191,18 @@ burnout/min = Fire^2 / 60 + 0.035 * max(0, Fire - threshold)^2
 base upkeep/min = Population / (1 + 0.06*heldOrganization + 0.04*Culture)
 Food demand/min = 1.25 * base upkeep * Winter Festival consumption factor
 Cooking fuel/min = cooks*(cooks+3)/8 * Population/30 * 0.75^(clayPotLevels + copperPotLevels)
-cooking = base bonus * fundedFraction * (1 + 0.25*copperPotLevels) * varietyMultiplier
-quality = 1 + variety bonus + cooking + processing + smoked
-caravan quality = quality + smoked + 1.2 * Beer share of Food - 0.4 * Leavened bread share of Food
-Food upkeep/min = Food demand/quality
+cooking = base bonus * fundedFraction * (1 + 0.25*copperPotLevels)
+quality = 1 + cooking
+caravan payout multiplier = 1 + trade value bonus
+Food upkeep/min = Food demand / (1 + Food efficiency bonus)
 Water upkeep/min = base upkeep * Summer Festival consumption factor
 ```
 
 See [Science upgrades](progression-ideas.md#science-upgrades) for processing, housing, metal XP and changes to Work scaling.
 
-Cooking runs continuously. The first five Cooks give 20%, 35%, 47%, 56% or 63% before variety and pots. Additional Cooks approach an 84% base bonus with diminishing returns. Three fully fueled Cooks and three balanced ingredients give 200.5% quality. Expedition yields stay unchanged.
+Cooking runs continuously. The first five Cooks give 20%, 35%, 47%, 56% or 63% before Copper pots. Additional Cooks approach an 84% base bonus with diminishing returns. Three fully fueled Cooks without Copper pots give 147% quality for any diet. Expedition yields stay unchanged.
 
-Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves the upkeep divisor; without fuel the Cooking bonus falls to zero. The displayed saving and the tick's actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Burnout depends on current Fire, independently of capacity: 10 Fire loses 1.667/min, 20 loses 6.667/min, 30 loses 15/min and 50 loses 55.667/min with or without insulation. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
+Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves quality; without fuel the Cooking bonus falls to zero. Grain efficiency and the actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Burnout depends on current Fire, independently of capacity: 10 Fire loses 1.667/min, 20 loses 6.667/min, 30 loses 15/min and 50 loses 55.667/min with or without insulation. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
 
 Cooks yield before survival crews after Population loss. Craft and Organization resets release Cooks and tenders and clear Fire. Shared hearths remains owned and its bonuses follow the retained huts and current Fire. Vessels use the shared Work system, with upfront Craft and the usual cancellation rules.
 
@@ -433,7 +448,7 @@ Gather, Hunt and Collect water deliver their full quoted yield, even if storage 
 
 Manual trips can start at or below the relevant capacity and deliver their full yield. Queued Gather and Hunt trips wait until current Food plus all active Gather and Hunt rewards plus the next job’s yield fit in storage. The first dispatch reserves room immediately. A blocked route keeps its repeat count and allows the other route to try. Excess Food does not block Water collection and excess Water does not block Food trips.
 
-For each resource, `spoilage/min = max(0, current stock - current capacity)`. The same one-second simulation ledger subtracts spoilage plus Population upkeep, recalculating excess every second. At 600 Food with capacity 500, spoilage starts at 100 Food/min in addition to upkeep and falls as excess falls. Existing overflow survives saving and loading. Passive spring and pipe production continues at its full rate above capacity. Continuous Fire tending can likewise exceed displayed Fire capacity; fullness bonuses remain capped at 100%, and natural burnout and Cooking still consume Fire. The Food/Water ledger shows spoilage separately whenever it is positive.
+Before the Smoked Meat reduction to Food spoilage, `spoilage/min = max(0, current stock - current capacity)`. The same one-second simulation ledger subtracts spoilage plus Population upkeep, recalculating excess every second. At 600 Food with capacity 500, spoilage starts at 100 Food/min in addition to upkeep and falls as excess falls. Existing overflow survives saving and loading. Passive spring and pipe production continues at its full rate above capacity. Continuous Fire tending can likewise exceed displayed Fire capacity; fullness bonuses remain capped at 100%, and natural burnout and Cooking still consume Fire. The Food/Water ledger shows spoilage separately whenever it is positive.
 
 ### Leather bellows and control layout (1.08)
 

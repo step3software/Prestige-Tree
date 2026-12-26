@@ -177,14 +177,14 @@ test('Chimneys section buys legally and matches active/regular checks across fix
    const elapsed=Math.min(step,cadence-seconds%cadence,24-seconds);
    engine.advance(elapsed);seconds+=elapsed;
   }
-  assert.equal(engine.player.points.toNumber(),4);
-  assert.ok(Math.abs(engine.player.civ.growth-0.4*Math.sqrt(3))<1e-9);
+  assert.equal(engine.player.points.toNumber(),6);
+  assert.ok(Math.abs(engine.player.civ.growth-(0.6*Math.sqrt(3)-1))<1e-9);
   assert.equal(engine.player.craft.points.toNumber(),0);
   assert.equal(engine.player.organization.points.toNumber(),3);
   results.push(engine.exportPlayer());engine.assertIsolated();
  }
  for(const result of results)assert.equal(result,results[0]);
- console.log('Chimneys: 24s with three huts gives 2.693 people of growth (baseline 2); 5s/20s checks, 1s/5s/20s chunks, exact codec parity.');
+ console.log('Chimneys: 24s with three huts gives 4.039 people of growth with Berries (baseline 3); 5s/20s checks, 1s/5s/20s chunks, exact codec parity.');
 });
 
 test('fresh active/regular campaigns complete both tier-three prestiges in either prestige order with rough/fixed parity',t=>{

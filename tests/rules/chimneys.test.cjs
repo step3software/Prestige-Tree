@@ -44,7 +44,7 @@ test('growth stacks multiplicatively with Abundance and Festival but pauses at s
     p.organization.points=p.organization.best = new D(5); p.civ.festival.bonus = 2;
     const abundance = e.supply().abundance.multiplier;
     engine.advance(1);
-    assert.ok(Math.abs(p.civ.growth - abundance * (1 + 0.2 * Math.sqrt(3)) * 2 / 12) < 1e-9);
+    assert.ok(Math.abs(p.civ.growth - 1.5 * abundance * (1 + 0.2 * Math.sqrt(3)) * 2 / 12) < 1e-9);
     for (const resource of ['food','water']) {
         p[resource].points = new D(0); p.civ.growth = 0.25;
         engine.advance(1);
@@ -94,7 +94,7 @@ test('codec supplies the unowned default to prior saves and preserves purchased 
     const loaded = createBalanceEngine(engine.exportPlayer()); t.after(loaded.dispose);
     engine.advance(24);
     for (let second = 0; second < 24; second++) loaded.advance(1);
-    assert.equal(p.points.toNumber(), 4);
-    assert.ok(Math.abs(p.civ.growth - (0.4 * Math.sqrt(3))) < 1e-9);
+    assert.equal(p.points.toNumber(), 6);
+    assert.ok(Math.abs(p.civ.growth - (0.6 * Math.sqrt(3) - 1)) < 1e-9);
     assert.equal(engine.exportPlayer(), loaded.exportPlayer());
 });

@@ -58,14 +58,18 @@ test('Grain grown counts gross harvest including seed, exactly once', t => {
     close(p.civ.school.science.progress.grain, 100000);
 });
 
-test('Smoking peaks at ten Fire and doubles its bonus for trade', t => {
+test('Smoking peaks at ten Fire and applies only to Meat', t => {
     const {p, rules:r, science:s, engine} = game(t);
     Object.assign(s.progress,{meat:50000, fuel:1000});
     engine.advance(1);
-    for (const [fire, bonus] of [[0,0],[5,0.1],[10,0.2],[20,0]]) {
+    p.civ.fire=10;
+    close(r.fireStatus().tradeValue,0);
+    p.civ.ingredients={produce:0,meat:1,grain:0};
+    for (const [fire, bonus] of [[0,0],[5,0.5],[10,1],[20,0]]) {
         p.civ.fire = fire;
-        close(r.fireStatus().quality, 1 + bonus);
-        close(r.fireStatus().caravanQuality, 1 + 2 * bonus);
+        close(r.fireStatus().quality, 1);
+        close(r.fireStatus().preservation, bonus/2);
+        close(r.fireStatus().tradeValue, bonus);
     }
 });
 
@@ -153,7 +157,7 @@ test('Processing applies once to fresh Grain and switches only future batches to
     harvest();
     close(s.progress.flour,before);
     assert.ok(game(t,engine.exportPlayer()).p.civ.pausedStages.mills);
-    assert.ok(r.fireStatus().caravanQuality>r.fireStatus().quality);
+    assert.ok(r.fireStatus().tradeValue>0);
     close(game(t,engine.exportPlayer()).p.civ.processing.bread,p.civ.processing.bread);
 });
 
@@ -442,13 +446,17 @@ test('Retired Science levels and paid work convert once without blocking other o
     }
 });
 
-test('Processing quality is weighted separately for households and caravan provisions', t => {
+test('Each final Grain stage adds its own effects and retains base Grain efficiency', t => {
     const {p, rules:r} = developed(t);
     p.civ.ingredients={produce:0,meat:0,grain:1};
-    for(const [stage,households,trade] of [['flour',0.15,0.15],['flatbread',0.4,0.4],['bread',1,0.6],['beer',0.3,1.5]]) {
+    for(const [stage,growth,trade] of [['flour',0,0.25],['flatbread',0.25,0.5],['bread',0.5,1],['beer',0,2]]) {
         p.civ.processing[stage]=1;
-        close(r.fireStatus().quality,1+households);
-        close(r.fireStatus().caravanQuality,1+trade);
+        const f = r.fireStatus();
+        close(f.quality,1);
+        close(f.efficiency,0.5);
+        close(f.foodGrowth,growth);
+        close(f.beerTime,stage==='beer'?0.5:0);
+        close(f.tradeValue,trade);
         p.civ.processing[stage]=0;
     }
 });

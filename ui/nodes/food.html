@@ -1,9 +1,8 @@
-<section v-if="civ.fire.available || civ.field || civ.fire.variety" class="food-quality" aria-label="Food quality">
-    <h3>Upkeep quality {{number(100 * civ.fire.quality,1)}}%</h3>
-    <span>Upkeep −{{number(100 - 100 / civ.fire.quality,1)}}% · Caravan quality {{number(100 * civ.fire.caravanQuality,1)}}% · Caravans ×{{number(civ.fire.caravanQuality,3)}}</span>
-    <p v-if="player.civ.school.science.earned.preservation" class="processing">Smoked · +{{number(100 * civ.fire.smoked,1)}}% upkeep quality · +{{number(200 * civ.fire.smoked,1)}}% caravan quality · Best at 10 Fire</p>
+<section class="food-quality" aria-label="Food quality">
+    <h3>Food quality {{number(100 * civ.fire.quality,1)}}%</h3>
+    <div v-if="foodEffects.length" class="diet-effects"><span v-for="effect in foodEffects" :key="effect">{{effect}}</span></div>
+    <p v-if="player.civ.school.science.earned.preservation" class="processing">Smoked Meat · Trade +{{number(100 * civ.fire.smoked,1)}}% · Best at 10 Fire</p>
     <template v-if="player.civ.school.science.earned.milling">
-        <p class="processing">Grain processing · +{{number(civ.fire.processing * 100,1)}}% quality</p>
         <p class="processing">Flour {{number(player.civ.processing.flour * 100,1)}}% · Flatbread {{number(player.civ.processing.flatbread * 100,1)}}% · Leavened bread {{number(player.civ.processing.bread * 100,1)}}% · Beer {{number(player.civ.processing.beer * 100,1)}}%</p>
         <template v-for="(name,id) in {mills:'Mill', ovens:'Bake', vats:'Ferment'}" :key="id">
             <button v-if="player.civ.improvements[id]" :disabled="frozen" class="reset"

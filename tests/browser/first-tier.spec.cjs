@@ -25,7 +25,12 @@ for (const width of [1280,390,320]) {
         const advance = seconds=>page.evaluate(n=>gameUI.session.advance(n),seconds);
         const fits = async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await tab('Food');
-        await expect(page.getByRole('heading',{name:'Upkeep quality 200.5%'})).toBeVisible();
+        await expect(page.getByRole('heading',{name:'Food quality 147%'})).toBeVisible();
+        const effects = page.locator('.diet-effects');
+        await expect(effects).toContainText('Growth +22');
+        await expect(effects).toContainText('Work +22');
+        await expect(effects).toContainText('Food efficiency +29.4%');
+        await expect(effects).not.toContainText('Trade value');
         const mix = page.locator('.ingredients');
         const segments = mix.locator('.food-share');
         await expect(segments).toHaveCount(3);

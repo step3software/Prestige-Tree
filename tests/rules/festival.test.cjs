@@ -330,7 +330,7 @@ test('Spring doubles the Festival growth bonus without accelerating construction
     p.civ.festival.runs=1;p.civ.festival.bonus=1.5; p.civ.festival.levels.spring=1;
     assert.equal(e.startProject('shelter-home'),true);
     assert.equal(p.civ.projectRequiredWork,16*Math.pow(1.35,2));
-    engine.advance(1); assert.ok(Math.abs(p.civ.growth-2/12)<1e-9);
+    engine.advance(1); assert.ok(Math.abs(p.civ.growth-1.5*2/12)<1e-9);
     p.points=new D(12); assert.equal(e.prestige('craft'),true);
     assert.equal(e.supply().festivalGrowth,2);
     p.food.points=new D(0); const before=p.civ.growth;

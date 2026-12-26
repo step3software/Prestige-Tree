@@ -38,15 +38,15 @@ test('growth follows current Fire including fractional and over-cap Fire, stacki
     p.shelter.homes = 1;
     p.shelter.points = new Decimal(6);
     p.civ.fire = 5;
-    near(e.summary().tracker.growthRate, 1 / 12);
+    near(e.summary().tracker.growthRate, 1.5 * 1 / 12);
     p.civ.improvements.hearth = true;
     for (const fire of [0, 0.5, 5, 14]) {
         p.civ.fire = fire;
-        near(e.summary().tracker.growthRate, (1 + Math.min(12,fire) * 0.1) / 12);
+        near(e.summary().tracker.growthRate, 1.5 * (1 + Math.min(12,fire) * 0.1) / 12);
     }
     assert.ok(e.buyUpgrade('dancingFirelight'));
     near(p.civ.fire, 13);
-    near(e.summary().tracker.growthRate, 2.2 * (1 + 0.2 * Math.sqrt(12)) / 12);
+    near(e.summary().tracker.growthRate, 1.5 * 2.2 * (1 + 0.2 * Math.sqrt(12)) / 12);
     engine.advance(1);
     near(p.civ.growth, e.summary().tracker.growthRate);
     p.food.points = new Decimal(0);

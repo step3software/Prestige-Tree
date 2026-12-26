@@ -33,7 +33,7 @@ test('both growth upgrades multiply and Fire spending lowers only the firelight 
     p.shelter.homes = 2; p.shelter.points = new D(8);
     p.food.points = p.water.points = new D(50);
     engine.advance(1);
-    assert.ok(Math.abs(p.civ.growth - (1 + 0.2 * Math.sqrt(2)) * (1 + 0.2 * Math.sqrt(4 - 16 / 3600)) / 12) < 1e-9);
+    assert.ok(Math.abs(p.civ.growth - 1.5 * (1 + 0.2 * Math.sqrt(2)) * (1 + 0.2 * Math.sqrt(4 - 16 / 3600)) / 12) < 1e-9);
     assert.ok(e.supply().firelightGrowth.multiplier < 1.4, 'natural burnout updates the next tick');
     p.civ.fire = 3;
     assert.equal(e.buyUpgrade('hearth'), true);

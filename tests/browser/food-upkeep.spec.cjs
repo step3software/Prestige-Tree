@@ -16,8 +16,9 @@ async function open(page) {
     return errors;
 }
 
-test('keyboard cooks reduce the visible Food upkeep while base expedition yield and Water upkeep stay unchanged', async ({page}) => {
+test('keyboard cooks improve Grain efficiency and reduce visible Food upkeep while base expedition yield and Water upkeep stay unchanged', async ({page}) => {
     const errors = await open(page);
+    await page.evaluate(()=>{gameUI.session.saveState.player.civ.ingredients={produce:0,meat:0,grain:1};});
     await resource(page, 'Energy').click();
     await page.locator('#cooks input[value="3"]').press('Space');
     await expect(page.getByTestId('cooking-status')).toContainText('Cooking +47% quality');
@@ -25,7 +26,7 @@ test('keyboard cooks reduce the visible Food upkeep while base expedition yield 
     await resource(page, 'Food').click();
     const tracker = page.getByTestId('resource-tracker'), foodRate = tracker.getByRole('tooltip');
     await tracker.focus();
-    await expect(foodRate).toContainText('Population upkeep −5.5/min');await page.keyboard.press('Escape');
+    await expect(foodRate).toContainText('Population upkeep −4.6/min');await page.keyboard.press('Escape');
     await expect(page.locator('.action-stats').first()).toContainText('6 Food');
     await page.getByRole('button', {name: 'Send Gather', exact: true}).click();
     await page.evaluate(() => gameUI.session.advance(10));
@@ -44,7 +45,7 @@ test('keyboard cooks reduce the visible Food upkeep while base expedition yield 
     expect(errors).toEqual([]);
 });
 
-test('fuel depletion displays reduced savings, reaches zero and restores normal consumption', async ({page}) => {
+test('fuel depletion reduces quality and leaves berry-only consumption unchanged', async ({page}) => {
     const errors = await open(page);
     await resource(page, 'Energy').click();
     await page.locator('#cooks input[value="5"]').press('Space');

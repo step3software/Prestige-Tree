@@ -33,6 +33,7 @@ test('Fire danger kills assigned tenders only, carries across reload, and spares
     assert.equal(other.p.points.toNumber(),10);
     assert.equal(other.p.civ.fireTenders,0);
     p.points = new p.points.constructor(1);
+    p.food.points = new p.points.constructor(0); // Isolate the last survivor from births.
     rules.setFireTenders(1);
     engine.advance(10);
     assert.equal(p.points.toNumber(),1);
@@ -62,18 +63,19 @@ test('Ingredients mix by weight and caravan contracts keep their paid quality af
     const mix = p.civ.ingredients;
     close(mix.meat,24/(p.food.points.toNumber()+rules.supply().demand*1.25/60));
     close(mix.produce+mix.meat,1);
-    close(rules.fireStatus().quality,1.15);
+    close(rules.fireStatus().quality,1);
     p.civ.ingredients = {produce:0.2,meat:0.2,grain:0.6};
     p.food.points = new D(300);
     p.civ.fire = 8;
     rules.setCooks(3);
-    close(rules.fireStatus().quality,2.005);
+    close(rules.fireStatus().quality,1.47);
+    p.civ.processing.beer = 1;
     assert.ok(rules.sendCaravan());
-    close(p.civ.trade.caravan.reward,10.025);
+    close(p.civ.trade.caravan.reward,13.82);
     rules.setCooks(0);
     const loaded = settlement(t,engine.exportPlayer());
     loaded.engine.advance(30);
-    close(loaded.p.money.points.toNumber(),10.025);
+    close(loaded.p.money.points.toNumber(),13.82);
     assert.deepEqual(loaded.p.civ.ingredients,p.civ.ingredients);
 });
 
@@ -287,4 +289,58 @@ test('Copper sickles save progressively less time without changing Grain yield',
     close(times[1],15);
     close(times[2],40/3);
     close(times[3],12.5);
+});
+
+test('A mixed diet scales each bonus exactly once and empty stores provide none', t => {
+    const {p,rules:r,D} = settlement(t);
+    p.civ.fire = 10;
+    p.civ.school.science.earned.preservation = true;
+    p.civ.ingredients = {produce:0.2,meat:0.3,grain:0.5};
+    p.civ.processing = {flour:0,flatbread:0,bread:0.6,beer:0.4};
+    assert.ok(r.setCooks(3));
+    const f = r.fireStatus();
+    close(f.quality,1.47);
+    close(f.foodGrowth,0.25 * 1.47);
+    close(f.foodWork,0.15 * 1.47);
+    close(f.efficiency,0.25 * 1.47);
+    close(f.tradeValue,1.47);
+    close(f.beerTime,0.1 * 1.47);
+    close(f.preservation,0.15 * 1.47);
+    p.food.points = new D(0);
+    const empty = r.fireStatus();
+    for (const key of ['foodGrowth','foodWork','efficiency','tradeValue','beerTime','preservation']) close(empty[key],0);
+});
+
+test('Meat accelerates actual construction, Beer generates Time, and preservation cannot create Food', t => {
+    const {p,rules:r,D} = settlement(t);
+    p.civ.ingredients = {produce:0,meat:1,grain:0};
+    assert.ok(r.startProject('shelter-home'));
+    const base = 1 + 0.15 * 15;
+    r.advance(1);
+    close(p.civ.projectWork,base * 1.5);
+    p.civ.ingredients = {produce:0,meat:0,grain:1};
+    const rate = r.summary().festival.rate;
+    p.civ.processing.beer = 1;
+    const before = p.freeTime.points.toNumber();
+    r.advance(1);
+    close(p.freeTime.points.toNumber()-before,1.5 * rate / 60);
+    p.civ.ingredients = {produce:0,meat:1,grain:0};
+    p.civ.school.science.earned.preservation = true;
+    p.civ.fire = 10;
+    p.food.points = new D(200);
+    close(r.supply().spoilage.food,(200-r.supply().storage.food)/2);
+    p.civ.equipment.copperPots = 3;
+    assert.ok(r.setCooks(5));
+    assert.ok(r.fireStatus().quality>2);
+    close(r.supply().spoilage.food,0);
+});
+
+test('A pre-rework paid caravan keeps its former quality multiplier until return', t => {
+    const {p,rules:r,engine,D} = settlement(t);
+    p.food.points = new D(300);
+    assert.ok(r.sendCaravan());
+    Object.assign(p.civ.trade.caravan,{quality:2.005,reward:10.025});
+    const loaded = settlement(t,engine.exportPlayer());
+    loaded.engine.advance(30);
+    close(loaded.p.money.points.toNumber(),10.025);
 });

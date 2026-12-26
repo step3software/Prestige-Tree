@@ -415,7 +415,7 @@ function createCivilizationRules({ saveState }) {
     const organizationRewards = [
         {id: "hut-building", requirement: 1, name: "Build huts", upgrades: ["wattleDaub", "dryStone", "rootCellars"], retains: "", reward: "Build basic huts. Unlock Root cellars (2 Craft, +5 Food storage per hut), Wattle and daub (1 Craft): base hut work −20%; Dry stone walls (2 Craft): keep 1 hut per 2 Organization; Crafting unlocks material improvements."},
         {id: "hunting", requirement: 2, name: "Hunting", upgrades: [], retains: "", reward: "Unlock Hunt, Explore farther afield and Hunt bigger game. Each new route level requires 2 + its current level in held Organization, without spending it."},
-        {id: "reservoir-records", requirement: 3, name: "Fire", upgrades: ["hearth", "dancingFirelight", "chimneys"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking improves Food quality and caravan payouts. Gathering and hunting yields stay unchanged. Unlock Shared hearths (3 Fire, +1 Fire storage per hut and +10% growth per Fire) and Chimneys (3 Craft + 1 Fire, growth +20% × √huts), and Dancing firelight (1 Fire, growth +20% × √current Fire)."},
+        {id: "reservoir-records", requirement: 3, name: "Fire", upgrades: ["hearth", "dancingFirelight", "chimneys"], retains: "", reward: "Assign 0–5 Fire tenders and 0–5 Cooks from shared workers. Fueled Cooking strengthens ingredient and processing bonuses. Gathering and hunting yields stay unchanged. Unlock Shared hearths (3 Fire, +1 Fire storage per hut and +10% growth per Fire) and Chimneys (3 Craft + 1 Fire, growth +20% × √huts), and Dancing firelight (1 Fire, growth +20% × √current Fire)."},
         {id: "overseers", requirement: 4, name: "Overseers", upgrades: [], benefits: ["preparedMaterials", "workRosters"], retains: "", reward: "Queue Food expeditions and huts. Automatically gain Prepared materials (automatic hut work −25%) and Work rosters (assign more overseers)."},
         {id: "storehouse-records", requirement: 5, name: "Gravity-fed spring", upgrades: ["gravity", "waterReserves"], retains: "", reward: "Unlock Gravity-fed spring and Emergency cistern."},
         {id: "well-records", requirement: 6, name: "Farming", upgrades: ["farming", "cropTending"], retains: "", reward: "Unlock Cultivated fields and Crop tending. Equipment levels reset on prestige unless protected by active retention supplies."},
@@ -634,7 +634,8 @@ function createCivilizationRules({ saveState }) {
         // Historical paid trips still use delegationBonus during save validation.
         const crewBonus = tradeUpgradeDefinitions["trade-delegation"].disabled ? 0 : delegationBonus(trade.upgrades, trade.merchants);
         const economics = Math.round((mathFactor("economics") * mathFactor("merchants") - 1) * 1000);
-        const nextQuality = fireStatus().caravanQuality;
+        // Keep the departure multiplier in the existing paid contract field.
+        const nextQuality = 1 + fireStatus().tradeValue;
         const base = (5 + marketBonus + crewBonus) * wagonMultiplier;
         const moneyPerMerchant = base * (1000 + economics) / 1000 * nextQuality;
         const nextReward = caravanPayout(base * trade.merchants, economics, nextQuality);
@@ -1046,7 +1047,7 @@ function createCivilizationRules({ saveState }) {
         ["breeding", "Selective Breeding", 80, "Choose a breed. Its bonus grows with livestock births.", [["livestock",2000]]],
     ]);
     family("Food Science", [
-        ["preservation", "Food Preservation", 5, "Smoke Food near 10 Fire.", [["meat",50000],["fuel",1000]]],
+        ["preservation", "Food Preservation", 5, "Smoke Meat near 10 Fire for trade value and lower Food spoilage.", [["meat",50000],["fuel",1000]]],
         ["milling", "Milling", 10, "Unlock Grinding stones and Flour.", [["grain",250000]]],
         ["baking", "Baking", 20, "Unlock Bread ovens and Flatbread.", [["flour",250000],["fuel",5000]], ["kilns"]],
         ["fermentation", "Fermentation", 40, "Unlock Fermentation for Leavened bread or Beer.", [["flatbread",500000],["water",250000]]],
@@ -1265,8 +1266,7 @@ function createCivilizationRules({ saveState }) {
                 if (id === "breeding") notes.push("Breed specialization ×" + rounded(breedingExperience()));
                 if (id === "seeds") notes.push(p.civ.harvests + " harvests", "×" + seedFactor().toFixed(2) + " Grain");
                 if (id === "preservation") {
-                    const percent = Math.round(smokedBonus() * 100);
-                    notes.push("+" + percent + "% upkeep quality", "+" + 2 * percent + "% caravan quality");
+                    notes.push(Math.round(smokingStrength() * 100) + "% smoking strength");
                 }
             } else if (!preview) {
                 for (const key of missing) notes.push("Needs " + discoveryById[key].name);
@@ -1677,7 +1677,8 @@ function createCivilizationRules({ saveState }) {
     function passiveTimeRate() {
         // Above 10^42 Time the crystal quote is already at its per-reset limit.
         // Bound the feedback from continuous Festivals before crediting a second.
-        return Math.min(6e43, occupiedWorkers().availableWorkers * mathFactor("calculus") * mathFactor("time") *
+        const beer = player().civ.processing.beer ? fireStatus().beerTime : 0;
+        return Math.min(6e43, (1 + beer) * occupiedWorkers().availableWorkers * mathFactor("calculus") * mathFactor("time") *
             (owns("monument") ? 1 + monumentBonus() : 1) * seasonalEffects().timeProduction *
             [1,100,1e6,1e12][age("freeTime")] * (age("organization") >= 2 ? 2 : 1) *
             speed("freeTime") * factor("Time"));
@@ -1735,7 +1736,7 @@ function createCivilizationRules({ saveState }) {
     const hearthStorage = () => owns("hearth") ? player().shelter.homes : 0;
     const fireCapacity = () => (10 + player().shelter.homes + hearthStorage()) * (chosen("sun") ? 10 : 1);
     const seedFactor = () => discovered("seeds") ? 1 + 0.1 * Math.sqrt(player().civ.harvests) : 1;
-    const smokedBonus = () => discovered("preservation") ? 0.2 * Math.max(0, 1 - Math.abs(player().civ.fire - 10) / 10) : 0;
+    const smokingStrength = () => discovered("preservation") ? Math.max(0, 1 - Math.abs(player().civ.fire - 10) / 10) : 0;
     const emptyRanch = () => ({herd: 2, workers: 0, target: 70, breed: "cattle"});
     const breeds = {cattle: "Cattle", sheep: "Sheep", goats: "Goats", oxen: "Oxen"};
     function configureRanch(key, value) {
@@ -1830,19 +1831,25 @@ function createCivilizationRules({ saveState }) {
         for (const id of Object.keys(shares)) shares[id] += ((id === ingredient ? 1 : 0) - shares[id]) * weight;
         addResource("food", gain);
     }
+    // Grain stages are mutually exclusive fractions within the Grain share.
+    // Only Cooking scales the whole diet. No stock means no dietary bonuses.
     function foodQuality(cooks, suppliedFraction) {
-        const shares = player().civ.ingredients;
-        const variety = amount("food") > 0 ? Math.max(0, Object.values(shares).reduce(
-            (sum, fraction) => sum + Math.min(1, fraction * 5), 0) - 1) : 0;
+        const c = player().civ;
         const base = cooks <= 5 ? [0, 20, 35, 47, 56, 63][cooks] : 63 + 21 * (1 - Math.pow(0.75, cooks - 5));
-        const cooking = base / 100 * suppliedFraction * cookingBonusFactor() * (1 + 0.25 * variety);
-        const {flour, flatbread, bread, beer} = player().civ.processing;
-        const grain = amount("food") > 0 ? shares.grain : 0;
-        const processing = grain * (0.15 * flour + 0.4 * flatbread + bread + 0.3 * beer);
-        const smoked = smokedBonus();
-        const quality = 1 + 0.15 * variety + cooking + processing + smoked;
-        return {variety: 0.15 * variety, cooking, processing, smoked, quality,
-            caravanQuality: quality + smoked + grain * (1.2 * beer - 0.4 * bread)};
+        const cooking = base / 100 * suppliedFraction * cookingBonusFactor();
+        const quality = 1 + cooking;
+        const scale = amount("food") > 0 ? quality : 0;
+        const {produce, meat, grain} = c.ingredients;
+        const {flour, flatbread, bread, beer} = c.processing;
+        const smoked = meat * scale * smokingStrength();
+        const grainScale = grain * scale;
+        return {quality, cooking, smoked,
+            foodGrowth: scale * produce * 0.5 + grainScale * (0.25 * flatbread + 0.5 * bread),
+            foodWork: scale * meat * 0.5,
+            efficiency: grainScale * 0.5,
+            beerTime: grainScale * beer * 0.5,
+            preservation: Math.min(1, smoked * 0.5),
+            tradeValue: smoked + grainScale * (0.25 * flour + 0.5 * flatbread + bread + 2 * beer)};
     }
     function fireRisk(ratio, tenders) {
         const interval = ratio >= 1.5 ? 3 : ratio >= 1.25 ? 10 : ratio >= 1.1 ? 30 : 0;
@@ -1876,7 +1883,7 @@ function createCivilizationRules({ saveState }) {
         const meals = foodQuality(cooks, suppliedFraction);
         return {available: fireAvailable(), current: p.civ.fire, maximum, fill, gain, bellowsFactor: bellows, tenderBase, charcoalGain, burnoutThreshold, consumption, actualConsumption, burnout,
             net: gain - Math.min(burnout, p.civ.fire * 60 + gain) - actualConsumption,
-            tenders, tenderLimit: fireTenderLimit(p), foodBeforeModifiers, baseFoodDemand, ...meals, foodDemand: baseFoodDemand / meals.quality,
+            tenders, tenderLimit: fireTenderLimit(p), foodBeforeModifiers, baseFoodDemand, ...meals, foodDemand: baseFoodDemand / (1 + meals.efficiency),
             risk: fireRisk(p.civ.fire / maximum, tenders),
             cookingAvailable: fireAvailable(), fuelLimited: suppliedFraction < 1};
     }
@@ -2267,6 +2274,7 @@ function createCivilizationRules({ saveState }) {
         const production = {...passiveProduction};
         if (p.civ.farmers) production.food += fieldStatus().rate * 60;
         const fire = fireStatus();
+        spoilage.food *= 1 - fire.preservation;
         for (const [id, state] of Object.entries(p.civ.actions)) {
             if (state.remaining > 0) production[actionBase[id].resource] += state.reward / state.duration * 60;
         }
@@ -2854,7 +2862,7 @@ function createCivilizationRules({ saveState }) {
     }
     /** Spend only eligible growth time. Birth boundaries recheck the curves and
      * limits, so later tuning can exceed one person per simulation second. */
-    const growthRate = growth => factor("Growth") * worldFactor("Growth") * (chosen("fertility") ? 25 : 1) * growth.abundance.multiplier * growth.hutGrowth.multiplier * growth.firelightGrowth.multiplier * growth.hearth.growth * growth.festivalGrowth * knowledgeFactors(player()).growth * mathFactor("algebra") / growthSettings.secondsPerPerson;
+    const growthRate = growth => (1 + growth.fire.foodGrowth) * factor("Growth") * worldFactor("Growth") * (chosen("fertility") ? 25 : 1) * growth.abundance.multiplier * growth.hutGrowth.multiplier * growth.firelightGrowth.multiplier * growth.hearth.growth * growth.festivalGrowth * knowledgeFactors(player()).growth * mathFactor("algebra") / growthSettings.secondsPerPerson;
     function advanceGrowth(seconds) {
         const p = player();
         let remaining = seconds;
@@ -2881,8 +2889,8 @@ function createCivilizationRules({ saveState }) {
     const isHousingProject = id => id === "shelter-home" || houseIds.includes(id);
     const axeSpeed = () => 2 ** (equipmentLevel("copperAxes") + (owns("bronzeAxes") ? bronzeTool("copperAxes") : 0));
     const toolSpeed = () => (owns("foundations") ? 1 + mortarBonus() : 1) * (owns("ironAxes") ? ironTool("copperAxes") : 1);
-    function buildingRate(p) {
-        const workSpeed = (1 + amount("organization") * 0.15) * (owns("workSongs") ? 1.25 : 1);
+    function buildingRate(p, meals) {
+        const workSpeed = (1 + meals.foodWork) * (1 + amount("organization") * 0.15) * (owns("workSongs") ? 1.25 : 1);
         const constructionSpeed = isHousingProject(p.civ.project) ? axeSpeed() * (owns("constructionTools") ? 2 : 1) : 1;
         const factors = knowledgeFactors(p);
         const knowledgeSpeed = toolSpeed() * writingWork(p.civ, p.civ.project, p.civ.projectTier) * factors.geometry * mathFactor("engineering");
@@ -2909,7 +2917,7 @@ function createCivilizationRules({ saveState }) {
         }
         advanceShortage(seconds);
         if (p.civ.project && (p.civ.laborers || age("craft") >= 2)) {
-            p.civ.projectWork += seconds * buildingRate(p);
+            p.civ.projectWork += seconds * buildingRate(p,fire);
             if (progression.owns("work") || p.civ.projectWork >= projectDefinition(p.civ.project).work) completeProject(p.civ.project);
         }
         advanceGrowth(seconds);
@@ -3197,7 +3205,7 @@ function createCivilizationRules({ saveState }) {
                 caravan: mathFactor("caravan"), merchants: mathFactor("merchants"), engineering: mathFactor("engineering"),
                 workersSpeed: mathFactor("workersSpeed") * mathFactor("applied"), time: mathFactor("time")}, containers: Object.fromEntries(Object.keys(containerCapacity).map(id => [id, containerStorage(id)])),
             start: settlementStart(), knowledge: knowledgeEffect(), cookingBonus: cookingBonusFactor(),
-            growthRate: s.growing ? growthRate(s) : 0, buildingRate: buildingRate(p), basic: basicHuts(p.shelter.homes, p.civ.equipment),
+            growthRate: s.growing ? growthRate(s) : 0, buildingRate: buildingRate(p,s.fire), basic: basicHuts(p.shelter.homes, p.civ.equipment),
             organizationRequired: organizationPopulationRequirement(),
             fireNet: s.fire.net,
             prepared: milestoneBenefitAvailable("preparedMaterials")};
@@ -3883,8 +3891,8 @@ function createCivilizationRules({ saveState }) {
         const maxBonus = Math.max(50 + budget * 5, Math.ceil(((1 + budget * .005) * (1 + budget * .0025) - 1) * 1000));
         if (!count(economics) || economics > maxBonus || (economics && (!trip.workers || !mathKnown(math, "economics"))))
             throw new Error("Invalid Economics bonus");
-        // Bound departure quality including Smoked (+0.4), Beer (+1.5) and full Cooking.
-        const maximumQuality = 1.3 + 1.9 + 0.84 * 1.5 * (1 + 0.25 * (3 + maximumPaidSupplyLevels));
+        // Full Beer gives the highest trade multiplier. This also covers pre-rework trips.
+        const maximumQuality = 1 + 2 * (1 + 0.84 * (1 + 0.25 * (3 + maximumPaidSupplyLevels)));
         if (!Number.isFinite(trip.quality) || trip.quality < 1 || trip.quality > maximumQuality || (!trip.remaining && trip.quality !== 1)) throw new Error("Invalid caravan quality");
         const baseReward = Math.round(trip.reward * 1000 / ((1000 + economics) * trip.quality));
         const rewardPerMerchant = trip.workers ? baseReward / trip.workers : 0;
@@ -4170,8 +4178,8 @@ function createCivilizationRules({ saveState }) {
         ]);
         section("food", "Food", [
             ["Gather and Hunt", "Manual trips can start at or below capacity and return the full haul. Spoilage per minute equals the current surplus Food. Automatic orders wait for space for the full yield, including incoming Food."],
-            ["Food quality", "Upkeep quality divides Food demand. Caravan quality multiplies payouts. Each additional ingredient contributes up to 15% quality and improves Cooking by 25% at a 20% share. Smoked Food and Beer give extra caravan value."],
-            ["Grain processing", "Milling, baking and fermentation each process a share of the previous stage. Pausing one stops downstream processing. Flour, Flatbread, Bread and Beer add 15%, 40%, 100% and 30% upkeep quality or 15%, 40%, 60% and 150% caravan quality, weighted by their share of all Food."],
+            ["Food quality", "Cooking increases the effects of each food in proportion to its share. At 100% quality a full stock of Berries gives +50% Growth, Meat +50% Work, or Grain +50% Food efficiency. Divide Food demand by 1 plus efficiency. Food Preservation smokes Meat most effectively at 10 Fire, adding up to 100% trade value and reducing Food spoilage by up to 50% before scaling. Spoilage cannot fall below zero."],
+            ["Grain processing", "New Grain retains its efficiency. Flour adds 25% trade value. Flatbread adds 50% trade and 25% Growth. Leavened bread adds 100% trade and 50% Growth. Beer adds 200% trade and 50% Time production. Only the final stage counts, scaled by share and quality. Caravan payouts lock at departure."],
             ["Route levels", "Choose how many purchased levels to use on the next trip. Zero uses the base route. Explore farther afield trades time for yield. Hunt bigger game trades crew size for yield."],
             ["Seed plots", "Pay 5 Food for the first plot. Each additional plot costs twice as much. Select a plot to toggle replanting. Removing an unplanted addition refunds its cost. Each standing plot reserves 5 Grain for seed. Unused seed returns at harvest end."],
             ["Farmers", "One Farmer takes 15 seconds per plot to plant and 20 to harvest before speed bonuses. More Farmers split the work. Growing takes 25 seconds even without Farmers. Grain arrives throughout Harvest."],

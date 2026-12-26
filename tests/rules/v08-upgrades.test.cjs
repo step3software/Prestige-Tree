@@ -25,7 +25,7 @@ test('stock and housing cannot accelerate growth until its Abundance milestone i
     engine.advance(12);assert.equal(p.points.toNumber(),3);
     p.organization.total=new Decimal(8);p.organization.points=new Decimal(8);assert.equal(e.supply().abundance.enabled,true);
     assert.equal(e.supply().abundance.multiplier,4);
-    engine.advance(12);assert.equal(p.points.toNumber(),7);
+    engine.advance(12);assert.equal(p.points.toNumber(),9);
     assert.equal(e.prestige('craft'),true);
     assert.equal(e.supply().abundance.enabled,true);
 });

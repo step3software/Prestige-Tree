@@ -144,8 +144,8 @@ function jobRows(view, job, problem) {
     if (caravan) {
         const trip = s.trade.caravan, org = view.player.organization.points.toNumber();
         line('Base per Merchant', '5 Money');
-        if (job.active) factor('Food quality at departure', trip.quality);
-        factor(job.active ? 'Next trip quality' : 'Food quality', trip.nextQuality);
+        if (job.active) factor('Trade value at departure', trip.quality);
+        factor(job.active ? 'Next trip trade value' : 'Trade value', trip.nextQuality);
         if (state.trade.upgrades['market-contacts']) line('Market contacts', signed(Math.floor(org / 5)) + ' per Merchant');
         if (trip.crewBonus) line('Trade delegation', signed(trip.crewBonus) + ' per Merchant');
         if (state.trade.upgrades['bigger-wagons']) line('Bigger wagons', '×2 payout and cost');
@@ -204,6 +204,7 @@ function hutRows(view) {
         if (owns.wattleDaub) factor('Wattle and daub', 0.8);
         line(owns.lashings ? 'Cord lashings' : 'Work per prior hut', owns.lashings ? '×1.25' : '×1.35');
         if (facts.prepared) line('Prepared materials · queued', '×0.75 work');
+        factor('Meat · Work', 1 + s.fire.foodWork);
         factor('Organization · speed', 1 + org * 0.15);
         if (owns.constructionTools) factor('Construction tools', 2);
         if (owns.workSongs) factor('Work songs', 1.25);
@@ -234,15 +235,12 @@ function trackerRows(view, id) {
         if (facts.schoolFactors.upkeep > 1) line('Arithmetic · upkeep', '÷' + n(facts.schoolFactors.upkeep, 3));
         if (org || culture || facts.schoolFactors.upkeep > 1) line('Combined upkeep', '÷' + n(1 / s.upkeep, 2));
         factor(food ? 'Winter Festival · upkeep' : 'Summer Festival · upkeep', food ? season.foodConsumption : season.waterConsumption);
-        if (food && s.fire.quality > 1) {
-            line('Food quality', '÷' + n(s.fire.quality, 3));
-            if (s.fire.smoked) line('Smoked', '+' + n(100 * s.fire.smoked, 1) + '%');
-            if (s.fire.processing) line('Processed Grain', '+' + n(100 * s.fire.processing, 1) + '%');
-            if (s.fire.variety) line('Variety', '+' + n(100 * s.fire.variety, 1) + '%');
-            if (s.cooks) line(s.cooks + ' Cooks', '+' + n(100 * s.fire.cooking, 1) + '%');
+        if (food && s.fire.efficiency) {
+            line('Grain efficiency', '÷' + n(1 + s.fire.efficiency, 3));
+            if (s.cooks) line(s.cooks + ' Cooks', '+' + n(100 * s.fire.cooking, 1) + '% quality');
             factor('Copper pots · cooking bonus', facts.cookingBonus);
-            if (s.fire.fuelLimited) note('Low Fire limits cooking savings.');
         }
+        if (food && s.fire.preservation) line('Smoked Meat · spoilage', '−' + n(100 * s.fire.preservation,1) + '%');
     }
     function productLabel(key) {
         const bonus = facts.productBonuses[key];
@@ -354,6 +352,7 @@ function trackerRows(view, id) {
         line('Base time per person', s.abundance.secondsPerPerson + 's');
         if (s.growing) line('Next person', n((1 - state.growth) / facts.growthRate) + 's');
         factor('Abundance', s.abundance.multiplier);
+        factor('Food · growth',1 + s.fire.foodGrowth);
         factor('Algebra · growth', s.tracker.schoolFactors.algebra);
         factor('Civic Charter · growth', facts.schoolFactors.growth);
         factor('Chimneys', s.hutGrowth.multiplier);
@@ -383,6 +382,7 @@ function trackerRows(view, id) {
         factor('Calculus · income', s.tracker.schoolFactors.calculus);
         factor('Calculus · Time', s.tracker.schoolFactors.time);
         if (owns.monument) factor('Monuments', facts.monumentFactor);
+        factor('Beer · Time production',1 + s.fire.beerTime);
         if (season.timeProduction > 1) factor('Festival · Time production', season.timeProduction);
         heading('Time income', rate(festival.rate));
         if (!view.selected.runAvailable) note('Income paused until 10 Organization.');
@@ -524,6 +524,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const huts = this.civ.hutGrowth;
             const firelight = this.civ.firelightGrowth;
             const lines = [status];
+            if (this.civ.fire.foodGrowth) lines.push('Food · ' + this.number(1 + this.civ.fire.foodGrowth,3) + '× growth');
             if (this.civ.tracker.schoolFactors.algebra > 1) lines.push('Algebra: ' + this.number(this.civ.tracker.schoolFactors.algebra, 3) + '× growth');
             if (this.civ.festivalGrowth > 1) lines.push('Festival: ' + this.number(this.civ.festivalGrowth, 2) + '× growth');
             if (this.civ.hearth.enabled) lines.push('Shared hearths: ' + this.number(this.civ.hearth.growth, 2) + '× growth');
@@ -568,6 +569,12 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 const percent = festival.qualifies ? 100 : Math.min(100, Math.floor(100 * credit / target.required));
                 return {...target, state, credit, percent: target.active ? percent : 0};
             });
+        },
+        foodEffects() {
+            const f = this.civ.fire;
+            return [['Growth',f.foodGrowth],['Work',f.foodWork],['Food efficiency',f.efficiency],
+                ['Trade value',f.tradeValue],['Time production',f.beerTime],['Spoilage',-f.preservation]]
+                .filter(([,amount])=>amount).map(([name,amount])=>name + (amount > 0 ? ' +' : ' −') + this.number(Math.abs(amount)*100,1) + '%');
         },
         foodMix() {
             const stock = binding.player.food.points.toNumber();
