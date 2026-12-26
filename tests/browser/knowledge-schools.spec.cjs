@@ -96,6 +96,7 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
         s.advance(1);
     });
     const fermentation=foodScience.locator('article').filter({hasText:'Brew Beer from Grain'});
+    await expect(fermentation).toContainText('Wine from Berries');
     await expect(fermentation).toContainText('Leavened bread');
     await expect(fermentation).toContainText('250,000');
     await check();
@@ -208,6 +209,34 @@ for(const width of [320,390,1280])test('Writing late components and Keep preview
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.equipment.copperPipes)).toBe(1);
 });
 
+test('Fermentation switches between Beer and Wine before Baking', async ({page}) => {
+    await page.setViewportSize({width:320,height:900});
+    await installPausedClock(page);
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player,r=s.modRules.civilization;
+        s.runtimeServices.gameRuntime.stop();
+        p.organization.points=new Decimal(20);
+        p.money.points=new Decimal(30000);
+        r.foundSchool('school');
+        p.civ.school.science.knowledge=10;
+        Object.assign(p.civ.school.science.progress,{meat:50000,fuel:1000,water:250000});
+        s.advance(1);
+        p.civ.fire=30;
+        p.craft.points=new Decimal(100);
+        r.buyUpgrade('vats');
+    });
+    await page.getByRole('button',{name:/^Food(?:,|$)/}).click();
+    const recipe=page.getByRole('button',{name:/Ferment into/});
+    await expect(recipe).toContainText('Beer');
+    await recipe.click();
+    await expect(recipe).toContainText('Wine');
+    await expect(recipe).toBeInViewport();
+    await recipe.press('Enter');
+    await expect(recipe).toContainText('Beer');
+});
+
 test('Science unlocks live Ranching, processing and Craft controls on mobile', async ({page}) => {
     await page.setViewportSize({width:320,height:900});
     await installPausedClock(page);
@@ -247,7 +276,9 @@ test('Science unlocks live Ranching, processing and Craft controls on mobile', a
     await page.getByRole('button',{name:/^Mill · On/}).click();
     await expect(page.getByRole('button',{name:/^Mill · Off/})).toBeVisible();
     await page.getByRole('button',{name:/Ferment into/}).click();
-    await expect(page.getByRole('button',{name:/Ferment into Beer/})).toBeVisible();
+    await page.getByRole('button',{name:/Ferment into Beer/}).click();
+    await page.getByRole('button',{name:/Ferment into Wine/}).click();
+    await expect(page.getByRole('button',{name:/Ferment into Leavened bread/})).toBeVisible();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.ranch.breed)).toBe('goats');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.getByRole('button',{name:/^Craft(?:,|$)/}).click();

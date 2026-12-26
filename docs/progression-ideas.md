@@ -92,7 +92,7 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 | | 10 | Animal Husbandry | Produce 250,000 Meat and grow 200,000 Grain | Ranching replaces Hunt, Grazing lands |
 | | 80 | Selective Breeding | Raise 2,000 newborn animals | Breed selection |
 | Food Science | 5 | Food Preservation | Produce 50,000 Meat and burn 1,000 Fire cooking | Smoked Meat |
-| | 10 | Fermentation | Food Preservation and 250,000 Water produced | Grain → Beer |
+| | 10 | Fermentation | Food Preservation and 250,000 Water produced | Grain → Beer or Berries → Wine |
 | | 10 | Milling | Grow 250,000 Grain | Grinding stones |
 | | 20 | Baking | Kilns, mill 250,000 Grain and burn 5,000 Fire cooking | Bread ovens and, with Fermentation, Leavened bread |
 | Pyrotechnology | 5 | Charcoal | Generate 5,000 Fire | Charcoal burning |
@@ -154,9 +154,9 @@ Research permanently unlocks one-time upgrades. Buy them on the relevant resourc
 | Food Preservation | Meat → Smoked Meat | 1 Fire per 100 smoked |
 | Grinding stones | Grain → Flour | None |
 | Bread ovens | Flour → Flatbread | 1 Fire per 100 baked |
-| Fermentation | Grain → Beer, or Flatbread → Leavened bread with Baking | 1 Water per 10 fermented |
+| Fermentation | Grain → Beer, Berries → Wine, or Flatbread → Leavened bread with Baking | 1 Water per 10 fermented |
 
-[Food composition](civilization.md#food-quality-and-fields) determines Growth, Work speed, efficiency, trade value, Time and spoilage. Cooking scales those effects. Switching between Bread and Beer affects future batches.
+[Food composition](civilization.md#food-quality-and-fields) determines Growth, Work speed, efficiency, trade value, Time and spoilage. Cooking scales those effects. Switching between Leavened bread, Beer and Wine affects future batches.
 
 **Astronomy.** A discovery persists after a Tier 4 reset. Starting a calendar challenge also requires the preceding challenge completed in the current run and access to Time.
 
@@ -167,7 +167,7 @@ These are proposals only. Percentages assume a full stock at 100% quality. Proce
 | Possible chain | Proposed extra effects |
 | --- | --- |
 | Berries → Dried berries → Preserves | Dried berries add 75% trade value and reduce spoilage by 50%. Preserves could extend storage life further. |
-| Berries → Juice → Wine | An alternative to drying for settlements focused on trade. |
+| Berries → Juice → Wine | A possible intermediate step for the current Berries → Wine recipe. |
 | Meat → Smoked meat → Cured meat | Curing could improve Smoked Meat’s trade value. |
 | Grain → Malt → Beer | Explore a separate brewing path alongside baking. Beer currently uses Grain directly. |
 | Fish → Salted fish → Fish sauce | Fish adds 50% Study production. Salting adds 150% trade value and reduces spoilage by 75%. Fish sauce could become a high-value export. |
