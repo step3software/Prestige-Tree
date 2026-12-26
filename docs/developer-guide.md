@@ -175,6 +175,8 @@ Build balance coverage alongside each content change. [Balance workflow](balance
 
 The new game has the distinct mod/storage identity `civ-prestige-tree`; it never reads, migrates, overwrites or clears the prior game's `ptr` value. Those old resources have no meaningful conversion to this new economy. An old save may still be used with the prior game artifact. There is one current Civ runtime and one current Civ save model, without a legacy game mode.
 
+Food composition is sparse. New games start with Berries, Meat and Grain. In dev mode, `dropRemovedFields` leaves `civ.ingredients` to `migrateData` in `js/civilization.js`, which checks the full `foods` catalog. Both modes validate the shares and their total before writing. Run `node --test tests/rules/science.test.cjs` for processed foods, multi-save round trips and failed validation.
+
 ### Save migration modes
 
 The owner selected **dev** for the current development phase and explicitly accepts lost content between versions. `saveMigrationMode` in `js/mod.js` is the source setting (`"dev"` or `"prod"`), passed by `js/saves.js` to the detached codec. It applies to startup, import, export and collection saves. It is independent of `npm run dev`, build commands, hosting and saved player data; a save cannot select the policy. Switching to prod is an explicit source/release choice. Both policies produce the same current save model and use the same runtime/storage path.

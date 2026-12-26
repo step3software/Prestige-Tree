@@ -320,6 +320,32 @@ test('Ranch feed removes only raw Grain and never consumes processed products', 
     close(r.summary().ranch.feed,0);
 });
 
+test('Processed Food survives development exports and multi-save round trips without changing live shares', t => {
+    const {p, engine} = game(t, undefined, 'dev');
+    const codec = engine.session.saveCommands.saveCodec();
+    const mix = {produce:0.125, meat:0, grain:0.125, smoked:0.125, flour:0.125,
+        flatbread:0.125, bread:0.125, beer:0.125, wine:0.125};
+    p.civ.ingredients = {...mix};
+    const snapshot = btoa(JSON.stringify(p));
+    const saved = codec.encodeCollection({set:'active', active:p, other:p});
+    assert.ok(saved.ok, saved.error);
+    const loaded = codec.decodeCollection(saved.text);
+    assert.ok(loaded.ok, loaded.error);
+    for (const slot of ['active','other']) assert.deepEqual(loaded.value[slot].civ.ingredients, mix);
+    for (const raw of [snapshot, engine.exportPlayer()]) {
+        assert.deepEqual(game(t, raw, 'dev').p.civ.ingredients, mix);
+    }
+    assert.deepEqual(p.civ.ingredients, mix);
+    p.civ.ingredients.retired = 0;
+    assert.deepEqual(codec.encodePlayer(p).value.civ.ingredients, mix);
+    assert.equal(p.civ.ingredients.retired, 0);
+    p.civ.ingredients.wine = 0.25;
+    assert.match(codec.encodePlayer(p).error, /Invalid Food composition/);
+    p.civ.ingredients.wine = -0.125;
+    p.civ.ingredients.beer = 0.375;
+    assert.match(codec.encodePlayer(p).error, /Invalid Food composition/);
+});
+
 test('Earlier Grain fractions convert once to shares of total Food', t => {
     const raw = JSON.parse(atob(game(t).engine.exportPlayer()));
     raw.civ.ingredients = {produce:0.25,meat:0.25,grain:0.5};

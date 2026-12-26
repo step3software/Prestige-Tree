@@ -78,6 +78,8 @@ function createSaveCodec({ defaults, layerDefinitions, version, modId, migration
 	// Current defaults own fixed content dictionaries. Empty dictionaries (such as
 	// notifications) have reference-specific validation below. No balances change.
 	function dropRemovedFields(value, template) {
+		// Processed foods appear only after cooking. Civilization filters and validates these shares.
+		if (template === playerDefaults.civ?.ingredients) return;
 		if (template === playerDefaults.empire?.locations) return; // Dynamic settlement names.
 		if (!record(value) || !record(template) || template instanceof Decimal || !Object.keys(template).length) return;
 		for (const key of Object.keys(value)) {

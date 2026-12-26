@@ -233,6 +233,20 @@ test('Fermentation switches between Beer and Wine before Baking', async ({page})
     await recipe.click();
     await expect(recipe).toContainText('Wine');
     await expect(recipe).toBeInViewport();
+    const wine = await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player,r=s.modRules.civilization;
+        p.food.points=new Decimal(50);
+        p.water.points=new Decimal(40);
+        p.points=new Decimal(10);
+        r.setCooks(1);
+        s.advance(1);
+        return {share:p.civ.ingredients.wine, saved:gameUI.commands.save()};
+    });
+    expect(wine.share).toBeGreaterThan(0);
+    expect(wine.saved).toBe(true);
+    await page.reload();
+    await expect(recipe).toContainText('Wine');
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.ingredients.wine)).toBeGreaterThan(0);
     await recipe.press('Enter');
     await expect(recipe).toContainText('Beer');
 });

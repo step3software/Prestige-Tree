@@ -3819,6 +3819,12 @@ function createCivilizationRules({ saveState }) {
         rename(civ.improvements, "builderTools", "constructionTools");
     }
     function migrateData(data, migrationMode = "prod") {
+        if (migrationMode === "dev" && data.civ?.ingredients) {
+            const ingredients = data.civ.ingredients;
+            for (const id of Object.keys(ingredients)) {
+                if (!Object.hasOwn(foods, id)) delete ingredients[id];
+            }
+        }
         if (typeof data.civ?.school === "string") {
             const stage = data.civ.school;
             if (!["unfounded", "founded", "advanced"].includes(stage)) throw new Error("Invalid historical School progress");
