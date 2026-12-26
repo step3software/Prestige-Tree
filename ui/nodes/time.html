@@ -4,7 +4,7 @@
         <help-tip v-if="selected.runAvailable" label="Festival growth" :text="festivalHelp">
             <span>Spend all {{number(civ.festival.time,3)}} Time</span>
         </help-tip>
-        <div class="festival-values">
+        <div class="prestige-values">
             <p v-for="row in festivalRows" :key="row.key">
                 <span>{{row.label}}</span> <span>{{number(row.current,3)}}×</span> <template v-if="selected.runAvailable"><span>→</span> <strong>{{number(row.next,3)}}×</strong></template>
             </p>

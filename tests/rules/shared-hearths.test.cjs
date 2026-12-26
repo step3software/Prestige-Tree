@@ -32,7 +32,7 @@ test('Shared hearths adds one extra Fire storage per hut without multiplying ten
     near(p.food.total.toNumber(), food);
 });
 
-test('growth follows current Fire including fractional and over-cap Fire, stacking with other bonuses', t => {
+test('Shared hearths only increases storage and Dancing firelight uses the higher safe cap', t => {
     const {p,e,engine} = game(t);
     p.organization.points = new Decimal(3);
     p.shelter.homes = 1;
@@ -42,21 +42,21 @@ test('growth follows current Fire including fractional and over-cap Fire, stacki
     p.civ.improvements.hearth = true;
     for (const fire of [0, 0.5, 5, 14]) {
         p.civ.fire = fire;
-        near(e.summary().tracker.growthRate, 1.5 * (1 + Math.min(12,fire) * 0.1) / 12);
+        near(e.summary().tracker.growthRate, 1.5 / 12);
     }
     assert.ok(e.buyUpgrade('dancingFirelight'));
     near(p.civ.fire, 13);
-    near(e.summary().tracker.growthRate, 1.5 * 2.2 * (1 + 0.2 * Math.sqrt(12)) / 12);
+    near(e.summary().tracker.growthRate, 1.5 * (1 + 0.25 * Math.sqrt(12)) / 12);
     engine.advance(1);
     near(p.civ.growth, e.summary().tracker.growthRate);
     p.food.points = new Decimal(0);
     assert.equal(e.supply().growing, false);
 });
 
-test('both prestiges retain hearth ownership and derive neutral multipliers after Fire and huts reset',t=>{
+test('both prestiges retain hearth ownership and clear its storage bonus after Fire and huts reset',t=>{
  for(const id of ['craft','organization']){
   const {p,e}=game(t);p.points=new Decimal(48);p.organization.total=new Decimal(9);p.organization.points=new Decimal(9);p.shelter.homes=10;p.shelter.points=new Decimal(42);p.civ.improvements.hearth=true;p.civ.fire=10;
-  assert.equal(e.prestige(id),true);assert.equal(p.civ.improvements.hearth,true);assert.equal(p.civ.fire,0);near(e.supply().hearth.storage,0);near(e.supply().hearth.growth,1);assert.equal(e.supply().storage.food,100);assert.equal(e.supply().passiveProduction.food,0);
+  assert.equal(e.prestige(id),true);assert.equal(p.civ.improvements.hearth,true);assert.equal(p.civ.fire,0);near(e.supply().hearth.storage,0);assert.equal(e.supply().storage.food,100);assert.equal(e.supply().passiveProduction.food,0);
  }
 });
 

@@ -198,7 +198,7 @@ The abundance recovery scenario disables orders and waits for actual starvation 
 
 ## Shared hearths observations
 
-The active and regular scenarios purchase Shared hearths for 3 Fire and grow to twenty people. They check the live Fire gain factor against completed huts, the growth factor against current Fire and zero passive Food. Food comes from expeditions. The scenario waits for excess Food to fall to capacity before dispatching another Gather crew.
+The active and regular scenarios purchase Shared hearths for 3 Fire and grow to twenty people. They check Fire capacity against completed huts and verify zero passive Food. Food comes from expeditions. The scenario waits for excess Food to fall to capacity before dispatching another Gather crew.
 
 Finite queues are deliberately not unattended infinite production. The measured idle window and opening remain viable, but players must replenish counters for continued work. Craft balances, costs and active snapshots remain intact; changing a Craft balance does not alter new expedition yields or gravity flow.
 

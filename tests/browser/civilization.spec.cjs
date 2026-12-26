@@ -187,13 +187,14 @@ test('abundance shows independent supply and Shelter bonuses and still pauses fo
     expect(errors).toEqual([]);
 });
 
-test('Shared hearths shows Fire storage and growth without Food bonuses',async({page})=>{
+test('Shared hearths only adds Fire storage',async({page})=>{
     const errors=await open(page);
     await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(4);gameUI.session.saveState.player.organization.points=new Decimal(4);});
     await node(page,'Energy').click();
     const hearths=page.getByRole('button',{name:/^Shared hearths/});
     await expect(hearths).toBeDisabled();
-    await expect(hearths).toContainText('+1 Fire storage per hut, +10% growth per Fire');
+    await expect(hearths).toContainText('+1 Fire storage per hut');
+    await expect(hearths).not.toContainText('growth');
     await expect(hearths).toContainText('3 Fire');
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;
@@ -210,7 +211,7 @@ test('Shared hearths shows Fire storage and growth without Food bonuses',async({
     await expect(tip).toContainText('Shared hearths · storage +3');
     await page.keyboard.press('Escape');
     await page.getByLabel('Growth',{exact:true}).focus();
-    await expect(page.getByRole('tooltip').filter({hasText:'Shared hearths: 1.9× growth'})).toBeVisible();
+    await expect(page.getByLabel('Growth',{exact:true}).getByRole('tooltip')).not.toContainText('Shared hearths');
     await page.keyboard.press('Escape');
     await node(page,'Food').click();
     await tracker.focus();

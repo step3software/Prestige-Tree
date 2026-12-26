@@ -139,7 +139,7 @@ test('Dancing firelight costs one Fire and keeps its title at the top after purc
  const errors=await open(page);await stage(page,3);
  const card=page.getByRole('button',{name:/^Dancing firelight/});
  await expect(card).toBeDisabled();await expect(card).toContainText('1 Fire');
- await expect(card).toContainText('Growth +20% × √Fire');
+ await expect(card).toContainText('Growth +25% × √Fire');
  await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=5;});
  for(const width of [1280,390]) {
   await page.setViewportSize({width,height:800});
@@ -150,7 +150,7 @@ test('Dancing firelight costs one Fire and keeps its title at the top after purc
  await card.focus();await page.keyboard.press('Enter');await expect(card).toContainText('Owned');
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(4);
  const growth=page.locator('.growth-help');await growth.focus();
- await expect(growth.getByRole('tooltip')).toContainText('Dancing firelight: 1.4× growth');
+ await expect(growth.getByRole('tooltip')).toContainText('Dancing firelight: 1.5× growth');
  await page.keyboard.press('Escape');await page.getByRole('button',{name:'Save',exact:true}).click();
  await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
  await expect(card).toContainText('Owned');await expect(card).toBeDisabled();

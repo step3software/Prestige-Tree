@@ -356,7 +356,6 @@ function trackerRows(view, id) {
         factor('Algebra · growth', s.tracker.schoolFactors.algebra);
         factor('Civic Charter · growth', facts.schoolFactors.growth);
         factor('Chimneys', s.hutGrowth.multiplier);
-        factor('Shared hearths · growth', s.hearth.growth);
         factor('Dancing firelight', s.firelightGrowth.multiplier);
         factor(state.festival.levels.spring ? 'Festival with Spring' : 'Festival', s.festivalGrowth);
         line('Free places', n(s.abundance.shelter.freePlaces));
@@ -539,7 +538,6 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             if (this.civ.fire.foodGrowth) lines.push('Food · ' + this.number(1 + this.civ.fire.foodGrowth,3) + '× growth');
             if (this.civ.tracker.schoolFactors.algebra > 1) lines.push('Algebra: ' + this.number(this.civ.tracker.schoolFactors.algebra, 3) + '× growth');
             if (this.civ.festivalGrowth > 1) lines.push('Festival: ' + this.number(this.civ.festivalGrowth, 2) + '× growth');
-            if (this.civ.hearth.enabled) lines.push('Shared hearths: ' + this.number(this.civ.hearth.growth, 2) + '× growth');
             if (firelight.enabled) lines.push('Dancing firelight: ' + this.number(firelight.multiplier, 2) + '× growth');
             if (huts.enabled) lines.push('Chimneys: ' + this.number(huts.multiplier, 2) + '× growth');
             if (!abundance.enabled) return lines.join('\n');

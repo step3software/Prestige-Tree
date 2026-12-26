@@ -52,6 +52,10 @@ for(const width of [1280,320]) test('supply rings stay independent of next-run c
     await expect(food.locator('.range-step:not(.active-level) input:not(:checked)')).toHaveCount(1);
     await expect(water.locator('.active-level input:not(:checked)')).toHaveCount(1);
     await expect(water.locator('input').nth(1)).toHaveAccessibleDescription('Active this run');
+    const comparison=page.getByTestId('active-supplies');
+    await expect(comparison).toContainText('Food +200 → +400');
+    await expect(comparison).toContainText('Water +200 → +100');
+    await comparison.screenshot({path:'test-results/supply-preview-'+width+'.png'});
     const step=food.locator('.active-level').first();
     expect(await step.evaluate(el=>parseFloat(getComputedStyle(el,'::before').width)>el.querySelector('input').offsetWidth)).toBe(true);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -76,7 +80,7 @@ test('Next expedition matches active levels, credits pending supplies and honors
     await expect(fund).toHaveText('Fund expedition · 11 Money');
     await page.locator('#supply-speed input').first().tap();
     await expect(fund).toHaveText('Fund expedition · 1 Money');
-    await expect(active).toContainText('Worker speed 1.5×');
+    await expect(active).toContainText('Worker speed 1.5× → 1.25×');
     page.once('dialog',dialog=>dialog.accept());
     await fund.tap();
     await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=new Decimal(10);});
@@ -107,7 +111,7 @@ for(const width of [1280,390,320]){
         const headingBefore=await suppliesHeading.boundingBox();
         const fundBox=await button.boundingBox();
         expect(fundBox.y+fundBox.height).toBeLessThan(headingBefore.y);
-        expect((await section.getByText(/^Incoming:/).boundingBox()).y).toBeGreaterThan(headingBefore.y);
+        await expect(section.getByText(/^Incoming:/)).toHaveCount(0);
         const center=box=>box.x+box.width/2;
         for(const element of [title, suppliesHeading, button]){
             expect(Math.abs(center(await element.boundingBox())-center(caravan))).toBeLessThan(2);
@@ -141,7 +145,7 @@ for(const width of [1280,390,320]){
         await speed.nth(1).focus();await page.keyboard.press('Space');
         await expect(fund).toHaveText('Fund expedition · 11 Money');
         await expect(fund).toBeDisabled();
-        await expect(suppliesHeading.locator('..')).toContainText('Incoming: Worker speed 1.5×. Replaces active supplies.');
+        await expect(section.getByTestId('active-supplies')).toContainText('Worker speed 1× → 1.5×');
         await speed.first().tap();
         await expect(fund).toHaveText('Fund expedition · 1 Money');
         await speed.first().tap();
