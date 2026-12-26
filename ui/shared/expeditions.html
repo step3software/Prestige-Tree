@@ -9,7 +9,7 @@
     :frozen="frozen"
     :send-label="action.id === 'water' ? action.name : 'Send ' + action.name"
     :recall-label="'Recall ' + action.name"
-    :send-help="!action.canDispatch ? (selected.value.gt(civ.storage[selected.id]) ? 'Storage is above capacity. Wait for consumption or spend resources before sending another crew.' : 'Requires ' + action.workers + ' free workers. Wait for a crew or recall an action.') : ''"
+    :send-help="!action.canDispatch ? (selected.value.gt(civ.storage[selected.id]) ? 'Storage is above capacity. Wait for consumption or spend resources before sending another crew.' : 'Requires ' + action.workers + ' workers in total.') : action.workers > civ.availableWorkers ? 'Reassigns busy workers. If necessary, recalls crews and forfeits unfinished trips or classes.' : ''"
 
     @send="dispatch(action.id)"
     @recall="recall(action.id)"

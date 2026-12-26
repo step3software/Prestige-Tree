@@ -145,7 +145,11 @@ test('assigned Laborers stay reserved while idle, through queued jobs, completio
     rules.buyUpgrade('laborerCrews');rules.buyUpgrade('workQueue');
     assert.equal(rules.setLaborers(3), true);
     assert.equal(rules.supply().availableWorkers, 0);
-    assert.equal(rules.dispatch('water'), false, 'Idle assigned Laborers are not free for other jobs');
+    assert.equal(rules.dispatchIfFree('gather'), false);
+    assert.ok(rules.dispatch('gather'));
+    assert.equal(p.civ.laborers, 2);
+    assert.ok(rules.recall('gather'));
+    assert.ok(rules.setLaborers(3));
     assert.equal(rules.canStartProject('shelter-home'), true, 'The job reuses its already-reserved crew');
     assert.equal(rules.buyProject('shelter-home'), true);
     assert.equal(p.civ.laborers, 3);

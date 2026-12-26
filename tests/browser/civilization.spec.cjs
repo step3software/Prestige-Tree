@@ -432,7 +432,10 @@ test('expedition controls reserve parallel crews, block overbooking and release 
     await expect(page.getByRole('button',{name:'Send Fish',exact:true})).toHaveCount(0);
     await expect(page.getByRole('button',{name:'Recall Gather',exact:true})).toBeVisible();
     await node(page,'Water').click();
-    await expect(page.getByRole('button',{name:'Collect water',exact:true})).toBeDisabled();
+    await expect(page.getByRole('button',{name:'Collect water',exact:true})).toBeEnabled();
+    await page.getByRole('button',{name:'Collect water',exact:true}).click();
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.hunt.remaining)).toBe(0);
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.remaining)).toBeGreaterThan(0);
     await page.evaluate(()=>gameUI.session.advance(10));
     await expect(page.getByRole('button',{name:'Collect water',exact:true})).toBeEnabled();
     await page.getByRole('button',{name:'Collect water',exact:true}).click();

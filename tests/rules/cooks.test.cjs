@@ -19,7 +19,9 @@ test('cook staffing, Fire tenders, crews and Laborers share the same whole-worke
  assert.equal(e.supply().laborUsed,7);
  const before=engine.exportPlayer();
  for(const bad of [-1,6,1.5,NaN,Infinity]){assert.equal(e.setCooks(bad),false);assert.equal(engine.exportPlayer(),before);}
- assert.equal(e.setFireTenders(2),false);assert.equal(e.dispatch('water'),false);assert.equal(engine.exportPlayer(),before);
+ assert.equal(e.setFireTenders(2),false);assert.equal(e.dispatchIfFree('water'),false);assert.equal(engine.exportPlayer(),before);
+ assert.ok(e.dispatch('water'));assert.equal(p.civ.cooks,4);assert.equal(e.supply().laborUsed,8);
+ assert.ok(p.civ.actions.gather.remaining);assert.ok(e.recall('water'));
  assert.equal(e.setCooks(4),true);assert.equal(e.setFireTenders(2),true);assert.equal(e.supply().availableWorkers,0);
  assert.equal(e.setCooks(5),false);engine.exportPlayer();
 });

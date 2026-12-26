@@ -526,7 +526,7 @@ test('save success and storage failure reuse the header without shifting gamepla
     expect(errors).toEqual([]);
 });
 
-test('disabled worker help and Recall warning stay out of flow without displacing controls',async({page})=>{
+test('reassignment help and Recall warning stay out of flow without displacing controls',async({page})=>{
     const errors=await open(page);
     await page.evaluate(()=>{gameUI.session.modRules.civilization.setWaterWorkers(2);gameUI.session.modRules.civilization.dispatch('gather');});
     await node(page,'Water').click();
@@ -538,13 +538,13 @@ test('disabled worker help and Recall warning stay out of flow without displacin
         await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(5);});
         const before={button:await button.boundingBox(),stats:await row.locator('.action-stats').boundingBox()};
         await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(2);});
-        await expect(button).toBeDisabled();
+        await expect(button).toBeEnabled();
         const help=row.locator('.action-controls .help-anchor');
         await help.hover();
-        await expect(page.getByRole('tooltip').filter({hasText:'Requires 2 free workers'})).toBeVisible();
+        await expect(page.getByRole('tooltip').filter({hasText:'Reassigns busy workers'})).toBeVisible();
         await page.keyboard.press('Escape');
         await help.focus();
-        await expect(page.getByRole('tooltip').filter({hasText:'Requires 2 free workers'})).toBeVisible();
+        await expect(page.getByRole('tooltip').filter({hasText:'Reassigns busy workers'})).toBeVisible();
         await expect(row.locator('.current-blocker')).toHaveCount(0);
         const during={button:await button.boundingBox(),stats:await row.locator('.action-stats').boundingBox()};
         expect(during).toEqual(before);
@@ -608,7 +608,7 @@ test('touch help and narrow reflow preserve controls without accidental orders',
         await node(page,'Food').tap();
         await expect(page.getByRole('button',{name:'Send Hunt',exact:true})).toBeDisabled();
         await page.getByRole('button',{name:'Help: Send Hunt',exact:true}).tap();
-        await expect(page.getByRole('tooltip').filter({hasText:'Requires 3 free workers'})).toBeVisible();
+        await expect(page.getByRole('tooltip').filter({hasText:'Requires 3 workers in total'})).toBeVisible();
         expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.hunt.remaining)).toBe(0);
         await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(5);gameUI.session.modRules.civilization.setWaterWorkers(2);gameUI.session.modRules.civilization.dispatch('gather');});
         await node(page,'Water').tap();
@@ -616,9 +616,9 @@ test('touch help and narrow reflow preserve controls without accidental orders',
         await water.scrollIntoViewIfNeeded();
         const before=await water.boundingBox();
         await page.evaluate(()=>gameUI.session.saveState.player.points=new Decimal(2));
-        await expect(water).toBeDisabled();expect(await water.boundingBox()).toEqual(before);
+        await expect(water).toBeEnabled();expect(await water.boundingBox()).toEqual(before);
         await page.getByRole('button',{name:'Help: Collect water',exact:true}).tap();
-        await expect(page.getByRole('tooltip').filter({hasText:'Requires 2 free workers'})).toBeVisible();
+        await expect(page.getByRole('tooltip').filter({hasText:'Reassigns busy workers'})).toBeVisible();
         expect(await water.boundingBox()).toEqual(before);
         expect(errors).toEqual([]);
     }finally{await context.close();}

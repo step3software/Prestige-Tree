@@ -30,7 +30,7 @@ test('parallel expeditions reserve distinct crews, reject overbooking and releas
     assert.equal(r.run('e.dispatch("gather")'),true);
     assert.equal(r.run('e.dispatch("hunt")'),true);
     assert.equal(r.run('e.supply().workers.food'),4);
-    assert.equal(r.run('e.dispatch("water")'),false);
+    assert.equal(r.run('e.dispatchIfFree("water")'),false);
     assert.equal(r.run('e.dispatch("gather")'),false);
     r.run('p.food.points=new Decimal(0);s.advance(10)');
     assert.equal(r.run('p.civ.actions.gather.completed'),1);

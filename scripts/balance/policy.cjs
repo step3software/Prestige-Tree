@@ -115,7 +115,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
         economy.setWaterWorkers(Math.max(1,Math.min(5,needed,economy.supply().availableWorkers-1)));
       }
       const action=economy.actionDefinition(id);
-      if(p[action.resource].points.lt(economy.supply().storage[action.resource]-1) && economy.dispatch(id))record('dispatch',action.resource,time,id);
+      if(p[action.resource].points.lt(economy.supply().storage[action.resource]-1) && economy.dispatchIfFree(id))record('dispatch',action.resource,time,id);
     }
     const needsCopperSlots=!p.civ.improvements.copper && p.civ.trade.active.slots<1;
     const mayTrade=!settings.tierThree || settings.firstBranch==='money' || p.civ.festival.runs>0;
@@ -158,7 +158,7 @@ function createCaravanUpgradePolicy(engine) {
     else economy.sendCaravan();
     if (!p.civ.farmers && economy.supply().availableWorkers >= 5) economy.setFarmers(3);
     seedFields(economy,p);
-    for(const id of ['water','gather','hunt'])economy.dispatch(id);
+    for(const id of ['water','gather','hunt'])economy.dispatchIfFree(id);
   }};
 }
 /** Continue staffed trade through the depot unlock and a three-depot funded run. */
@@ -185,8 +185,8 @@ function createSchoolPolicy(engine) {
       economy.setMerchants(1);
       economy.sendCaravan();
     }
-    if (p.food.points.lt(25)) economy.dispatch('gather');
-    if (p.water.points.lt(25)) economy.dispatch('water');
+    if (p.food.points.lt(25)) economy.dispatchIfFree('gather');
+    if (p.water.points.lt(25)) economy.dispatchIfFree('water');
   }};
 }
 function createCopperStoragePolicy(engine) {

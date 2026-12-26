@@ -20,7 +20,8 @@ test('tending uses shared whole workers, accepts zero and preserves hut-based Fi
  assert.equal(e.fireStatus().maximum,12);p.civ.fire=7;
  assert.equal(e.setFireTenders(5),true);assert.equal(e.supply().availableWorkers,3);
  assert.equal(e.dispatch('hunt'),true);assert.equal(e.supply().availableWorkers,0);
- assert.equal(e.dispatch('water'),false);assert.equal(e.startProject('shelter-home'),false);
+ assert.ok(e.dispatch('water'));assert.equal(p.civ.fireTenders,4);assert.equal(e.startProject('shelter-home'),false);
+ assert.ok(e.recall('water'));
  assert.equal(e.setFireTenders(0),true);assert.equal(e.supply().availableWorkers,5);assert.equal(p.civ.fire,7);assert.equal(e.fireStatus().maximum,12);
 });
 

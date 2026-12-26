@@ -80,6 +80,8 @@ Each loss recalculates the labor budget. Release workers in order from caravans,
 | Hunt | 3 | 40s | 24 Food |
 | Collect water | 1 to Council limit | 10s | 14 Water per worker |
 
+Manual Gather, Hunt and Collect water use free workers first. When the settlement has enough workers in total, the order takes the shortfall from adjustable assignments first, then administration, Council and overseers. Construction keeps completed Work. Lower staffing can trim queues. If necessary, recall whole Food trips (longest remaining first), then Water, then classes and the caravan. Interrupted crews forfeit unfinished rewards and spent inputs. Reassigned workers become free on return. Automatic orders wait for free workers.
+
 Each route saves its active job snapshot separately from a remaining-repeat counter capped at five per assigned overseer. Each successful automatic start dispatches one job and decrements the counter by exactly one. Busy routes, insufficient storage space and unavailable crews do not consume repeats. At zero, no further job starts; an active final job still finishes normally. Changing or clearing a repeat selection leaves current work unchanged. Recall cancels active work and clears its queue. New equipment affects the next dispatch; saved snapshots retain their remaining time, crew and reward. Existing multi-job snapshots still finish without duplicating yield.
 
 ### Food quality and fields

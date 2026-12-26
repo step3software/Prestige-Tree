@@ -52,7 +52,9 @@ test('Council and independent supervisors spend the shared workforce, and increa
  assert.equal(e.supply().laborUsed,14);assert.equal(e.supply().availableWorkers,2);
  assert.equal(e.setCouncilScale(5),false);assert.equal(e.setOverseers('huts',7),false);
  assert.equal(e.setFireTenders(6),false);
- assert.equal(e.dispatch('hunt'),false);assert.equal(e.dispatch('water'),true);
+ assert.ok(e.dispatch('hunt'));assert.equal(p.civ.fireTenders,2);
+ assert.ok(e.dispatch('water'));assert.equal(p.civ.fireTenders,1);
+ assert.equal(p.civ.councilScale,2);assert.equal(p.civ.actions.gather.repeat,25);
  assert.ok(e.supply().laborUsed<=16);
 });
 test('Council reductions persist after returning crews, prestige and reload',t=>{
