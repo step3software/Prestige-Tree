@@ -1923,19 +1923,19 @@ function createCivilizationRules({ saveState }) {
         const shares = player().civ.ingredients;
         for (const id of foodIds) {
             if (!shares[id]) continue;
-            const scale = shares[id] * quality;
+            const scale = shares[id] * cooking;
             const food = foods[id];
             for (const key in food) if (key !== "label") totals[key] += food[key] * scale;
         }
         totals.preservation = Math.min(1, totals.preservation);
         return totals;
     }
-    function foodMix(quality) {
+    function foodMix(cooking) {
         const stock = amount("food"), shares = player().civ.ingredients;
         if (!stock) return [];
         return foodIds.filter(id => shares[id] > 0).map(id => {
             const share = shares[id], food = foods[id], effects = {};
-            for (const key in food) if (key !== "label") effects[key] = food[key] * share * quality;
+            for (const key in food) if (key !== "label") effects[key] = food[key] * share * cooking;
             if (effects.preservation) effects.preservation = Math.min(1, effects.preservation);
             return {id, share, label: food.label, amount: stock * share, effects};
         });
@@ -3346,7 +3346,7 @@ function createCivilizationRules({ saveState }) {
         const p = player(), s = supply(), project = projectDefinition(p.civ.project);
         const next = s.bottleneck.startsWith("Water") ? "water" : s.bottleneck.startsWith("Food") || s.bottleneck === "Production" ? "food" : "shelter";
         const processing = processingPlan(1, Math.max(0, p.civ.fire + s.fire.net / 60));
-        return {...s, foodMix: foodMix(s.fire.quality), processing, fermentationLabel: foods[fermentationTarget()].label,
+        return {...s, foodMix: foodMix(s.fire.cooking), processing, fermentationLabel: foods[fermentationTarget()].label,
             ranch: discovered("husbandry") ? ranchStatus() : null, seedFactor: seedFactor(), start: startingSettlement, tracker: trackerFacts(s, processing), trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, activeText: supplyManifestText(p.civ.trade.active), pendingText: supplyManifestText(p.civ.trade.pending), supplies: Object.keys(supplyDefinitions).filter(supplyUnlocked).map(id => supplyPurchase(id, 0)), speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), councilWorkerCap: councilWorkerCap(), councilMultiplier: workerMultiplier(councilAvailable() && p.civ.councilScale <= councilWorkerCap() ? p.civ.councilScale : 0), workerLimit: workerLimit(), cookingVessels: projectViews("fire"), fireUpgrades: upgrades("fire"), metalXP: metalExperience(), metalPerBuild: metalWeight(), materialRows: materialRows(), shortage: shortageStatus(), field: owns("farming") ? fieldStatus() : null, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: irrigationAvailable(), housing: housing(), growth: p.civ.growth, nodes: visibleNodes(),
             construction: {crewAvailable: owns("laborerCrews"), queueAvailable: owns("workQueue"), workerLimit: workerLimit(), queueLimit: queueCapacity("architects"), queue: p.civ.projectQueue.map(buyableName)},
             project: project ? {...project, jobs: p.civ.projectJobs, workers: p.civ.laborers, paused: p.civ.laborers === 0, progress: Math.min(1, p.civ.projectWork / project.work)} : null,
@@ -4331,8 +4331,8 @@ function createCivilizationRules({ saveState }) {
         ]);
         section("food", "Food", [
             ["Gather and Hunt", "Manual trips can start at or below capacity and return the full haul. Spoilage per minute equals the current surplus Food. Automatic orders wait for space for the full yield, including incoming Food."],
-            ["Food quality", "Cooking increases the effects of each food in proportion to its share. At 100Q a full stock of Berries gives +50% Growth, Meat +50% Work, or Grain +50% Food efficiency. Divide Food demand by 1 plus efficiency. Food Preservation lets Cooks smoke Meat for 1 Fire per 100, adding up to 100% trade value and reducing Food spoilage by up to 50% before scaling. Spoilage cannot fall below zero."],
-            ["Grain processing", "Cooks share 1 Food per second each across enabled recipes with available stock. Each step replaces an equal amount of its input. Grain products retain Grain efficiency. Grain ferments into Beer and Berries into Wine. Wine keeps berry Growth and adds 200% trade value. Baking enables Flatbread to ferment into Leavened bread. Baking costs 1 Fire per 100 and fermentation costs 1 Water per 10. Flour adds 25% trade value. Flatbread adds 50% trade and 25% Growth. Leavened bread adds 100% trade and 50% Growth. Beer adds 200% trade and 50% Time production. Only the final stage counts, scaled by share and quality. Caravan payouts lock at departure."],
+            ["Food quality", "At 100Q Food gives no bonuses. Each effect scales with the food share and Quality above 100Q. At 200Q a full stock of Berries gives +50% Growth, Meat +50% Work, or Grain +50% Food efficiency. Divide Food demand by 1 plus efficiency. Food Preservation lets Cooks smoke Meat for 1 Fire per 100, adding up to 100% trade value and reducing Food spoilage by up to 50% before scaling. Spoilage cannot fall below zero."],
+            ["Grain processing", "Cooks share 1 Food per second each across enabled recipes with available stock. Each step replaces an equal amount of its input. Grain products retain Grain efficiency. Grain ferments into Beer and Berries into Wine. Wine keeps berry Growth and adds 200% trade value. Baking enables Flatbread to ferment into Leavened bread. Baking costs 1 Fire per 100 and fermentation costs 1 Water per 10. Flour adds 25% trade value. Flatbread adds 50% trade and 25% Growth. Leavened bread adds 100% trade and 50% Growth. Beer adds 200% trade and 50% Time production. Only the final stage counts, scaled by share and Quality above 100Q. Caravan payouts lock at departure."],
             ["Route levels", "Choose how many purchased levels to use on the next trip. Zero uses the base route. Explore farther afield trades time for yield. Hunt bigger game trades crew size for yield."],
             ["Seed plots", "Pay 5 Food for the first plot. Each additional plot costs twice as much. Select a plot to toggle replanting. Removing an unplanted addition refunds its cost. Each standing plot reserves 5 Grain for seed. Unused seed returns at harvest end."],
             ["Farmers", "One Farmer takes 15 seconds per plot to plant and 20 to harvest before speed bonuses. More Farmers split the work. Growing takes 25 seconds even without Farmers. Grain arrives throughout Harvest."],

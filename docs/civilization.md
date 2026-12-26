@@ -6,7 +6,7 @@ Population is the base resource. Food, Water and Shelter are the opening nodes, 
 
 Start with 2 Population, 10 Food, 10 Water and 2 permanent housing spaces. Growth waits until purchased huts provide enough space. Send Gather and Collect water; their crews return automatically with the yield. Earn the first Organization point immediately to unlock hut construction; buy Crafting for 10 Craft to reveal repeatable equipment. Hunt is available at current Organization 2 without Craft or equipment. Wooden spears improve later hunts. The two expedition buyables arrive at Organization 2 and both overseer queues at 4. Materials are purchased in Craft; equipment buyables stay on their resource tabs. Fishing and river traps remain removed. Dispatching a busy route or overbooking workers fails without spending anything.
 
-Each person consumes 1.25 Food and 1 Water per minute before modifiers. Base growth takes 12 supported game seconds per person. Starting Berries shorten this to 8 seconds when housing and reserves allow growth. Chimneys multiplies growth by `1 + 0.2 × √completed huts`; Dancing firelight multiplies it by `1 + 0.25 × √min(Fire, capacity)`. Both unlock with Fire at Organization 3. At milestone 7, Abundance activates automatically: independent Food, Water and Shelter bonuses supply a separate multiplier up to 4×. Chimneys, Dancing firelight and the current Festival multiply that rate. Growth still needs housing plus a reserve of each supply equal to max(3, a quarter-minute of the next population's upkeep). An empty Food or Water stockpile starts the shortage countdown described below. Shared hearths adds 1 Fire storage per hut. Base shelter and Houses do not count as huts.
+Each person consumes 1.25 Food and 1 Water per minute before modifiers. Base growth takes 12 supported game seconds per person. Starting Berries give no bonus at 100Q. Chimneys multiplies growth by `1 + 0.2 × √completed huts`; Dancing firelight multiplies it by `1 + 0.25 × √min(Fire, capacity)`. Both unlock with Fire at Organization 3. At milestone 7, Abundance activates automatically: independent Food, Water and Shelter bonuses supply a separate multiplier up to 4×. Chimneys, Dancing firelight and the current Festival multiply that rate. Growth still needs housing plus a reserve of each supply equal to max(3, a quarter-minute of the next population's upkeep). An empty Food or Water stockpile starts the shortage countdown described below. Shared hearths adds 1 Fire storage per hut. Base shelter and Houses do not count as huts.
 
 ## Abundance growth curves
 
@@ -90,9 +90,9 @@ Food is a single inventory. Starting provisions count as Berries. Gather adds Be
 
 Hover over the quality readout (100Q at baseline) or the distribution bar, or focus the row with the keyboard, to see amounts and bonuses by food type. On touchscreens, tap the question mark.
 
-Cooking sets Food quality. Ingredient shares set the effects. The contribution of each food is its fraction of total Food times quality times the bonus below. Add contributions to the same effect, then apply that effect once. An empty stock provides no bonuses. Variety has no multiplier.
+Food grants no bonuses at 100Q. Multiply each listed bonus by the food’s share of the stock and by (Quality − 100) / 100. For example, an all-Berry stock at 120Q adds 10% Growth. Add contributions to the same effect, then apply that effect once. An empty stock provides no bonuses. Variety has no multiplier.
 
-| Food | Effect at 100% share and 100Q |
+| Food | Effect at 100% share and 200Q |
 | --- | --- |
 | Berries | +50% Population growth |
 | Meat | +50% construction Work speed |
@@ -110,7 +110,7 @@ Food Preservation enables Meat → Smoked Meat. Grinding stones enable Grain →
 
 Each product has its own share of total Food. Grain products retain Grain efficiency, and Smoked Meat retains Meat's Work bonus. Only the current food contributes its other effects. Finished products keep their properties when processing stops. Food spoilage reduction stops at 100%.
 
-A diet of 20% Berries, 30% Smoked Meat, 30% Leavened bread and 20% Beer at 200Q gives +50% growth, +30% Work, +50% Food efficiency, +200% trade value, +20% Time and −30% Food spoilage. Food demand is divided by 1.5 and new caravan payouts triple. A later menu change or reload preserves each paid trip's departure multiplier.
+A diet of 20% Berries, 30% Smoked Meat, 30% Leavened bread and 20% Beer at 200Q gives +25% growth, +15% Work, +25% Food efficiency, +100% trade value, +10% Time and −15% Food spoilage. Food demand is divided by 1.25 and new caravan payouts double. A later menu change or reload preserves each paid trip's departure multiplier.
 
 Cultivated fields unlock at Organization 6. Seed the first plot manually for 5 Food. Each additional plot costs twice as much. The plan locks when Planting begins. Click a plot to toggle it for the next Planting. Grey plots finish the current crop and skip replanting. The remaining plots are renumbered at the start of the new cycle. Cancelling a paid addition before it starts returns its Food. Each plot yields 30 Grain before bonuses and puts aside 5 Grain during Harvest to plant again. Deselected plots return that seed as Grain at the end of Harvest. Set the next count to zero to stop after the current crop.
 

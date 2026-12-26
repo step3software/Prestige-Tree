@@ -26,7 +26,7 @@ test('keyboard cooks improve Grain efficiency and reduce visible Food upkeep whi
     await resource(page, 'Food').click();
     const tracker = page.getByTestId('resource-tracker'), foodRate = tracker.getByRole('tooltip');
     await tracker.focus();
-    await expect(foodRate).toContainText('Population upkeep −4.6/min');await page.keyboard.press('Escape');
+    await expect(foodRate).toContainText('Population upkeep −6.5/min');await page.keyboard.press('Escape');
     await expect(page.locator('.action-stats').first()).toContainText('6 Food');
     await page.getByRole('button', {name: 'Send Gather', exact: true}).click();
     await page.evaluate(() => gameUI.session.advance(10));

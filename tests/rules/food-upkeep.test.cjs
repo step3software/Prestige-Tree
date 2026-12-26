@@ -20,7 +20,7 @@ test('Cooking boosts Grain efficiency and reduces Food upkeep by its funded divi
     const baseDemand = rules.supply().demand, reward = rules.actionDefinition('gather').reward;
     for (let cooks = 0; cooks <= 5; cooks++) {
         assert.equal(rules.setCooks(cooks), true);
-        near(rules.supply().consumption.food, 1.25 * baseDemand / (1 + 0.5 * [1,1.2,1.35,1.47,1.56,1.63][cooks]));
+        near(rules.supply().consumption.food, 1.25 * baseDemand / (1 + 0.5 * [0,0.2,0.35,0.47,0.56,0.63][cooks]));
         near(rules.supply().consumption.water, baseDemand);
         assert.equal(rules.actionDefinition('gather').reward, reward);
     }
@@ -29,7 +29,7 @@ test('Cooking boosts Grain efficiency and reduces Food upkeep by its funded divi
     const food = p.food.points.toNumber(), water = p.water.points.toNumber(), total = p.food.total.toNumber();
     engine.advance(10);
     near(p.food.total.toNumber() - total, reward);
-    near(p.food.points.toNumber(), food + reward - 1.25 * baseDemand / 1.815 / 6);
+    near(p.food.points.toNumber(), food + reward - 1.25 * baseDemand / 1.315 / 6);
     near(p.water.points.toNumber(), water - baseDemand / 6);
 });
 
@@ -38,14 +38,14 @@ test('Cooking uses fuel between expeditions; switching off immediately restores 
     rules.setCooks(3);
     const food = p.food.points.toNumber(), base = 1.25 * rules.supply().demand;
     engine.advance(1);
-    near(p.food.points.toNumber(), food - base / 1.735 / 60);
+    near(p.food.points.toNumber(), food - base / 1.235 / 60);
     assert.ok(p.civ.fire < 10 - 1 / 60, 'Fuel pays burnout and Cooking without an expedition');
     rules.setCooks(0);
     const before = p.food.points.toNumber(); engine.advance(1);
-    near(p.food.points.toNumber(), before - base / 1.5 / 60);
+    near(p.food.points.toNumber(), before - base / 60);
 });
 
-test('partial fuel funds the quoted saving for exactly one tick, then empty Fire leaves base Grain efficiency', t => {
+test('partial fuel funds the quoted saving for exactly one tick, then empty Fire removes Grain efficiency', t => {
     const {engine, p, rules} = game(t);
     rules.setCooks(5); p.civ.fire = 0.002;
     const status = rules.fireStatus(), before = p.food.points.toNumber();
@@ -56,7 +56,7 @@ test('partial fuel funds the quoted saving for exactly one tick, then empty Fire
     near(p.civ.fire, 0);
     near(rules.fireStatus().quality, 1);
     const empty = p.food.points.toNumber(); engine.advance(1);
-    near(p.food.points.toNumber(), empty - 1.25 * rules.supply().demand / 1.5 / 60);
+    near(p.food.points.toNumber(), empty - 1.25 * rules.supply().demand / 60);
 });
 
 test('Clay pots reduce Cooking fuel and Copper pots improve the upkeep divisor without adding Food', t => {
@@ -66,7 +66,7 @@ test('Clay pots reduce Cooking fuel and Copper pots improve the upkeep divisor w
     p.civ.equipment.clayPots = 2; p.civ.equipment.copperPots = 2;
     near(rules.fireStatus().consumption, consumption * 0.75 ** 4);
     near(rules.fireStatus().quality, 1.705);
-    near(rules.supply().consumption.food, 1.25 * rules.supply().demand / 1.8525);
+    near(rules.supply().consumption.food, 1.25 * rules.supply().demand / 1.3525);
     near(rules.supply().production.food, 0);
 });
 
@@ -87,7 +87,7 @@ test('quadratic burnout follows actual Fire and tending can restart from zero', 
 test('Food savings participate in abundance coverage; offline chunks and reload preserve the same result', t => {
     const {engine, p, rules} = game(t);
     rules.setCooks(5); rules.setFireTenders(1);
-    near(rules.supply().abundance.food.coverageSeconds, 1.815 / 1.25 * rules.supply().abundance.water.coverageSeconds);
+    near(rules.supply().abundance.food.coverageSeconds, 1.315 / 1.25 * rules.supply().abundance.water.coverageSeconds);
     const encoded = engine.exportPlayer(), one = game(t, encoded), chunks = game(t, encoded);
     one.engine.advance(120.75);
     for (const seconds of [0.25, 0.5, 20, 40, 60]) chunks.engine.advance(seconds);

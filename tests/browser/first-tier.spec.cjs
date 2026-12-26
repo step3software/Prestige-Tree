@@ -32,9 +32,9 @@ for (const width of [1280,390,320]) {
         await expect(effects).toBeHidden();
         await quality.hover();
         await expect(effects).toBeVisible();
-        await expect(effects).toContainText('Growth +22');
-        await expect(effects).toContainText('Work +22');
-        await expect(effects).toContainText('Food efficiency +29.4%');
+        await expect(effects).toContainText('Growth +7');
+        await expect(effects).toContainText('Work +7');
+        await expect(effects).toContainText('Food efficiency +9.4%');
         await expect(effects).not.toContainText('Trade value');
         const mix = page.locator('.ingredients');
         await page.mouse.move(0,0);

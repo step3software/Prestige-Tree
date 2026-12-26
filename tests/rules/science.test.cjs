@@ -122,9 +122,9 @@ test('Cooks convert stored Meat into persistent Smoked Meat, independent of temp
     assert.ok(r.setCooks(0));
     for (const fire of [0,5,10,20]) {
         p.civ.fire = fire;
-        close(r.fireStatus().preservation,1 / stock);
-        close(r.fireStatus().tradeValue,2 / stock);
-        close(r.fireStatus().foodWork,0.5);
+        close(r.fireStatus().preservation,0);
+        close(r.fireStatus().tradeValue,0);
+        close(r.fireStatus().foodWork,0);
     }
     const loaded = game(t,engine.exportPlayer()).p;
     close(loaded.civ.ingredients.smoked,2 / stock);
@@ -210,8 +210,8 @@ test('Wine uses Berries and Water before Baking, preserves growth and adds trade
     close(p.civ.ingredients.wine, share);
     close(p.civ.ingredients.produce, 1 - share);
     const facts = r.fireStatus();
-    close(facts.foodGrowth, 0.5 * facts.quality);
-    close(facts.tradeValue, 2 * share * facts.quality);
+    close(facts.foodGrowth, 0.5 * facts.cooking);
+    close(facts.tradeValue, 2 * share * facts.cooking);
     close(facts.beerTime, 0);
     const restored = game(t, engine.exportPlayer());
     assert.equal(restored.rules.summary().fermentationLabel, 'Wine');
@@ -645,14 +645,16 @@ test('Retired Science levels and paid work convert once without blocking other o
 test('Each final Grain stage adds its own effects and retains base Grain efficiency', t => {
     const {p, rules:r} = developed(t);
     p.civ.ingredients={produce:0,meat:0,grain:1};
+    p.civ.fire = 10;
+    assert.ok(r.setCooks(1));
     for(const [stage,growth,trade] of [['flour',0,0.25],['flatbread',0.25,0.5],['bread',0.5,1],['beer',0,2]]) {
         p.civ.ingredients = {grain:0,meat:0,produce:0,[stage]:1};
         const f = r.fireStatus();
-        close(f.quality,1);
-        close(f.efficiency,0.5);
-        close(f.foodGrowth,growth);
-        close(f.beerTime,stage==='beer'?0.5:0);
-        close(f.tradeValue,trade);
+        close(f.quality,1.2);
+        close(f.efficiency,0.1);
+        close(f.foodGrowth,0.2*growth);
+        close(f.beerTime,stage==='beer'?0.1:0);
+        close(f.tradeValue,0.2*trade);
     }
 });
 
