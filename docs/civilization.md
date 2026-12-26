@@ -86,7 +86,7 @@ Each route saves its active job snapshot separately from a remaining-repeat coun
 
 Food is a single inventory. Starting provisions count as Berries. Gather adds Berries, Hunt adds Meat, and Harvest adds Grain. The composition bar and job progress use purple for Berries, red for Meat and yellow for Grain. Blue is reserved for Fish. New deliveries mix by weight. Eating, spoilage, construction and caravans remove the same proportion of every ingredient.
 
-Hover over the quality percentage or the distribution bar, or focus the row with the keyboard, to see amounts and bonuses by food type. On touchscreens, tap the question mark.
+Hover over the quality readout (100Q at baseline) or the distribution bar, or focus the row with the keyboard, to see amounts and bonuses by food type. On touchscreens, tap the question mark.
 
 Cooking sets Food quality. Ingredient shares set the effects. The contribution of each food is its fraction of total Food times quality times the bonus below. Add contributions to the same effect, then apply that effect once. An empty stock provides no bonuses. Variety has no multiplier.
 
@@ -202,7 +202,7 @@ Water upkeep/min = base upkeep * Summer Festival consumption factor
 
 See [Science upgrades](progression-ideas.md#science-upgrades) for processing, housing, metal XP and changes to Work scaling.
 
-Cooking runs continuously. The first five Cooks give 20%, 35%, 47%, 56% or 63% before Copper pots. Additional Cooks approach an 84% base bonus with diminishing returns. Three fully fueled Cooks without Copper pots give 147% quality for any diet. Expedition yields stay unchanged.
+Cooking runs continuously. The first five Cooks give 20%, 35%, 47%, 56% or 63% before Copper pots. Additional Cooks approach an 84% base bonus with diminishing returns. Three fully fueled Cooks without Copper pots give 147Q for any diet. Expedition yields stay unchanged.
 
 Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves quality; without fuel the Cooking bonus falls to zero. Grain efficiency and the actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Burnout depends on current Fire, independently of capacity: 10 Fire loses 1.667/min, 20 loses 6.667/min, 30 loses 15/min and 50 loses 55.667/min with or without insulation. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
 

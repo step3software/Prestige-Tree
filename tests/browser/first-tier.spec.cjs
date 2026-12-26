@@ -28,7 +28,7 @@ for (const width of [1280,390,320]) {
         const diet = page.locator('.food-quality');
         const quality = diet.locator('.quality-number');
         const effects = diet.getByRole('tooltip');
-        await expect(quality).toHaveText('147%');
+        await expect(quality).toHaveText('147Q');
         await expect(effects).toBeHidden();
         await quality.hover();
         await expect(effects).toBeVisible();

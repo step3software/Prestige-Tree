@@ -1,6 +1,6 @@
 <section class="food-quality" aria-label="Food quality">
     <help-tip class="diet-summary" label="Food quality" tabindex="0" :text="foodHelp">
-        <strong class="quality-number">{{number(100 * civ.fire.quality,1)}}%</strong>
+        <strong class="quality-number">{{number(100 * civ.fire.quality,1)}}Q</strong>
         <span class="ingredients" role="group" aria-label="Food composition">
             <span v-if="!foodMix.length" class="empty-mix">No Food</span>
             <span v-for="item in foodMix" :key="item.id" class="food-share"
