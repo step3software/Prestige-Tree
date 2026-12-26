@@ -496,6 +496,18 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             if (!field) return '';
             return '20 Water · ×1.5 Grain · +' + this.number(field.harvest / (field.irrigated ? 3 : 2), 2) + ' Grain';
         },
+        festivalRows() {
+            const {effects, nextEffects} = this.civ.festival;
+            const levels = binding.player.civ.festival.levels;
+            return [
+                ['growth', 'Growth', true],
+                ['waterConsumption', 'Water upkeep', levels.summer],
+                ['foodStorage', 'Food storage', levels.autumn],
+                ['foodConsumption', 'Food upkeep', levels.winter],
+                ['timeProduction', 'Time production', effects.timeProduction > 1],
+            ].filter(([key, , active]) => active || (this.selected.runAvailable && nextEffects[key] !== 1))
+                .map(([key, label]) => ({key, label, current: effects[key], next: nextEffects[key]}));
+        },
         festivalHelp() {
             const festival = this.civ.festival;
             return this.number(festival.time, 3) + ' Time · ' + this.number(festival.bonus, 3) + '× strength · ' +
