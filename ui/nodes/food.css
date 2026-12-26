@@ -8,6 +8,11 @@
 .food [data-ingredient="produce"], .food [data-job="gather"] > progress { --food-color: #be8aff; }
 .food [data-ingredient="grain"], .food .crop-stages progress { --food-color: #f2cf54; }
 .food [data-ingredient="meat"], .food [data-job="hunt"] > progress { --food-color: #ff7169; }
+.food [data-ingredient="flour"] { --food-color: #f8de83; }
+.food [data-ingredient="flatbread"] { --food-color: #efc34c; }
+.food [data-ingredient="bread"] { --food-color: #e8b54b; }
+.food [data-ingredient="beer"] { --food-color: #f6ca73; }
+.food [data-ingredient="smoked"] { --food-color: #e96159; }
 .food [data-ingredient="fish"], .food [data-job="fish"] > progress { --food-color: #64b9ff; }
 .food .action-row > progress, .food .crop-stages progress { --node-color: var(--food-color, #4BDC13); }
 .ingredients {
@@ -20,7 +25,9 @@
     background: var(--food-color); color: #141014; font-size: 12px; text-shadow: none; overflow: hidden;
 }
 .share-label { display: flex; align-items: center; gap: 6px; white-space: nowrap; line-height: 1.3; }
-@container (width < 112px) { .share-label { flex-direction: column; gap: 0; padding: 3px 0; } }
+@container (width < 178px) { .share-label { flex-direction: column; gap: 0; padding: 3px 0; } }
+@container (width < 120px) { .food-share:is([data-ingredient="smoked"], [data-ingredient="bread"]) .share-label > span { display: none; } }
+@container (width < 90px) { .food-share[data-ingredient="flatbread"] .share-label > span { display: none; } }
 @container (width < 68px) { .share-label > span { display: none; } }
 @container (width < 54px) { .share-label { display: none; } }
 .crop-stages { display: grid; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }

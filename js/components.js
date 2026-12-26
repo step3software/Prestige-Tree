@@ -267,7 +267,8 @@ function trackerRows(view, id) {
             if (eq.pipes) line(eq.pipes + ' × ' + productLabel('pipes'), rate(facts.clayPipeFlow, 2), 'gain');
             if (eq.copperPipes) line(eq.copperPipes + ' × ' + productLabel('copperPipes'), rate(facts.copperPipeFlow, 2), 'gain');
         }
-        heading('Consumption', rate(-s.consumption[id] - overflow));
+        heading('Consumption', rate(-s.consumption[id] - overflow - (food ? 0 : facts.processWater)));
+        if (!food && facts.processWater) loss('Fermentation', facts.processWater, 3);
         upkeep(food);
         if (overflow) loss(food ? 'Spoilage' : 'Seepage', overflow);
         if (!view.selected.value.gt(0) && s.consumption[id] > flow.passive) note('Empty · upkeep demand exceeds supply.');
@@ -301,7 +302,7 @@ function trackerRows(view, id) {
         factor('Hearth Lore · tending', facts.schoolFactors.hearth);
         if (owns.pits) line('Charcoal burning · included in base', '+' + n(f.charcoalGain, 2) + '/min');
         factor(owns.ironBellows || owns.bronzeBellows ? 'Bellows' : 'Leather bellows', f.bellowsFactor);
-        if (f.net - facts.fireNet > 1e-8) line('Capacity · unused', n(f.net - facts.fireNet, 3) + '/min');
+        if (facts.processFire) loss('Smoking and baking', facts.processFire, 3);
         loss('Burnout', f.burnout, 3);
         note('Burnout per minute is Fire² ÷ 60. Above ' + n(f.burnoutThreshold, 1) + ' Fire, add 0.035 × (Fire − ' + n(f.burnoutThreshold, 1) + ')².');
         loss('Cooking · ' + s.cooks + ' Cooks', f.actualConsumption, 3);
@@ -580,19 +581,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 return {...target, state, credit, percent: target.active ? percent : 0};
             });
         },
-        foodMix() {
-            const stock = binding.player.food.points.toNumber();
-            if (!stock) return [];
-            const shares = binding.player.civ.ingredients;
-            return [
-                {id: 'produce', label: 'Berries'},
-                {id: 'grain', label: 'Grain'},
-                {id: 'meat', label: 'Meat'},
-                {id: 'fish', label: 'Fish'},
-            ].filter(item => shares[item.id] > 0).map(item => ({
-                ...item, share: shares[item.id], amount: stock * shares[item.id],
-            }));
-        },
+        foodMix() { return this.civ.foodMix; },
         fireGlow() {
             const {current, maximum} = this.civ.fire;
             if (!current) return null;
@@ -738,8 +727,6 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         },
         foodHelp() {
             if (!this.foodMix.length) return [{label: 'No Food'}];
-            const f = this.civ.fire;
-            const c = binding.player.civ;
             const percent = value => this.number(100 * value, 1) + '%';
             const rows = [];
             const bonus = (label, value) => {
@@ -747,23 +734,13 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             };
             for (const item of this.foodMix) {
                 rows.push({kind: 'heading', label: item.label, value: this.number(item.amount, 1) + ' Food · ' + percent(item.share)});
-                if (item.id === 'produce') bonus('Growth', f.berryGrowth);
-                if (item.id === 'grain') {
-                    bonus('Food efficiency', f.efficiency);
-                    const stages = {flour: 'Flour', flatbread: 'Flatbread', bread: 'Leavened bread', beer: 'Beer'};
-                    const products = Object.entries(stages).filter(([id]) => c.processing[id])
-                        .map(([id, name]) => name + ' ' + percent(c.processing[id]));
-                    if (products.length) rows.push({kind: 'note', label: products.join(' · ')});
-                    bonus('Growth', f.grainGrowth);
-                    bonus('Trade value', f.grainTrade);
-                    bonus('Time production', f.beerTime);
-                }
-                if (item.id === 'meat') {
-                    bonus('Work', f.foodWork);
-                    if (c.school.science.earned.preservation) rows.push({kind: 'note', label: 'Smoked Meat · Best at 10 Fire'});
-                    bonus('Trade value', f.smoked);
-                    bonus('Spoilage', -f.preservation);
-                }
+                const e = item.effects;
+                bonus('Growth', e.foodGrowth);
+                bonus('Work', e.foodWork);
+                bonus('Food efficiency', e.efficiency);
+                bonus('Trade value', e.tradeValue);
+                bonus('Time production', e.beerTime);
+                bonus('Spoilage', -e.preservation);
             }
             return rows;
         },

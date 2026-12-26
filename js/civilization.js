@@ -271,9 +271,6 @@ function createCivilizationRules({ saveState }) {
     const bronzeTool = id => (id === "copperAxes" ? 0.5 : 0.25) * Math.sqrt(equipmentLevel(id));
     const ironTool = id => 1 + 0.1 * equipmentLevel(id) ** 1.25;
     const bellowsBonus = () => 0.5 + 0.05 * Math.sqrt(fireCapacity());
-    const millingShare = () => activeCooks(player()) / (activeCooks(player()) + 2);
-    const bakingShare = () => player().civ.fire / (player().civ.fire + 10);
-    const fermentationShare = () => Math.sqrt(amount("water")) / (Math.sqrt(amount("water")) + 10);
     technique("pits", "charcoal", "fire", "Charcoal burning", 4, 5,
         "Boosts tenders as the hearth cools.", "+0.1 × √capacity × empty fraction.",
         () => "+" + rounded(charcoal(fireCapacity(), Math.min(1, player().civ.fire / fireCapacity()))) + " Fire/min each");
@@ -293,11 +290,11 @@ function createCivilizationRules({ saveState }) {
     technique("pastures", "husbandry", "food", "Grazing lands", 3, 0,
         "Expands herd capacity.", "+25% × √seeded plots.", () => percent(grazingBonus(player().civ)));
     technique("mills", "milling", "food", "Grinding stones", 4, 0,
-        "Mills fresh Grain into Flour.", "Cooks ÷ (Cooks + 2).", () => percent(millingShare()));
+        "Mills Grain into Flour.", "Shares 1 Food/s per Cook.", () => processingRate("mills"));
     technique("ovens", "baking", "food", "Bread ovens", 6, 5,
-        "Bakes Flour into Flatbread.", "Fire ÷ (Fire + 10). Costs 1 Fire per 100.", () => percent(bakingShare()));
+        "Bakes Flour into Flatbread.", "Shares 1 Food/s per Cook. Costs 1 Fire per 100.", () => processingRate("ovens"));
     technique("vats", "fermentation", "food", "Fermentation", 8, 5,
-        "Makes Bread or Beer.", "√Water ÷ (√Water + 10). Costs 1 Water per 10.", () => percent(fermentationShare()));
+        "Ferments Flatbread into Leavened bread or Beer.", "Shares 1 Food/s per Cook. Costs 1 Water per 10.", () => processingRate("vats"));
     technique("fittings", "smelting", "water", "Copper fittings", 5, 0,
         "Boosts base spring flow.", "+30% × √(clay pipes + 2 × copper pipes).", () => percent(fittingsBonus()), "refined");
     technique("molds", "casting", "shelter", "Reusable molds", 6, 0,
@@ -527,7 +524,7 @@ function createCivilizationRules({ saveState }) {
             festival: {bonus: 1, elapsed: 0, earned: 0, challenge: "", started: Object.fromEntries(festivalTargets.map(target => [target.id, false])), levels: Object.fromEntries(festivalTargets.map(target => [target.id, 0])), runs: 0}, councilScale: 0, equipment: Object.fromEntries(equipmentIds.map(id => [id, 0])), fire: 0, fireTenders: 0, cooks: 0, growth: 0, tickRemainder: 0, project: "", projectTier: "", projectRequiredWork: 0, projectWork: 0, laborers: 1, projectJobs: 1, projectQueue: [], queueHeadPaused: false, hutRepeat: 0,
             features: {huts: false, hunting: false, buyables: false},
             waterWorkers: 1, overseers: {food: 1, huts: 1}, routeLevels: {gather: null, hunt: null},
-            harvests: 0, ranch: emptyRanch(), processing: emptyProcessing(), brew: false, pausedStages: {mills:false, ovens:false, vats:false},
+            harvests: 0, ranch: emptyRanch(), brew: false, pausedStages: {smoke:false, mills:false, ovens:false, vats:false},
             ingredients: {produce: 1, meat: 0, grain: 0}, fireExposure: 0, farmers: 0, field: emptyField(),
             preparedHut: false, priority: "balanced", autoIrrigate: false, shortage: {elapsed: 0, losses: 0},
             improvements: Object.fromEntries(Object.keys(improvementDefinitions).filter(id => !equipmentIds.includes(id)).map(id => [id, false])),
@@ -1063,7 +1060,7 @@ function createCivilizationRules({ saveState }) {
         ["breeding", "Selective Breeding", 80, "Choose a breed. Its bonus grows with livestock births.", [["livestock",2000]]],
     ]);
     family("Food Science", [
-        ["preservation", "Food Preservation", 5, "Smoke Meat near 10 Fire for trade value and lower Food spoilage.", [["meat",50000],["fuel",1000]]],
+        ["preservation", "Food Preservation", 5, "Cooks turn Meat into Smoked Meat for trade value and slower spoilage. Costs 1 Fire per 100.", [["meat",50000],["fuel",1000]]],
         ["milling", "Milling", 10, "Unlock Grinding stones and Flour.", [["grain",250000]]],
         ["baking", "Baking", 20, "Unlock Bread ovens and Flatbread.", [["flour",250000],["fuel",5000]], ["kilns"]],
         ["fermentation", "Fermentation", 40, "Unlock Fermentation for Leavened bread or Beer.", [["flatbread",500000],["water",250000]]],
@@ -1282,7 +1279,7 @@ function createCivilizationRules({ saveState }) {
                 if (id === "breeding") notes.push("Breed specialization ×" + rounded(breedingExperience()));
                 if (id === "seeds") notes.push(p.civ.harvests + " harvests", "×" + seedFactor().toFixed(2) + " Grain");
                 if (id === "preservation") {
-                    notes.push(Math.round(smokingStrength() * 100) + "% smoking strength");
+                    notes.push(processingRate("smoke"));
                 }
             } else if (!preview) {
                 for (const key of missing) notes.push("Needs " + discoveryById[key].name);
@@ -1694,7 +1691,7 @@ function createCivilizationRules({ saveState }) {
     function passiveTimeRate() {
         // Above 10^42 Time the crystal quote is already at its per-reset limit.
         // Bound the feedback from continuous Festivals before crediting a second.
-        const beer = player().civ.processing.beer ? fireStatus().beerTime : 0;
+        const beer = player().civ.ingredients.beer ? fireStatus().beerTime : 0;
         return Math.min(6e43, (1 + beer) * occupiedWorkers().availableWorkers * mathFactor("calculus") * mathFactor("time") *
             (owns("monument") ? 1 + monumentBonus() : 1) * seasonalEffects().timeProduction *
             [1,100,1e6,1e12][age("freeTime")] * (age("organization") >= 2 ? 2 : 1) *
@@ -1753,7 +1750,6 @@ function createCivilizationRules({ saveState }) {
     const hearthStorage = () => owns("hearth") ? player().shelter.homes : 0;
     const fireCapacity = () => (10 + player().shelter.homes + hearthStorage()) * (chosen("sun") ? 10 : 1);
     const seedFactor = () => discovered("seeds") ? 1 + 0.1 * Math.sqrt(player().civ.harvests) : 1;
-    const smokingStrength = () => discovered("preservation") ? Math.max(0, 1 - Math.abs(player().civ.fire - 10) / 10) : 0;
     const emptyRanch = () => ({herd: 2, workers: 0, target: 70, breed: "cattle"});
     const breeds = {cattle: "Cattle", sheep: "Sheep", goats: "Goats", oxen: "Oxen"};
     function configureRanch(key, value) {
@@ -1799,9 +1795,10 @@ function createCivilizationRules({ saveState }) {
             const remaining = Math.max(0, stock - used);
             p.food.points = new Decimal(remaining);
             if (remaining > 1e-8) {
-                shares.grain = Math.min(1, (stock * shares.grain - used) / remaining);
-                shares.meat = Math.min(1 - shares.grain, stock * shares.meat / remaining);
-                shares.produce = 1 - shares.grain - shares.meat;
+                for (const id of Object.keys(shares)) {
+                    const left = stock * shares[id] - (id === "grain" ? used : 0);
+                    shares[id] = Math.max(0, left / remaining);
+                }
             } else c.ingredients = {produce: 1, grain: 0, meat: 0};
         }
         const births = growth * seconds / 60;
@@ -1810,26 +1807,63 @@ function createCivilizationRules({ saveState }) {
         c.ranch.herd = Math.min(herd, targetCount);
         deliverFood("meat", (herd - c.ranch.herd) * meat);
     }
-    // Track processing as fractions of Grain. Old grain never improves retroactively.
-    const emptyProcessing = () => ({flour: 0, flatbread: 0, bread: 0, beer: 0});
-    function processGrain(gain) {
-        const p = player(), c = p.civ;
-        const active = id => owns(id) && !c.pausedStages[id];
-        const incoming = gain / (amount("food") * c.ingredients.grain + gain);
-        const milled = active("mills") ? gain * millingShare() : 0;
-        const baked = active("ovens") ? Math.min(milled * bakingShare(), c.fire * 100) : 0;
-        const fermented = active("vats") ? Math.min(baked * fermentationShare(), amount("water") * 10) : 0;
-        c.fire = Math.max(0, c.fire - baked / 100);
-        p.water.points = p.water.points.sub(fermented / 10).max(0);
-        recordResearch("flour", milled);
-        recordResearch("flatbread", baked);
-        const batch = {flour: milled - baked, flatbread: baked - fermented,
-            bread: c.brew ? 0 : fermented, beer: c.brew ? fermented : 0};
-        for (const key of Object.keys(batch)) c.processing[key] += (batch[key] / gain - c.processing[key]) * incoming;
+    const recipes = [
+        {id: "smoke", name: "Smoke", input: "meat", output: "smoked", fuel: true},
+        {id: "mills", name: "Mill", input: "grain", output: "flour"},
+        {id: "ovens", name: "Bake", input: "flour", output: "flatbread", fuel: true},
+        {id: "vats", name: "Ferment", input: "flatbread", output: "bread"},
+    ];
+    const recipeAvailable = id => id === "smoke" ? discovered("preservation") : owns(id);
+    // Use starting stocks so a batch advances at most one stage per tick.
+    function processingPlan(seconds = 1, fire = player().civ.fire) {
+        const c = player().civ, stock = amount("food");
+        const stages = [];
+        const budget = activeCooks(player()) * seconds;
+        for (const recipe of recipes) {
+            if (!recipeAvailable(recipe.id)) continue;
+            const output = recipe.id === "vats" && c.brew ? "beer" : recipe.output;
+            let limit = c.pausedStages[recipe.id] ? 0 : stock * (c.ingredients[recipe.input] || 0);
+            if (recipe.id === "vats") limit = Math.min(limit, amount("water") * 10);
+            stages.push({...recipe, output, limit, quantity: 0});
+        }
+        // Share both the available fuel and the crew evenly, redistributing unused capacity.
+        function allocate(pool, capacity, key) {
+            const ordered = pool.slice().sort((a,b) => a.limit - b.limit);
+            ordered.forEach((stage, index) => {
+                stage[key] = Math.min(stage.limit, capacity / (ordered.length - index));
+                capacity -= stage[key];
+            });
+        }
+        allocate(stages.filter(stage => stage.fuel), fire * 100, "limit");
+        allocate(stages, budget, "quantity");
+        for (const stage of stages) {
+            stage.fireCost = stage.fuel ? stage.quantity / 100 : 0;
+            stage.waterCost = stage.id === "vats" ? stage.quantity / 10 : 0;
+        }
+        return stages;
+    }
+    function processingRate(id) {
+        const stage = processingPlan().find(item => item.id === id);
+        return rounded(stage?.quantity || 0) + " Food/s";
+    }
+    function advanceProcessing(seconds) {
+        const p = player(), c = p.civ, stock = amount("food");
+        if (!stock || !activeCooks(p)) return;
+        const plan = processingPlan(seconds);
+        for (const {input, quantity} of plan) {
+            if (quantity) c.ingredients[input] = Math.max(0, (stock * c.ingredients[input] - quantity) / stock);
+        }
+        for (const {output, fireCost, waterCost, quantity} of plan) {
+            if (!quantity) continue;
+            c.ingredients[output] = (c.ingredients[output] || 0) + quantity / stock;
+            if (fireCost) c.fire = Math.max(0, c.fire - fireCost);
+            if (waterCost) p.water.points = p.water.points.sub(waterCost).max(0);
+            if (output === "flour" || output === "flatbread") recordResearch(output, quantity);
+        }
     }
     function toggleProcessing(id) {
         const stages = player().civ.pausedStages;
-        if (!Object.hasOwn(stages, id) || !owns(id)) return false;
+        if (!Object.hasOwn(stages, id) || !recipeAvailable(id)) return false;
         stages[id] = !stages[id];
         return true;
     }
@@ -1841,35 +1875,48 @@ function createCivilizationRules({ saveState }) {
     // Shares stay constant on any proportional withdrawal, including spoilage.
     function deliverFood(ingredient, gain) {
         if (!gain) return;
-        if (ingredient === "grain") processGrain(gain);
         if (ingredient === "meat") recordResearch("meat", gain);
         const shares = player().civ.ingredients;
         const weight = gain / (amount("food") + gain);
         for (const id of Object.keys(shares)) shares[id] += ((id === ingredient ? 1 : 0) - shares[id]) * weight;
         addResource("food", gain);
     }
-    // Grain stages are mutually exclusive fractions within the Grain share.
-    // Only Cooking scales the whole diet. No stock means no dietary bonuses.
+    const foods = {
+        produce: {label: "Berries", foodGrowth: 0.5},
+        grain: {label: "Grain", efficiency: 0.5},
+        flour: {label: "Flour", efficiency: 0.5, tradeValue: 0.25},
+        flatbread: {label: "Flatbread", efficiency: 0.5, tradeValue: 0.5, foodGrowth: 0.25},
+        bread: {label: "Leavened bread", efficiency: 0.5, tradeValue: 1, foodGrowth: 0.5},
+        beer: {label: "Beer", efficiency: 0.5, tradeValue: 2, beerTime: 0.5},
+        meat: {label: "Meat", foodWork: 0.5},
+        smoked: {label: "Smoked Meat", foodWork: 0.5, tradeValue: 1, preservation: 0.5},
+    };
+    const foodIds = Object.keys(foods);
     function foodQuality(cooks, suppliedFraction) {
-        const c = player().civ;
         const base = cooks <= 5 ? [0, 20, 35, 47, 56, 63][cooks] : 63 + 21 * (1 - Math.pow(0.75, cooks - 5));
         const cooking = base / 100 * suppliedFraction * cookingBonusFactor();
         const quality = 1 + cooking;
-        const scale = amount("food") > 0 ? quality : 0;
-        const {produce, meat, grain} = c.ingredients;
-        const {flour, flatbread, bread, beer} = c.processing;
-        const smoked = meat * scale * smokingStrength();
-        const grainScale = grain * scale;
-        const berryGrowth = scale * produce * 0.5;
-        const grainGrowth = grainScale * (0.25 * flatbread + 0.5 * bread);
-        const grainTrade = grainScale * (0.25 * flour + 0.5 * flatbread + bread + 2 * beer);
-        return {quality, cooking, smoked, berryGrowth, grainGrowth, grainTrade,
-            foodGrowth: berryGrowth + grainGrowth,
-            foodWork: scale * meat * 0.5,
-            efficiency: grainScale * 0.5,
-            beerTime: grainScale * beer * 0.5,
-            preservation: Math.min(1, smoked * 0.5),
-            tradeValue: smoked + grainTrade};
+        const totals = {quality, cooking, foodGrowth: 0, foodWork: 0, efficiency: 0, beerTime: 0, tradeValue: 0, preservation: 0};
+        if (!amount("food")) return totals;
+        const shares = player().civ.ingredients;
+        for (const id of foodIds) {
+            if (!shares[id]) continue;
+            const scale = shares[id] * quality;
+            const food = foods[id];
+            for (const key in food) if (key !== "label") totals[key] += food[key] * scale;
+        }
+        totals.preservation = Math.min(1, totals.preservation);
+        return totals;
+    }
+    function foodMix(quality) {
+        const stock = amount("food"), shares = player().civ.ingredients;
+        if (!stock) return [];
+        return foodIds.filter(id => shares[id] > 0).map(id => {
+            const share = shares[id], food = foods[id], effects = {};
+            for (const key in food) if (key !== "label") effects[key] = food[key] * share * quality;
+            if (effects.preservation) effects.preservation = Math.min(1, effects.preservation);
+            return {id, share, label: food.label, amount: stock * share, effects};
+        });
     }
     function fireRisk(ratio, tenders) {
         const interval = ratio >= 1.5 ? 3 : ratio >= 1.25 ? 10 : ratio >= 1.1 ? 30 : 0;
@@ -2926,6 +2973,7 @@ function createCivilizationRules({ saveState }) {
         advanceActions(seconds);
         advanceField(seconds);
         advanceRanch(seconds);
+        advanceProcessing(seconds);
         const before = supply(), minutes = seconds / 60;
         for (const id of ["food", "water"]) {
             const passive = before.passiveProduction[id];
@@ -3113,7 +3161,6 @@ function createCivilizationRules({ saveState }) {
         p.civ.farmers = 0;
         p.civ.field = emptyField(plan.writingKeep.plots);
         p.civ.harvests = 0;
-        p.civ.processing = emptyProcessing();
         p.civ.brew = false;
         p.civ.ranch = emptyRanch();
         p.civ.fireTenders = 0;
@@ -3201,7 +3248,9 @@ function createCivilizationRules({ saveState }) {
         return apply(preview) ? {civ, summary: preview.summary()} : null;
     }
     // Track continuous income only. Trips pay once on arrival, including queued trips.
-    function trackerFacts(s) {
+    function trackerFacts(s, processing) {
+        const processFire = processing.reduce((sum, stage) => sum + stage.fireCost, 0) * 60;
+        const processWater = processing.reduce((sum, stage) => sum + stage.waterCost, 0) * 60;
         const p = player();
         const flows = {};
         for (const id of ["food", "water"]) {
@@ -3209,7 +3258,7 @@ function createCivilizationRules({ saveState }) {
             const ranch = id === "food" && discovered("husbandry") ? ranchStatus() : null;
             const passive = s.passiveProduction[id] + (id === "food" && p.civ.farmers ? fieldStatus().rate * 60 : 0)
                 + (ranch ? ranch.meatRate - ranch.feed : 0);
-            const net = Math.max(-amount(id) * 60, passive - s.consumption[id] - s.spoilage[id]);
+            const net = Math.max(-amount(id) * 60, passive - s.consumption[id] - s.spoilage[id] - (id === "water" ? processWater : 0));
             flows[id] = {room, passive, net};
         }
         return {flows, storageBase, axeSpeed: axeSpeed(), toolSpeed: toolSpeed(),
@@ -3226,7 +3275,7 @@ function createCivilizationRules({ saveState }) {
             start: settlementStart(), knowledge: knowledgeEffect(), cookingBonus: cookingBonusFactor(),
             growthRate: s.growing ? growthRate(s) : 0, buildingRate: buildingRate(p,s.fire), basic: basicHuts(p.shelter.homes, p.civ.equipment),
             organizationRequired: organizationPopulationRequirement(),
-            fireNet: s.fire.net,
+            fireNet: s.fire.net - processFire, processFire, processWater,
             prepared: milestoneBenefitAvailable("preparedMaterials")};
     }
     function visibleNodes() {
@@ -3238,7 +3287,9 @@ function createCivilizationRules({ saveState }) {
     function summary() {
         const p = player(), s = supply(), project = projectDefinition(p.civ.project);
         const next = s.bottleneck.startsWith("Water") ? "water" : s.bottleneck.startsWith("Food") || s.bottleneck === "Production" ? "food" : "shelter";
-        return {...s, ranch: discovered("husbandry") ? ranchStatus() : null, seedFactor: seedFactor(), start: startingSettlement, tracker: trackerFacts(s), trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, activeText: supplyManifestText(p.civ.trade.active), pendingText: supplyManifestText(p.civ.trade.pending), supplies: Object.keys(supplyDefinitions).filter(supplyUnlocked).map(id => supplyPurchase(id, 0)), speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), councilWorkerCap: councilWorkerCap(), councilMultiplier: workerMultiplier(councilAvailable() && p.civ.councilScale <= councilWorkerCap() ? p.civ.councilScale : 0), workerLimit: workerLimit(), cookingVessels: projectViews("fire"), fireUpgrades: upgrades("fire"), metalXP: metalExperience(), metalPerBuild: metalWeight(), materialRows: materialRows(), shortage: shortageStatus(), field: owns("farming") ? fieldStatus() : null, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: irrigationAvailable(), housing: housing(), growth: p.civ.growth, nodes: visibleNodes(),
+        const processing = processingPlan(1, Math.max(0, p.civ.fire + s.fire.net / 60));
+        return {...s, foodMix: foodMix(s.fire.quality), processing,
+            ranch: discovered("husbandry") ? ranchStatus() : null, seedFactor: seedFactor(), start: startingSettlement, tracker: trackerFacts(s, processing), trade: {caravan: caravanView(), active: p.civ.trade.active, pending: p.civ.trade.pending, activeText: supplyManifestText(p.civ.trade.active), pendingText: supplyManifestText(p.civ.trade.pending), supplies: Object.keys(supplyDefinitions).filter(supplyUnlocked).map(id => supplyPurchase(id, 0)), speed: workerSpeed(), cap: equipmentCap()}, festival: festivalView(), councilAvailable: councilAvailable(), councilWorkerCap: councilWorkerCap(), councilMultiplier: workerMultiplier(councilAvailable() && p.civ.councilScale <= councilWorkerCap() ? p.civ.councilScale : 0), workerLimit: workerLimit(), cookingVessels: projectViews("fire"), fireUpgrades: upgrades("fire"), metalXP: metalExperience(), metalPerBuild: metalWeight(), materialRows: materialRows(), shortage: shortageStatus(), field: owns("farming") ? fieldStatus() : null, autoIrrigateAvailable: owns("sluice"), hutRepeatAvailable: hutOrdersAvailable(), foodOrdersAvailable: foodOrdersAvailable(), rostersAvailable: milestoneBenefitAvailable("workRosters"), hutRepeatCap: repeatCap("huts"), foodRepeatCap: repeatCap("food"), irrigationAvailable: irrigationAvailable(), housing: housing(), growth: p.civ.growth, nodes: visibleNodes(),
             construction: {crewAvailable: owns("laborerCrews"), queueAvailable: owns("workQueue"), workerLimit: workerLimit(), queueLimit: queueCapacity("architects"), queue: p.civ.projectQueue.map(buyableName)},
             project: project ? {...project, jobs: p.civ.projectJobs, workers: p.civ.laborers, paused: p.civ.laborers === 0, progress: Math.min(1, p.civ.projectWork / project.work)} : null,
             next, advice: s.growing ? "Your supplies and housing support another person." :
@@ -3631,6 +3682,18 @@ function createCivilizationRules({ saveState }) {
     function renameSaveFields(data) {
         const civ = data.civ;
         if (!civ) return;
+        // Earlier saves stored processed products as fractions within Grain.
+        if (civ.processing && civ.ingredients) {
+            const grain = civ.ingredients.grain;
+            for (const [id, fraction] of Object.entries(civ.processing)) {
+                if (!fraction) continue;
+                civ.ingredients[id] = grain * fraction;
+                civ.ingredients.grain -= grain * fraction;
+            }
+            civ.ingredients.grain = Math.max(0, civ.ingredients.grain);
+            delete civ.processing;
+        }
+        if (civ.pausedStages) civ.pausedStages.smoke ??= false;
         // Retire expedition-era Farm orders and timed irrigation on old saves.
         if (civ.field && Object.hasOwn(civ.field, "crop")) civ.field = emptyField();
         if (civ.field && !civ.field.plan && Object.hasOwn(civ.field, "next")) {
@@ -4132,15 +4195,17 @@ function createCivilizationRules({ saveState }) {
         const {field, ingredients, farmers, fireExposure} = civ;
         if (!finite(fireExposure) || fireExposure >= 1) throw new Error("Invalid Fire exposure");
         if (![ingredients.produce, ingredients.meat, ingredients.grain].every(finite) ||
-            Math.abs(ingredients.produce + ingredients.meat + ingredients.grain - 1) > 1e-8) throw new Error("Invalid Food composition");
+            !Object.keys(ingredients).every(id => Object.hasOwn(foods, id) && finite(ingredients[id])) ||
+            Math.abs(Object.values(ingredients).reduce((sum, part) => sum + part, 0) - 1) > 1e-8) throw new Error("Invalid Food composition");
         if (!count(farmers) || farmers > workerLimit(5, data) || !finite(field.elapsed) || field.elapsed >= 60 ||
             !count(field.plots) || field.plan.length < field.plots || !field.plan.every(value => value === 0 || value === 1) ||
             !Number.isFinite(seedPerPlot * 2 ** (field.plan.length - 1)) ||
             (!field.plots && field.elapsed) || !finite(field.tended) || (field.tended && (!imp.cropTending || field.elapsed <= 15)) ||
             (field.irrigated && field.elapsed < 15) || (!imp.farming && (farmers || field.plan.length))) throw new Error("Invalid farm");
-        const {ranch, processing} = civ;
-        if (Object.keys(civ.pausedStages).sort().join() !== "mills,ovens,vats" || Object.values(civ.pausedStages).some(value => typeof value !== "boolean") || !count(civ.harvests) || typeof civ.brew !== "boolean" || !Object.values(processing).every(finite) ||
-            Object.values(processing).reduce((sum, part) => sum + part, 0) > 1 + 1e-8) throw new Error("Invalid Grain processing");
+        const {ranch} = civ;
+        if (Object.keys(civ.pausedStages).sort().join() !== "mills,ovens,smoke,vats" ||
+            Object.values(civ.pausedStages).some(value => typeof value !== "boolean") ||
+            !count(civ.harvests) || typeof civ.brew !== "boolean") throw new Error("Invalid Food processing");
         if (!count(ranch.workers) || ranch.workers > workerLimit(5, data) || !count(ranch.target) ||
             ranch.target < 10 || ranch.target > 100 || !finite(ranch.herd) || ranch.herd < 2 ||
             ranch.herd > ranchCapacity(civ) || !Object.hasOwn(breeds, ranch.breed) ||
@@ -4197,8 +4262,8 @@ function createCivilizationRules({ saveState }) {
         ]);
         section("food", "Food", [
             ["Gather and Hunt", "Manual trips can start at or below capacity and return the full haul. Spoilage per minute equals the current surplus Food. Automatic orders wait for space for the full yield, including incoming Food."],
-            ["Food quality", "Cooking increases the effects of each food in proportion to its share. At 100% quality a full stock of Berries gives +50% Growth, Meat +50% Work, or Grain +50% Food efficiency. Divide Food demand by 1 plus efficiency. Food Preservation smokes Meat most effectively at 10 Fire, adding up to 100% trade value and reducing Food spoilage by up to 50% before scaling. Spoilage cannot fall below zero."],
-            ["Grain processing", "New Grain retains its efficiency. Flour adds 25% trade value. Flatbread adds 50% trade and 25% Growth. Leavened bread adds 100% trade and 50% Growth. Beer adds 200% trade and 50% Time production. Only the final stage counts, scaled by share and quality. Caravan payouts lock at departure."],
+            ["Food quality", "Cooking increases the effects of each food in proportion to its share. At 100Q a full stock of Berries gives +50% Growth, Meat +50% Work, or Grain +50% Food efficiency. Divide Food demand by 1 plus efficiency. Food Preservation lets Cooks smoke Meat for 1 Fire per 100, adding up to 100% trade value and reducing Food spoilage by up to 50% before scaling. Spoilage cannot fall below zero."],
+            ["Grain processing", "Cooks share 1 Food per second each across enabled recipes with available stock. Each step replaces an equal amount of its input. Grain products retain Grain efficiency. Baking costs 1 Fire per 100 and fermentation costs 1 Water per 10. Flour adds 25% trade value. Flatbread adds 50% trade and 25% Growth. Leavened bread adds 100% trade and 50% Growth. Beer adds 200% trade and 50% Time production. Only the final stage counts, scaled by share and quality. Caravan payouts lock at departure."],
             ["Route levels", "Choose how many purchased levels to use on the next trip. Zero uses the base route. Explore farther afield trades time for yield. Hunt bigger game trades crew size for yield."],
             ["Seed plots", "Pay 5 Food for the first plot. Each additional plot costs twice as much. Select a plot to toggle replanting. Removing an unplanted addition refunds its cost. Each standing plot reserves 5 Grain for seed. Unused seed returns at harvest end."],
             ["Farmers", "One Farmer takes 15 seconds per plot to plant and 20 to harvest before speed bonuses. More Farmers split the work. Growing takes 25 seconds even without Farmers. Grain arrives throughout Harvest."],

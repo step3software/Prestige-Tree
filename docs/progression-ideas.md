@@ -91,7 +91,7 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 | Agriculture | 5 | Seed Selection | Grow 100,000 Grain | Harvest experience and Agricultural Almanac |
 | | 10 | Animal Husbandry | Produce 250,000 Meat and grow 200,000 Grain | Ranching replaces Hunt, Grazing lands |
 | | 80 | Selective Breeding | Raise 2,000 newborn animals | Breed selection |
-| Food Science | 5 | Food Preservation | Produce 50,000 Meat and burn 1,000 Fire cooking | Smoked Food |
+| Food Science | 5 | Food Preservation | Produce 50,000 Meat and burn 1,000 Fire cooking | Smoked Meat |
 | | 10 | Milling | Grow 250,000 Grain | Grinding stones |
 | | 20 | Baking | Kilns, mill 250,000 Grain and burn 5,000 Fire cooking | Bread ovens |
 | | 40 | Fermentation | Bake 500,000 Flatbread and produce 250,000 Water | Leavened bread or Beer |
@@ -147,13 +147,14 @@ Research permanently unlocks one-time upgrades. Buy them on the relevant resourc
 
 **Agriculture.** Gross Grain yield multiplies by `1 + 0.1 × √completed harvests` before seed reservation. Harvest experience resets with the farm. Each Rancher supports ten animals. Grazing lands multiplies fenced capacity by `1 + 0.25 × √active plots`, rounded down. Surplus becomes Meat when plots are retired. Fed animals consume 0.3 Grain and produce 0.1 offspring per minute each. Selective Breeding uses `E = 1 + 0.01 × √births this Tier 4 reset`. Cattle gain 50% × E Meat, Sheep gain 50% × E births, Goats divide feed by 1 + E, and every ten Oxen contribute E Farmers while staffed.
 
-**Food Science.** Smoking Meat increases trade value and slows Food spoilage. Both effects peak at 10 Fire and fall linearly to zero at 0 or 20 Fire. Each stage processes only fresh harvests. A paused stage passes nothing to later stages. The unprocessed remainder stays at the last completed stage.
+**Food Science.** Cooks share a capacity of 1 Food per Cook per second among enabled recipes with available inputs. Each step transforms stored food one-for-one. Finished foods keep their effects when processing stops.
 
-| Upgrade | Fraction processed | Cost |
+| Unlock | Recipe | Additional cost |
 | --- | --- | --- |
-| Grinding stones | Cooks / (Cooks + 2) of Grain | No extra fuel |
-| Bread ovens | Fire / (Fire + 10) of Flour | 1 Fire per 100 baked |
-| Fermentation | √Water / (√Water + 10) of Flatbread | 1 Water per 10 fermented |
+| Food Preservation | Meat → Smoked Meat | 1 Fire per 100 smoked |
+| Grinding stones | Grain → Flour | None |
+| Bread ovens | Flour → Flatbread | 1 Fire per 100 baked |
+| Fermentation | Flatbread → Leavened bread or Beer | 1 Water per 10 fermented |
 
 [Food composition](civilization.md#food-quality-and-fields) determines Growth, Work speed, efficiency, trade value, Time and spoilage. Cooking scales those effects. Switching between Bread and Beer affects future batches.
 
@@ -167,7 +168,7 @@ These are proposals only. Percentages assume a full stock at 100% quality. Proce
 | --- | --- |
 | Berries → Dried berries → Preserves | Dried berries add 75% trade value and reduce spoilage by 50%. Preserves could extend storage life further. |
 | Berries → Juice → Wine | An alternative to drying for settlements focused on trade. |
-| Meat → Smoked meat → Cured meat | Curing could preserve the smoking benefit away from the ideal Fire level. |
+| Meat → Smoked meat → Cured meat | Curing could improve Smoked Meat’s trade value. |
 | Grain → Malt → Beer | Explore a separate brewing path alongside baking. Current fermentation uses Flatbread. |
 | Fish → Salted fish → Fish sauce | Fish adds 50% Study production. Salting adds 150% trade value and reduces spoilage by 75%. Fish sauce could become a high-value export. |
 | Milk → Butter → Cheese | Explore a dairy branch of Ranching. |

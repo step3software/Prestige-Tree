@@ -226,6 +226,21 @@ test('Science unlocks live Ranching, processing and Craft controls on mobile', a
     await page.getByRole('button',{name:/^Food(?:,|$)/}).click();
     await expect(page.locator('.ranch')).toBeVisible();
     await page.locator('.ranch select').selectOption('goats');
+    await page.evaluate(()=>{
+        const p=gameUI.session.saveState.player;
+        p.food.points=new Decimal(100);
+        p.civ.ingredients={produce:0,grain:0.2,flour:0.1,flatbread:0.1,bread:0.1,beer:0.1,meat:0.2,smoked:0.2};
+    });
+    const mix=page.locator('.ingredients');
+    await expect(mix.locator('.food-share')).toHaveCount(7);
+    await mix.hover();
+    const tip=page.locator('.food-quality').getByRole('tooltip');
+    await expect(tip.locator('.ledger-heading')).toHaveText([/^Grain/,/^Flour/,/^Flatbread/,/^Leavened bread/,/^Beer/,/^Meat/,/^Smoked Meat/]);
+    await expect(tip).toContainText('Spoilage −10%');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button',{name:/^Smoke · On/}).click();
+    await expect(page.getByRole('button',{name:/^Smoke · Off/})).toBeVisible();
+    await page.locator('.food-quality').screenshot({path:'test-results/processed-food.png'});
     await page.getByRole('button',{name:/^Mill · On/}).click();
     await expect(page.getByRole('button',{name:/^Mill · Off/})).toBeVisible();
     await page.getByRole('button',{name:/Ferment into/}).click();

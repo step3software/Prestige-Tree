@@ -58,19 +58,32 @@ test('Grain grown counts gross harvest including seed, exactly once', t => {
     close(p.civ.school.science.progress.grain, 100000);
 });
 
-test('Smoking peaks at ten Fire and applies only to Meat', t => {
+test('Cooks convert stored Meat into persistent Smoked Meat, independent of temperature', t => {
     const {p, rules:r, science:s, engine} = game(t);
     Object.assign(s.progress,{meat:50000, fuel:1000});
     engine.advance(1);
-    p.civ.fire=10;
+    p.civ.ingredients = {produce:0,meat:1,grain:0};
+    p.civ.fire = 25;
+    engine.advance(1);
     close(r.fireStatus().tradeValue,0);
-    p.civ.ingredients={produce:0,meat:1,grain:0};
-    for (const [fire, bonus] of [[0,0],[5,0.5],[10,1],[20,0]]) {
+    assert.ok(r.setCooks(2));
+    const stock = p.food.points.toNumber();
+    engine.advance(1);
+    close(p.civ.ingredients.smoked,2 / stock);
+    close(p.civ.ingredients.meat,1 - 2 / stock);
+    assert.ok(r.toggleProcessing('smoke'));
+    engine.advance(2);
+    close(p.civ.ingredients.smoked,2 / stock);
+    assert.ok(r.setCooks(0));
+    for (const fire of [0,5,10,20]) {
         p.civ.fire = fire;
-        close(r.fireStatus().quality, 1);
-        close(r.fireStatus().preservation, bonus/2);
-        close(r.fireStatus().tradeValue, bonus);
+        close(r.fireStatus().preservation,1 / stock);
+        close(r.fireStatus().tradeValue,2 / stock);
+        close(r.fireStatus().foodWork,0.5);
     }
+    const loaded = game(t,engine.exportPlayer()).p;
+    close(loaded.civ.ingredients.smoked,2 / stock);
+    assert.ok(loaded.civ.pausedStages.smoke);
 });
 
 test('Ranching replaces Hunt, requires Grain and persists assigned workers', t => {
@@ -132,33 +145,90 @@ test('All six families resolve cross-chain dependencies and unlock Craft project
     }
 });
 
-test('Processing applies once to fresh Grain and switches only future batches to Beer', t => {
+test('Stored Grain advances one stage per tick with one shared crew and separate final foods', t => {
     const {p,rules:r,science:s,engine} = game(t);
     for (const key of Object.keys(s.progress)) s.progress[key] = 1000000;
     engine.advance(1);
     p.civ.improvements.farming = true;
     p.civ.fire = 20;
-    for(const id of ['mills','ovens','vats']) assert.ok(r.buyUpgrade(id),id);
+    for (const id of ['mills','ovens','vats']) assert.ok(r.buyUpgrade(id),id);
+    p.civ.ingredients = {grain:1,meat:0,produce:0};
+    engine.advance(1);
+    close(p.civ.ingredients.grain,1);
     assert.ok(r.setCooks(2));
-    const harvest = () => {
-        p.civ.field = {elapsed:40,plots:1,plan:[1],irrigated:false,tended:0};
-        assert.ok(r.setFarmers(1));
-        engine.advance(20);
-    };
-    harvest();
-    assert.ok(p.civ.processing.bread>0 && p.civ.processing.bread<0.5);
-    close(s.progress.flour,1000012.5);
-    assert.ok(s.progress.flatbread>1000000 && s.progress.flatbread<1000012.5);
+    const stock = p.food.points.toNumber();
+    engine.advance(1);
+    close(p.civ.ingredients.flour,2 / stock);
+    close(s.progress.flour,1000002);
+    close(s.progress.flatbread,1000000);
+    engine.advance(1);
+    close(s.progress.flour,1000003);
+    close(s.progress.flatbread,1000001);
+    engine.advance(1);
+    assert.ok(p.civ.ingredients.bread > 0);
+    const bread = p.civ.ingredients.bread;
     assert.ok(r.toggleBrewing());
-    harvest();
-    assert.ok(p.civ.processing.bread>0 && p.civ.processing.beer>0);
-    const before = s.progress.flour;
     assert.ok(r.toggleProcessing('mills'));
-    harvest();
+    const before = s.progress.flour;
+    engine.advance(1);
+    close(p.civ.ingredients.bread,bread);
+    assert.ok(p.civ.ingredients.beer > 0);
     close(s.progress.flour,before);
-    assert.ok(game(t,engine.exportPlayer()).p.civ.pausedStages.mills);
+    close(Object.values(p.civ.ingredients).reduce((sum,x)=>sum+x),1);
+    const loaded = game(t,engine.exportPlayer());
+    assert.ok(loaded.p.civ.pausedStages.mills);
+    assert.deepEqual(loaded.p.civ.ingredients,p.civ.ingredients);
     assert.ok(r.fireStatus().tradeValue>0);
-    close(game(t,engine.exportPlayer()).p.civ.processing.bread,p.civ.processing.bread);
+});
+
+test('Processing shares the crew and fuel, conserves Food and cannot spend missing Water', t => {
+    const {p,rules:r,engine,D} = developed(t);
+    for (const id of ['mills','ovens','vats']) assert.ok(r.buyUpgrade(id));
+    p.civ.ingredients = {produce:0,meat:0.25,grain:0.25,flour:0.25,flatbread:0.25};
+    p.food.points = new D(80);
+    assert.ok(r.setCooks(4));
+    const status = r.summary();
+    for (const stage of status.processing) close(stage.quantity,1);
+    close(status.tracker.processWater,6);
+    close(status.tracker.processFire,1.2);
+    engine.advance(1);
+    close(p.food.points.toNumber(),80 - status.fire.foodDemand / 60);
+    close(p.civ.ingredients.smoked,1/80);
+    close(p.civ.ingredients.bread,1/80);
+    close(p.civ.ingredients.flour,0.25);
+    close(p.civ.ingredients.flatbread,0.25);
+    p.civ.fire = 0;
+    p.water.points = new D(0);
+    const before = {...p.civ.ingredients};
+    engine.advance(1);
+    for (const id of ['smoked','meat','bread','flatbread']) close(p.civ.ingredients[id],before[id]);
+    assert.ok(p.civ.ingredients.flour > before.flour);
+});
+
+test('Ranch feed removes only raw Grain and never consumes processed products', t => {
+    const {p,rules:r,engine} = developed(t);
+    p.civ.ingredients = {produce:0,meat:0,grain:0.5,flour:0.3,smoked:0.2};
+    assert.ok(r.configureRanch('workers',1));
+    const stock = p.food.points.toNumber();
+    const feed = r.summary().ranch.feed / 60;
+    assert.ok(feed > 0);
+    engine.advance(1);
+    close(p.civ.ingredients.grain,(0.5 * stock - feed) / (stock - feed));
+    close(p.civ.ingredients.flour,0.3 * stock / (stock - feed));
+    close(p.civ.ingredients.smoked,0.2 * stock / (stock - feed));
+    p.civ.ingredients = {produce:0,meat:0,grain:0,flour:1};
+    close(r.summary().ranch.feed,0);
+});
+
+test('Earlier Grain fractions convert once to shares of total Food', t => {
+    const raw = JSON.parse(atob(game(t).engine.exportPlayer()));
+    raw.civ.ingredients = {produce:0.25,meat:0.25,grain:0.5};
+    raw.civ.processing = {flour:0.25,flatbread:0,bread:0.25,beer:0.25};
+    delete raw.civ.pausedStages.smoke;
+    const restored = game(t,btoa(JSON.stringify(raw)));
+    const mix = restored.p.civ.ingredients;
+    for (const id of ['grain','flour','bread','beer']) close(mix[id],0.125);
+    assert.deepEqual(game(t,restored.engine.exportPlayer()).p.civ.ingredients,mix);
 });
 
 test('Historical Science saves retain Knowledge and start new counters at zero', t => {
@@ -450,14 +520,13 @@ test('Each final Grain stage adds its own effects and retains base Grain efficie
     const {p, rules:r} = developed(t);
     p.civ.ingredients={produce:0,meat:0,grain:1};
     for(const [stage,growth,trade] of [['flour',0,0.25],['flatbread',0.25,0.5],['bread',0.5,1],['beer',0,2]]) {
-        p.civ.processing[stage]=1;
+        p.civ.ingredients = {grain:0,meat:0,produce:0,[stage]:1};
         const f = r.fireStatus();
         close(f.quality,1);
         close(f.efficiency,0.5);
         close(f.foodGrowth,growth);
         close(f.beerTime,stage==='beer'?0.5:0);
         close(f.tradeValue,trade);
-        p.civ.processing[stage]=0;
     }
 });
 

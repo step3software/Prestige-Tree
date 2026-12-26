@@ -69,7 +69,7 @@ test('Ingredients mix by weight and caravan contracts keep their paid quality af
     p.civ.fire = 8;
     rules.setCooks(3);
     close(rules.fireStatus().quality,1.47);
-    p.civ.processing.beer = 1;
+    p.civ.ingredients.grain = 0; p.civ.ingredients.beer = 0.6;
     assert.ok(rules.sendCaravan());
     close(p.civ.trade.caravan.reward,13.82);
     rules.setCooks(0);
@@ -295,8 +295,7 @@ test('A mixed diet scales each bonus exactly once and empty stores provide none'
     const {p,rules:r,D} = settlement(t);
     p.civ.fire = 10;
     p.civ.school.science.earned.preservation = true;
-    p.civ.ingredients = {produce:0.2,meat:0.3,grain:0.5};
-    p.civ.processing = {flour:0,flatbread:0,bread:0.6,beer:0.4};
+    p.civ.ingredients = {produce:0.2,meat:0,grain:0,smoked:0.3,bread:0.3,beer:0.2};
     assert.ok(r.setCooks(3));
     const f = r.fireStatus();
     close(f.quality,1.47);
@@ -320,11 +319,11 @@ test('Meat accelerates actual construction, Beer generates Time, and preservatio
     close(p.civ.projectWork,base * 1.5);
     p.civ.ingredients = {produce:0,meat:0,grain:1};
     const rate = r.summary().festival.rate;
-    p.civ.processing.beer = 1;
+    p.civ.ingredients.grain = 0; p.civ.ingredients.beer = 1;
     const before = p.freeTime.points.toNumber();
     r.advance(1);
     close(p.freeTime.points.toNumber()-before,1.5 * rate / 60);
-    p.civ.ingredients = {produce:0,meat:1,grain:0};
+    p.civ.ingredients = {produce:0,meat:0,grain:0,smoked:1};
     p.civ.school.science.earned.preservation = true;
     p.civ.fire = 10;
     p.food.points = new D(200);

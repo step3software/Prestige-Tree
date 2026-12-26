@@ -90,7 +90,7 @@ Hover over the quality readout (100Q at baseline) or the distribution bar, or fo
 
 Cooking sets Food quality. Ingredient shares set the effects. The contribution of each food is its fraction of total Food times quality times the bonus below. Add contributions to the same effect, then apply that effect once. An empty stock provides no bonuses. Variety has no multiplier.
 
-| Food | Effect at 100% share and 100% quality |
+| Food | Effect at 100% share and 100Q |
 | --- | --- |
 | Berries | +50% Population growth |
 | Meat | +50% construction Work speed |
@@ -99,11 +99,15 @@ Cooking sets Food quality. Ingredient shares set the effects. The contribution o
 | Flatbread | +50% trade value and +25% growth |
 | Leavened bread | +100% trade value and +50% growth |
 | Beer | +200% trade value and +50% passive Time production |
-| Smoked Meat | +100% trade value and −50% Food spoilage at 10 Fire |
+| Smoked Meat | +100% trade value and −50% Food spoilage |
 
-Processed Grain retains its base efficiency. Each portion uses only its latest processing stage. For example, if 40% of Food is Grain and half of that is Beer, Beer contributes 20% of the full effect before quality. Smoking retains Meat's Work bonus. Food Preservation activates smoking for the current Meat stock. Its strength peaks at 10 Fire and falls linearly to zero at 0 or 20 Fire. Food spoilage reduction stops at 100%.
+Each Cook processes 1 Food per second, shared across enabled recipes with ingredients and fuel. Each step replaces one unit of input with one unit of output. Unused capacity passes to other recipes. A batch can advance one stage per second. Pausing a recipe leaves its inputs in storage, and later recipes can still use their own stocks.
 
-A diet of 20% Berries, 30% Meat, 30% Leavened bread and 20% Beer at 200% quality and full smoking gives +50% growth, +30% Work, +50% Food efficiency, +200% trade value, +20% Time and −30% Food spoilage. Food demand is divided by 1.5 and new caravan payouts triple. A later menu change or reload preserves each paid trip's departure multiplier.
+Food Preservation enables Meat → Smoked Meat. Grinding stones enable Grain → Flour, Bread ovens enable Flour → Flatbread, and Fermentation turns Flatbread into either Leavened bread or Beer. Switching the fermentation target only affects future output. Smoking and baking each use 1 Fire per 100 Food. Fermentation uses 1 Water per 10 Food. Milling needs no extra fuel. Ranchers consume only raw Grain.
+
+Each product has its own share of total Food. Grain products retain Grain efficiency, and Smoked Meat retains Meat's Work bonus. Only the current food contributes its other effects. Finished products keep their properties when processing stops. Food spoilage reduction stops at 100%.
+
+A diet of 20% Berries, 30% Smoked Meat, 30% Leavened bread and 20% Beer at 200Q gives +50% growth, +30% Work, +50% Food efficiency, +200% trade value, +20% Time and −30% Food spoilage. Food demand is divided by 1.5 and new caravan payouts triple. A later menu change or reload preserves each paid trip's departure multiplier.
 
 Cultivated fields unlock at Organization 6. Seed the first plot manually for 5 Food. Each additional plot costs twice as much. The plan locks when Planting begins. Click a plot to toggle it for the next Planting. Grey plots finish the current crop and skip replanting. The remaining plots are renumbered at the start of the new cycle. Cancelling a paid addition before it starts returns its Food. Each plot yields 30 Grain before bonuses and puts aside 5 Grain during Harvest to plant again. Deselected plots return that seed as Grain at the end of Harvest. Set the next count to zero to stop after the current crop.
 
