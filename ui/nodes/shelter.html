@@ -1,0 +1,33 @@
+<div class="office-row" v-if="admin.roles.includes('architects')">
+    <small>Assigned · {{orders.architects}}</small>
+    <range-control id="architects" label="Architects" :max="civ.workerLimit" :value="orders.architects" :color="selected.color" :disabled="frozen" @change="setOrder('architects',$event)"></range-control>
+</div>
+<section
+    v-if="civ.construction.crewAvailable"
+    class="work-orders"
+    aria-labelledby="construction-title">
+    <div class="section-heading">
+        <h3 id="construction-title">Work</h3>
+    </div>
+    <range-control
+        id="laborers"
+        label="Laborers"
+        :value="civ.laborers"
+        :max="civ.construction.workerLimit"
+        :color="selected.color"
+        :disabled="frozen"
+        @change="setLaborers($event)"></range-control>
+</section>
+
+<section v-if="civ.hutRepeatAvailable" class="work-orders" aria-labelledby="orders-title">
+    <div class="section-heading">
+        <h3 id="orders-title">Work orders</h3>
+        <p class="section-description">Assign supervisors and queue repeat work.</p>
+    </div>
+    <div class="order-controls"><div v-if="civ.rostersAvailable" class="staffing-row"><div class="control-wrap"><range-control :id="'overseer-workers-' + selected.id" :label="overseerStaffing.name" :value="overseerStaffing.workers" :max="overseerStaffing.max" :color="selected.color" :disabled="frozen" @change="setOverseers(overseerStaffing.kind, $event)"></range-control></div></div>
+        <div class="control-wrap" v-if="civ.hutRepeatAvailable"><small v-if="civ.hutRepeatCap > 5" class="repeat-count">{{staffing.hutRepeat}}/{{civ.hutRepeatCap}}</small><range-control id="repeat-huts" label="Hut repeats" :value="staffing.hutRepeat" :max="Math.max(civ.hutRepeatCap,staffing.hutRepeat)" :color="selected.color" :disabled="frozen || (staffing.hutRepeat === 0 && civ.availableWorkers < player.civ.overseers.huts)" @change="setHutRepeat($event)"></range-control></div></div>
+</section>
+
+<!-- @include shared/buyables.html -->
+
+<!-- @include shared/upgrades.html -->

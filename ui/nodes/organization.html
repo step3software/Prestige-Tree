@@ -1,0 +1,57 @@
+<section
+    v-if="civ.councilAvailable"
+    class="council-panel"
+    aria-labelledby="council-title"
+    data-testid="council-panel">
+    <h2 id="council-title">Council of Elders</h2>
+    <help-tip label="Worker scale" :text="councilHelp">
+        <range-control
+            id="worker-scale"
+            label="Council workers"
+            :value="staffing.councilScale"
+            :min="0"
+            :max="Math.max(staffing.councilScale,civ.councilWorkerCap)"
+            color="#e34b42"
+            :disabled="frozen"
+            @change="setCouncilScale($event)"></range-control>
+    </help-tip>
+</section>
+
+<!-- @include shared/development.html -->
+
+<div class="office-row" v-if="admin.roles.includes('servants')">
+    <small>Assigned · {{orders.servants}}</small>
+    <range-control id="servants" label="Civil servants" :max="civ.workerLimit" :value="orders.servants" :color="selected.color" :disabled="frozen" @change="setOrder('servants',$event)"></range-control>
+</div>
+<fieldset class="office-orders" v-if="admin.standing" :disabled="frozen">
+    <legend>Standing orders · {{admin.used}} administrators</legend>
+    <div class="office-row">
+        <label>Gather below % <input type="number" min="0" max="100" :value="orders.gather" :disabled="frozen" @change="setOrder('gather',Number($event.target.value))"></label>
+        <label>Hunt below % <input type="number" min="0" max="100" :value="orders.hunt" :disabled="frozen" @change="setOrder('hunt',Number($event.target.value))"></label>
+    </div>
+    <div class="office-row">
+        <select aria-label="Maintain buyable" :value="orders.project" @change="setOrder('project',$event.target.value)">
+            <option v-for="item in admin.projects" :key="item.id" :value="item.id">{{item.name}}</option>
+        </select>
+        <label>Maintain <input type="number" min="0"  :value="orders.construction" :disabled="frozen" @change="setOrder('construction',Number($event.target.value))"></label>
+    </div>
+    <div class="office-row">
+        <label><input type="checkbox" :checked="!!orders.caravan" @change="setOrder('caravan',Number($event.target.checked))"> Repeat caravans</label>
+        <label>Keep Food <input type="number" min="0"  :value="orders.foodReserve" :disabled="frozen" @change="setOrder('foodReserve',Number($event.target.value))"></label>
+    </div>
+    <div class="office-row">
+        <label><input type="checkbox" :checked="!!orders.semester" @change="setOrder('semester',Number($event.target.checked))"> Repeat semesters</label>
+        <label>Keep Time <input type="number" min="0"  :value="orders.timeReserve" :disabled="frozen" @change="setOrder('timeReserve',Number($event.target.value))"></label>
+    </div>
+</fieldset>
+<div class="organization-milestones">
+    <h3>Organization milestones <small>{{number(selected.organizationHeld,0)}} Organization held</small> <button class="text-button" @click="openRules('organization')">Rewards</button></h3>
+    <div
+        v-for="milestone in selected.organizationMilestones"
+        :key="milestone.id"
+        class="milestone"
+        :class="{milestoneDone:milestone.earned}"
+        :data-earned="milestone.earned">
+        <strong>{{milestone.requirement}} Organization · {{milestone.name}} · {{milestone.retained ? 'Kept' : milestone.earned ? 'Active' : 'Locked'}}</strong>
+    </div>
+</div>

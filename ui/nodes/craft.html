@@ -1,0 +1,31 @@
+<!-- @include shared/development.html -->
+
+<div class="material-rows" data-testid="material-rows">
+    <div class="section-heading">
+        <h3>Materials</h3>
+        <p v-if="player.civ.school.science.knowledge && player.civ.improvements.copper" class="section-description">{{number(civ.metalXP)}} metal XP · +{{civ.metalPerBuild}} per Copper build</p>
+        <p v-else class="section-description">Learn materials to unlock equipment and upgrades.</p>
+    </div>
+    <section
+        v-for="row in civ.materialRows"
+        :key="row.id"
+        class="material-row"
+        :data-testid="'material-' + row.id">
+        <div class="control-wrap">
+            <button
+                class="upg project-button material-unlock"
+                :style="{'--purchase-color':selected.color}"
+                :class="{'material-upgrade':row.research,can:row.canBuy,locked:!row.canBuy && !row.owned,bought:row.owned}"
+                :disabled="!row.canBuy"
+                @click="buyUpgrade(row.id)">
+                <strong>{{row.name}}{{row.owned ? ' · Learned' : ''}}</strong>
+                <span>
+                    <span v-for="(effect, index) in effectLines(row.effect)" :key="index" class="effect-line">{{effect}}</span>
+                </span>
+                <span v-if="!row.owned" class="project-cost">{{row.costText}}</span>
+            </button>
+        </div>
+    </section>
+</div>
+
+<!-- @include shared/upgrades.html -->

@@ -7,7 +7,7 @@ function game(t) {
     const p = engine.player, D = p.points.constructor, rules = engine.session.modRules.civilization;
     p.organization.points = new D(10); p.organization.best = new D(10);
     p.food.points = new D(10000); p.water.points = new D(10000);
-    for (const id of ['crafting', 'clay', 'copper', 'farming']) p.civ.improvements[id] = true;
+    for (const id of ['crafting', 'clay', 'copper', 'farming', 'gravity']) p.civ.improvements[id] = true;
     return {engine, p, D, rules};
 }
 

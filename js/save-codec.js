@@ -58,6 +58,7 @@ function createSaveCodec({ defaults, layerDefinitions, version, modId, migration
 				check(value.length <= template.length, "Unsupported save list length.");
 				return template.map((item, index) => hydrate(value[index], item));
 			}
+			if (template === playerDefaults.empire?.laws) return value; // Validated by progression.validate.
 			check(value.every(item => typeof item === "string" || (typeof item === "number" && Number.isFinite(item))), "Invalid save list entry.");
 			return value;
 		}
@@ -77,6 +78,7 @@ function createSaveCodec({ defaults, layerDefinitions, version, modId, migration
 	// Current defaults own fixed content dictionaries. Empty dictionaries (such as
 	// notifications) have reference-specific validation below. No balances change.
 	function dropRemovedFields(value, template) {
+		if (template === playerDefaults.empire?.locations) return; // Dynamic settlement names.
 		if (!record(value) || !record(template) || template instanceof Decimal || !Object.keys(template).length) return;
 		for (const key of Object.keys(value)) {
 			if (!own(template, key)) delete value[key];
@@ -188,6 +190,23 @@ function createSaveCodec({ defaults, layerDefinitions, version, modId, migration
 		}
 		checkReferences(data);
 		validatePlayer(data);
+		// Rehydrate only the economy of each parallel settlement. Never nest empires.
+		if (data.empire) {
+			for (const [name, town] of Object.entries(data.empire.colonies)) {
+				const local = {tab:"food", version:data.version, empire:{...data.empire, active:name, laws:town.laws}};
+				for (const key of modRules.civilization.progression.placeKeys) {
+					check(own(town,key), "Missing settlement resource");
+					local[key] = hydrate(town[key],playerDefaults[key]);
+					if (own(layerDefinitions,key)) {
+						for (const [field,template] of Object.entries(addedLayerFields)) {
+							if (!own(playerDefaults[key],field) && own(local[key],field)) local[key][field] = hydrate(local[key][field],template);
+						}
+					}
+				}
+				validatePlayer(local, true);
+				for (const key of modRules.civilization.progression.placeKeys) town[key] = local[key];
+			}
+		}
 		if (data.versionType === modId && oldVersion !== undefined && Number(oldVersion) < Number(version.num)) data.keepGoing = false;
 		data.version = String(version.num);
 		data.beta = version.beta;
@@ -237,7 +256,7 @@ function startPlayerBase(now) {
 		time: now,
 		prestigeConfirmations: {
 			craft: true, organization: true, money: true, freeTime: true,
-			festivalChallenge: true, writing: true, math: true, science: true,
+			reflect:true, crystallize:true, trial:true, festivalChallenge: true, writing: true, math: true, science: true,
 		},
 		autosave: true,
 		notify: {},

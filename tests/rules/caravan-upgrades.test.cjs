@@ -10,6 +10,7 @@ function game(t, save, migrationMode = 'prod') {
 const upgrades = [['market-contacts',25],['bigger-wagons',50],['mapped-trade-routes',250],['civic-administration',500],['caravan-office',1000]];
 test('Money upgrades charge once at exact affordability and survive resets and reload', t => {
     const {engine,p,D,rules} = game(t);
+    p.organization.points = new D(25);
     for (const [id,cost] of upgrades) {
         p.money.points = new D(cost - 1); const before = engine.exportPlayer();
         assert.equal(rules.buyUpgrade(id),false); assert.equal(engine.exportPlayer(),before);
@@ -192,7 +193,7 @@ test('v1.05 caravan toggle migrates once to five queued trips without changing p
         const old=structuredClone(raw);old.civ.trade.repeat=enabled;
         const {engine,p}=game(t,btoa(JSON.stringify(old)),mode);
         assert.equal(p.civ.trade.repeat,enabled?5:0);
-        assert.deepEqual(p.civ.trade.caravan,{...old.civ.trade.caravan,economics:0});
+        assert.deepEqual(p.civ.trade.caravan,{...old.civ.trade.caravan,economics:0,quality:1});
         assert.equal(p.food.points.toString(),String(old.food.points));
         const loaded=game(t,engine.exportPlayer(),mode);
         assert.equal(loaded.engine.exportPlayer(),engine.exportPlayer());

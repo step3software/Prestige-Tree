@@ -69,7 +69,7 @@ test('bellows uses Basic crafting, flat Craft prices and additive output without
             const craft=p.craft.points.toNumber();finish(g,'bellows');assert.equal(p.craft.points.toNumber(),craft-1);
         }
     }
-    for(let level=0;level<=3;level++)assert.equal(output[level],output[0]*(1+0.25*level));
+    for(let level=0;level<=3;level++)assert.equal(output[level],output[0]*(1+0.5*level));
     assert.equal(r.startProject('bellows'),false);assert.equal(r.summary().cookingVessels.find(row=>row.id==='bellows').completed,true);
     p.civ.trade.runs=1;p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=1;assert.equal(r.startProject('bellows'),true);
     const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);
@@ -77,7 +77,7 @@ test('bellows uses Basic crafting, flat Craft prices and additive output without
     p.civ.trade.unlocks.retention=true;p.civ.trade.active.retention=2;assert.equal(r.prestige('craft'),true);assert.equal(p.civ.equipment.bellows,2);
 });
 test('Civic administration copy keeps its price and Festival still multiplies growth independently',t=>{
-    const {p,r,D}=game(t);p.organization.points=p.organization.best=new D(10);
+    const {p,r,D}=game(t);p.organization.points=p.organization.best=new D(25);
     const civic=r.upgrades('money').find(row=>row.id==='civic-administration');
     assert.equal(civic.description,'Gain the maximum available Organization on each prestige.');assert.equal(civic.costText,'500 Money');
     p.civ.festival.bonus=3;p.civ.festival.levels.spring=1;

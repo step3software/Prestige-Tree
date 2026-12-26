@@ -9,17 +9,18 @@ function game(t, save) {
         p.organization.best = new D(4); p.organization.points = new D(4);
         p.points = new D(8); p.food.points = new D(40); p.water.points = new D(40);
         p.civ.fire = 10;
+        p.civ.ingredients = {produce:0,grain:1,meat:0};
     }
     return {engine, p, D, rules};
 }
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} != ${expected}`);
 
-test('Cooking reduces Food upkeep by its funded divisor while Water and trip yields stay unchanged', t => {
+test('Cooking boosts Grain efficiency and reduces Food upkeep by its funded divisor while Water and trip yields stay unchanged', t => {
     const {engine, p, rules} = game(t);
     const baseDemand = rules.supply().demand, reward = rules.actionDefinition('gather').reward;
     for (let cooks = 0; cooks <= 5; cooks++) {
         assert.equal(rules.setCooks(cooks), true);
-        near(rules.supply().consumption.food, baseDemand / (cooks === 1 ? 1.5 : Math.max(1, cooks)));
+        near(rules.supply().consumption.food, 1.25 * baseDemand / (1 + 0.5 * [1,1.2,1.35,1.47,1.56,1.63][cooks]));
         near(rules.supply().consumption.water, baseDemand);
         assert.equal(rules.actionDefinition('gather').reward, reward);
     }
@@ -28,34 +29,34 @@ test('Cooking reduces Food upkeep by its funded divisor while Water and trip yie
     const food = p.food.points.toNumber(), water = p.water.points.toNumber(), total = p.food.total.toNumber();
     engine.advance(10);
     near(p.food.total.toNumber() - total, reward);
-    near(p.food.points.toNumber(), food + reward - baseDemand / 5 / 6);
+    near(p.food.points.toNumber(), food + reward - 1.25 * baseDemand / 1.815 / 6);
     near(p.water.points.toNumber(), water - baseDemand / 6);
 });
 
 test('Cooking uses fuel between expeditions; switching off immediately restores normal upkeep', t => {
     const {engine, p, rules} = game(t);
     rules.setCooks(3);
-    const food = p.food.points.toNumber(), base = rules.supply().demand;
+    const food = p.food.points.toNumber(), base = 1.25 * rules.supply().demand;
     engine.advance(1);
-    near(p.food.points.toNumber(), food - base / 3 / 60);
+    near(p.food.points.toNumber(), food - base / 1.735 / 60);
     assert.ok(p.civ.fire < 10 - 1 / 60, 'Fuel pays burnout and Cooking without an expedition');
     rules.setCooks(0);
     const before = p.food.points.toNumber(); engine.advance(1);
-    near(p.food.points.toNumber(), before - base / 60);
+    near(p.food.points.toNumber(), before - base / 1.5 / 60);
 });
 
-test('partial fuel funds the quoted saving for exactly one tick, then empty Fire gives no saving', t => {
+test('partial fuel funds the quoted saving for exactly one tick, then empty Fire leaves base Grain efficiency', t => {
     const {engine, p, rules} = game(t);
     rules.setCooks(5); p.civ.fire = 0.002;
     const status = rules.fireStatus(), before = p.food.points.toNumber();
     assert.equal(status.fuelLimited, true);
-    assert.ok(status.cookingMultiplier > 1 && status.cookingMultiplier < 5);
+    assert.ok(status.quality > 1 && status.quality < 1.63);
     engine.advance(1);
     near(p.food.points.toNumber(), before - status.foodDemand / 60);
     near(p.civ.fire, 0);
-    near(rules.fireStatus().cookingMultiplier, 1);
+    near(rules.fireStatus().quality, 1);
     const empty = p.food.points.toNumber(); engine.advance(1);
-    near(p.food.points.toNumber(), empty - rules.supply().demand / 60);
+    near(p.food.points.toNumber(), empty - 1.25 * rules.supply().demand / 1.5 / 60);
 });
 
 test('Clay pots reduce Cooking fuel and Copper pots improve the upkeep divisor without adding Food', t => {
@@ -64,14 +65,14 @@ test('Clay pots reduce Cooking fuel and Copper pots improve the upkeep divisor w
     p.civ.improvements.clay = true; p.civ.improvements.copper = true;
     p.civ.equipment.clayPots = 2; p.civ.equipment.copperPots = 2;
     near(rules.fireStatus().consumption, consumption * 0.75 ** 4);
-    near(rules.fireStatus().cookingMultiplier, 4);
-    near(rules.supply().consumption.food, rules.supply().demand / 4);
+    near(rules.fireStatus().quality, 1.705);
+    near(rules.supply().consumption.food, 1.25 * rules.supply().demand / 1.8525);
     near(rules.supply().production.food, 0);
 });
 
 test('quadratic burnout follows actual Fire and tending can restart from zero', t => {
     const {engine, p, rules} = game(t);
-    for (const [stock, rate] of [[10, 5 / 3], [5, 5 / 12], [1, 1 / 60], [0, 0]]) {
+    for (const [stock, rate] of [[60, 91.5], [50, 167 / 3], [40, 181 / 6], [30, 15], [10, 5 / 3], [5, 5 / 12], [1, 1 / 60], [0, 0]]) {
         p.civ.fire = stock; near(rules.fireStatus().burnout, rate);
         engine.advance(1); near(p.civ.fire, stock - rate / 60);
     }
@@ -86,7 +87,7 @@ test('quadratic burnout follows actual Fire and tending can restart from zero', 
 test('Food savings participate in abundance coverage; offline chunks and reload preserve the same result', t => {
     const {engine, p, rules} = game(t);
     rules.setCooks(5); rules.setFireTenders(1);
-    near(rules.supply().abundance.food.coverageSeconds, 5 * rules.supply().abundance.water.coverageSeconds);
+    near(rules.supply().abundance.food.coverageSeconds, 1.815 / 1.25 * rules.supply().abundance.water.coverageSeconds);
     const encoded = engine.exportPlayer(), one = game(t, encoded), chunks = game(t, encoded);
     one.engine.advance(120.75);
     for (const seconds of [0.25, 0.5, 20, 40, 60]) chunks.engine.advance(seconds);
@@ -134,6 +135,8 @@ test('Overseers are at four, spring at five, farming at six and later milestones
     assert.deepEqual(rules.organizationMilestones().map(row => [row.requirement, row.name]), [
         [1, 'Build huts'], [2, 'Hunting'], [3, 'Fire'], [4, 'Overseers'], [5, 'Gravity-fed spring'],
         [6, 'Farming'], [7, 'Abundance'], [8, 'Communal labor'], [9, 'Village leadership'], [10, 'Money and Time'], [15, 'Irrigation'], [20, 'School'],
+        [25, 'Public administration'], [30, 'Trade administration'], [40, 'Academic administration'], [50, 'Public works'],
+        [60, 'Civil service'], [80, 'Standing orders'], [100, 'Statecraft'],
     ]);
     p.organization.points = new D(3); assert.equal(rules.supply().abundance.enabled, false);
     p.organization.points=p.organization.best = new D(4); assert.equal(rules.supply().abundance.enabled, false);

@@ -1,0 +1,11 @@
+<help-tip label="Irrigation" :text="irrigationHelp">
+    <button
+        class="tabButton"
+        :disabled="!civ.field.canIrrigate"
+        @click="irrigate">{{civ.field.irrigated ? 'Irrigated' : 'Irrigate · 20 Water'}}</button>
+</help-tip>
+<button
+    v-if="civ.autoIrrigateAvailable"
+    class="tabButton"
+    :aria-pressed="player.civ.autoIrrigate"
+    @click="toggleIrrigation">Auto-irrigation: {{player.civ.autoIrrigate ? 'on' : 'off'}}</button>

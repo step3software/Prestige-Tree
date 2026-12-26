@@ -16,16 +16,17 @@ async function open(page) {
     return errors;
 }
 
-test('keyboard cooks reduce the visible Food upkeep while base expedition yield and Water upkeep stay unchanged', async ({page}) => {
+test('keyboard cooks improve Grain efficiency and reduce visible Food upkeep while base expedition yield and Water upkeep stay unchanged', async ({page}) => {
     const errors = await open(page);
+    await page.evaluate(()=>{gameUI.session.saveState.player.civ.ingredients={produce:0,meat:0,grain:1};});
     await resource(page, 'Energy').click();
     await page.locator('#cooks input[value="3"]').press('Space');
-    await expect(page.getByTestId('cooking-status')).toContainText('Food upkeep ÷3');
+    await expect(page.getByTestId('cooking-status')).toContainText('Cooking +47% quality');
     await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout');await page.keyboard.press('Escape');
     await resource(page, 'Food').click();
     const tracker = page.getByTestId('resource-tracker'), foodRate = tracker.getByRole('tooltip');
     await tracker.focus();
-    await expect(foodRate).toContainText('Population upkeep −2.2/min');await page.keyboard.press('Escape');
+    await expect(foodRate).toContainText('Population upkeep −4.6/min');await page.keyboard.press('Escape');
     await expect(page.locator('.action-stats').first()).toContainText('6 Food');
     await page.getByRole('button', {name: 'Send Gather', exact: true}).click();
     await page.evaluate(() => gameUI.session.advance(10));
@@ -44,14 +45,14 @@ test('keyboard cooks reduce the visible Food upkeep while base expedition yield 
     expect(errors).toEqual([]);
 });
 
-test('fuel depletion displays reduced savings, reaches zero and restores normal consumption', async ({page}) => {
+test('fuel depletion reduces quality and leaves berry-only consumption unchanged', async ({page}) => {
     const errors = await open(page);
     await resource(page, 'Energy').click();
     await page.locator('#cooks input[value="5"]').press('Space');
     await page.evaluate(() => { gameUI.session.saveState.player.civ.fire = 0.002; });
     await expect(page.getByTestId('cooking-status')).toContainText('Fuel limited');
     await page.evaluate(() => gameUI.session.advance(1));
-    await expect(page.getByTestId('cooking-status')).toContainText('Food upkeep ÷1');
+    await expect(page.getByTestId('cooking-status')).toContainText('Cooking +0% quality');
     expect(await page.evaluate(() => gameUI.session.saveState.player.civ.fire)).toBe(0);
     await page.locator('#fire-tenders input[value="1"]').press('Space');
     await page.locator('#cooks input[value="5"]').press('Space');
@@ -69,7 +70,7 @@ test('three Water purchases add storage each time and only the first of each fam
         p.civ.improvements.crafting = true; p.civ.improvements.clay = true; p.craft.points = new Decimal(100);
     });
     await resource(page, 'Water').click();
-    for (const [name, key, reward] of [['Tightly woven baskets', 'water-storage', 34], ['Earthenware jars', 'jars', 74]]) {
+    for (const [name, key, reward] of [['Tightly woven baskets', 'water-storage', 34], ['Earthenware water jars', 'jars', 74]]) {
         const button = page.getByTestId('water-buyables').getByRole('button', {name: new RegExp('^' + name)});
         for (let level = 1; level <= 3; level++) {
             await button.click(); await page.evaluate(() => gameUI.session.advance(40));
@@ -102,7 +103,7 @@ test('milestone ordering and the Dry stone preview show the revised gates and on
     await resource(page, 'Shelter').click();
     const timber = page.getByRole('button', {name: /^Dry stone walls/});
     await expect(timber).toContainText('per 2 Organization'); await timber.click();
-    await resource(page, 'Craft').click(); await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('1 built huts');
+    await resource(page, 'Craft').click(); await expect(page.locator('.prestige-box details')).toContainText('1 built huts');
     await page.getByRole('button', {name: 'Develop Craft', exact: true}).click();
     await page.getByRole('button',{name:'Confirm development',exact:true}).click();
     expect(await page.evaluate(() => gameUI.session.saveState.player.shelter.homes)).toBe(1);

@@ -161,7 +161,7 @@ test('dragging previews costs, active jobs and staffing without committing until
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.repeat)).toBe(25);
     await tab('Energy');
     await drag('cooks',0.5);
-    await expect(page.getByTestId('cooking-status')).toContainText('Food upkeep ÷5 · Cooking fuel 3.333/min');
+    await expect(page.getByTestId('cooking-status')).toContainText('Cooking +63% quality · Cooking fuel 8.333/min');
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.cooks)).toBe(0);
     await page.mouse.up();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.cooks)).toBe(5);

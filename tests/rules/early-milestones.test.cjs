@@ -40,7 +40,7 @@ test('material equipment and retained Organization upgrades charge their actual 
  buy('copperAxes','craft',3);buy('digging','craft',1);buy('hunting','craft',1);
  assert.equal(e.startProject('butchery'),false);
  p.civ.equipment.hunting=3;buy('butchery','craft',3);engine.advance(10);
- assert.equal(e.actionDefinition('gather').reward,7.5);assert.equal(e.actionDefinition('hunt').reward,36);assert.equal(e.actionDefinition('hunt').workers,2);
+ assert.equal(e.actionDefinition('gather').reward,9);assert.equal(e.actionDefinition('hunt').reward,36);assert.equal(e.actionDefinition('hunt').workers,2);
  assert.equal(e.summary().rostersAvailable,true);assert.equal(e.setRouteLevel('gather',0),true);
 });
 
@@ -83,9 +83,9 @@ test('Work rosters does not carry queues across resets and invalid staffing load
 
 test('irrigation affects Farming only',t=>{
  const {p,e,D}=game(t);stage(p,D,15);p.organization.points=new D(15);p.civ.improvements.farming=true;
- const before=Object.fromEntries(['gather','hunt','farm'].map(id=>[id,e.actionDefinition(id).reward]));
+ e.changePlots(1);e.setFarmers(1);e.advance(15);p.water.points=new D(50);const harvest=e.summary().field.harvest;const before=Object.fromEntries(['gather','hunt'].map(id=>[id,e.actionDefinition(id).reward]));
  assert.equal(e.irrigate(),true);
  for(const id of ['gather','hunt'])assert.equal(e.actionDefinition(id).reward,before[id]);
- assert.equal(e.actionDefinition('farm').reward,before.farm*1.35);
+ assert.equal(e.summary().field.harvest,harvest*1.5);
  assert.equal(e.setRouteLevel('farm',1),false);
 });

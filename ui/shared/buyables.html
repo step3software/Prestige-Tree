@@ -1,0 +1,35 @@
+<div v-if="selected.projects.length" class="projects" :data-testid="selected.id + '-buyables'">
+    <div class="section-heading">
+        <h3>Buyables</h3>
+        <label v-if="civ.construction.queueAvailable && admin.roles.includes('architects')" class="office-row">Queue up to
+            <input type="number" min="1" :max="civ.construction.queueLimit" :disabled="frozen" v-model.number="ui.batch">
+        </label>
+    </div>
+    <div class="project-grid">
+        <template v-for="project in selected.projects" :key="project.id">
+            <component :is="project.id === 'shelter-home' ? 'help-tip' : 'div'"
+                v-bind="project.id === 'shelter-home' ? {label: project.name, text: hutHelp} : {class: 'control-wrap'}">
+                <button
+                    :data-testid="'buyable-' + project.id"
+                    class="buyable project-button"
+                    :class="{can:project.canBuild,locked:!project.canBuild}"
+                    :style="{'--purchase-color':selected.color}"
+                    :disabled="frozen || !project.canBuild"
+                    @click="build(project.id)">
+                    <strong>{{project.name}}{{project.id !== 'shelter-home' ? ': ' + project.level + '/' + project.maxLevel : ''}}{{project.completed ? ' · Maxed' : project.willQueue && project.canQueue ? ' · Queue' : ''}}</strong>
+                    <span>
+                        <span v-for="(effect, index) in effectLines(project.effect)" :key="index" class="effect-line">{{effect}}</span>
+                    </span>
+                    <small v-if="project.tierCounts">{{project.tierCounts}}</small>
+                    <span v-if="project.available !== false" class="project-cost">{{number(project.work,0)}} work<span v-if="project.craftCost"> · {{number(project.craftCost,0)}} Craft</span><span v-if="project.fireCost"> · {{number(project.fireCost,3)}} Fire</span><span v-if="project.organizationCost"> · {{number(project.organizationCost,0)}} Organization</span><span v-if="project.organizationRequired"> · Requires {{number(project.organizationRequired,0)}} Organization</span></span>
+                </button>
+                <button
+                    v-if="civ.construction.queueAvailable"
+                    class="text-button construction-queue-button"
+                    :disabled="frozen || !project.canQueue"
+                    :aria-label="'Queue ' + project.name"
+                    @click="queueProject(project)">Queue{{batchSize(project) > 1 ? ' ×' + batchSize(project) : ''}}</button>
+            </component>
+        </template>
+    </div>
+</div>

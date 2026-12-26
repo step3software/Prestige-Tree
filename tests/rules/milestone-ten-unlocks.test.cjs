@@ -14,6 +14,7 @@ test('the actual tenth Organization prestige automatically reveals both nodes, w
     p.organization.points = p.organization.best = new D(9);
     p.organization.total = new D(100);
     for (const id of ['money', 'freeTime']) assert.equal(e.node(id).runAvailable, false);
+    assert.equal(e.startFestivalChallenge('spring'), false, 'Time is still hidden');
     assert.equal(e.chooseBranch, undefined);
     assert.equal(Object.hasOwn(p.civ, 'tierThreeChoice'), false);
     p.points = new D(44);
@@ -170,10 +171,13 @@ test('Spring is available immediately and unprepared Festivals cannot spend Time
     assert.equal(e.summary().festival.nextEffects.growth, 1);
     assert.equal(JSON.stringify(p), before);
     assert.equal(e.startFestivalChallenge('spring'), true);
-    assert.equal(e.summary().festival.targets[0].requirement, 'Reach Organization milestone 10');
+    assert.equal(e.summary().festival.targets[0].requirement, '');
     assert.equal(e.node('freeTime').runAvailable, false);
+    e.advance(3);
+    assert.equal(e.startFestivalChallenge('spring'), true);
+    assert.equal(p.civ.festival.elapsed, 0);
     const locked = JSON.stringify(p);
-    assert.equal(e.startFestivalChallenge('spring'), false);
+    assert.equal(e.startFestivalChallenge('summer'), false);
     assert.equal(e.prestige('freeTime'), false);
     assert.equal(JSON.stringify(p), locked);
     e.advance(1);
@@ -181,7 +185,7 @@ test('Spring is available immediately and unprepared Festivals cannot spend Time
     assert.equal(p.civ.festival.elapsed, 1, 'challenge deadline continues while rebuilding Organization');
 });
 
-test('completed runs never bypass the gate; active bonuses and pending supplies survive its boundary', t => {
+test('completed runs allow seasonal preparation but preserve income and prestige gates; active bonuses and pending supplies survive its boundary', t => {
     const {engine, p, e, D} = game(t);
     p.civ.trade.runs = p.civ.festival.runs = 1;
     p.civ.trade.active = {depot: 0, food: 0, water: 0, retention: 0, slots: 2, speed: 2};
@@ -199,7 +203,7 @@ test('completed runs never bypass the gate; active bonuses and pending supplies 
         assert.equal(e.buySupply('speed'), false);
         assert.equal(e.prestige('money'), false);
         assert.equal(e.prestige('freeTime'), false);
-        assert.equal(e.startFestivalChallenge('spring'), false);
+        assert.equal(e.summary().festival.targets.find(target => target.id === 'spring').canStart, true);
         assert.equal(JSON.stringify(p), before);
         assert.equal(e.summary().trade.speed, 1.5);
         assert.equal(e.summary().trade.cap, 5);

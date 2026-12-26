@@ -1,0 +1,76 @@
+<section class="tier-three" aria-label="Time runs">
+    <section v-if="civ.festival.hasFestival" class="festival-summary" data-testid="festival-bonus">
+        <h3>Festival</h3>
+        <help-tip v-if="selected.runAvailable" label="Festival growth" :text="festivalHelp">
+            <span>Spend all {{number(civ.festival.time,3)}} Time</span>
+        </help-tip>
+        <div class="prestige-values">
+            <p v-for="row in festivalRows" :key="row.key">
+                <span>{{row.label}}</span> <span>{{number(row.current,3)}}×</span> <template v-if="selected.runAvailable"><span>→</span> <strong>{{number(row.next,3)}}×</strong></template>
+            </p>
+        </div>
+    </section>
+    <template v-if="selected.runAvailable && civ.festival.hasFestival">
+        <button
+            class="reset primary prestige-button"
+            :disabled="frozen || !selected.canPrestige"
+            @click="prestige('freeTime')">Hold festival · all Time</button>
+        <p class="tier-feedback" role="status">{{!civ.festival.canHold ? 'Needs ' + number(civ.festival.minimum,3) + ' Time.' : civ.festival.target ? (civ.festival.qualifies ? 'Next Festival earns this level.' : civ.festival.target.deadline === null ? 'Challenge needs newly earned Time.' : 'Challenge needs newly earned Time before its deadline.') : ''}}</p>
+    </template>
+    <div class="section-heading">
+        <h3>Festival challenges</h3>
+        <span>Start/retry resets Time and lower layers</span>
+    </div>
+    <div class="festival-grid">
+        <article
+            v-for="target in festivalCards"
+            :key="target.id"
+            class="hChallenge festival-card time-card"
+            :aria-labelledby="'festival-' + target.id"
+            :data-state="target.state"
+            :class="{locked: target.state === 'Locked', done: target.completed, running: target.active, canComplete: target.state === 'Ready to finish', missed: target.state === 'Deadline missed'}"
+            :style="{'--progress': target.percent + '%'}">
+            <strong class="festival-state">{{target.state}}</strong>
+            <div>
+                <h4 :class="{season: target.deadline === null}" :id="'festival-' + target.id">{{target.deadline === null ? 'Prepare for ' + target.name + ' festival' : target.name}}</h4>
+                <p v-if="target.deadline !== null" class="festival-level">{{target.level}} / {{target.maxLevels}} levels complete<template v-if="!target.completed"> · Level {{target.nextLevel}}</template></p>
+            </div>
+            <div>
+                <p v-if="target.deadline === null">{{target.completed ? 'Festival effect unlocked' : target.constraint}}</p>
+                <p v-else>Deadline: {{target.deadlineLabel}}</p>
+                <p v-if="target.deadline === null">{{target.reward}}</p>
+                <p v-else>+10% Festival bonus per level<br>{{target.name}} · {{number(target.timeMultiplier,3)}}× Time production</p>
+            </div>
+            <button
+                v-if="selected.runAvailable || target.canStart"
+                class="festival-action"
+                :disabled="frozen || !target.canStart || (target.active && civ.festival.qualifies && !civ.festival.canHold)"
+                :aria-label="target.completed ? target.name + ' completed' : !target.canStart ? 'Locked · ' + target.name : target.active && civ.festival.qualifies ? (target.deadline === null ? 'Finish ' + target.name + ' festival' : 'Hold festival · Finish ' + target.name + ' level ' + target.nextLevel) : (target.active ? 'Retry' : 'Start') + ' ' + target.name + (target.deadline === null ? ' festival preparation' : ' level ' + target.nextLevel)"
+                :aria-describedby="'festival-status-' + target.id"
+                @click="target.active && civ.festival.qualifies ? prestige('freeTime') : startFestivalChallenge(target.id)">
+                <span v-if="target.completed">✓ Completed</span>
+                <span v-else-if="!target.canStart">Locked</span>
+                <span v-else-if="target.active && civ.festival.qualifies">{{target.deadline === null ? 'Finish festival' : 'Hold festival · Finish'}}</span>
+                <span v-else-if="target.deadline === null">{{target.active ? 'Retry' : 'Start'}}</span>
+                <span v-else>{{target.active ? 'Retry' : 'Start'}} level {{target.nextLevel}}</span>
+            </button>
+            <p v-else>{{target.completed ? '✓ Completed' : target.requirement}}</p>
+            <p
+                class="festival-status"
+                :id="'festival-status-' + target.id"
+                :data-testid="target.active ? (selected.runAvailable ? 'challenge-progress' : 'locked-challenge-progress') : undefined">
+                <template v-if="target.active">
+                    <span>Game {{gameDuration(civ.festival.elapsed)}} · Festival {{number(target.credit,3)}} / {{number(target.required)}} Time</span>
+                    <span v-if="civ.festival.qualifies">Spend {{number(civ.festival.time,3)}} Time → {{number(civ.festival.nextEffects.growth,3)}}× growth</span>
+                    <span v-else>{{target.percent}}% of goal</span>
+                </template>
+                <template v-else-if="target.completed">{{target.deadline === null ? 'Current: ' + number(target.effect,3) + '×' : 'All levels completed'}}</template>
+                <template v-else-if="target.requirement && selected.runAvailable">{{target.requirement}}</template>
+                <template v-else>Festival: {{number(target.required)}} Time</template>
+            </p>
+        </article>
+    </div>
+</section>
+
+<!-- @include shared/upgrades.html -->
+<!-- @include shared/tier-reset.html -->

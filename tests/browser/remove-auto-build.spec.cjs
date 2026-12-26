@@ -34,8 +34,8 @@ test('milestone ten has manual equipment controls after reloading the old automa
     expect(await page.evaluate(() => gameUI.session.saveState.player.civ.equipment.foodBaskets)).toBe(1);
     expect(await page.evaluate(() => gameUI.session.saveState.player.civ.project)).toBe('');
     await page.getByRole('button', {name: /^Organization,/}).click();
-    await page.getByText('10 Organization · Money and Time · Active', {exact: true}).hover();
-    await expect(page.getByText('Unlock Money and Time.', {exact: true})).toBeVisible();
+    await page.getByRole('button',{name:'Rewards',exact:true}).click();
+    await expect(page.locator('.rules-pages details[open]')).toContainText('Unlock Money and Time.');await page.keyboard.press('Escape');
     await expect(page.getByText('Unlock auto-building. Keep huts.', {exact: true})).toHaveCount(0);
     expect(errors).toEqual([]);
 });

@@ -29,7 +29,7 @@ test('clock high-water marks and disabled offline production cannot create free 
 test('offline bank applies actual economy growth within housing and is consumed once',t=>{
     const r=open(t);r.run('p.shelter.homes=2;p.shelter.points=new Decimal(10);p.offTime={remain:600}');
     r.clock.now+=1000;r.fire(50);
-    assert.equal(r.run('p.points.toNumber()'),7);
+    assert.equal(r.run('p.points.toNumber()'),9);
     assert.ok(r.run('p.offTime.remain')<600);
     assert.ok(r.run('p.food.points.gte(0)&&p.water.points.gte(0)'));
 });

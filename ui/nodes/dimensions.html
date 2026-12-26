@@ -1,0 +1,14 @@
+<h3>{{later.e.crystals}} Time Crystals · {{number(player.civ.school.study)}} Study</h3>
+<button class="reset primary prestige-button" :disabled="!later.coreReady" @click="progress('core')">Craft Core<br>10 Crystals<br>100 Study</button>
+<label>World parameter <select v-model="ui.climate"><option v-for="(title,id) in later.climates" :value="id">{{title}}</option></select></label>
+<div class="advances">
+    <article v-for="([name,description],key) in later.worlds" :key="key">
+        <h3>{{name}}</h3><p>{{description}}</p>
+        <button v-if="!later.e.worlds[key]" :disabled="!later.e.cores" @click="progress('open',key,ui.climate)">Open · 1 Core</button>
+        <template v-else>
+            <p>{{later.climates[later.e.climate[key]]}}</p>
+            <button :disabled="later.e.active===name || later.e.trial" @click="progress('visit',name)">{{later.e.active===name?'Active':'Visit'}}</button>
+        </template>
+    </article>
+</div>
+<button v-if="later.e.active!=='Capital'" :disabled="later.e.trial" @click="progress('visit','Capital')">Return to Capital</button>

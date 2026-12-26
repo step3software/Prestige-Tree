@@ -50,8 +50,9 @@ test('reserve curves are zero through sixty seconds of actual upkeep and full ne
         close(e.supply().abundance.food.bonus,bonus/3);
     }
     p.points=new Decimal(8);housing(p,1);p.organization.points=new Decimal(10);
-    p.food.points=new Decimal(5);p.water.points=new Decimal(5);
-    close(e.supply().abundance.food.threshold,5,'Eight people at 0.625 upkeep each');
+    p.food.points=new Decimal(6.25);p.water.points=new Decimal(5);
+    close(e.supply().abundance.food.threshold,6.25,'Eight people at 1.25 Food divided by 1.6');
+    close(e.supply().abundance.water.threshold,5);
     close(e.supply().abundance.food.coverageSeconds,60);
     close(e.supply().abundance.multiplier,1);
 });
@@ -83,16 +84,16 @@ test('housing curve uses unbuffed fill time, tapers at sixty seconds and account
     assert.ok(e.supply().abundance.shelter.bonus<0.5);
 });
 
-test('normal growth remains twelve seconds per person while full abundance reaches four times that rate', t => {
+test('Berries shorten twelve-second base growth to eight seconds and full abundance quadruples it', t => {
     const baseline=game(t);housing(baseline.p,3);
     baseline.p.organization.points=new Decimal(0);baseline.p.points=new Decimal(7);baseline.p.food.points=new Decimal(7);baseline.p.water.points=new Decimal(7);
-    baseline.engine.advance(12);
+    baseline.engine.advance(8);
     assert.equal(baseline.p.points.toNumber(),8);
     close(baseline.p.civ.growth,0);
     const rich=game(t);housing(rich.p,11);
     rich.p.civ.improvements.hearth=true;rich.p.civ.improvements.crafting=true;rich.p.civ.equipment["water-storage"]=2;
     rich.p.food.points=new Decimal(260);rich.p.water.points=new Decimal(130);
-    rich.engine.advance(12);
+    rich.engine.advance(8);
     assert.equal(rich.p.points.toNumber(),9);
     close(rich.p.civ.growth,0);
     close(rich.e.supply().abundance.multiplier,4);
@@ -117,12 +118,12 @@ test('raising only curve weights can produce multiple births per second without 
     p.food.points=new Decimal(260);p.water.points=new Decimal(130);
     // A source-only tuning experiment in memory; the actual game is unchanged.
     const fs=require('node:fs'),path=require('node:path');
-    const source=fs.readFileSync(path.join(__dirname,'../../js/civilization.js'),'utf8').replaceAll('maxBonus: 1','maxBonus: 9');
+    const source=['progression-data','progression','civilization'].map(id => fs.readFileSync(path.join(__dirname,'../../js/'+id+'.js'),'utf8')).join('\n').replaceAll('maxBonus: 1','maxBonus: 9');
     const createTunedRules=new Function('Decimal',source+'\nreturn createCivilizationRules;')(Decimal);
     const tuned=createTunedRules({saveState:{player:p}});
     close(tuned.supply().abundance.multiplier,28);
     tuned.advance(3);
-    assert.equal(p.points.toNumber(),12);
+    assert.equal(p.points.toNumber(),15);
     assert.ok(p.civ.growth>=0&&p.civ.growth<1);
     assert.equal(engine.session.saveCommands.saveCodec().encodePlayer(p).ok,true);
     housing(p,3);p.points=new Decimal(13);p.civ.growth=0.7;

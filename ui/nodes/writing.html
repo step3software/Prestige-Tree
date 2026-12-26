@@ -1,0 +1,90 @@
+<button v-if="!selected.founded" class="reset primary prestige-button" @click="select('school')">Go to School</button>
+
+<template v-else>
+    <!-- @include shared/subject-prestige.html -->
+    <section class="knowledge writing-library">
+        <div class="section-heading">
+            <h3>Formats</h3>
+            <small>{{writing.formats.length}} learned</small>
+        </div>
+        <div class="format-options">
+            <button v-for="(format,index) in writing.formats" :key="format.name"
+                :aria-pressed="ui.writingFormat === index" :disabled="frozen" @click="chooseFormat(index)">
+                {{format.name}} · {{format.size}}
+            </button>
+            <small>{{writing.current.size}} subjects · {{writing.cost}} Knowledge</small>
+        </div>
+        <div class="writing-row" v-if="writing.nextFormat">
+            <div>
+                Unlock {{writing.nextFormat.name}}
+                <small>{{writing.progress}} / 3 different {{writing.formats[writing.formats.length-1].plural}} composed</small>
+                <progress :value="writing.progress" max="3" :aria-label="writing.nextFormat.name + ' progress'"></progress>
+            </div>
+        </div>
+        <div class="section-heading">
+            <h3 ref="composerHeading" tabindex="-1">{{ui.bindingBook ? 'Rebind as ' + writing.current.name : 'Compose a ' + writing.current.name.toLowerCase()}}</h3>
+            <small>{{writing.selection.length}} / {{writing.current.size}} selected</small>
+        </div>
+        <div class="composer">
+            <div class="components">
+                <range-control
+                    v-for="item in writing.components"
+                    :key="item.id"
+                    :id="'scroll-'+item.id"
+                    :label="item.label + '\nKeep ' + item.keep + '\n' + item.bonus"
+                    :value="writing.selection.includes(item.id) ? 1 : 0"
+                    :max="1"
+                    color="#dfdfdf"
+                    :disabled="frozen || ui.bindingBook.includes(item.id)"
+                    @change="selectComponent(item.id)"></range-control>
+            </div>
+            <aside>
+                <button class="project-button upg"
+                    :class="writing.canCompose ? 'can' : writing.draft?.owned ? 'bought' : 'locked'"
+                    :style="{'--purchase-color':selected.color}"
+                    :disabled="frozen || !writing.canCompose"
+                    @click="composeScroll(writing.draft.id)">
+                    <small>{{writing.current.name.toUpperCase()}}</small>
+                    <strong>{{writing.draft?.title || 'Choose ' + (writing.current.size-writing.selection.length) + ' more'}}</strong>
+                    <span v-for="item in writing.selected" :key="item.id">Keep {{item.keep}}</span>
+                    <span class="project-cost">{{writing.draft?.owned ? 'In library' : (ui.bindingBook ? 'Rebind' : 'Compose') + ' · ' + writing.cost + ' Written Knowledge'}}</span>
+                </button>
+                <button v-if="ui.bindingBook" class="cancel-binding" @click="chooseFormat(ui.writingFormat)">Cancel rebinding</button>
+                <small v-else-if="writing.draft && !writing.draft.owned && writing.cost > selected.knowledge">Need {{writing.cost-selected.knowledge}} more Knowledge</small>
+                <small v-else>{{writing.library.length ? 'Only the equipped book is active.' : 'Equip your scroll to activate both subjects.'}}</small>
+            </aside>
+        </div>
+        <div class="section-heading">
+            <h3>Library</h3>
+            <small>{{selected.library.works}} Knowledge · {{writing.library.length}} works · {{player.civ.school.writing.equipped ? 1 : 0}}/1 equipped</small>
+        </div>
+        <small v-if="writing.nextUnlock">{{writing.nextUnlock}}</small>
+        <p v-if="!writing.library.length">Your first scroll will appear here.</p>
+        <div v-for="book in writing.library" :key="book.id" class="writing-row library-entry" :class="{equipped:book.equipped}">
+            <div>
+                <strong>{{book.title}}</strong>
+                <small>{{book.format}} · {{book.labels}}</small>
+            </div>
+            <button v-if="book.rebindCost" :disabled="frozen" :aria-label="'Rebind '+book.title+' · '+book.rebindCost"
+                @click="rebindBook(book.id)">Rebind · {{book.rebindCost}}</button>
+            <button :disabled="frozen" :class="{active:book.equipped}"
+                :aria-label="(book.equipped ? 'Unequip ' : 'Equip ') + book.title"
+                @click="equipScroll(book.equipped ? '' : book.id)">{{book.equipped ? 'Unequip' : player.civ.school.writing.equipped ? 'Swap in' : 'Equip'}}</button>
+        </div>
+        <div class="section-heading">
+            <h3>Editions</h3>
+            <small>{{selected.library.editions}} Knowledge · {{writing.editionCount}} upgrades</small>
+        </div>
+        <p>{{writing.library.length ? 'An edition improves every book containing its subject.' : 'Compose a scroll to unlock Edition II for both subjects.'}}</p>
+        <div class="writing-row edition-row" v-for="row in writing.editions" :key="row.id">
+            <div>
+                <strong>{{row.label}}</strong>
+                <small v-if="row.next">{{row.numeral}} · Keep {{row.next.keep}}</small>
+            </div>
+            <small v-if="!row.next">Highest edition</small>
+            <small v-else-if="!row.ready">Needs Codex</small>
+            <button v-else :disabled="frozen || !row.canBuy" :aria-label="row.name+' Edition '+row.numeral+' · '+row.price"
+                @click="upgradeEdition(row.id)">Edition {{row.numeral}} · {{row.price}}</button>
+        </div>
+    </section>
+</template>

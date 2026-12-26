@@ -21,7 +21,7 @@ for(const width of [1280,320])test(`full action delivery, passive overflow, spoi
     await expect(page.locator('.storage-line')).toContainText('/ 50');
     const tracker=page.getByTestId('resource-tracker'),tip=tracker.getByRole('tooltip');
     await tracker.focus();await expect(tip).toContainText('Seepage');await expect(collect).toBeDisabled();
-    await expect(tip).toContainText('Excess is lost per minute');
+    await expect(tip).toContainText('Seepage −25/min');
     const before=await page.evaluate(()=>gameUI.session.modRules.civilization.supply().spoilage.water);
     expect(before).toBe(25);
     expect(await page.evaluate(()=>gameUI.session.modRules.civilization.summary().tracker.flows.water.passive)).toBeGreaterThan(15);
@@ -38,6 +38,8 @@ for(const width of [1280,320])test(`full action delivery, passive overflow, spoi
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.repeat)).toBe(1);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.remaining)).toBe(0);
     await page.evaluate(()=>{const s=gameUI.session;s.saveState.player.food.points=new Decimal(100);s.advance(1);});
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.repeat)).toBe(1);
+    await page.evaluate(()=>{const s=gameUI.session;s.saveState.player.food.points=new Decimal(90);s.advance(1);});
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.repeat)).toBe(0);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.gather.remaining)).toBeGreaterThan(0);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

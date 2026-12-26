@@ -26,8 +26,8 @@ test('Dry stone walls previews exact retained huts and cancel, confirm and reloa
  await node(page,'Organization').click();
  await expect(page.getByText('11 Organization held',{exact:true})).toBeVisible();
  await expect(page.getByText(/Coordination/)).toHaveCount(0);
- await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('6 built huts (27 housing)');
- await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('housing capacity becomes 29');
+ await expect(page.locator('.prestige-box details')).toContainText('6 built huts (27 housing)');
+ await expect(page.locator('.prestige-box details')).toContainText('housing capacity becomes 29');
  await page.getByRole('button',{name:'Develop Organization',exact:true}).click();
  await expect(page.getByRole('dialog')).toContainText('6 built huts (27 housing)');
  await page.getByRole('button',{name:'Cancel',exact:true}).click();
@@ -175,7 +175,10 @@ test('abundance shows independent supply and Shelter bonuses and still pauses fo
         p.food.points=new Decimal(100);p.water.points=new Decimal(50);p.civ.growth=0;
         s.advance(12);
     });
-    await expect(page.getByTestId('population')).toHaveText('9');
+    // 12 seconds at 4× Abundance and 1.5× Berries gives six births.
+    await expect(page.getByTestId('population')).toHaveText('11');
+    await growth.focus();
+    await expect(growthHelp).toContainText('Food · 1.5× growth');
     for(const width of [1280,320]){
         await page.setViewportSize({width,height:800});
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -184,33 +187,42 @@ test('abundance shows independent supply and Shelter bonuses and still pauses fo
     expect(errors).toEqual([]);
 });
 
-test('Shared hearths shows Fire and growth multipliers without Food bonuses',async({page})=>{
+test('Shared hearths only adds Fire storage',async({page})=>{
     const errors=await open(page);
     await page.evaluate(()=>{gameUI.session.saveState.player.organization.total=new Decimal(4);gameUI.session.saveState.player.organization.points=new Decimal(4);});
     await node(page,'Energy').click();
     const hearths=page.getByRole('button',{name:/^Shared hearths/});
     await expect(hearths).toBeDisabled();
-    await expect(hearths).toContainText('+10% Fire gain per hut, +10% growth per Fire');
+    await expect(hearths).toContainText('+1 Fire storage per hut');
+    await expect(hearths).not.toContainText('growth');
     await expect(hearths).toContainText('3 Fire');
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;
         p.points=new Decimal(9);p.shelter.homes=3;p.shelter.points=new Decimal(14);
         p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.civ.fire=12;
     });
+    await expect(page.locator('#fire-title')).toContainText('12 / 13');
     await hearths.focus();await page.keyboard.press('Enter');
+    await expect(page.locator('#fire-title')).toContainText('9 / 16');
     await expect(hearths).toContainText('Owned');
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(9);
     const tracker=page.getByTestId('resource-tracker'),tip=tracker.getByRole('tooltip');
     await tracker.focus();
-    await expect(tip).toContainText('Shared hearths · tending ×1.3');
+    await expect(tip).toContainText('Shared hearths · storage +3');
     await page.keyboard.press('Escape');
     await page.getByLabel('Growth',{exact:true}).focus();
-    await expect(page.getByRole('tooltip').filter({hasText:'Shared hearths: 1.9× growth'})).toBeVisible();
+    await expect(page.getByLabel('Growth',{exact:true}).getByRole('tooltip')).not.toContainText('Shared hearths');
     await page.keyboard.press('Escape');
     await node(page,'Food').click();
     await tracker.focus();
     await expect(tip).not.toContainText('Shared hearths');
     expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(100);
+    await page.keyboard.press('Escape');
+    await page.evaluate(()=>{gameUI.session.saveState.player.craft.points=new Decimal(2);});
+    await page.getByRole('button',{name:/^Root cellars/}).click();
+    await tracker.focus();
+    await expect(tip).toContainText('Root cellars · storage +15');
+    expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().storage.food)).toBe(115);
     for(const width of [1280,320]){
         await page.setViewportSize({width,height:800});
         await tracker.blur();await tracker.focus();await expect(tip).toBeVisible();await page.keyboard.press('Escape');
@@ -264,8 +276,8 @@ test('prestige preview, cancellation and confirmation match retained game state'
     // Synthetic prepared economy isolates the destructive-action UI contract.
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=new Decimal(0);p.points=new Decimal(12);p.food.points=new Decimal(50);p.water.points=new Decimal(50);p.food.routes.gather=2;p.shelter.homes=1;p.shelter.points=new Decimal(6);});
     await node(page,'Craft').click();
-    await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Explore farther afield');
-    await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('permanent upgrades; Craft, Organization');
+    await expect(page.locator('.prestige-box details')).toContainText('Explore farther afield');
+    await expect(page.locator('.prestige-box details')).toContainText('permanent upgrades; Craft, Organization');
     await page.getByRole('button',{name:'Develop Craft',exact:true}).click();
     await page.getByRole('button',{name:'Cancel',exact:true}).click();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber())).toBe(50);
@@ -287,9 +299,9 @@ test('Organization previews exact buyable protection earned by the next mileston
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.points=new Decimal(32);p.shelter.homes=6;p.shelter.points=new Decimal(26);p.food.routes.gather=2;p.civ.equipment["water-storage"]=2;p.organization.total=new Decimal(6);p.organization.points=new Decimal(6);p.food.points=new Decimal(50);p.water.points=new Decimal(50);});
     await node(page,'Organization').click();
     await expect(page.getByRole('heading',{name:/^Organization milestones/})).toBeVisible();
-    await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Tightly woven baskets');
-    await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).not.toContainText('Well improvements');
-    await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Explore farther afield');
+    await expect(page.locator('.prestige-box details')).toContainText('Tightly woven baskets');
+    await expect(page.locator('.prestige-box details')).not.toContainText('Well improvements');
+    await expect(page.locator('.prestige-box details')).toContainText('Explore farther afield');
     await expect(page.getByText('7 Organization · Abundance · Locked',{exact:true})).toBeVisible();
     await page.getByRole('button',{name:'Develop Organization',exact:true}).click();
     await page.getByRole('button',{name:'Confirm development',exact:true}).click();
@@ -407,7 +419,7 @@ test('runtime faults disable the visible economy and retain the last durable sav
         s.runtimeServices.gameRuntime.start();
     });
     await expect(page.locator('#save-status')).toHaveText('Unsaved');
-    await page.getByLabel('Save status',{exact:true}).focus();await expect(page.getByRole('tooltip').filter({hasText:/Reload/i})).toBeVisible();
+    await expect(page.getByRole('alert').filter({hasText:/Reload/i})).toBeVisible();
     await expect(page.locator('main')).toHaveAttribute('inert','');
     expect(await page.evaluate(()=>localStorage.getItem('civ-prestige-tree'))).toBe(durable);
 });
@@ -480,7 +492,7 @@ test('Hut foreman replaces Water keeper and repeats staffed construction with ke
     expect(await page.evaluate(()=>gameUI.session.saveState.player.shelter.homes)).toBe(2);
     expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().foremanWorkers)).toBe(0);
     await node(page,'Craft').click();
-    await expect(page.getByTestId('prestige-preview').getByRole('tooltip', {includeHidden:true})).toContainText('Food and hut repeat orders switch off');
+    await expect(page.locator('.prestige-box details')).toContainText('Food and hut repeat orders switch off');
     await page.getByRole('button',{name:'Develop Craft',exact:true}).click();
     await page.getByRole('button',{name:'Confirm development',exact:true}).click();
     await expect(page.getByTestId('population')).toHaveText('2');
@@ -545,7 +557,7 @@ test('Organization uses Population in its requirement, eligibility and exact nex
 test('Craft panel describes spending without an automatic production bonus',async({page})=>{
     const errors=await open(page);
     await node(page,'Craft').click();
-    await page.locator('.prestige-box .help-anchor[aria-label="Craft"]').focus();await expect(page.getByRole('tooltip').filter({hasText:'Holding Craft does not increase production'})).toBeVisible();
+    await page.getByRole('button',{name:'Rules',exact:true}).click();await expect(page.locator('.rules-pages details[open]')).toContainText('Holding it gives no production bonus');await page.keyboard.press('Escape');
     await expect(page.getByText(/Each Craft adds 18%/)).toHaveCount(0);
     expect(errors).toEqual([]);
 });
@@ -609,6 +621,9 @@ test('Communal labor purchases show their Organization prices and unlock Laborer
     await expect(twoLaborers).toBeChecked();
     await page.getByRole('button', {name: 'Queue Longhouse', exact: true}).click();
     const queue = page.getByTestId('construction-queue');
+    await expect(queue).toBeHidden();
+    await page.locator('.work-bar').hover();
+    await expect(queue).toBeVisible();
     await expect(queue).toContainText('Work queue 1 / 5');
     await queue.getByRole('button', {name: 'Remove Longhouse from queue', exact: true}).click();
     await expect(queue).toContainText('Work queue 0 / 5');

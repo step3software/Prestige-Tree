@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {compile} = require('@vue/compiler-dom');
+const {assembleUI} = require('./assemble-ui.cjs');
 const {assets} = require('./build.cjs');
 const {createRuntime, root, scripts} = require('../tests/support/game-runtime.cjs');
 
@@ -24,9 +25,10 @@ function verifyPackage(directory = path.join(root,'dist')) {
     assert.ok(!file.startsWith('/') && !file.split('/').includes('..'), 'Unsafe manifest path');
     assert.equal(hash(fs.readFileSync(path.join(directory,file))),digest,file+' package digest differs');
   }
+  const ui = assembleUI(root);
   for (const asset of assets) {
     const files = fs.statSync(path.join(root,asset)).isDirectory()?walk(path.join(root,asset)).map(file=>asset+'/'+file):[asset];
-    for (const file of files) assert.equal(hash(fs.readFileSync(path.join(directory,file))),hash(fs.readFileSync(path.join(root,file))),file+' source differs');
+    for (const file of files) assert.equal(hash(fs.readFileSync(path.join(directory,file))),hash(ui[file] ?? fs.readFileSync(path.join(root,file))),file+' source differs');
   }
   const vueRoot = path.dirname(require.resolve('vue/package.json'));
   for (const [source,destination] of [['dist/vue.global.prod.js','vendor/vue.global.prod.js'],['LICENSE','vendor/Vue-LICENSE']]) {
@@ -51,7 +53,7 @@ function checkTemplates() {
     const templates = JSON.parse(r.run('JSON.stringify(templates)'));
     assert.ok(templates.length >= 2,'Actual Civ app must register its icon and native save dialog templates');
     for (const file of ['index.html']) {
-      const text = fs.readFileSync(path.join(root,file),'utf8');
+      const text = fs.readFileSync(path.join(root,'dist',file),'utf8');
       templates.push({name:file,template:text.slice(text.indexOf('<body'),text.lastIndexOf('</body>')+7)});
     }
     for (const {name,template} of templates) {

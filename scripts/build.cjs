@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 
+const {assembleUI} = require('./assemble-ui.cjs');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
 const assets = ['index.html', 'js', 'style.css', 'oldStyle.css', 'interface.css', 'civ.css', 'LICENSE', 'Prestige-tree-license'];
@@ -13,9 +14,14 @@ function build() {
   // This fixed generated output is the only directory this command replaces.
   if (path.dirname(output) !== root || path.basename(output) !== 'dist') throw new Error('Invalid build output');
   if (fs.existsSync(output) && fs.lstatSync(output).isSymbolicLink()) throw new Error('Build output must not be a symlink');
+  const ui = assembleUI(root);
   fs.rmSync(output, {recursive:true, force:true});
   fs.mkdirSync(path.join(output, 'vendor'), {recursive:true});
-  for (const asset of assets) fs.cpSync(path.join(root, asset), path.join(output, asset), {recursive:true});
+  for (const asset of assets) {
+    const destination = path.join(output, asset);
+    if (Object.hasOwn(ui, asset)) fs.writeFileSync(destination, ui[asset]);
+    else fs.cpSync(path.join(root, asset), destination, {recursive:true});
+  }
   fs.copyFileSync(path.join(vueRoot, 'dist/vue.global.prod.js'), path.join(output, 'vendor/vue.global.prod.js'));
   fs.copyFileSync(path.join(vueRoot, 'LICENSE'), path.join(output, 'vendor/Vue-LICENSE'));
   function inventory(directory) {

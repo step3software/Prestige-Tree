@@ -47,7 +47,7 @@ function simulate({strategy='regular',horizonSeconds=86400,stepSeconds=5,wallBud
     observe();
     while (time<=horizonSeconds) {
       if (stopAt && reached.has(stopAt)) {status='checkpoint';break;}
-      if (reached.has(settings.tierThree ? 'tier-three-cycle' : 'endgame')) {status='endgame';break;}
+      if (reached.has(settings.tierThree ? 'tier-three-cycle' : 'copper-industry')) {status='endgame';break;}
       if (time>=nextDecision) {
         policy.act(time);decisions++;observe(true);
         // Equipment remains a manual decision throughout a run.
@@ -58,7 +58,7 @@ function simulate({strategy='regular',horizonSeconds=86400,stepSeconds=5,wallBud
         nextDecision=time+schedule.decisionWait;nextStep=schedule.stepSeconds;
       }
       if (stopAt && reached.has(stopAt)) {status='checkpoint';break;}
-      if (reached.has(settings.tierThree ? 'tier-three-cycle' : 'endgame')) {status='endgame';break;}
+      if (reached.has(settings.tierThree ? 'tier-three-cycle' : 'copper-industry')) {status='endgame';break;}
       if (time>=horizonSeconds) break;
       if (performance.now()-start>wallBudgetSeconds*1000) {status='wall-budget';break;}
       const elapsed=Math.min(nextStep,nextDecision-time,horizonSeconds-time,engine.session.modRules.maxTickLength());
@@ -75,7 +75,10 @@ function simulate({strategy='regular',horizonSeconds=86400,stepSeconds=5,wallBud
       const entry=reached.get(section.id);
       const next=sections.slice(index+1).filter(item=>reached.has(item.id) && (!entry || reached.get(item.id).entrySeconds>=entry.entrySeconds)).sort((a,b)=>reached.get(a.id).entrySeconds-reached.get(b.id).entrySeconds)[0];
       const exit=next?reached.get(next.id).entrySeconds:null;
-      return {id:section.id,name:section.name,status:entry?'reached':'not-reached',entrySeconds:entry?.entrySeconds??null,
+      const targetSeconds=encodedPlayer ? null : section.targetSeconds ?? null;
+      return {id:section.id,name:section.name,targetSeconds,
+        deltaSeconds:entry && targetSeconds!==null ? entry.entrySeconds-targetSeconds : null,
+        status:entry?'reached':'not-reached',entrySeconds:entry?.entrySeconds??null,
         entryWindowSeconds:entry?.entryWindowSeconds??null,sectionSeconds:entry&&exit!==null?exit-entry.entrySeconds:null,
         censored:!entry || exit===null};
     });

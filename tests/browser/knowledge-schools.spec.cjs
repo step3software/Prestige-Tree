@@ -38,31 +38,72 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
     await check();
     await choose('Math');
     await check();
-    await choose('Unlock Arithmetic · 5 Knowledge');
-    const fraction=page.getByRole('button',{name:'Arithmetic · 25% · Invest 6 Knowledge',exact:true});
+    const toggle=page.getByRole('button',{name:'Arithmetic withdrawal mode'});
+    await expect(toggle).toHaveText('+');
+    await expect(page.locator('.math-next')).toContainText('Geometry');
+    await expect(page.locator('.math-ledger')).not.toContainText('Spent');
+    const fraction=page.getByRole('button',{name:'Arithmetic · 25% · Invest 7 Knowledge',exact:true});
     await fraction.hover();
-    await expect(page.locator('.math-quote')).toContainText('Spend 6 Knowledge → +11');
+    await expect(page.locator('.math-quote')).toContainText('Invest 7 · 0 → 7');
     await fraction.press('Enter');
-    await expect(page.locator('.math-effect strong')).toContainText('+11');
+    await expect(page.locator('.math-stats strong').first()).toHaveText('+7%');
+    await choose('Arithmetic · All · Invest 23 Knowledge');
+    await expect(page.locator('.math-stats')).toContainText('Base yield per expedition');
+    await toggle.click();
+    await expect(toggle).toHaveText('−');
+    await choose('Arithmetic · 50% · Withdraw 15 Knowledge');
+    await expect(page.locator('.math-stats')).not.toContainText('Base yield per expedition');
+    await expect(page.locator('.math-next')).toContainText('Statistics');
+    await expect(page.locator('.math-next')).toContainText('15 / 50 invested');
+    await choose('Geometry · All · Invest 15 Knowledge');
+    await expect(page.locator('.math-ledger')).toContainText('30Invested');
+    await expect(page.locator('.math-shares .toggle')).toHaveText(['−','+','+']);
     await check();
     await page.locator('.math-disciplines').screenshot({path:'test-results/math-'+width+'.png'});
-    await choose('Arithmetic · All · Invest 19 Knowledge');
-    await expect(page.locator('.math-shares button').first()).toBeDisabled();
-    await expect(page.locator('.math-effect strong')).toContainText('+30');
     await choose('Science');
     await check();
-    await expect(page.locator('.knowledge .milestone')).toHaveCount(2);
+    await expect(page.locator('.knowledge .milestone')).toHaveCount(5);
+    await expect(page.locator('.research-dots i')).toHaveCount(5);
+    await expect(page.getByText(/Animal Husbandry/)).toHaveCount(0);
+    await expect(page.getByText('Complete Winter festival',{exact:true})).toBeVisible();
+    await page.evaluate(()=>{gameUI.session.saveState.player.civ.school.study=10;});
+    await expect(page.locator('.knowledge .undiscovered')).toHaveCount(0);
+    await expect(page.getByText(/Fermentation/)).toHaveCount(0);
+    await check();
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;
-        p.civ.school.science.knowledge=40;
-        p.civ.fire=52;
-        p.water.points=new Decimal(1100);
+        Object.assign(p.civ.school.science.progress,{grain:100000,meat:50000,fuel:1000,fire:5000});
         s.advance(1);
     });
     await expect(page.locator('.knowledge .milestoneDone')).toHaveCount(3);
+    await expect(page.locator('.research-dots i')).toHaveCount(8);
+    await expect(page.getByText(/Animal Husbandry/)).toBeVisible();
+    await expect(page.getByText(/Baking/)).toHaveCount(0);
+    await page.getByLabel('Hide earned').check();
+    await expect(page.locator('.knowledge .milestoneDone')).toHaveCount(0);
+    await page.getByLabel('Hide earned').uncheck();
+    await page.getByRole('button',{name:/Agriculture/}).click();
+    await expect(page.getByText('Seed Selection',{exact:false}).first()).toHaveCount(0);
+    await page.getByRole('button',{name:/Agriculture/}).click();
+    await page.evaluate(()=>{
+        const s=gameUI.session;
+        Object.assign(s.saveState.player.civ.school.science.progress,
+            {grain:250000,flour:250000,fuel:5000,fire:15000,construction:100});
+        s.advance(1);
+    });
+    const preview=page.locator('.knowledge .undiscovered');
+    await expect(preview).toContainText('Fermentation');
+    await expect(preview).toContainText('Leavened bread');
+    await expect(preview).not.toContainText('500,000');
+    await check();
+    await page.locator('.discoveries').screenshot({path:'test-results/discoveries-'+width+'.png'});
     await page.evaluate(()=>gameUI.commands.save());
     await page.reload();
-    await expect(page.locator('.knowledge .milestoneDone')).toHaveCount(3);
+    await expect(page.locator('.knowledge .undiscovered')).toContainText('Fermentation');
+    await page.evaluate(()=>{ gameUI.session.saveState.player.civ.school.study = 125; });
+    const glazing = page.locator('.discoveries article').filter({hasText:'Glazing'});
+    await expect(glazing).toContainText('Doubles the bonuses from High-temperature firing.');
+    await expect(glazing.locator('strong').last()).toHaveText('High-temperature firing');
     await choose('Writing');
     await expect(page.getByRole('button',{name:'Unequip Bridges, Mills and Aqueducts'})).toBeVisible();
 });
@@ -134,8 +175,15 @@ for(const width of [320,390,1280])test('Writing late components and Keep preview
     });
     await page.getByRole('button',{name:'Writing',exact:true}).click();
     await expect(page.locator('.composer input')).toHaveCount(9);
+    await expect(page.getByText('Solar Calendar unlocks Seasonal Rites')).toBeVisible();
+    await page.evaluate(()=>{
+        const science=gameUI.session.saveState.player.civ.school.science;
+        science.knowledge=30;
+        science.earned.solar=true;
+    });
+    await expect(page.locator('#scroll-9 input')).toBeVisible();
     const button=page.locator('.composer button');
-    for(const id of ['02','24','04','68','48','78']){
+    for(const id of ['02','24','04','68','48','89','78']){
         while(await page.locator('.composer input:checked').count())await page.locator('.composer input:checked').first().press('Space');
         for(const key of id)await page.locator('#scroll-'+key+' input').press('Space');
         expect(await button.evaluate(el=>el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1)).toBe(true);
@@ -155,4 +203,127 @@ for(const width of [320,390,1280])test('Writing late components and Keep preview
     await page.reload();
     await expect(page.getByRole('button',{name:'Unequip On Kilncraft and Coppersmithing'})).toBeVisible();
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.equipment.copperPipes)).toBe(1);
+});
+
+test('Science unlocks live Ranching, processing and Craft controls on mobile', async ({page}) => {
+    await page.setViewportSize({width:320,height:900});
+    await installPausedClock(page);
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player,r=s.modRules.civilization;
+        s.runtimeServices.gameRuntime.stop();
+        p.organization.points=new Decimal(20);
+        p.money.points=new Decimal(30000);
+        r.foundSchool('school');
+        p.civ.school.science.knowledge=1000;
+        for(const key of Object.keys(p.civ.school.science.progress)) p.civ.school.science.progress[key]=3000000;
+        s.advance(1);
+        p.civ.fire=500;
+        p.craft.points=new Decimal(1000);
+        for(const id of ['mills','ovens','vats','refined','castMetal','firebricks','annealed','iron']) r.buyUpgrade(id);
+    });
+    await page.getByRole('button',{name:/^Food(?:,|$)/}).click();
+    await expect(page.locator('.ranch')).toBeVisible();
+    await page.locator('.ranch select').selectOption('goats');
+    await page.evaluate(()=>{
+        const p=gameUI.session.saveState.player;
+        p.food.points=new Decimal(100);
+        p.civ.ingredients={produce:0,grain:0.2,flour:0.1,flatbread:0.1,bread:0.1,beer:0.1,meat:0.2,smoked:0.2};
+    });
+    const mix=page.locator('.ingredients');
+    await expect(mix.locator('.food-share')).toHaveCount(7);
+    await mix.hover();
+    const tip=page.locator('.food-quality').getByRole('tooltip');
+    await expect(tip.locator('.ledger-heading')).toHaveText([/^Grain/,/^Flour/,/^Flatbread/,/^Leavened bread/,/^Beer/,/^Meat/,/^Smoked Meat/]);
+    await expect(tip).toContainText('Spoilage −10%');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button',{name:/^Smoke · On/}).click();
+    await expect(page.getByRole('button',{name:/^Smoke · Off/})).toBeVisible();
+    await page.locator('.food-quality').screenshot({path:'test-results/processed-food.png'});
+    await page.getByRole('button',{name:/^Mill · On/}).click();
+    await expect(page.getByRole('button',{name:/^Mill · Off/})).toBeVisible();
+    await page.getByRole('button',{name:/Ferment into/}).click();
+    await expect(page.getByRole('button',{name:/Ferment into Beer/})).toBeVisible();
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.ranch.breed)).toBe('goats');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.getByRole('button',{name:/^Craft(?:,|$)/}).click();
+    await page.getByTestId('material-bronze').locator('.material-unlock').click();
+    await expect(page.getByTestId('material-bronze')).toContainText('Learned');
+    await page.getByRole('button',{name:/^Water(?:,|$)/}).click();
+    await expect(page.getByRole('button',{name:/^Bronze pipes/})).toHaveCount(0);
+    await page.getByRole('button',{name:/^Energy(?:,|$)/}).click();
+    await expect(page.getByRole('button',{name:/^Bronze pipes/})).toBeVisible();
+    await page.getByRole('button',{name:/^Shelter(?:,|$)/}).click();
+    await expect(page.getByRole('button',{name:/^Mortared foundations/})).toContainText('Currently');
+    await page.getByRole('button',{name:/^Time(?:,|$)/}).click();
+    await expect(page.getByRole('button',{name:/^Monuments/})).toContainText('Currently');
+    let total=0;
+    for(const name of ['Energy','Food','Water','Shelter','Time','Craft']) {
+        await page.getByRole('button',{name:new RegExp('^'+name+'(?:,|$)')}).click();
+        if(name==='Shelter') await page.getByRole('button',{name:/^Upper storeys/}).click();
+        const cards=page.locator('.material-upgrade');
+        const measurements=await cards.evaluateAll(items=>items.map(el=>({
+            label:el.innerText, fits:el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1
+        })));
+        for (const {label,fits} of measurements) {
+            expect(fits,label).toBe(true);
+            if(name!=='Craft') expect(label).toContain('Currently');
+        }
+        if(name!=='Craft') total+=measurements.length;
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
+    expect(total).toBe(26);
+});
+
+for(const width of [320,1280]) test('Writing editions, Codex rebinding and Bound Books at '+width, async({page})=>{
+    await page.setViewportSize({width,height:900});
+    await installPausedClock(page);
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player,r=s.modRules.civilization;
+        s.runtimeServices.gameRuntime.stop();
+        p.organization.points=new Decimal(20);
+        p.money.points=new Decimal(10000);
+        r.foundSchool('school');
+        p.civ.school.writing.knowledge=500;
+        for(const id of ['14','02','46'])r.composeScroll(id);
+        r.equipScroll('14');
+    });
+    const click=name=>page.getByRole('button',{name,exact:true}).click();
+    await click('Writing');
+    await click('Civic Charter Edition II · 20');
+    await expect(page.getByRole('button',{name:/^Codex · 3/})).toBeVisible();
+    await expect(page.locator('.school-balances')).toContainText('80 in library');
+    await click('Rebind The Oath of the First Flame · 30');
+    await expect(page.locator('#scroll-1 input')).toBeDisabled();
+    await click('Cancel rebinding');
+    await click('Rebind The Oath of the First Flame · 30');
+    await page.locator('#scroll-6 input').press('Space');
+    const draft=page.locator('.composer .project-button');
+    await expect(draft).toContainText('The Founders’ Codex');
+    await draft.click();
+    await click('Civic Charter Edition III · 50');
+    await expect(page.locator('.library-entry.equipped')).toContainText('Civic Charter III');
+    await page.evaluate(()=>{
+        const r=gameUI.session.modRules.civilization;
+        r.composeScroll('024');
+        r.composeScroll('026');
+    });
+    await page.locator('.writing-library').screenshot({path:'test-results/codex-'+width+'.png'});
+    await expect(page.getByRole('button',{name:/^Bound Book · 4/})).toBeVisible();
+    await click('Rebind The Founders’ Codex · 50');
+    await page.locator('#scroll-0 input').press('Space');
+    await expect(draft).toContainText('Keep 7 Organization');
+    await draft.click();
+    await expect(page.locator('.library-entry.equipped')).toContainText('Bound Book');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.evaluate(()=>gameUI.commands.save());
+    await page.reload();
+    await expect(page.locator('.library-entry.equipped')).toContainText('The Book of the First City');
+    await expect(page.locator('.school-balances')).toContainText('190 Written Knowledge available · 310 in library');
+    await expect(page.locator('.node-cell').filter({has:page.getByRole('button',{name:'Writing',exact:true})}).locator('.node-value')).toHaveText('500');
+    await expect(page.locator('.library-entry.equipped')).toContainText('Civic Charter III');
+    await expect(page.getByRole('button',{name:/^Bound Book · 4/})).toBeVisible();
 });

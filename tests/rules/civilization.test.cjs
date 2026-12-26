@@ -16,7 +16,7 @@ function prepared(r) {
 
 test('fresh Population waits for purchased housing, without automatic Food or Water production',t=>{
     const r=game(t);
-    assert.deepEqual(read(r,'s.layerRegistry.LAYERS'),['food','water','shelter','craft','organization','money','freeTime','education','culture','energy','school','math','writing','science']);
+    assert.deepEqual(read(r,'s.layerRegistry.LAYERS'),['food','water','shelter','craft','organization','money','freeTime','education','culture','statecraft','religion','innovation','philosophy','chrono','dimensions','energy','school','math','writing','science']);
     r.run('s.advance(40)');
     assert.equal(r.run('p.points.toNumber()'),2);
     assert.equal(r.run('e.supply().bottleneck'),'Shelter');
@@ -85,28 +85,28 @@ test('Water flow supplements hauling and needs manual trips above its baseline',
     assert.equal(r.run('p.water.points.toNumber()'),0);r.run('e.dispatch("water");s.advance(10)');assert.ok(r.run('p.water.points.gt(0)'));
 });
 
-test('overseer repeats staffed Food and farming while purchases needing later resources stay locked',t=>{
+test('overseer repeats staffed expeditions independently of farming while purchases needing later resources stay locked',t=>{
     const r=game(t);prepared(r);
     assert.equal(r.run('e.dispatch("farm")'),false);
     assert.equal(r.run('e.buyUpgrade("autonomousFood")'),false);
     r.run('e.buyUpgrade("overseer");p.craft.points=new Decimal(0);e.setRepeat("gather",5);p.food.points=new Decimal(0);s.advance(35)');
     assert.ok(r.run('p.civ.actions.gather.completed')>=3);
     assert.equal(r.run('p.civ.actions.gather.workers'),1);
-    r.run('p.craft.points=new Decimal(20);p.food.points=new Decimal(50);p.water.points=new Decimal(50);e.buyUpgrade("farming");e.recall("gather");e.dispatch("farm")');
-    assert.equal(r.run('p.civ.actions.farm.workers'),3);
+    r.run('p.craft.points=new Decimal(20);p.food.points=new Decimal(50);p.water.points=new Decimal(50);e.buyUpgrade("farming");e.recall("gather");e.setFarmers(3)');
+    assert.equal(r.run('p.civ.farmers'),3);
     r.run('p.money.points=new Decimal(120);p.freeTime.points=new Decimal(10);p.education.points=new Decimal(8);e.buyUpgrade("autonomousFood")');
-    assert.equal(r.run('p.civ.actions.farm.workers'),3,'An active crew finishes its original contract');
-    r.run('e.recall("farm");e.dispatch("farm")');
-    assert.equal(r.run('p.civ.actions.farm.workers'),3);
+    assert.equal(r.run('p.civ.farmers'),3,'An active crew finishes its original contract');
+    r.run('e.setFarmers(0);e.setFarmers(3)');
+    assert.equal(r.run('p.civ.farmers'),3);
     assert.equal(r.run('p.money.points.toNumber()'),120);
 });
 
 test('reservoir release protects household reserves and boosts Farming only',t=>{
- const r=game(t);prepared(r);r.run('p.organization.points=new Decimal(15);p.civ.improvements.farming=true;p.water.points=new Decimal(20)');
- assert.equal(r.run('e.irrigate()'),false);r.run('p.water.points=new Decimal(50);var before=e.actionDefinition("gather").reward;var crop=e.actionDefinition("farm").reward');
+ const r=game(t);prepared(r);r.run('p.organization.points=new Decimal(15);p.civ.improvements.farming=true;e.changePlots(1);e.setFarmers(1);e.advance(15);p.water.points=new Decimal(20)');
+ assert.equal(r.run('e.irrigate()'),false);r.run('p.water.points=new Decimal(50);var before=e.actionDefinition("gather").reward;var crop=e.summary().field.harvest');
  assert.equal(r.run('e.irrigate()'),true);assert.equal(r.run('e.actionDefinition("gather").reward'),r.run('before'));
- assert.equal(r.run('e.actionDefinition("farm").reward'),r.run('crop*1.35'));
- assert.equal(r.run('e.irrigate()'),false);r.run('s.advance(45)');assert.equal(r.run('p.civ.irrigation'),0);
+ assert.equal(r.run('e.summary().field.harvest'),r.run('crop*1.5'));
+ assert.equal(r.run('e.irrigate()'),false);r.run('s.advance(45)');assert.equal(r.run('p.civ.field.irrigated'),false);
 });
 
 test('Shelter buyables add housing and retired domestic improvements cannot reserve labor',t=>{

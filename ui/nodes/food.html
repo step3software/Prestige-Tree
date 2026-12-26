@@ -1,0 +1,126 @@
+<section class="food-quality" aria-label="Food quality">
+    <help-tip class="diet-summary" label="Food quality" tabindex="0" :text="foodHelp">
+        <strong class="quality-number">{{number(100 * civ.fire.quality,1)}}Q</strong>
+        <span class="ingredients" role="group" aria-label="Food composition">
+            <span v-if="!foodMix.length" class="empty-mix">No Food</span>
+            <span v-for="item in foodMix" :key="item.id" class="food-share"
+                :data-ingredient="item.id" :style="{flexGrow: 100 * item.share}">
+                <span class="share-label">
+                    <span>{{item.label}}</span>
+                    <strong>{{number(100 * item.share,1)}}%</strong>
+                </span>
+            </span>
+        </span>
+    </help-tip>
+    <template v-if="civ.processing.length">
+        <button v-for="stage in civ.processing" :key="stage.id" :disabled="frozen" class="text-button"
+            :aria-pressed="!player.civ.pausedStages[stage.id]" @click="toggleProcessing(stage.id)">
+            {{stage.name}} · {{player.civ.pausedStages[stage.id] ? 'Off' : 'On · ' + number(stage.quantity,2) + '/s'}}
+        </button>
+        <button v-if="player.civ.improvements.vats" :disabled="frozen" class="text-button" @click="toggleBrewing">Ferment into {{player.civ.brew ? 'Beer' : 'Leavened bread'}} · Switch</button>
+    </template>
+</section>
+
+<section class="expeditions" aria-labelledby="expeditions-title">
+    <div class="section-heading">
+        <h3 id="expeditions-title">Expeditions</h3>
+    </div>
+    <div v-if="civ.rostersAvailable && civ.foodOrdersAvailable" class="order-controls">
+        <div class="staffing-row">
+            <div class="control-wrap">
+                <range-control
+                    :id="'overseer-workers-' + selected.id"
+                    :label="overseerStaffing.name"
+                    :value="overseerStaffing.workers"
+                    :max="overseerStaffing.max"
+                    :color="selected.color"
+                    :disabled="frozen"
+                    @change="setOverseers(overseerStaffing.kind, $event)"></range-control>
+            </div>
+        </div>
+    </div>
+    <!-- @include shared/expeditions.html -->
+</section>
+
+<section class="ranch" v-if="civ.ranch" aria-label="Ranching">
+    <div class="field-heading">
+        <h3>Ranching · {{number(civ.ranch.herd,1)}} / {{civ.ranch.capacity}} livestock</h3>
+        <range-control id="ranchers" label="Ranchers" :value="staffing.ranch.workers" :max="civ.workerLimit"
+            :color="selected.color" :disabled="frozen" @change="configureRanch('workers',$event)"></range-control>
+    </div>
+    <label>Breeding stock · {{civ.ranch.target}}% ({{number(civ.ranch.targetCount,1)}} animals)
+        <input type="range" min="10" max="100" step="5" :value="civ.ranch.target" :disabled="frozen"
+            @change="configureRanch('target',Number($event.target.value))">
+    </label>
+    <p>+{{number(civ.ranch.growth,2)}} livestock/min · −{{number(civ.ranch.feed,2)}} Grain/min · +{{number(civ.ranch.meatRate,2)}} Meat/min</p>
+    <p>Each Rancher tends 10 animals. Surplus above the target becomes Meat. Lowering the target butchers surplus animals on the next staffed tick.</p>
+    <p v-if="civ.ranch.feed < civ.ranch.demand">More Grain needed to feed the herd.</p>
+    <template v-if="player.civ.school.science.earned.breeding">
+        <label>Breed
+            <select :value="civ.ranch.breed" :disabled="frozen" @change="configureRanch('breed',$event.target.value)">
+                <option v-for="(name,key) in civ.ranch.breeds" :key="key" :value="key">{{name}}</option>
+            </select>
+        </label>
+        <p>Cattle +{{number(50*civ.ranch.experience,1)}}% Meat · Sheep +{{number(50*civ.ranch.experience,1)}}% growth · Goats ÷{{number(1+civ.ranch.experience,2)}} feed · 10 Oxen = {{number(civ.ranch.experience,2)}} Farmers</p>
+    </template>
+</section>
+
+<section v-if="civ.field" class="fields" aria-labelledby="farm-title">
+    <div class="field-heading">
+        <h3 id="farm-title">Farming</h3>
+        <range-control id="farmers" label="Farmers" :value="staffing.farmers"
+                :max="civ.workerLimit" :color="selected.color" :disabled="frozen"
+                @change="setFarmers($event)"></range-control>
+    </div>
+    <p v-if="player.civ.school.science.earned.seeds">Seed Selection · {{player.civ.harvests}} harvests · ×{{number(civ.seedFactor,2)}} Grain</p>
+    <div class="plot-plan">
+        <span>{{civ.field.plots}} planted · Next Planting <strong>{{civ.field.next}}</strong></span>
+        <div class="plot-grid">
+            <button v-for="(selectedPlot, index) in civ.field.plan" :key="index"
+                class="plot-tile" :class="{pending: index >= civ.field.plots}"
+                :aria-label="'Plot ' + (index + 1) + ' for next Planting'" :aria-pressed="selectedPlot"
+                :disabled="frozen || (!selectedPlot && index >= civ.field.plots && !civ.field.canSeed)"
+                @click="togglePlot(index)">
+                <strong>Plot {{index + 1}}</strong>
+                <span class="plot-soil" aria-hidden="true" :class="index >= civ.field.plots ? 'seeded' : civ.field.phase">
+                    <i v-for="plant in 12" :key="plant"></i>
+                </span>
+                <span>{{index < civ.field.plots ? civ.field.phase : selectedPlot ? 'Seeded' : number(civ.field.price) + ' Food'}}</span>
+            </button>
+            <button v-if="civ.field.next === civ.field.plan.length" class="plot-tile seed-plot"
+                :aria-label="'Seed plot · ' + number(civ.field.price) + ' Food'"
+                :disabled="frozen || !civ.field.canSeed" @click="changePlots(1)">
+                <span aria-hidden="true">+</span>
+                <strong>Seed plot</strong>
+                <span>{{number(civ.field.price)}} Food</span>
+            </button>
+        </div>
+    </div>
+    <div class="crop-stages">
+        <div v-for="stage in [{name:'Planting',start:0,duration:15},{name:'Growing',start:15,duration:25},{name:'Harvest',start:40,duration:20}]"
+            :key="stage.name" :class="{current: stage.name === civ.field.phase}">
+            {{stage.name}}
+            <progress :aria-label="stage.name" :value="Math.max(0,civ.field.elapsed-stage.start)" :max="stage.duration"></progress>
+        </div>
+    </div>
+    <div class="field-heading">
+        <span v-if="!civ.field.plots && !civ.field.next">Seed a plot to begin.</span>
+        <span v-else>
+            {{civ.field.speed ? civ.field.remaining + 's' : 'Paused'}} · {{number(civ.field.harvest - civ.field.seeds,1)}} Grain net
+            <span v-if="civ.field.seeds"> · {{civ.field.seeds}} for seed</span>
+            <span v-if="civ.field.tending"> · +{{number(civ.field.tending * 100,1)}}% tending</span>
+            <span v-if="civ.field.rate"> · +{{number(civ.field.rate,2)}}/s</span>
+        </span>
+        <div v-if="civ.irrigationAvailable" class="irrigation">
+            <!-- @include shared/irrigation.html -->
+        </div>
+    </div>
+</section>
+
+<!-- @include shared/buyables.html -->
+
+<!-- @include shared/upgrades.html -->
+
+<div v-if="civ.foodOrdersAvailable && !civ.ranch" class="automation-controls">
+    <label for="priority">Order priority <select id="priority" :value="player.civ.priority" @change="setPriority"><option value="balanced">Short trips first</option><option value="food">Hunt first</option></select></label>
+</div>

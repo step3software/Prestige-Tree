@@ -21,6 +21,7 @@ for(const width of [1280,390,320])test(`retention supply adds to Dry stone walls
  const before=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
  page.once('dialog',d=>d.dismiss());await fund.click();expect(await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player))).toBe(before);
  await fund.scrollIntoViewIfNeeded();await page.screenshot({path:`test-results/retention-money-${width}.png`,fullPage:true});
+ await expect(page.getByTestId('active-supplies')).toContainText('Keep per buyable 0 → 2');
  page.once('dialog',d=>d.accept());await fund.press('Enter');await expect(page.getByTestId('active-supplies')).toContainText('Keep 2 of each buyable');
  for(const prestige of ['Craft','Organization']) {
   await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=new Decimal(3);p.points=new Decimal(60);p.food.points=p.water.points=new Decimal(1000);

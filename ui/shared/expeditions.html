@@ -1,0 +1,40 @@
+<job-row
+    :details="jobHelp"
+    v-for="action in selected.actions"
+    :key="action.id"
+    :job="action"
+    :unit="selected.name"
+    :color="selected.color"
+    :format-number="number"
+    :frozen="frozen"
+    :send-label="action.id === 'water' ? action.name : 'Send ' + action.name"
+    :recall-label="'Recall ' + action.name"
+    :send-help="!action.canDispatch ? (selected.value.gt(civ.storage[selected.id]) ? 'Storage is above capacity. Wait for consumption or spend resources before sending another crew.' : 'Requires ' + action.workers + ' free workers. Wait for a crew or recall an action.') : ''"
+
+    @send="dispatch(action.id)"
+    @recall="recall(action.id)"
+    @repeat="setRepeat(action.id,$event)">
+    <template #controls>
+        <div class="control-wrap crew-control" v-if="action.id === 'water'">
+            <range-control
+                id="water-workers"
+                label="Collectors"
+                :value="staffing.waterWorkers"
+                :min="1"
+                :max="civ.workerLimit"
+                :color="selected.color"
+                :disabled="frozen"
+                @change="setWaterWorkers($event)"></range-control>
+        </div>
+        <div class="control-wrap" v-if="action.routeAvailable">
+            <range-control
+                :id="'route-level-' + action.id"
+                :label="action.name + ' route levels: ' + action.level + ' / ' + action.routeMaximum"
+                :value="action.level"
+                :max="action.routeMaximum"
+                :color="selected.color"
+                :disabled="frozen"
+                @change="setRouteLevel(action.id, $event)"></range-control>
+        </div>
+    </template>
+</job-row>

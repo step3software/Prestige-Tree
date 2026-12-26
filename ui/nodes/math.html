@@ -1,0 +1,51 @@
+<button v-if="!selected.founded" class="reset primary prestige-button" @click="select('school')">Go to School</button>
+
+<template v-else>
+    <!-- @include shared/subject-prestige.html -->
+    <section class="knowledge math-disciplines">
+        <div class="math-ledger">
+            <div><b>{{number(selected.knowledge,0)}}</b>Unassigned</div>
+            <div><b>{{number(math.invested,0)}}</b>Invested</div>
+        </div>
+        <div v-if="math.next" class="math-next">
+            <div class="math-effect"><strong>{{math.next.name}}</strong><small>{{number(math.invested,0)}} / {{number(math.next.unlockAt,0)}} invested</small></div>
+            <progress :value="math.invested" :max="math.next.unlockAt" :aria-label="'Unlock ' + math.next.name"></progress>
+        </div>
+        <article v-for="row in math.known" :key="row.id" :aria-labelledby="'math-' + row.id" :class="{minus:row.withdraw}">
+            <header>
+                <h4 :id="'math-' + row.id">{{row.name}} <strong>{{number(row.invested,0)}}</strong></h4>
+                <small class="math-quote" role="status">{{row.preview?.preview}}</small>
+            </header>
+            <div class="math-shares">
+                <button class="toggle" :aria-label="row.name + ' withdrawal mode'" :aria-pressed="row.withdraw"
+                    :disabled="frozen" @click="ui.mathModes[row.id] = !row.withdraw">{{row.withdraw ? '−' : '+'}}</button>
+                <button v-for="share in row.shares" :key="share.label"
+                    :disabled="frozen || !share.amount"
+                    :aria-label="row.name + ' · ' + share.label + (row.withdraw ? ' · Withdraw ' : ' · Invest ') + share.amount + ' Knowledge'"
+                    @mouseenter="ui.mathPreview = row.id + share.label" @mouseleave="ui.mathPreview = ''"
+                    @focus="ui.mathPreview = row.id + share.label" @blur="ui.mathPreview = ''"
+                    @click="investMath(row.id,share.label)">{{share.label}}</button>
+            </div>
+            <div v-if="row.active.length" class="math-stats">
+                <div class="math-effect" v-for="effect in row.active" :key="effect.label">
+                    <span>{{effect.label}}</span><strong>{{effect.value}}</strong>
+                </div>
+            </div>
+            <template v-if="row.next">
+                <div class="math-effect">
+                    <span>{{row.next.label}} <small>{{row.next.value}}</small></span><small>At {{row.next.at}}</small>
+                </div>
+                <progress :value="row.invested" :max="row.next.at" :aria-label="row.name + ' · ' + row.next.label"></progress>
+            </template>
+            <small v-if="row.id === 'algebra' && row.withdraw && row.invested && !row.shares[4].amount">
+                Free bonus workers to withdraw all.
+            </small>
+        </article>
+        <details>
+            <summary>Discipline requirements</summary>
+            <div class="math-effect" v-for="row in math.rows" :key="row.id">
+                <strong>{{row.name}}</strong><small>{{row.unlockAt ? number(row.unlockAt,0) + ' invested' : 'Starting discipline'}}</small>
+            </div>
+        </details>
+    </section>
+</template>

@@ -1,0 +1,36 @@
+<div class="prestige-box">
+    <h3>Prestige · Gain {{selected.prestigeGain}} {{selected.id === 'craft' ? 'Craft' : 'Organization'}}</h3>
+    <p>{{selected.requirement}}</p>
+    <p v-if="selected.id === 'organization' && math.known.some(row => row.id === 'numberTheory')">Number Theory · {{number(player.civ.school.math.carry / 1000,3)}} / 1 carried</p>
+    <p v-if="selected.guildCap">Crafting Guild · {{selected.guildRate ? '+' + number(selected.guildRate,5) + ' Craft/s' : 'Paused'}} · Cap {{number(selected.guildCap,2)}} Craft</p>
+    <help-tip
+        class="prestige-action"
+        data-testid="prestige-preview"
+        :label="'Develop ' + selected.name"
+        :text="prestigeHelp">
+        <button
+            class="reset primary prestige-button"
+            :class="{can:selected.canPrestige,locked:!selected.canPrestige}"
+            :style="{backgroundColor:selected.canPrestige ? selected.color : undefined}"
+            :disabled="!selected.canPrestige"
+            @click="develop">Develop {{selected.name}}</button>
+    </help-tip>
+    <details class="tier-reset">
+        <summary>Reset and Keeps</summary>
+        <p>{{selected.prestigePreview.resetText}}</p>
+        <p>Keep · {{selected.prestigePreview.keepText}}</p>
+    </details>
+    <dialog ref="development" class="development-dialog" aria-labelledby="development-title">
+        <h2 id="development-title">Gain {{selected.prestigeGain}} {{selected.name}}?</h2>
+        <p><strong>Restart</strong> {{selected.prestigePreview.resetText}}.</p>
+        <p><strong>Keep</strong> {{selected.prestigePreview.keepText}}.</p>
+        <p v-if="!selected.canPrestige">Population has fallen below the requirement.</p>
+        <div class="actions">
+            <button autofocus @click="$refs.development.close()">Cancel</button>
+            <button
+                :disabled="frozen || !selected.canPrestige"
+                :style="{backgroundColor:selected.color, color:'black'}"
+                @click="develop">Confirm development</button>
+        </div>
+    </dialog>
+</div>

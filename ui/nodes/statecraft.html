@@ -1,0 +1,51 @@
+<h3>{{later.e.active}} · {{number(later.e.authority-later.used)}} Authority available</h3>
+<details>
+    <summary>Government milestones · Current score {{later.score}}</summary>
+    <div v-for="[n,title,benefit] in later.governments" :key="title" class="advance-row" :class="{earned:later.e.authority>=n}">
+        <b>{{n}} · {{title}}</b><span>{{benefit}}</span>
+    </div>
+</details>
+<h3>Laws</h3>
+<div class="law-editor">
+    <label>When <select v-model="ui.law.when"><option v-for="(title,id) in later.conditions" :value="id">{{title}}</option></select></label>
+    <input v-if="later.numeric.includes(ui.law.when)" type="number" min="0" v-model.number="ui.law.threshold" aria-label="Threshold">
+    <template v-if="later.e.authority>=50">
+        <label>And <select v-model="ui.law.and"><option v-for="(title,id) in later.conditions" :value="id">{{title}}</option></select></label>
+        <input v-if="later.numeric.includes(ui.law.and)" type="number" min="0" v-model.number="ui.law.second" aria-label="Second threshold">
+    </template>
+    <label>Then <select v-model="ui.law.action">
+        <option v-for="([title,need,cost],id) in later.actions" :value="id" :disabled="later.e.authority<need">{{title}} · {{need > later.e.authority ? 'Unlock at '+need : (need===1 && ui.law.when!=='always' ? 3 : cost)}}</option>
+    </select></label>
+    <input v-if="lawQuantity(ui.law.action)" type="number" min="0" v-model.number="ui.law.amount" aria-label="Quantity">
+    <fieldset v-if="ui.law.action==='publish'">
+        <legend>Choose 2–4 subjects</legend>
+        <label v-for="item in later.writingParts" :key="item.id"><input type="checkbox" :value="item.id" v-model="ui.workParts">{{item.name}}</label>
+    </fieldset>
+    <button :disabled="ui.law.action==='publish' && (ui.workParts.length<2 || ui.workParts.length>4)" @click="progress('add',ui.law)">Enact Law</button>
+</div>
+<p>Enabled Laws run in order each second, including resets without confirmation.</p>
+<div v-for="(law,i) in later.laws" :key="i" class="advance-row">
+    <label><input type="checkbox" :checked="law.enabled" @change="progress('toggle',i) || ($event.target.checked=law.enabled)"> {{lawLabel(law)}}</label>
+    <span>{{law.cost}} Authority</span>
+    <button v-if="i && later.e.authority>=50" @click="progress('up',i)" aria-label="Raise priority">↑</button>
+    <button @click="progress('remove',i)">Repeal</button>
+</div>
+<div v-if="later.e.authority>=50" class="law-editor">
+    <label>Constitution <select v-model="ui.charter"><option v-for="name in later.settlements">{{name}}</option></select></label>
+    <button @click="progress('save',ui.charter)">Save Laws</button>
+    <button :disabled="!later.e.constitutions[ui.charter]" @click="progress('apply',ui.charter)">Apply Laws</button>
+</div>
+<template v-if="later.e.authority>=250 || Object.keys(later.e.worlds).length">
+    <h3>Settlements</h3>
+    <select v-if="later.e.authority>=1000" v-model="ui.transfer" aria-label="Transfer resource"><option>food</option><option>water</option><option>money</option></select>
+    <div v-for="name in [...new Set([...later.settlements,...Object.keys(later.e.locations)])]" :key="name" class="advance-row">
+        <b>{{name}}</b>
+        <span v-if="later.e.active===name">Active</span>
+        <template v-else-if="later.e.colonies[name]">
+            <span>{{number(later.e.colonies[name].points)}} Population</span>
+            <button v-if="later.e.authority>=1000" @click="progress('transfer',name,ui.transfer)">Send 1,000 {{ui.transfer}}</button>
+            <button :disabled="later.e.trial" @click="progress('visit',name)">Visit</button>
+        </template>
+        <button v-else :disabled="later.e.authority<250" @click="progress('found',name)">Found</button>
+    </div>
+</template>

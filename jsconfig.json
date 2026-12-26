@@ -18,6 +18,8 @@
     "js/tree.js",
     "js/sc.js",
     "js/help.js",
+    "js/progression-data.js",
+    "js/progression.js",
     "js/civilization.js",
     "js/layers/resources.js",
     "js/layers/manifest.js",

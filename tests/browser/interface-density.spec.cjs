@@ -27,27 +27,27 @@ test('Escape keeps focused help dismissed when hover arrives and closes pointer-
     for(const width of [1280,390,320]){
         await page.setViewportSize({width,height:800});
         await node(page,'Food').click();
-        const spears=page.getByTestId('buyable-hunting');
-        const tip=spears.locator('..').getByRole('tooltip');
+        const gather=page.getByRole('button',{name:'Send Gather',exact:true});
+        const tip=gather.locator('..').getByRole('tooltip');
         const save=page.getByRole('button',{name:'Save',exact:true});
         await page.mouse.move(0,0);
-        await spears.focus();await expect(tip).toBeVisible();
-        const before=await spears.boundingBox();
+        await gather.focus();await expect(tip).toBeVisible();
+        const before=await gather.boundingBox();
         await page.keyboard.press('Escape');await expect(tip).toBeHidden();
         // Focus/scroll can deliver pointer entry after the Escape event.
-        await spears.locator('..').dispatchEvent('pointerenter',{pointerType:'mouse'});
+        await gather.locator('..').dispatchEvent('pointerenter',{pointerType:'mouse'});
         await expect(tip).toBeHidden();
-        expect(await spears.boundingBox()).toEqual(before);
-        await spears.hover();await expect(tip).toBeVisible();
+        expect(await gather.boundingBox()).toEqual(before);
+        await gather.hover();await expect(tip).toBeVisible();
         await page.keyboard.press('Escape');await expect(tip).toBeHidden();
         await page.mouse.move(0,0);await save.focus();
-        await spears.hover();await expect(tip).toBeVisible();
+        await gather.hover();await expect(tip).toBeVisible();
         await page.keyboard.press('Escape');await expect(tip).toBeHidden();
-        await page.mouse.move(0,0);await spears.hover();await expect(tip).toBeVisible();
+        await page.mouse.move(0,0);await gather.hover();await expect(tip).toBeVisible();
         await page.mouse.move(0,0);
         const growth=page.locator('.growth-help');
         await growth.focus();await expect(growth.getByRole('tooltip')).toBeVisible();
-        await spears.hover();await expect(tip).toBeVisible();
+        await gather.hover();await expect(tip).toBeVisible();
         await page.keyboard.press('Escape');
         await expect(tip).toBeHidden();await expect(growth.getByRole('tooltip')).toBeHidden();
         await page.mouse.move(0,0);
@@ -55,7 +55,7 @@ test('Escape keeps focused help dismissed when hover arrives and closes pointer-
     expect(errors).toEqual([]);
 });
 
-test('purchase mechanics stay in help and supply names appear once beside their selections',async({page})=>{
+test('purchase mechanics move to Rules and supply names appear once beside their selections',async({page})=>{
     const errors=await open(page,true);
     await page.evaluate(()=>{
         const p=gameUI.session.saveState.player;
@@ -76,16 +76,15 @@ test('purchase mechanics stay in help and supply names appear once beside their 
         await expect(spears).not.toContainText('Crew size');
         await expect(spears).not.toContainText('Hunt unlocks');
         await spears.focus();
-        await expect(spears.locator('..').getByRole('tooltip')).toContainText('Round up to whole workers, minimum one');
-        await page.keyboard.press('Escape');
-        await expect(spears.locator('..').getByRole('tooltip')).toBeHidden();
+        await expect(spears.locator('..').getByRole('tooltip',{includeHidden:true})).toHaveCount(0);
+        await page.getByRole('button',{name:'Rules',exact:true}).click();await expect(page.locator('.rules-pages details[open]')).toContainText('Round up to whole workers, minimum one');await page.keyboard.press('Escape');
         await expect(page.locator('.expeditions .section-description')).toHaveCount(0);
         await expect(page.getByTestId('food-buyables').locator('.section-description')).toHaveCount(0);
         await node(page,'Water').click();
         const jars=page.getByTestId('buyable-jars');
-        await expect(jars).toContainText('Earthenware jars: 0/3');
+        await expect(jars).toContainText('Earthenware water jars: 0/3');
         await expect(jars).toContainText('Tightly woven baskets: 3/3');
-        expect((await jars.innerText()).match(/Earthenware jars/g)).toHaveLength(1);
+        expect((await jars.innerText()).match(/Earthenware water jars/g)).toHaveLength(1);
         await node(page,'Energy').click();
         await expect(page.locator('.fire-panel > .section-heading .section-description')).toHaveCount(0);
         await node(page,'Money').click();
@@ -95,7 +94,7 @@ test('purchase mechanics stay in help and supply names appear once beside their 
         await page.locator('#supply-food input').nth(1).press('Space');
         await expect(food).not.toContainText(/Active|Pending|Selected/);
         await expect(food.locator('input:checked')).toHaveCount(2);
-        await expect(food.locator('strong')).toHaveText('Food supplies');
+        await expect(food.locator('strong')).toHaveText('Food supplies · 1 prepaid');
         await expect(page.locator('#supply-food').getByRole('checkbox',{name:'Food supplies: 2: set 2',exact:true})).toBeChecked();
         expect(await food.locator('.range-label').evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
         const fund=page.getByRole('button',{name:/^Fund expedition ·/});
@@ -113,7 +112,7 @@ test('purchase mechanics stay in help and supply names appear once beside their 
     expect(errors).toEqual([]);
 });
 
-test('prestige inventories stay off the page until the Develop action needs help',async({page})=>{
+test('prestige gain help and Reset and Keeps are independently accessible',async({page})=>{
     const errors=await open(page,true);
     await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(60);});
     for(const width of [1280,390,320]){
@@ -133,8 +132,8 @@ test('prestige inventories stay off the page until the Develop action needs help
             if(width===1280) expect(before.y+before.height).toBeLessThan(800);
             await action.hover();
             await expect(tip).toBeVisible();
-            await expect(tip).toContainText('Restart: Population returns to 2');
-            await expect(tip).toContainText('Keep: material knowledge and permanent upgrades');
+            await expect(tip).not.toContainText('Restart:');
+            await expect(page.locator('.prestige-box details')).not.toHaveAttribute('open');
             const descriptionId=await action.getAttribute('aria-describedby');
             expect(descriptionId).toBe(await tip.getAttribute('id'));
             const bounds=await tip.boundingBox();
@@ -160,6 +159,11 @@ test('prestige inventories stay off the page until the Develop action needs help
             expect(await action.boundingBox()).toEqual(before);
         }
     }
+    const inventory=page.locator('.prestige-box details');
+    await inventory.locator('summary').press('Enter');
+    await expect(inventory).toHaveAttribute('open');
+    await expect(inventory).toContainText('material knowledge and permanent upgrades');
+    await inventory.locator('summary').press('Enter');
     // An unavailable prestige retains reachable details without enabling the action.
     await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(5);});
     await node(page,'Organization').click();
@@ -197,7 +201,7 @@ test('game controls and population stay pinned while both panes scroll below the
     expect(errors).toEqual([]);
 });
 
-test('long prestige help leaves Develop clickable through scroll, resize and content changes',async({page})=>{
+test('prestige gain help leaves Develop clickable through scroll, resize and content changes',async({page})=>{
     const errors=await open(page,true);
     await page.evaluate(()=>{gameUI.session.saveState.player.points=new Decimal(60);});
     await node(page,'Organization').click();
@@ -220,14 +224,11 @@ test('long prestige help leaves Develop clickable through scroll, resize and con
         })).toBe(true);
     }
     await checkPlacement();
-    expect(await tip.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
-    await tip.evaluate(el=>{el.scrollTop=24;});
     await page.evaluate(()=>window.scrollBy(0,35));
     await checkPlacement();
-    expect(await tip.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
     await page.setViewportSize({width:400,height:420});
     await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.active.retention=3;});
-    await expect(tip).toContainText('retention supplies');
+    await expect(page.locator('.prestige-box details')).toContainText('retention supplies');
     await checkPlacement();
     await action.click({timeout:2000});
     const dialog=page.getByRole('dialog');
@@ -237,7 +238,7 @@ test('long prestige help leaves Develop clickable through scroll, resize and con
     expect(errors).toEqual([]);
 });
 
-test('prestige reset help opens on touch without activating or moving Develop',async({browser})=>{
+test('prestige gain help opens on touch without activating or moving Develop',async({browser})=>{
     const context=await browser.newContext({viewport:{width:320,height:800},hasTouch:true,isMobile:true});
     try{
         const page=await context.newPage();const errors=await open(page,true);
@@ -250,7 +251,7 @@ test('prestige reset help opens on touch without activating or moving Develop',a
             await toggle.scrollIntoViewIfNeeded();
             const before=await action.boundingBox();
             await toggle.tap();await expect(help.getByRole('tooltip')).toBeVisible();
-            await expect(help.getByRole('tooltip')).toContainText('Keep:');
+            await expect(help.getByRole('tooltip')).toContainText(name==='Craft'?'Base +1 Craft':'Population required');
             expect(await action.boundingBox()).toEqual(before);
             await toggle.tap();await expect(help.getByRole('tooltip')).toBeHidden();
             expect(await page.getByTestId('population').textContent()).toBe(population);
@@ -263,7 +264,6 @@ test('population row keeps pause reasons in Growth help and retains stable work 
     const errors=await open(page,true);
     const work=page.getByTestId('header-work');
     const bar=work.getByRole('progressbar',{name:'Work progress'});
-    const workHelp=work.locator('.help-anchor').first();
     const cancel=work.getByRole('button',{name:'Cancel project',exact:true});
     await expect(page.locator('.masthead [data-testid="header-work"]')).toHaveCount(0);
     await expect(page.locator('.population-banner > [data-testid="header-work"]')).toBeVisible();
@@ -305,17 +305,15 @@ test('population row keeps pause reasons in Growth help and retains stable work 
         expect(await bar.evaluate(el=>el.value)).toBeCloseTo(.42);
         expect(await geometry()).toEqual(idle);
         await expect(page.locator('#resource-panel progress[aria-label="Work progress"]')).toHaveCount(0);
-        await expect(workHelp.getByRole('tooltip')).toBeHidden();
-        await workHelp.focus();
-        await expect(workHelp.getByRole('tooltip')).toContainText('Laborer');
-        await expect(workHelp.getByRole('tooltip')).toContainText('Canceling loses work and paid resources');
+        await expect(work.getByRole('tooltip',{includeHidden:true})).toHaveCount(0);
+        await expect(work.locator('.cancel-cost')).toBeVisible();
         expect(await geometry()).toEqual(idle);
         await page.keyboard.press('Escape');
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.laborers=0;});
-        await workHelp.hover();await expect(workHelp.getByRole('tooltip')).toContainText('Paused: needs Laborers');
+        await expect(work.getByRole('button',{name:'Resume'})).toBeVisible();
         expect(await geometry()).toEqual(idle);
         await cancel.focus();
-        await expect(cancel.locator('..').getByRole('tooltip')).toContainText('Work and paid resources are lost');
+        await expect(cancel).toHaveAccessibleDescription('No refund');
         await page.keyboard.press('Enter');await page.keyboard.press('Escape');await page.mouse.move(0,0);
         await expect(cancel).toBeDisabled();
         await expect(work.locator('.work-overview')).toContainText('Idle');
@@ -339,11 +337,11 @@ test('population row keeps pause reasons in Growth help and retains stable work 
     expect(errors).toEqual([]);
 });
 
-test('header work and growth details open on touch without moving the bars',async({browser})=>{
+test('header growth details open on touch without moving the bars',async({browser})=>{
     const context=await browser.newContext({viewport:{width:320,height:800},hasTouch:true,isMobile:true});
     const page=await context.newPage();const errors=await open(page,true);
     await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;s.modRules.civilization.startProject('shelter-home');p.civ.projectWork=p.civ.projectRequiredWork*.42;});
-    for(const [label,content] of [['Work progress','Laborer'],['Growth','Abundance:']]){
+    for(const [label,content] of [['Growth','Abundance:']]){
         const help=page.getByRole('button',{name:'Help: '+label,exact:true});
         const wrapper=help.locator('..');const bar=wrapper.getByRole('progressbar');
         const before=await bar.boundingBox();await help.tap();
@@ -520,8 +518,7 @@ test('save success and storage failure reuse the header without shifting gamepla
     await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException('Denied','SecurityError');};});
     await page.getByRole('button',{name:'Save',exact:true}).click();
     await expect(page.locator('#save-status')).toHaveText('Unsaved');
-    await page.getByLabel('Save status',{exact:true}).focus();
-    await expect(page.getByRole('tooltip').filter({hasText:'unsaved'})).toBeVisible();
+    await expect(page.getByRole('alert').filter({hasText:/unsaved/i})).toBeVisible();
     expect(await top()).toBe(before);
     expect(await page.evaluate(()=>localStorage.getItem('civ-prestige-tree'))).toBe(original);
     await page.keyboard.press('Escape');
@@ -560,18 +557,18 @@ test('disabled worker help and Recall warning stay out of flow without displacin
     await button.click();
     const recall=page.getByRole('button',{name:'Recall Collect water',exact:true});
     await recall.focus();
-    await expect(page.getByRole('tooltip').filter({hasText:'forfeits the unfinished yield'})).toBeVisible();
+    await expect(page.getByRole('tooltip').filter({hasText:'loses this haul'})).toBeVisible();
     await expect(row.locator('.current-blocker')).toHaveCount(0);
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.actions.water.remaining)).toBeGreaterThan(0);
     expect(errors).toEqual([]);
 });
 
-test('repeat help is attached, dismissible and does not change the finite-queue command',async({page})=>{
+test('removing repeat help preserves the finite-queue command',async({page})=>{
     const errors=await open(page,true);await node(page,'Shelter').click();
     const slider=page.locator('#repeat-huts input[value="5"]');
     const before=await page.locator('.game-layout').evaluate(e=>e.getBoundingClientRect().top);
     await slider.focus();
-    await expect(page.getByRole('tooltip').filter({hasText:'0 stops new huts'})).toBeVisible();
+    await expect(page.locator('#repeat-huts').locator('..').getByRole('tooltip',{includeHidden:true})).toHaveCount(0);
     expect(await page.locator('.game-layout').evaluate(e=>e.getBoundingClientRect().top)).toBe(before);
     await page.keyboard.press('Escape');await expect(page.getByRole('tooltip')).toBeHidden();
     await page.keyboard.press('Space');await expect(page.locator('#repeat-huts').getByRole('checkbox',{checked:true})).toHaveCount(5);
@@ -587,8 +584,7 @@ test('touch help and narrow reflow preserve controls without accidental orders',
     try{
         const page=await context.newPage();const errors=await open(page,true);
         await node(page,'Shelter').tap();
-        await page.getByRole('button',{name:'Help: Hut repeats',exact:true}).tap();
-        await expect(page.getByRole('tooltip').filter({hasText:'0 stops new huts'})).toBeVisible();
+        await expect(page.getByRole('button',{name:'Help: Hut repeats',exact:true})).toHaveCount(0);
         expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.hutRepeat)).toBe(0);
         expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.project)).toBe('');
         for(const width of [390,320]){
@@ -744,12 +740,12 @@ test('an open tooltip leaves a different button clickable when their bounds over
     await expect(page.locator('#settings h2')).toBeVisible();
 });
 
-test('Craft prestige help caps its height and scrolls independently with keyboard and wheel', async ({page}) => {
+test('Food tracker help caps its height and scrolls independently with keyboard and wheel', async ({page}) => {
     await page.setViewportSize({width:1280,height:800});
     const errors=await open(page,true);
-    await node(page,'Craft').click();
-    const help=page.getByTestId('prestige-preview'), tip=help.getByRole('tooltip');
-    const button=help.getByRole('button',{name:'Develop Craft',exact:true});
+    await node(page,'Food').click();
+    const help=page.getByTestId('resource-tracker'), tip=help.getByRole('tooltip');
+    const button=help;
     await button.focus();
     await expect(tip).toBeVisible();
     const box=await tip.boundingBox();
@@ -769,13 +765,13 @@ test('Craft prestige help caps its height and scrolls independently with keyboar
     expect(errors).toEqual([]);
 });
 
-test('Craft help accepts touch scrolling without scrolling the page', async ({browser}) => {
+test('Food tracker accepts touch scrolling without scrolling the page', async ({browser}) => {
     const context=await browser.newContext({viewport:{width:320,height:740},hasTouch:true,isMobile:true});
     try {
         const page=await context.newPage(), errors=await open(page,true);
-        await node(page,'Craft').tap();
-        const help=page.getByTestId('prestige-preview'), tip=help.getByRole('tooltip');
-        await help.getByRole('button',{name:'Help: Develop Craft',exact:true}).tap();
+        await node(page,'Food').tap();
+        const help=page.getByTestId('resource-tracker'), tip=help.getByRole('tooltip');
+        await help.locator('.touch-help').tap();
         await expect(tip).toBeVisible();
         const box=await tip.boundingBox(), y=await page.evaluate(()=>scrollY);
         expect(box.height).toBeLessThanOrEqual(320);

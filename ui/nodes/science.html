@@ -1,0 +1,34 @@
+<button v-if="!selected.founded" class="reset primary prestige-button" @click="select('school')">Go to School</button>
+
+<template v-else>
+    <!-- @include shared/subject-prestige.html -->
+    <section class="knowledge organization-milestones discoveries">
+        <div class="research-tools">
+            <h3>Scientific discoveries <small>{{discoveries.filter(item => item.earned).length}} earned</small></h3>
+            <label><input type="checkbox" v-model="ui.hideEarned"> Hide earned</label>
+        </div>
+        <p class="section-description">Tier 4 goals count production and completed builds across lower prestiges. Converting Study in any subject resets unfinished research.</p>
+        <p v-if="!discoveries.length">Earn 5 Study to preview the first discoveries.</p>
+        <p v-else-if="!researchFamilies.length">All visible discoveries earned.</p>
+        <section v-for="group in researchFamilies" :key="group.name" class="research-family">
+            <button class="family-heading" :aria-expanded="group.open" @click="ui.researchOpen[group.name] = !group.open">
+                <span aria-hidden="true">{{group.open ? '▾' : '▸'}}</span>{{group.name}}
+                <span class="research-dots" aria-hidden="true">
+                    <i v-for="item in group.items" :key="item.id" :class="{earned:item.earned, preview:item.preview, blocked:item.blocked}"></i>
+                </span>
+                <small>{{group.earned}} / {{group.items.length}}</small>
+            </button>
+            <div v-if="group.open" class="research-rows">
+                <article v-for="(item,index) in group.rows" :key="item.id" class="milestone"
+                    :class="{milestoneDone:item.earned, undiscovered:item.preview, blocked:item.blocked && !item.preview, child:index}"
+                    :style="{'--depth': Math.min(index,3)}">
+                    <div><strong>{{item.name}} <small>· {{number(item.required)}} Knowledge</small></strong><span>{{item.status}}</span></div>
+                    <div>
+                        <span><template v-for="(part, i) in item.reward.split('**')" :key="i"><strong v-if="i % 2">{{part}}</strong><template v-else>{{part}}</template></template></span>
+                        <span v-if="item.detail">{{item.detail}}</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </section>
+</template>

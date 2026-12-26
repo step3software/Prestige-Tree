@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
 const {createPolicy,strategies}=require('../../scripts/balance/policy.cjs');
 const {simulate}=require('../../scripts/balance/simulate.cjs');
-const {compareReference}=require('../../scripts/balance/report.cjs');
+const {compareReference,markdown}=require('../../scripts/balance/report.cjs');
 const {createRuntime}=require('../support/game-runtime.cjs');
 
 test('active and regular policies finish both Copper storage stacks with fixed and rough parity', t => {
@@ -177,14 +177,14 @@ test('Chimneys section buys legally and matches active/regular checks across fix
    const elapsed=Math.min(step,cadence-seconds%cadence,24-seconds);
    engine.advance(elapsed);seconds+=elapsed;
   }
-  assert.equal(engine.player.points.toNumber(),4);
-  assert.ok(Math.abs(engine.player.civ.growth-0.4*Math.sqrt(3))<1e-9);
+  assert.equal(engine.player.points.toNumber(),6);
+  assert.ok(Math.abs(engine.player.civ.growth-(0.6*Math.sqrt(3)-1))<1e-9);
   assert.equal(engine.player.craft.points.toNumber(),0);
   assert.equal(engine.player.organization.points.toNumber(),3);
   results.push(engine.exportPlayer());engine.assertIsolated();
  }
  for(const result of results)assert.equal(result,results[0]);
- console.log('Chimneys: 24s with three huts gives 2.693 people of growth (baseline 2); 5s/20s checks, 1s/5s/20s chunks, exact codec parity.');
+ console.log('Chimneys: 24s with three huts gives 4.039 people of growth with Berries (baseline 3); 5s/20s checks, 1s/5s/20s chunks, exact codec parity.');
 });
 
 test('fresh active/regular campaigns complete both tier-three prestiges in either prestige order with rough/fixed parity',t=>{
@@ -194,7 +194,7 @@ test('fresh active/regular campaigns complete both tier-three prestiges in eithe
   for(const run of [fixed,rough]){
    assert.equal(run.status,'endgame',strategy+' '+run.mode+' '+run.status);
    assert.equal(run.sections.find(row=>row.id==='tier-three-cycle').status,'reached');
-   assert.equal(run.sections.find(row=>row.id==='trade-discovered').entrySeconds,run.sections.find(row=>row.id==='time-discovered').entrySeconds);assert.equal(run.actions['tier-prestige'],2);
+   assert.equal(run.sections.find(row=>row.id==='money-and-time').entrySeconds,run.sections.find(row=>row.id==='organization-10').entrySeconds);assert.equal(run.actions['tier-prestige'],2);
    assert.ok(run.actions.caravan>0&&run.actions.supplies>0);
    const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);
    assert.equal(engine.player.civ.trade.runs,1);assert.equal(engine.player.civ.festival.runs,1);
@@ -279,12 +279,13 @@ test('seasonal Festival sections finish through legal commands at active and reg
 
 test('Cooking and burnout section agrees across active/regular checks, rough/fixed steps and reload',t=>{
  // Constructed section: grant MS4, eight people, full Fire and 40 Food/Water.
- // Five cooks operate without expeditions. At 20s assign one tender; at 40s
+ // Five cooks improve Grain efficiency without expeditions. At 20s assign one tender; at 40s
  // release cooks. Real commands exercise idle upkeep, recovery and worker release.
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
  p.organization.best=new D(4);p.organization.points=new D(4);p.points=new D(8);
  p.food.points=new D(40);p.water.points=new D(40);p.civ.fire=10;
+ p.civ.ingredients={produce:0,meat:0,grain:1};
  assert.equal(e.setCooks(5),true);
  const start=seed.exportPlayer(),outcomes=[];
  for(const cadence of [5,20])for(const step of [1,5]){
@@ -357,14 +358,15 @@ test('abundance rebuilds legally reached high shelter after actual starvation wi
   const cadence=strategy==='regular'?20:5;
   for(let time=0;p.shelter.points.lt(44)&&time<300;time+=cadence){
    if(!p.civ.project)e.startProject('shelter-home');
-   for(const id of ['water','gather','hunt','farm'])e.dispatch(id);
+   for(const id of ['water','gather','hunt'])e.dispatch(id);
    engine.advance(cadence);
   }
   assert.ok(p.shelter.points.gte(44),'Legal construction establishes the high-Shelter recovery fixture');
-  for(const id of ['gather','hunt','farm']){
+  for(const id of ['gather','hunt']){
    if(p.civ.actions[id].remaining)e.recall(id);
    e.setRepeat(id,0);
   }
+  e.setFarmers(0);
   let shortageSeconds=0;
   while(p.points.gt(1)&&shortageSeconds<7200){engine.advance(1);shortageSeconds++;}
   assert.equal(p.points.toNumber(),1,'Actual Food depletion reaches one survivor without state grants');
@@ -380,11 +382,12 @@ test('abundance rebuilds legally reached high shelter after actual starvation wi
   while(p.points.lt(2)&&manualRecoverySeconds<60){engine.advance(1);manualRecoverySeconds++;}
   assert.ok(p.points.gte(2),'One manual Gather restores room for an Overseer');
   let orders=0;
-  for(const id of ['gather','hunt','farm']){
+  for(const id of ['gather','hunt']){
    const action=e.actionDefinition(id);
    if(action.unlocked&&action.repeatAvailable&&!action.repeat&&e.setRepeat(id,1))orders++;
   }
-  assert.ok(orders>=3);
+  assert.equal(orders,2,'Gather and Hunt each accept a short order');
+  assert.ok(e.setFarmers(1),'Assign the remaining worker to the field');
   let recoverySeconds=manualRecoverySeconds,peak=1;
   while(p.points.lt(target)&&recoverySeconds<300){
    if(recoverySeconds%5===0)e.dispatch('water');engine.advance(1);recoverySeconds++;
@@ -405,10 +408,12 @@ test('legal active and regular play drain Food queues and stop hut orders at the
   const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);
   const p=engine.player,e=engine.session.modRules.civilization;
   const cadence=strategy==='regular'?20:5;
-  const routes=['gather','hunt','farm'];
+  const routes=['gather','hunt'];
   const support=except=>{e.dispatch('water');for(const id of routes)if(id!==except)e.setRepeat(id,except?0:5);};
   for(let time=0;time<3600&&p.points.lt(20);time+=cadence){support();engine.advance(cadence);}
   assert.ok(p.points.gte(20));
+  // Let upkeep make space for queued expeditions without a competing harvest.
+  e.setFarmers(0);
   for(const id of routes){
    const completed=p.civ.actions[id].completed;
    assert.equal(e.setRepeat(id,5),true);
@@ -456,30 +461,39 @@ test('legal active and regular play earn hearths and grow to twenty people',t=>{
   // real crews at the same manual cadence to check growth with Shared hearths.
   for(;time<enteredAt+1800;time+=cadence){
    if(!p.civ.project && e.supply().support<24)e.startProject('shelter-home');
-   for(const id of ['water','gather','hunt','farm'])e.dispatch(id);
+   for(const id of ['water','gather','hunt'])e.dispatch(id);
    engine.advance(cadence);
    if(p.points.gte(20))break;
   }
   assert.ok(p.points.gte(20));
   const {hearth, passiveProduction}=e.supply();
-  assert.equal(hearth.fireGain, 1 + 0.1 * p.shelter.homes);
-  assert.equal(hearth.growth, 1 + 0.1 * p.civ.fire);
+  assert.equal(hearth.storage,p.shelter.homes);
+  assert.equal(e.fireStatus().maximum, 10 + 2 * p.shelter.homes);
   assert.equal(passiveProduction.food, 0);
   assert.ok(p.food.points.gt(0)&&p.water.points.gt(0));
   assert.ok(p.civ.actions.gather.completed>0);
   engine.assertIsolated();
   console.log(strategy+' legal hearths: ten people by '+enteredAt+'s, twenty by '+(time+cadence)+'s.');
   // Use this legally earned settlement to staff Cooks through real commands.
-  for(const id of ['water','gather','hunt','farm'])e.recall(id);
-  e.setHutRepeat(0);e.cancelProject();e.setFireTenders(0);
-  for (const id of ['gather','hunt','farm']) e.setRepeat(id,0);
+  for(const id of ['water','gather','hunt'])e.recall(id);
+  e.setHutRepeat(0);e.cancelProject();e.setFireTenders(0);e.setFarmers(0);
+  for (const id of ['gather','hunt']) e.setRepeat(id,0);
   // A completed trip can leave excess stock. Wait for upkeep before another dispatch.
-  for (let seconds=0; seconds<300 && p.food.points.gt(e.supply().storage.food); seconds++) engine.advance(1);
+  for (let seconds=0; seconds<900 && p.food.points.gt(e.supply().storage.food); seconds++) {
+   if(seconds%cadence===0)e.dispatch("water");
+   engine.advance(1);
+  }
+  e.recall("water");
   assert.equal(e.setCooks(5),true);assert.equal(e.setFireTenders(3),true);assert.equal(e.dispatch('gather'),true);
   assert.equal(e.supply().cooks,5);assert.ok(e.supply().laborUsed<=p.points.toNumber());
-  const demand=e.supply().consumption.food;engine.advance(1);assert.ok(demand<e.supply().demand);assert.equal(p.civ.actions.gather.reward,e.actionDefinition("gather").reward);
+  const meals=e.fireStatus();
+  assert.ok(meals.quality>1);
+  assert.ok(Math.abs(meals.foodDemand-meals.baseFoodDemand/(1+0.5*p.civ.ingredients.grain*meals.quality))<1e-8);
+  assert.ok(meals.foodGrowth+meals.foodWork+meals.efficiency>0.5);
+  engine.advance(1);
+  assert.equal(p.civ.actions.gather.reward,e.actionDefinition("gather").reward);
   assert.equal(e.setCooks(0),true);engine.exportPlayer();
-  console.log(strategy+' legal Cooks: 5 cooks + 3 tenders + Gather crew staffed at '+time+'s; Food upkeep reduced, then cooks released (synthetic).');
+  console.log(strategy+' legal Cooks: 5 cooks + 3 tenders + Gather crew staffed at '+time+'s; ingredient effects improved, then cooks released (synthetic).');
  }
 });
 
@@ -530,7 +544,7 @@ test('legal active and regular settlements can develop gathering, hunting and fa
     const next=builds.find(id=>!started.has(id));
     if(next&&economy.startProject(next))started.add(next);
    }
-   for(const id of ['water','gather','farm','hunt'])economy.dispatch(id);
+   for(const id of ['water','gather','hunt'])economy.dispatch(id);
    engine.advance(cadence);
    if(builds.every(id=>level(id)>initial[id]))break;
   }
@@ -567,21 +581,37 @@ test('regular policy keeps 20-second hauling checks when spring supply cannot su
  assert.ok(run.recentActions.every(action=>action.time<=transition?action.time%20===0:(action.time-transition)%300===0));
  assert.ok(run.actions.construction>=4);
 });
-test('both active branch orders and adaptive regular play rebuild housing and reach the opening using earned automation',t=>{
+test('both active branch orders and regular play unlock Money and Time before establishing Copper industry',t=>{
  for(const strategy of ['active-balanced','active-organization','regular']){
   const run=simulate({strategy,horizonSeconds:14400,wallBudgetSeconds:45});
   assert.equal(run.status,'endgame',strategy);
   const checkpoint=createBalanceEngine(run.checkpoint);t.after(checkpoint.dispose);
   assert.equal(checkpoint.player.civ.improvements.dryStone,true,'Legal play buys Dry stone walls');
   assert.ok(checkpoint.player.civ.equipment.bricks>=1,'Legal play rebuilds a brick hut after prestige');
-  assert.equal(run.sections.find(row=>row.id==='endgame').status,'reached');
+  const unlock=run.sections.find(row=>row.id==='money-and-time');
+  const industry=run.sections.find(row=>row.id==='copper-industry');
+  assert.equal(unlock.entrySeconds,run.sections.find(row=>row.id==='organization-10').entrySeconds);
+  const bellows=run.sections.find(row=>row.id==='first-bellows');
+  const cellars=run.sections.find(row=>row.id==='root-cellars');
+  assert.equal(bellows.status,'reached');
+  assert.ok(bellows.entrySeconds<unlock.entrySeconds);
+  assert.equal(cellars.status,'reached');
+  assert.ok(cellars.entrySeconds>=unlock.entrySeconds);
+  assert.equal(unlock.targetSeconds,3600);
+  assert.equal(unlock.deltaSeconds,unlock.entrySeconds-3600);
+  assert.equal(industry.entrySeconds,run.simulatedSeconds);
+  assert.ok(industry.entrySeconds>unlock.entrySeconds);
+  assert.equal(industry.targetSeconds,null);
+  const report=markdown({runs:[run],calibration:[]});
+  assert.match(report,/Money and Time unlocked · 60 minute regular-play target/);
+  assert.match(report,/Copper industry established/);
   assert.ok(run.actions.prestige>=2&&run.actions.construction>=3);
   assert.ok(run.actions.automation>=1);
   assert.ok(run.actions['council-scale']>=1,'Legal policy assigns Council workers');
   assert.equal(run.sections.find(row=>row.id==='council-staffed').status,'reached');
   for(const id of Array.from({length:10},(_,index)=>'organization-'+(index+1)))assert.equal(run.sections.find(row=>row.id===id).status,'reached',strategy+' '+id);
   assert.ok(run.sections.every(row=>row.sectionSeconds===null||row.sectionSeconds>=0));
-  console.log(strategy+' opening complete at '+run.simulatedSeconds+' simulated seconds');
+  console.log(strategy+' Money and Time unlocked at '+unlock.entrySeconds+'s, Copper industry established at '+industry.entrySeconds+'s');
  }
 });
 
@@ -593,13 +623,13 @@ test('legal developed settlements need hauling above sustainable spring supply a
  const maximumHuts=3*e.summary().trade.cap;
  assert.ok(e.startProject('longhouse'),'Build a Longhouse with earned Craft: '+p.craft.points);
  for(let time=0;time<600&&(p.shelter.homes<maximumHuts||p.points.lt(e.supply().support));time+=5){
-  for(const id of ['gather','hunt','farm'])e.setRepeat(id,5);
+  for(const id of ['gather','hunt'])e.setRepeat(id,5);
   if(!p.civ.project&&p.shelter.homes<maximumHuts)e.startProject('shelter-home');
   e.dispatch('water');engine.advance(5);
  }
  assert.equal(p.shelter.homes,maximumHuts);
  assert.ok(e.supply().passiveProduction.water<e.supply().demand,'The finite additive pipe supply needs hauling above its supported Population');
- for(const id of ['gather','hunt','farm'])e.setRepeat(id,0);
+ for(const id of ['gather','hunt'])e.setRepeat(id,0);
  // Finish a real haul before measuring drawdown. No in-flight delivery may
  // mask passive insufficiency, and the shorter window avoids a population
  // collapse changing upkeep into a surplus during the measurement itself.
@@ -620,7 +650,7 @@ test('continuous legal play keeps Food staffed and unlocks Money and Time after 
  const engine=createBalanceEngine(run.checkpoint);t.after(engine.dispose);
  const p=engine.player,e=engine.session.modRules.civilization;
  assert.ok(p.civ.improvements.gravity&&p.civ.improvements.farming);
- assert.ok(e.actionDefinition('farm').workers>0);
+ assert.ok(p.civ.farmers>0);
  assert.equal(p.civ.improvements.autonomousFood,false);
  engine.advance(300);
  for(const id of ['education','culture']){
@@ -641,6 +671,19 @@ test('rough and fixed runs have matching progression coverage and bounded observ
   assert.deepEqual(rough.actions,fixed.actions);
  }
 });
+test('Money and Time pacing excludes resumed saves and reports an unfinished fresh run',()=>{
+ const fresh=simulate({strategy:'regular',horizonSeconds:5});
+ const resumed=simulate({strategy:'regular',horizonSeconds:5,encodedPlayer:fresh.checkpoint});
+ const unlock=run=>run.sections.find(row=>row.id==='money-and-time');
+ const render=run=>markdown({runs:[run],calibration:[]});
+ assert.equal(unlock(fresh).targetSeconds,3600);
+ assert.equal(unlock(fresh).deltaSeconds,null);
+ assert.match(render(fresh),/regular \| — \| not reached/);
+ assert.equal(unlock(resumed).targetSeconds,null);
+ assert.equal(unlock(resumed).deltaSeconds,null);
+ assert.doesNotMatch(render(resumed),/regular-play target/);
+});
+
 test('saved checkpoints are validated, isolated and cannot inject development speed',t=>{
  const a=createBalanceEngine();t.after(a.dispose);const b=createBalanceEngine(a.exportPlayer());t.after(b.dispose);
  a.advance(60);assert.equal(b.player.points.toNumber(),2);a.assertIsolated();b.assertIsolated();
@@ -683,8 +726,8 @@ test('Council supports exactly 125 finite repeats with 25 paid supervisors acros
 });
 
 test('completed calibration keeps a delayed terminal observation instead of falsely censoring coverage',()=>{
- const rough={strategy:'regular',status:'endgame',horizonSeconds:7200,simulatedSeconds:5755,sections:[{id:'endgame',entrySeconds:5755}]};
- const fixed={...rough,simulatedSeconds:5745,sections:[{id:'endgame',entrySeconds:5745}]};
+ const rough={strategy:'regular',status:'endgame',horizonSeconds:7200,simulatedSeconds:5755,sections:[{id:'copper-industry',entrySeconds:5755}]};
+ const fixed={...rough,simulatedSeconds:5745,sections:[{id:'copper-industry',entrySeconds:5745}]};
  const row=compareReference(rough,fixed).rows[0];assert.equal(row.coverageMismatch,false);assert.equal(row.roughSeconds-row.fixedSeconds,10);
  const incomplete=compareReference(rough,{...fixed,status:'wall-budget'}).rows[0];assert.equal(incomplete.roughSeconds,null);assert.equal(incomplete.coverageMismatch,true);
 });
@@ -719,10 +762,10 @@ test('earned caravan income unlocks the five base supply types and retention sur
    const engine=createBalanceEngine(prefix.checkpoint);t.after(engine.dispose);
    const p=engine.player,e=engine.session.modRules.civilization,policy=createPolicy(engine,strategies[strategy]);
    const needsSlots = !p.civ.trade.unlocks.slots;
-   const learned=needsSlots?{}:{slots:0},startingMoney=p.money.points.toNumber();let elapsed=0,caravans=0;
+   const learned=needsSlots?{}:{slots:0},startingMoney=p.money.points.toNumber();let elapsed=0,caravans=0,quotedIncome=0;
    for (;elapsed<14400;elapsed+=cadence) {
     if(e.supply().storage.water<=100)e.startProject('jars');policy.act(elapsed);e.setMerchants(1);
-    if(e.sendCaravan())caravans++;
+    if(e.sendCaravan()){caravans++;quotedIncome+=p.civ.trade.caravan.reward;}
     for(const [kind,id,cost] of [['retention','supply-retention',10],['slots','supply-slots',100],['speed','supply-speed',1000]]) {
      if(!p.civ.trade.unlocks[kind]&&p.money.points.lt(cost))assert.equal(e.buyUpgrade(id),false);
      if(e.buyUpgrade(id))learned[kind]=elapsed;
@@ -732,7 +775,7 @@ test('earned caravan income unlocks the five base supply types and retention sur
    }
    assert.ok(elapsed<14400,'Actual caravan earnings fund every unlock and the manifest');
    assert.ok(learned.speed>learned.retention && learned.speed>learned.slots);
-   assert.ok(startingMoney+caravans*5>=1015+(needsSlots?100:0),'Caravan earnings cover all remaining unlocks and five supplies');
+   assert.ok(startingMoney+quotedIncome>=1015+(needsSlots?100:0),'Caravan earnings cover all remaining unlocks and five supplies');
    assert.deepEqual(p.civ.trade.active,{depot: 0, food: 1, water: 1, retention:1,slots:1,speed:1});
    assert.equal(p.food.points.toNumber(),110);assert.equal(p.water.points.toNumber(),110);
    const retained={};let rebuild=0;
@@ -782,7 +825,7 @@ test('Trade delegation ownership leaves time to 1,000 Money unchanged while disa
             const next = order.find(id => !p.civ.trade.upgrades[id]);
             if (next) rules.buyUpgrade(next);
             rules.sendCaravan();
-            for (const id of ['water','gather','hunt','farm']) rules.dispatch(id);
+            for (const id of ['water','gather','hunt']) rules.dispatch(id);
             engine.advance(5);
         }
         assert.fail('Caravans did not reach 1,000 Money');
@@ -817,14 +860,22 @@ test('earned caravan upgrades progress at active and regular cadence with fixed/
     for(let part=0;part<cadence;part+=chunk)engine.advance(Math.min(chunk,cadence-part));
     if(elapsed+cadence===1000){const save=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(save);policy=createCaravanUpgradePolicy(engine);}
    }
-   assert.ok(elapsed<12000);assert.equal(Object.keys(learned).length,5);
+   assert.ok(elapsed<12000);assert.equal(Object.keys(learned).length,4);assert.equal(learned["civic-administration"],undefined);
    for(const id of Object.keys(learned))assert.equal(sections.find(row=>row.id===id).test(engine.player),true);
-   const money=engine.player.money.points.toNumber();let returns=0;
-   for(;returns<600&&engine.player.money.points.lt(money+28);returns+=cadence){
-    policy.act();for(let part=0;part<cadence;part+=chunk)engine.advance(Math.min(chunk,cadence-part));
+   const money=engine.player.money.points.toNumber();let returns=0,paid=0,expected=money;
+   for(;returns<600&&paid<2;returns+=cadence){
+    policy.act();
+    for(let part=0;part<cadence;part+=chunk){
+     const trip=engine.player.civ.trade.caravan,seconds=Math.min(chunk,cadence-part);
+     if(trip.remaining>0 && trip.remaining<=seconds){
+      expected+=Math.round(14000*trip.quality)/1000;
+      paid++;
+     }
+     engine.advance(seconds);
+    }
    }
-   assert.ok(returns<600,'Real replenishment funds two queued returns');
-   assert.equal(engine.player.money.points.toNumber(),money+28,'two automatic mapped trips pay upgraded rewards');
+   assert.equal(paid,2,'Real replenishment funds two queued returns');
+   assert.ok(Math.abs(engine.player.money.points.toNumber()-expected)<1e-8,'Both upgraded payouts include departure quality');
    assert.ok(engine.player.civ.trade.repeat>0,'Remaining queued trips wait for provisions without disappearing');
    outcomes.push({elapsed,learned,returns,save:engine.exportPlayer()});engine.assertIsolated();
   }
@@ -954,7 +1005,7 @@ test('partial-class semester pays the same Study at active and regular decision 
  }
 });
 
-test('Knowledge section uses scrolls, invests in Geometry and earns Steam Power at both cadences',t=>{
+test('Knowledge section uses scrolls, invests in Geometry and finishes Charcoal research at both cadences',t=>{
  const {createKnowledgePolicy}=require('../../scripts/balance/policy.cjs');
  const {sections}=require('../../scripts/balance/sections.cjs');
  const {roughSchedule}=require('../../scripts/balance/rough.cjs');
@@ -982,8 +1033,10 @@ test('Knowledge section uses scrolls, invests in Geometry and earns Steam Power 
  Object.assign(p.civ.equipment,{'water-storage':8,jars:8,copperWaterVessels:8});
  p.water.points=new D(990);
  p.civ.fire=49;
+ // Isolate the final Fire production boundary in the current Tier 4 run.
+ p.civ.school.science.progress.fire=4999;
  const scienceStart=seed.exportPlayer();
- for(const [goal,start] of [['math-invested',mathStart],['discovery-steam',scienceStart]]){
+ for(const [goal,start] of [['math-invested',mathStart],['discovery-charcoal',scienceStart]]){
   const checkpoint=sections.find(section=>section.id===goal);
   for(const cadence of [5,20]){
    const results=[];
@@ -1004,12 +1057,13 @@ test('Knowledge section uses scrolls, invests in Geometry and earns Steam Power 
     assert.equal(writing.equipped,'01');
     assert.equal(writing.knowledge,20);
     if(goal==='math-invested'){
-     assert.equal(math.spent.geometry,40);
+     assert.equal(math.invested.arithmetic,10);
+     assert.equal(math.invested.geometry,30);
      assert.equal(math.knowledge,0);
      assert.equal(engine.session.modRules.civilization.investMath('geometry','All'),false);
     }else{
-     assert.ok(science.earned.combustion&&science.earned.hydraulics);
-     assert.ok(engine.player.water.points.gte(1000)&&engine.player.civ.fire>=50);
+     assert.ok(science.earned.charcoal);
+     assert.ok(science.progress.fire>=5000);
     }
     engine.assertIsolated();
     results.push(time);

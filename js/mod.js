@@ -14,7 +14,7 @@ function createModRules({ derivedState, effects, gameHelpers, saveState }) {
         doNotCallTheseFunctionsEveryTick: [], alwaysKeepTheseVariables: [], displayThings: [],
         getStartPoints: () => new Decimal(civilization.startingSettlement.population), canGenPoints: () => false,
         getPointGen: () => new Decimal(0), getRow1to6Speed: () => new Decimal(1),
-        addedPlayerData: () => ({civ: civilization.defaults()}),
+        addedPlayerData: () => ({civ: civilization.defaults(), empire: civilization.progression.defaults()}),
         validatePlayerData: civilization.validateData,
         renameSaveFields: civilization.renameSaveFields,
         migratePlayerData: civilization.migrateData,

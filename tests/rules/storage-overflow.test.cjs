@@ -8,7 +8,7 @@ function game(t,save){
     return {engine,p,e,D};
 }
 test('manual Food and Water dispatch is allowed at capacity, blocked atomically only above it',t=>{
-    for(const id of ['gather','hunt','farm','water']){
+    for(const id of ['gather','hunt','water']){
         const {engine,p,e,D}=game(t),resource=e.actionDefinition(id).resource,cap=e.supply().storage[resource];
         p.civ.improvements.farming=true;
         p[resource].points=new D(cap+0.01);
@@ -16,8 +16,8 @@ test('manual Food and Water dispatch is allowed at capacity, blocked atomically 
         p[resource].points=new D(cap);assert.equal(e.canDispatch(id),true);assert.equal(e.dispatch(id),true);
     }
 });
-test('Food repeats wait above capacity and dispatch without room for the full yield',t=>{
-    for(const id of ['gather','hunt','farm']){
+test('Food repeats preserve the queue until the entire reward fits',t=>{
+    for(const id of ['gather','hunt']){
         const {engine,p,e,D}=game(t);
         p.civ.improvements.farming=true;
         const cap=e.supply().storage.food, action=p.civ.actions[id];
@@ -26,14 +26,43 @@ test('Food repeats wait above capacity and dispatch without room for the full yi
         engine.advance(1);
         assert.equal(action.remaining,0);
         assert.equal(action.repeat,1);
-        p.food.points=new D(cap);
+        const reward=e.actionDefinition(id).reward;
+        p.food.points=new D(cap-reward+1);
+        engine.advance(1);
+        assert.equal(action.remaining,0);
+        assert.equal(action.repeat,1);
+        p.food.points=new D(cap-reward);
         engine.advance(1);
         assert.ok(action.remaining>0);
         assert.equal(action.repeat,0);
     }
 });
+test('queued routes share space and a blocked Hunt does not prevent a smaller Gather',t=>{
+    for(const [stock,expected] of [[75,'hunt'],[90,'gather']]){
+        const {engine,p,e,D}=game(t);
+        p.civ.priority='food';
+        p.food.points=new D(stock);
+        for(const id of ['hunt','gather']) assert.equal(e.setRepeat(id,1),true);
+        engine.advance(1);
+        for(const id of ['hunt','gather']){
+            assert.equal(p.civ.actions[id].remaining>0,id===expected);
+            assert.equal(p.civ.actions[id].repeat,id===expected?0:1);
+        }
+    }
+});
+test('queued Hunt counts the entire manual Gather batch until recall',t=>{
+    const {engine,p,e,D}=game(t);
+    p.food.points=new D(65);
+    assert.equal(e.dispatch('gather',2),true);
+    assert.equal(e.setRepeat('hunt',1),true);
+    engine.advance(1);
+    assert.equal(p.civ.actions.hunt.repeat,1);
+    assert.equal(e.recall('gather'),true);
+    engine.advance(1);
+    assert.equal(p.civ.actions.hunt.repeat,0);
+});
 test('all crews deliver their full quotes when storage overflows during the trip',t=>{
-    for(const id of ['gather','hunt','farm','water']){
+    for(const id of ['gather','hunt','water']){
         const {engine,p,e,D}=game(t);
         p.civ.improvements.farming=true;
         const {resource,reward,duration}=e.actionDefinition(id);
@@ -133,20 +162,26 @@ test('Hunt credits the entire saved haul before spoilage even if stores filled i
     }
 });
 
-test('queued Hunt can exceed total capacity and waits for existing excess to clear',t=>{
+test('oversized Hunt waits even near empty, permits manual overflow and resumes after storage expands',t=>{
     const {engine,p,e,D}=game(t);
     p.points=new D(20);
     p.food.routes.hunt=3;
+    p.food.points=new D(5);
     assert.ok(e.setRepeat('hunt',2));
     engine.advance(1);
-    assert.equal(p.civ.actions.hunt.reward,192);
-    assert.equal(p.civ.actions.hunt.repeat,1);
+    const hunt=p.civ.actions.hunt;
+    assert.equal(hunt.remaining,0);
+    assert.equal(hunt.repeat,2);
+    assert.ok(e.dispatch('hunt'));
+    assert.equal(hunt.reward,192);
+    p.food.points=new D(100);
     engine.advance(40);
     assert.ok(p.food.points.gt(100));
-    assert.equal(p.civ.actions.hunt.remaining,0);
-    assert.equal(p.civ.actions.hunt.repeat,1);
-    p.food.points=new D(100);
+    assert.equal(hunt.remaining,0);
+    assert.equal(hunt.repeat,2);
+    p.civ.equipment.foodBaskets=3;
+    p.food.points=new D(25);
     engine.advance(1);
-    assert.equal(p.civ.actions.hunt.repeat,0);
-    assert.equal(p.civ.actions.hunt.reward,192);
+    assert.equal(hunt.repeat,1);
+    assert.equal(hunt.reward,192);
 });

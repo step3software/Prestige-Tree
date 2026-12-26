@@ -20,7 +20,7 @@ const get=(p,id)=>{
 
 test('Organization retains automation while materials own the moved equipment upgrades',t=>{
  const {p,e}=game(t);rich(p);
- assert.deepEqual(e.organizationMilestones().slice(0,2).map(row=>row.upgrades),[['wattleDaub','dryStone'],[]]);
+ assert.deepEqual(e.organizationMilestones().slice(0,2).map(row=>row.upgrades),[['wattleDaub','dryStone','rootCellars'],[]]);
  assert.deepEqual(e.organizationMilestones()[3].benefits,['preparedMaterials','workRosters']);
  p.organization.total=new Decimal(3);
  assert.equal(e.summary().rostersAvailable,true);assert.equal(e.setRouteLevel('gather',0),true);
@@ -30,7 +30,7 @@ test('Organization retains automation while materials own the moved equipment up
 test('every later upgrade rejects affordable purchases before its milestone is first reached',t=>{
     const {p,e}=game(t);rich(p);
     const milestones=e.organizationMilestones();
-    assert.deepEqual(milestones.map(row=>row.requirement),[1,2,3,4,5,6,7,8,9,10,15,20]);
+    assert.deepEqual(milestones.map(row=>row.requirement),[1,2,3,4,5,6,7,8,9,10,15,20,25,30,40,50,60,80,100]);
     for(const milestone of milestones){
         for(const id of milestone.upgrades){
             const {p,e}=game(t);rich(p);
@@ -40,7 +40,11 @@ test('every later upgrade rejects affordable purchases before its milestone is f
             assert.equal(JSON.stringify(p),before,id+' must not spend');
             p.organization.total=new Decimal(milestone.requirement);p.organization.points=new Decimal(milestone.requirement);
             assert.equal(p.civ.improvements[id],false);
-            assert.equal(e.buyUpgrade(id),!['sluice','autonomousFood'].includes(id),id+' at gate; later resource purchases stay locked');
+            if (id === 'cropTending') {
+                assert.equal(e.buyUpgrade(id),false,'Crop tending requires Cultivated fields');
+                p.civ.improvements.farming = true;
+            }
+            assert.equal(e.buyUpgrade(id),!['autonomousFood'].includes(id),id+' at gate; later resource purchases stay locked');
             assert.equal(e.buyUpgrade(id),false,id+' cannot buy twice');
         }
     }

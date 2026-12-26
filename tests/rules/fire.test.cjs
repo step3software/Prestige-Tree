@@ -17,11 +17,11 @@ test('Fire unlocks at three with Cooking/hearths while jar access moves to Clay'
 test('tending uses shared whole workers, accepts zero and preserves hut-based Fire capacity',t=>{
  const {p,e,D}=game(t);stage(p,D);p.shelter.homes=2;p.shelter.points=new D(10);
  for(const bad of [-1,6,1.5,NaN,Infinity])assert.equal(e.setFireTenders(bad),false);
- assert.equal(e.fireStatus().maximum,14);p.civ.fire=7;
+ assert.equal(e.fireStatus().maximum,12);p.civ.fire=7;
  assert.equal(e.setFireTenders(5),true);assert.equal(e.supply().availableWorkers,3);
  assert.equal(e.dispatch('hunt'),true);assert.equal(e.supply().availableWorkers,0);
  assert.equal(e.dispatch('water'),false);assert.equal(e.startProject('shelter-home'),false);
- assert.equal(e.setFireTenders(0),true);assert.equal(e.supply().availableWorkers,5);assert.equal(p.civ.fire,7);assert.equal(e.fireStatus().maximum,14);
+ assert.equal(e.setFireTenders(0),true);assert.equal(e.supply().availableWorkers,5);assert.equal(p.civ.fire,7);assert.equal(e.fireStatus().maximum,12);
 });
 
 test('empty, half and full Fire use the gain formula and tending can exceed capacity',t=>{
@@ -80,7 +80,7 @@ test('two huts and three tenders fill Fire and buy hearths under quadratic burno
   while(elapsed<600){
    engine.advance(1);elapsed++;
    if(spend)for(const id of ['hearth']){if(!p.civ.improvements[id]){e.buyUpgrade(id);break;}}
-   if(spend?p.civ.improvements.hearth:p.civ.fire>=14)break;
+   if(spend?p.civ.improvements.hearth:p.civ.fire>=e.fireStatus().maximum)break;
   }
   assert.ok(spend?elapsed>0&&elapsed<338:elapsed>341&&elapsed<600);
   console.log(`Synthetic two-hut/three-tender ${spend?'Shared hearths purchase':'full Fire'}: ${elapsed}s; 1× Cooking, one-second simulation.`);

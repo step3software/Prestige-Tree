@@ -1,0 +1,24 @@
+<div
+    v-for="group in upgradeGroups.filter(group => group.upgrades.length)"
+    :key="group.title"
+    class="projects upgrades">
+    <div class="section-heading">
+        <h3>{{group.title}}</h3>
+    </div>
+    <div class="project-grid">
+        <div class="control-wrap" v-for="upgrade in group.upgrades" :key="upgrade.id">
+            <button
+                class="upg project-button"
+                :class="{'material-upgrade':upgrade.scaling,can:upgrade.canBuy,locked:!upgrade.canBuy && !upgrade.owned,bought:upgrade.owned}"
+                :style="{'--purchase-color':selected.color}"
+                :disabled="!upgrade.canBuy"
+                @click="buyUpgrade(upgrade.id)">
+                <strong>{{upgrade.name}}{{upgrade.owned ? ' · Owned' : ''}}</strong>
+                <span>
+                    <span v-for="(effect, index) in effectLines(upgrade.effect)" :key="index" class="effect-line">{{effect}}</span>
+                </span>
+                <span v-if="!upgrade.owned" class="project-cost">{{upgrade.costText}}</span>
+            </button>
+        </div>
+    </div>
+</div>

@@ -36,6 +36,7 @@ test('housing builds three of each future-only tier for 53 capacity and nine Cra
 test('materials reveal nine resource stacks and copies use their material prices with exact three-copy caps',t=>{
     const g=game(t);fund(g);const {e,p}=g;
     for(const material of ['crafting','clay','copper']){p.civ.fire={crafting:0,clay:20,copper:30}[material];assert.equal(e.buyUpgrade(material),true);}p.civ.fire=10;
+    p.civ.improvements.gravity=true;
     assert.equal(e.equipmentProjects().length,9);assert.equal(e.projects('craft').length,0);
     assert.equal(e.projects('water').length,2);assert.equal(e.projects('shelter').length,3);assert.equal(e.projects('fire').length,2);
     for(const id of ['hunting','digging','pipes','copperAxes','butchery']){
@@ -68,7 +69,7 @@ test('new copper vessels retain their own fuel discount while old clay vessels k
     finish(g,'copperPots');assert.equal(p.civ.equipment.clayPots,3);assert.equal(p.civ.equipment.copperPots,1);
     if(p.civ.actions.gather.remaining)e.recall('gather');p.civ.fire=10;p.food.points=new g.D(50);assert.equal(e.dispatch('gather'),true);
     assert.ok(Math.abs(e.fireStatus().consumption-before*.75)<1e-10);
-    assert.equal(e.fireStatus().cookingMultiplier,3.5);
+    assert.equal(e.fireStatus().quality,1+0.47*1.25);
     assert.equal(e.projects('fire')[0].id,'copperPots');g.engine.exportPlayer();
 });
 test('material learning during a build preserves its paid tier and required work across save and chunks',t=>{
