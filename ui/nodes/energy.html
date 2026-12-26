@@ -72,6 +72,9 @@
     <div v-if="civ.cookingVessels.length" class="fire-upgrades cooking-vessels" data-testid="cooking-vessels">
         <div class="section-heading">
             <h3>Buyables</h3>
+        <label v-if="civ.construction.queueAvailable && admin.roles.includes('architects')" class="office-row">Queue up to
+            <input type="number" min="1" :max="civ.construction.queueLimit" :disabled="frozen" v-model.number="ui.batch">
+        </label>
         </div>
         <template v-for="project in civ.cookingVessels" :key="project.id">
             <div class="control-wrap">
@@ -95,7 +98,7 @@
                     class="text-button construction-queue-button"
                     :disabled="frozen || !project.canQueue"
                     :aria-label="'Queue ' + project.name"
-                    @click="queueProject(project.id)">Queue</button>
+                    @click="queueProject(project)">Queue{{batchSize(project) > 1 ? ' ×' + batchSize(project) : ''}}</button>
             </div>
         </template>
     </div>

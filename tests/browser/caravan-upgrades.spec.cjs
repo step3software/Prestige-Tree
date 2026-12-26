@@ -17,11 +17,13 @@ for(const width of [1280,390,320]) test(`Money upgrades, repeat control and save
     await page.evaluate(()=>{gameUI.session.saveState.player.money.points=new Decimal(24);});
     await expect(contacts).toBeDisabled();
     for(const [name,cost] of [['Market contacts',25],['Bigger wagons',50],['Mapped trade routes',250],['Civil administration',500],['Caravan office',1000]]) {
+        if(name==="Civil administration") await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=new Decimal(25);});
         await page.evaluate(cost=>{gameUI.session.saveState.player.money.points=new Decimal(cost);},cost);
         const upgrade=page.getByRole('button',{name:new RegExp('^'+name)});
         await upgrade.focus();await page.keyboard.press('Enter');await expect(upgrade).toContainText('Owned');
         expect(await page.evaluate(()=>gameUI.session.saveState.player.money.points.toNumber())).toBe(0);
     }
+    await page.evaluate(()=>{gameUI.session.saveState.player.organization.points=new Decimal(10);});
     const delegation=page.getByRole('button',{name:/^Trade delegation/});
     await page.evaluate(()=>{gameUI.session.saveState.player.money.points=new Decimal(100);});
     await expect(delegation).toBeDisabled();

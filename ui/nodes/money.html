@@ -1,4 +1,9 @@
 <section class="tier-three" aria-label="Money runs">
+<div class="office-row" v-if="caravanAction.repeatAvailable && admin.roles.includes('quartermasters')">
+    <small>Assigned · {{orders.quartermasters}}</small>
+    <range-control id="quartermasters" label="Quartermasters" :max="civ.workerLimit" :value="orders.quartermasters" :color="selected.color" :disabled="frozen" @change="setOrder('quartermasters',$event)"></range-control>
+</div>
+<div class="office-row" v-if="player.civ.trade.upgrades.treasury"><label>Keep Money <input type="number" min="0"  :value="orders.reserve" :disabled="frozen" @change="setOrder('reserve',Number($event.target.value))"></label></div>
     <job-row
         :details="jobHelp"
         v-if="selected.runAvailable || caravanAction.active || caravanAction.repeatAvailable"

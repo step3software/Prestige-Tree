@@ -271,7 +271,32 @@ Save 1.07 defaults Civil administration to unowned and depot unlock/levels to fa
 
 ### Money caravan upgrades (1.0.2)
 
-Money divides permanent purchases into Trade upgrades, Administrative upgrades and Supply upgrades. All require current Organization 10 and survive lower and tier-three prestiges. Subject prestige clears them. Trade upgrades apply to future departures. Existing paid trips keep their quoted reward and duration. Supply upgrades unlock supply types, including Supply depots at 10,000 Money.
+## Organization from 10 to 100
+
+| Held Organization | Milestone | What changes |
+| ---: | --- | --- |
+| 10 | Money and Time | Start trading and preparing festivals. |
+| 15 | Irrigation | Irrigate fields and unlock Automatic sluices. |
+| 20 | School | Found School and convert Study in the three subjects. |
+| 25 | Public administration | Purchase Administrative upgrades in Money. |
+| 30 | Trade administration | Assign Quartermasters in Money. Each adds five Caravan office repeats. They work while orders are queued or standing. |
+| 40 | Academic administration | Assign Registrars in School. Each queues five semesters. |
+| 50 | Public works | Assign Architects in Shelter. Each adds five Work queue slots. Set the number of copies above Buyables. |
+| 60 | Civil service | Assign Civil servants in Organization. Each adds five repeats or slots to every unlocked queue, including each Food route and huts. |
+| 80 | Standing orders | Set Food targets, maintain a buyable count and repeat caravans and semesters from Organization. |
+| 100 | Statecraft | Permanently unlock Authority and Laws, even without School. |
+
+Council limits apply to each role. Supervisors count toward the worker budget. Reducing staffing trims orders to the new limits. A queued semester uses the selected classrooms and pays for the entire cohort only when all classes are idle and the full cost and staff are available. Queued construction reserves copies against each buyable cap. Temporarily blocked projects wait while later eligible projects run.
+
+Standing orders run with the relevant supervisor or a Civil servant. Set a target to zero or uncheck the order to stop. Finite repeats take priority. Gather and Hunt check incoming Food against capacity. Caravan and semester standing orders leave the selected Food and Time reserves after payment. Recall also disables the caravan standing order.
+
+Public treasury (5,000 Money) sets a Money floor for automatic semesters and Laws, including blocking automatic expedition resets while a reserve is set. Census (10,000 Money) restores administrative staff, tenders, cooks, farmers and Laborers as workers become available after prestige. It leaves one worker free. Manual assignments override pending restoration.
+
+Writing unlocks Administrative Records, Merchant Ledger, Academic Register, Architectural Plans, Civil Code and Book of Ordinances at 7 through 12 distinct scrolls. Each keeps its earned milestone through higher resets. Merchant Ledger also keeps Caravan office, Academic Register keeps classroom selections, Architectural Plans keeps Work queue and Laborer crews, and Book of Ordinances keeps standing order settings. Each additional Edition contributes one starting Organization when equipped.
+
+### Money purchases
+
+Trade and Supply purchases require Organization 10. Administrative purchases also require Public administration. All survive lower and tier-three prestiges. Subject prestige preserves purchased Administrative upgrades and clears other Money purchases unless protected. Trade upgrades apply to future departures. Existing paid trips keep their quoted reward and duration. Supply upgrades unlock supply types, including Supply depots at 10,000 Money.
 
 | Cost | Upgrade | Effect |
 | --- | --- | --- |
@@ -279,19 +304,19 @@ Money divides permanent purchases into Trade upgrades, Administrative upgrades a
 | 50 Money | Bigger wagons | Double Food provisions and the whole Money reward per Merchant, including Market contacts. |
 | Disabled | Trade delegation | Purchases and bonuses are paused. Existing saves retain ownership. |
 | 250 Money | Mapped trade routes | Use 24 seconds instead of 30 in the travel formula. |
-| 1,000 Money | Caravan office | Queue up to five caravan departures. |
+| 1,000 Money | Caravan office | Queue five departures plus five per Quartermaster or Civil servant. |
 
 **Applied Mathematics.** Disciplines unlock permanently as total investment reaches each milestone. Withdrawing points returns them to unassigned Knowledge. Bonuses scale with the current allocation and switch off below their thresholds. [Thresholds and rates](milestones/KNOW01.md#applied-mathematics)
 
-**Administrative upgrades.** Civil administration costs 500 Money and grants the maximum available Organization on each prestige. Crafting Guild costs 1,500 Money and generates 1% of the current Craft prestige gain each second without resetting. At 48 Population before Math bonuses, the Guild earns 0.25 Craft per second until you hold 50 Craft. The base cap is twice the current Develop Craft gain. Statistics raises this cap at 50 invested points. Manual prestige pays in full, and falling below a previous cap never removes Craft. Guild income resumes when held Craft drops below the cap or the cap rises above it. The Guild keeps working below 10 Organization after purchase. Organization milestone 20 opens Math, Writing, and Science. Tier 4 prestige converts Study into Knowledge and clears Money and Time upgrades and rewards along with lower-layer progress. [School rules](progression-ideas.md#school-tier)
+**Administrative upgrades.** Civil administration costs 500 Money and grants the maximum available Organization on each prestige. Crafting Guild costs 1,500 Money and generates 1% of the current Craft prestige gain each second without resetting. At 48 Population before Math bonuses, the Guild earns 0.25 Craft per second until you hold 50 Craft. The base cap is twice the current Develop Craft gain. Statistics raises this cap at 50 invested points. Manual prestige pays in full, and falling below a previous cap never removes Craft. Guild income resumes when held Craft drops below the cap or the cap rises above it. The Guild keeps working below 10 Organization after purchase. Organization milestone 20 opens Math, Writing, and Science. Tier 4 prestige converts Study into Knowledge and clears unprotected Trade, Supply and Time upgrades and rewards along with lower-layer progress. [School rules](progression-ideas.md#school-tier)
 
 With Market contacts and Bigger wagons at 10 Organization, three Merchants return 42 Money, five return 70 and ten return 140.
 
 At 10 held Organization, Market contacts and Bigger wagons quote 200 Food and 14 Money per Merchant. At 15 Organization they quote 16 Money. Supply level ten costs 1,000,000,000 Money; all ten levels together cost 1,111,111,111. Existing supply effects, activation and Food/Water costs per level stay unchanged.
 
-The 0–5 repeat control uses the same stepped selector as Food expeditions. Setting a queue starts the selected crew immediately if eligible, then checks the normal dispatch guard after each simulated second's upkeep and existing labor reservations. It waits for Organization 10, free workers and provisions, including after resets and reloads. Changing Merchants affects the next departure. Each successful automatic departure consumes one repeat; blocked departures keep the count. Setting zero lets a paid trip finish; Recall cancels without refund/payout and stops repetition, including forced recalls for crew safety. The locked Money panel retains the repeat control so repeats can be stopped during rebuilding. Offline and online play share the same one-second simulation.
+The caravan repeat control uses the same stepped selector as Food expeditions. Setting a queue starts the selected crew immediately if eligible, then checks the normal dispatch guard after each simulated second's upkeep and existing labor reservations. It waits for Organization 10, free workers and provisions, including after resets and reloads. Changing Merchants affects the next departure. Each successful automatic departure consumes one repeat; blocked departures keep the count. Setting zero lets a paid trip finish; Recall cancels without refund/payout and stops repetition, including forced recalls for crew safety. The locked Money panel retains the repeat control so repeats can be stopped during rebuilding. Offline and online play share the same one-second simulation.
 
-Save version 1.06 converts historical Boolean repeats to five queued departures when enabled, or zero when disabled, without changing paid trips. Current saves validate an integer from zero to five. Save version 1.02 adds unowned `trade.upgrades` and a false `trade.repeat` at detached ingress. Existing currency, supply levels and paid caravan snapshots survive in both migration policies. Validation checks ownership, repeat access, expanded caps and paid rewards without repricing a trip from today's Organization balance.
+Save version 1.06 converts historical Boolean repeats to five queued departures when enabled, or zero when disabled, without changing paid trips. Current saves validate repeat counts against staffed limits. Save version 1.02 adds unowned `trade.upgrades` and a false `trade.repeat` at detached ingress. Existing currency, supply levels and paid caravan snapshots survive in both migration policies. Validation checks ownership, repeat access, expanded caps and paid rewards without repricing a trip from today's Organization balance.
 
 Unlocked Time accrues at one Time per genuinely free whole worker per game minute. Prepare for Spring festival is available immediately at Organization 10. Finish it with at least 1 freshly earned Time to activate the first Festival and its Spring growth effect. Until then, Hold festival is hidden and cannot spend Time or reset progress. Later seasons refresh Festival strength and add their own effect to all earned effects. Hold festival spends the **entire current balance**, with a 1-Time minimum. Base Festival strength is `1 + sqrt(Time / 100) * (1 + 0.1 * completed calendar levels)`, replacing the prior bonus. Before calendar rewards, 25/100/400 Time gives 1.5/2/3×. Seasonal levels grant their own rewards below. Growth still requires housing and Food/Water eligibility.
 

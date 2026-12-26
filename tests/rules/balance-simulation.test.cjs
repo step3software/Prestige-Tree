@@ -854,7 +854,7 @@ test('earned caravan upgrades progress at active and regular cadence with fixed/
     for(let part=0;part<cadence;part+=chunk)engine.advance(Math.min(chunk,cadence-part));
     if(elapsed+cadence===1000){const save=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(save);policy=createCaravanUpgradePolicy(engine);}
    }
-   assert.ok(elapsed<12000);assert.equal(Object.keys(learned).length,5);
+   assert.ok(elapsed<12000);assert.equal(Object.keys(learned).length,4);assert.equal(learned["civic-administration"],undefined);
    for(const id of Object.keys(learned))assert.equal(sections.find(row=>row.id===id).test(engine.player),true);
    const money=engine.player.money.points.toNumber();let returns=0,paid=0,expected=money;
    for(;returns<600&&paid<2;returns+=cadence){

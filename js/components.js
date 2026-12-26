@@ -429,7 +429,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
     const ui = effects.observe({
         law:{when:"always",threshold:1,and:"always",second:1,action:"gather",amount:1},
-        workParts:[], position:null, charter:"Capital", climate:"normal", transfer:"food", rules: null, researchOpen: {}, hideEarned: false, mathPreview: "", mathModes: {}, editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", classroomSelections: {}, scrollSelection: "01", writingFormat: 0, bindingBook: "", supplyQuantities: {}});
+        workParts:[], position:null, charter:"Capital", climate:"normal", transfer:"food", rules: null, researchOpen: {}, hideEarned: false, mathPreview: "", mathModes: {}, editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", batch: 1, classroomSelections: {}, scrollSelection: "01", writingFormat: 0, bindingBook: "", supplyQuantities: {}});
     const slider = effects.observe({draft: null});
     function previewRange(id, value) {
         if (value === null) {
@@ -619,11 +619,13 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 return {name, items, rows, earned, open: ui.researchOpen[name] ?? (earned < items.length)};
             }).filter(group => group.rows.length);
         },
+        admin() { return modRules.civilization.administration(); },
+        orders() { return this.player.civ.offices; },
         schoolClassrooms() {
             if (this.selected.id !== "school") return [];
             return this.selected.classrooms.map(room => {
                 const selection = room.remaining ? {teachers: 1, students: room.study} :
-                    ui.classroomSelections[this.selected.id + ':' + room.id] ?? {teachers: 1, students: 5};
+                    this.orders.classes[room.id] ?? ui.classroomSelections[this.selected.id + ':' + room.id] ?? {teachers: 1, students: 5};
                 return {...room, ...selection, quote: modRules.civilization.classQuote(selection.teachers, selection.students)};
             });
         },
@@ -654,7 +656,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             return {id: 'caravan', name: 'Caravan', unlocked: this.selected.runAvailable, active: trip.remaining > 0,
                 workers: trip.merchants, crew: trip.workers, remaining: trip.remaining / trip.speed, duration: trip.nextDuration / trip.speed, runningDuration: trip.duration / trip.speed,
                 reward: trip.nextReward * trip.commerce, runningReward: trip.reward * trip.commerce, progress: trip.duration ? 1 - trip.remaining / trip.duration : 0,
-                canDispatch: trip.canSend, repeatAvailable: trip.repeatAvailable, repeat: trip.repeat, repeatCap: 5, repeatCanSet: true};
+                canDispatch: trip.canSend, repeatAvailable: trip.repeatAvailable, repeat: trip.repeat, repeatCap: trip.repeatCap, repeatCanSet: true};
         },
         councilHelp() {
             const effect = 'Current effect: ' + this.civ.councilMultiplier + '× staffing limits (' + this.civ.workerLimit + ' per job).';
@@ -780,7 +782,15 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
 
         build(id) { return actionable(() => modRules.civilization.buyProject(id)); },
         setLaborers(workers) { return actionable(() => modRules.civilization.setLaborers(workers)); },
-        queueProject(id) { return actionable(() => modRules.civilization.queueProject(id)); },
+        setOrder(key,value) { return actionable(()=>modRules.civilization.configure(key,value)); },
+        batchSize(project) {
+            return this.admin.roles.includes('architects') ? Math.max(1, Math.min(project.queueSpace,Math.floor(ui.batch) || 1)) : 1;
+        },
+        queueSemesters(n, change) {
+            const classes = this.schoolClassrooms.map(({id,teachers,students})=>id === change?.id ? change : {id,teachers,students});
+            return actionable(()=>modRules.civilization.setSemesterOrders(n,classes));
+        },
+        queueProject(project) { return actionable(() => modRules.civilization.queueProject(project.id,this.batchSize(project))); },
         showWorkQueue(event) {
             if (event.pointerType === "mouse") this.$refs.workQueue?.showPopover();
         },
@@ -848,6 +858,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             if (!room || room.remaining) return false;
             const selection = {teachers: room.teachers, students: room.students, [kind]: value};
             if (!modRules.civilization.classQuote(selection.teachers, selection.students).valid) return false;
+            if (this.admin.roles.includes('registrars')) return this.queueSemesters(this.orders.semesters,{id:roomId,...selection});
             ui.classroomSelections[this.selected.id + ':' + roomId] = selection;
             return true;
         },

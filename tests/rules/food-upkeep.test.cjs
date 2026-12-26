@@ -134,6 +134,8 @@ test('Overseers are at four, spring at five, farming at six and later milestones
     assert.deepEqual(rules.organizationMilestones().map(row => [row.requirement, row.name]), [
         [1, 'Build huts'], [2, 'Hunting'], [3, 'Fire'], [4, 'Overseers'], [5, 'Gravity-fed spring'],
         [6, 'Farming'], [7, 'Abundance'], [8, 'Communal labor'], [9, 'Village leadership'], [10, 'Money and Time'], [15, 'Irrigation'], [20, 'School'],
+        [25, 'Public administration'], [30, 'Trade administration'], [40, 'Academic administration'], [50, 'Public works'],
+        [60, 'Civil service'], [80, 'Standing orders'], [100, 'Statecraft'],
     ]);
     p.organization.points = new D(3); assert.equal(rules.supply().abundance.enabled, false);
     p.organization.points=p.organization.best = new D(4); assert.equal(rules.supply().abundance.enabled, false);

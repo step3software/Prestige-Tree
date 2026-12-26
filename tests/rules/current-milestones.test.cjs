@@ -9,7 +9,7 @@ test('every Organization milestone uses current held currency, independently of 
     const {engine,p,e,D} = game(t);
     for (let held=0; held<=21; held++) {
         p.organization.points = new D(held); p.organization.best = new D(100); p.organization.total = new D(1000);
-        const expected = [...Array.from({length:10},(_,i)=>held>=i+1), held>=15, held>=20];
+        const expected = [...Array.from({length:10},(_,i)=>held>=i+1), ...[15,20,25,30,40,50,60,80,100].map(level=>held>=level)];
         assert.deepEqual(e.organizationMilestones().map(m=>m.earned),expected);
         assert.equal(e.councilAvailable(),held>=9);
         assert.equal(e.resourceAvailable('money'),held>=10);

@@ -42,6 +42,7 @@ Run `npm test` for package integrity, syntax, lexical/type boundaries, sensitivi
 - [Science discovery chains](docs/progression-ideas.md#science-discovery-chains) lists all 28 discoveries and their Tier 4 goals.
 - [Writing](docs/progression-ideas.md#writing-formats-and-editions) covers composing, rebinding and equipping works, plus the Keep effects for each edition.
 - [School and subjects](docs/progression-ideas.md#school-tier) unlock at 20 Organization. Classrooms earn shared Study. Prestige in Math, Writing or Science to convert all Study into that subject’s Knowledge at 1:1. [Math](docs/milestones/KNOW01.md#applied-mathematics) lets you discover ten disciplines and redistribute points between them.
+- [Organization milestones from 10 to 100](docs/civilization.md#organization-from-10-to-100) cover staffing, Administrative upgrades, Writing Keeps and standing orders.
 - [Playing from School to other worlds](docs/later-game.md) covers unlocks, costs and reset boundaries. Statecraft opens permanently at 100 held Organization.
 - [Tier 5 Statecraft](docs/later-game.md#from-school-to-statecraft) covers Authority, Laws, government milestones and additional settlements.
 - [Tier 5 Religion and the Pantheon](docs/later-game.md#religion-and-innovation) covers divine families, pooled sacrifices and blessings.

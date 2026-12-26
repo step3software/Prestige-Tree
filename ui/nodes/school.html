@@ -11,6 +11,15 @@
     @click="foundSchool(selected.id)">Found School<br>${{number(selected.cost)}}</button>
 
 <template v-else>
+    <div class="office-row" v-if="admin.roles.includes('registrars')">
+    <small>Assigned · {{orders.registrars}}</small>
+    <range-control id="registrars" label="Registrars" :max="civ.workerLimit" :value="orders.registrars" :color="selected.color" :disabled="frozen" @change="setOrder('registrars',$event)"></range-control>
+</div>
+    <div class="office-row" v-if="admin.semesters && schoolClassrooms.length">
+        <strong>{{orders.semesters}}/{{admin.semesters}}</strong>
+        <range-control id="semester-repeats" label="Semester repeats" :value="orders.semesters" :max="admin.semesters" :color="selected.color" :disabled="frozen" @change="queueSemesters($event)"></range-control>
+    </div>
+
     <button
         v-if="schoolClassrooms.length"
         class="reset primary semester-start"

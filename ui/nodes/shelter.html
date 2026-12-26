@@ -1,3 +1,7 @@
+<div class="office-row" v-if="admin.roles.includes('architects')">
+    <small>Assigned · {{orders.architects}}</small>
+    <range-control id="architects" label="Architects" :max="civ.workerLimit" :value="orders.architects" :color="selected.color" :disabled="frozen" @change="setOrder('architects',$event)"></range-control>
+</div>
 <section
     v-if="civ.construction.crewAvailable"
     class="work-orders"

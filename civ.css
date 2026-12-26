@@ -406,3 +406,8 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
     .header-work { flex-wrap: wrap; }
     .work-overview > span { max-width: 13ch; }
 }
+
+.office-orders { margin: 1rem auto; max-width: 42rem; border: 1px solid #666; }
+.office-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin: .6rem auto; max-width: 40rem; }
+.office-row input[type=number], .office-row select { font: inherit; color: inherit; background: #222; border: 1px solid #888; padding: .35rem; max-width: 100%; }
+.office-row input[type=number] { width: 6rem; }

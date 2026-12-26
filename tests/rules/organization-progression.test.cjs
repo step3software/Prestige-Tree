@@ -30,7 +30,7 @@ test('Organization retains automation while materials own the moved equipment up
 test('every later upgrade rejects affordable purchases before its milestone is first reached',t=>{
     const {p,e}=game(t);rich(p);
     const milestones=e.organizationMilestones();
-    assert.deepEqual(milestones.map(row=>row.requirement),[1,2,3,4,5,6,7,8,9,10,15,20]);
+    assert.deepEqual(milestones.map(row=>row.requirement),[1,2,3,4,5,6,7,8,9,10,15,20,25,30,40,50,60,80,100]);
     for(const milestone of milestones){
         for(const id of milestone.upgrades){
             const {p,e}=game(t);rich(p);

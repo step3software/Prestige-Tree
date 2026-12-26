@@ -4,7 +4,7 @@ const {createBalanceEngine}=require('../../scripts/balance/engine.cjs');
 function game(t,save,mode='prod') {
     const engine=createBalanceEngine(save,{migrationMode:mode});t.after(engine.dispose);
     const p=engine.player,D=p.points.constructor,r=engine.session.modRules.civilization;
-    if(!save){p.organization.points=p.organization.best=new D(10);p.points=new D(8);}
+    if(!save){p.organization.points=p.organization.best=new D(25);p.points=new D(8);}
     return {engine,p,D,r};
 }
 function funds(g,money=1e15) {
@@ -22,7 +22,7 @@ test('Crafting Guild pays the live Craft prestige rate without resetting or inte
     assert.equal(r.buyUpgrade('crafting-guild'),false);
     r.advance(1);
     assert.ok(p.craft.points.eq(0));
-    p.organization.points=new D(10);
+    p.organization.points=new D(25);
     assert.ok(r.buyUpgrade('crafting-guild'));
     assert.ok(p.money.points.eq(0));
     assert.ok(r.startProject('shelter-home'));
@@ -70,7 +70,7 @@ test('Crafting Guild clips the last payout and resumes after spending or a highe
     assert.ok(p.craft.points.eq(9.11));
 });
 
-test('Crafting Guild matches offline and split ticks after a Festival, then clears on subject prestige',t=>{
+test('Crafting Guild matches offline and split ticks after a Festival, and survives subject prestige',t=>{
     const {p,D,r,engine}=game(t);
     p.money.points=new D(1500);
     assert.ok(r.buyUpgrade('crafting-guild'));
@@ -93,16 +93,17 @@ test('Crafting Guild matches offline and split ticks after a Festival, then clea
     p.civ.school.study=1;
     assert.ok(r.prestigeSubject('writing'));
     r.advance(10);
-    assert.equal(p.civ.trade.upgrades['crafting-guild'],false);
-    assert.ok(p.craft.points.eq(0));
+    assert.equal(p.civ.trade.upgrades['crafting-guild'],true);
+    assert.ok(p.craft.points.gt(0));
 });
 
 test('Civic administration keeps current thresholds and applies one prospective multi-gain reset',t=>{
     const g=game(t),{p,D,r,engine}=g;
-    p.money.points=new D(499);const before=engine.exportPlayer();
+    p.organization.points=new D(10);p.money.points=new D(499);const before=engine.exportPlayer();
     assert.equal(r.buyUpgrade('civic-administration'),false);assert.equal(engine.exportPlayer(),before);
     for(const [population,gain] of [[39,0],[40,1],[43,1],[44,1],[48,1]]){p.points=new D(population);assert.equal(r.prestigeGain('organization'),gain);}
-    p.money.points=new D(500);assert.equal(r.buyUpgrade('civic-administration'),true);assert.equal(p.money.points.toNumber(),0);
+    p.money.points=new D(500);assert.equal(r.buyUpgrade('civic-administration'),false);
+    p.organization.points=new D(25);assert.equal(r.buyUpgrade('civic-administration'),true);p.organization.points=new D(10);assert.equal(p.money.points.toNumber(),0);
     assert.equal(r.buyUpgrade('civic-administration'),false);
     for(const [population,gain] of [[39,0],[40,1],[43,1],[44,2],[48,3]]){p.points=new D(population);assert.equal(r.prestigeGain('organization'),gain);assert.equal(r.prestigePreview('organization').gain,gain);}
     p.organization.points=new D(3);p.points=new D(36);p.shelter.homes=6;p.shelter.points=new D(27);p.civ.equipment.roofs=3;

@@ -1,0 +1,36 @@
+const {test,expect}=require('@playwright/test');
+for (const width of [1280,360]) test('Staffing and standing orders at '+width, async ({page})=>{
+    const errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.setViewportSize({width,height:850});
+    await page.goto('/');
+    await expect(page.getByTestId('population')).toBeVisible();
+    await page.evaluate(()=>{
+        const s=gameUI.session,p=s.saveState.player,r=s.modRules.civilization;
+        s.runtimeServices.gameRuntime.stop();
+        p.points=new Decimal(40);
+        p.organization.points=new Decimal(80);
+        p.money.points=new Decimal(50000);
+        r.buyUpgrade('caravan-office');
+        r.foundSchool('school');
+        r.buildClassroom('school');
+    });
+    const select = name=>page.getByRole('button',{name:new RegExp('^'+name+'(,|$)')}).click();
+    await select('Organization');
+    await expect(page.getByText('100 Organization · Statecraft · Locked')).toBeVisible();
+    await page.getByLabel('Civil servants: set 1',{exact:true}).check({force:true});
+    await page.getByLabel('Repeat semesters').check();
+    await page.getByLabel('Keep Time').fill('700');
+    await page.getByLabel('Keep Time').press('Tab');
+    await select('School');
+    await expect(page.getByText('0/5',{exact:true})).toBeVisible();
+    await page.getByLabel('Registrars: set 1',{exact:true}).check({force:true});
+    await expect(page.getByText('0/10',{exact:true})).toBeVisible();
+    await select('Money');
+    await expect(page.locator('#quartermasters-label')).toBeVisible();
+    await select('Shelter');
+    await expect(page.locator('#architects-label')).toBeVisible();
+    await select('Organization');
+    await expect(page.getByLabel('Keep Time')).toHaveValue('700');
+    expect(errors).toEqual([]);
+});

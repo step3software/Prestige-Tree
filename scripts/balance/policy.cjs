@@ -151,7 +151,7 @@ function createCaravanUpgradePolicy(engine) {
   const economy=engine.session.modRules.civilization,p=engine.player;
   const order=['market-contacts','bigger-wagons','mapped-trade-routes','civic-administration','caravan-office'];
   return {act() {
-    const next=order.find(id=>!p.civ.trade.upgrades[id]);
+    const next=order.find(id=>!p.civ.trade.upgrades[id] && (id!=="civic-administration" || p.organization.points.gte(25)));
     if(next)economy.buyUpgrade(next);
     economy.setMerchants(1);
     if(p.civ.trade.upgrades['caravan-office'])economy.setCaravanRepeat(5);

@@ -8,7 +8,7 @@ for(const width of [1280,320])test(`Crafting Guild purchase and live rate at ${w
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;
         s.runtimeServices.gameRuntime.stop();
-        p.organization.points=p.organization.best=new Decimal(10);
+        p.organization.points=p.organization.best=new Decimal(25);
         p.points=new Decimal(48);
         p.money.points=new Decimal(1500);
     });
@@ -35,7 +35,7 @@ for(const width of [1280,320])test(`Civic purchase, multi-gain confirmation and 
     await page.setViewportSize({width,height:900});await installPausedClock(page);
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
-    await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();p.organization.points=p.organization.best=new Decimal(10);p.points=new Decimal(48);p.money.points=new Decimal(499);});
+    await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();p.organization.points=p.organization.best=new Decimal(25);p.points=new Decimal(108);p.money.points=new Decimal(499);});
     await page.getByRole('button',{name:/^Money,/}).click();
     const civic=page.getByRole('button',{name:/^Civil administration/});
     await expect(page.getByRole('heading',{name:'Administrative upgrades',exact:true})).toBeVisible();
@@ -54,7 +54,7 @@ for(const width of [1280,320])test(`Civic purchase, multi-gain confirmation and 
     expect(await develop.boundingBox()).toEqual(bounds);
     await develop.press('Enter');
     await page.getByRole('button',{name:'Confirm development',exact:true}).click();
-    expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(13);
+    expect(await page.evaluate(()=>gameUI.session.saveState.player.organization.points.toNumber())).toBe(28);
     await page.getByRole('button',{name:/^Money,/}).click();
     await page.evaluate(()=>{gameUI.session.saveState.player.money.points=new Decimal(10000);});
     const depot=page.getByRole('button',{name:/^Supply depots/});await expect(depot).toContainText('10000 Money');await depot.press('Enter');await expect(depot).toContainText('Owned');

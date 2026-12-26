@@ -590,7 +590,7 @@ test('Solar Calendar unlocks nine pairs independently of library milestones',t=>
     engine.advance(1);
     assert.ok(science.earned.solar);
     assert.equal(r.writingView().components.length,6);
-    assert.equal(r.writingView().total,55);
+    assert.equal(r.writingView().total,136);
     writing.knowledge=180;
     for(let i=0;i<9;i++)assert.ok(r.composeScroll(i+'9'));
     const save=engine.exportPlayer();
