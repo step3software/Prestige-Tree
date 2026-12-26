@@ -68,7 +68,7 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
     await expect(page.getByText('Complete Winter festival',{exact:true})).toBeVisible();
     await page.evaluate(()=>{gameUI.session.saveState.player.civ.school.study=10;});
     await expect(page.locator('.knowledge .undiscovered')).toHaveCount(0);
-    await expect(page.getByText(/Fermentation/)).toHaveCount(0);
+    await expect(page.getByText(/Brew Beer from Grain/)).toHaveCount(0);
     await check();
     await page.evaluate(()=>{
         const s=gameUI.session,p=s.saveState.player;
@@ -76,9 +76,13 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
         s.advance(1);
     });
     await expect(page.locator('.knowledge .milestoneDone')).toHaveCount(3);
-    await expect(page.locator('.research-dots i')).toHaveCount(8);
+    await expect(page.locator('.research-dots i')).toHaveCount(9);
     await expect(page.getByText(/Animal Husbandry/)).toBeVisible();
-    await expect(page.getByText(/Baking/)).toHaveCount(0);
+    await expect(page.locator('.discoveries article strong').filter({hasText:/^Baking/})).toHaveCount(0);
+    const foodScience = page.locator('.research-family').filter({hasText:'Food Science'});
+    await expect(foodScience.locator('article')).toHaveCount(3);
+    expect(await foodScience.locator('article').evaluateAll(rows =>
+        rows.map(row => row.style.getPropertyValue('--depth')))).toEqual(['0','1','1']);
     await page.getByLabel('Hide earned').check();
     await expect(page.locator('.knowledge .milestoneDone')).toHaveCount(0);
     await page.getByLabel('Hide earned').uncheck();
@@ -91,15 +95,14 @@ for (const width of [1280,390,320]) test('Knowledge in school panels at '+width,
             {grain:250000,flour:250000,fuel:5000,fire:15000,construction:100});
         s.advance(1);
     });
-    const preview=page.locator('.knowledge .undiscovered');
-    await expect(preview).toContainText('Fermentation');
-    await expect(preview).toContainText('Leavened bread');
-    await expect(preview).not.toContainText('500,000');
+    const fermentation=foodScience.locator('article').filter({hasText:'Brew Beer from Grain'});
+    await expect(fermentation).toContainText('Leavened bread');
+    await expect(fermentation).toContainText('250,000');
     await check();
     await page.locator('.discoveries').screenshot({path:'test-results/discoveries-'+width+'.png'});
     await page.evaluate(()=>gameUI.commands.save());
     await page.reload();
-    await expect(page.locator('.knowledge .undiscovered')).toContainText('Fermentation');
+    await expect(fermentation).toContainText('Fermentation');
     await page.evaluate(()=>{ gameUI.session.saveState.player.civ.school.study = 125; });
     const glazing = page.locator('.discoveries article').filter({hasText:'Glazing'});
     await expect(glazing).toContainText('Doubles the bonuses from High-temperature firing.');

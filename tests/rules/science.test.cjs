@@ -32,6 +32,7 @@ test('Only an earned parent reveals the next discovery, including Study previews
     s.progress.fuel = 1000;
     engine.advance(1);
     assert.ok(visible('milling').preview);
+    assert.ok(visible('fermentation').preview);
     assert.equal(visible('baking'), undefined);
     s.knowledge = 40;
     assert.equal(visible('baking'), undefined);
@@ -39,7 +40,46 @@ test('Only an earned parent reveals the next discovery, including Study previews
     engine.advance(1);
     assert.ok(visible('milling').earned);
     assert.match(visible('baking').detail, /Needs Kilns/);
-    assert.equal(visible('fermentation'), undefined);
+    assert.equal(visible('fermentation').earned, false);
+});
+
+test('Preservation opens Beer without Milling and Baking separately enables bread', t => {
+    const {p, rules:r, science:s, engine, D} = game(t);
+    s.knowledge = 10;
+    s.progress.water = 250000;
+    engine.advance(1);
+    assert.equal(s.earned.fermentation, false);
+    Object.assign(s.progress, {meat:50000, fuel:1000});
+    engine.advance(1);
+    assert.ok(s.earned.fermentation);
+    assert.equal(s.earned.milling, false);
+    p.civ.fire = 30;
+    assert.ok(r.buyUpgrade('vats'));
+    assert.equal(r.toggleBrewing(), false);
+    assert.ok(r.setCooks(2));
+    p.civ.ingredients = {grain:1, meat:0, produce:0};
+    engine.advance(1);
+    assert.ok(p.civ.ingredients.beer > 0);
+    assert.equal(game(t, engine.exportPlayer()).p.civ.brew, true);
+    s.progress.grain = 250000;
+    engine.advance(1);
+    assert.ok(r.buyUpgrade('mills'));
+    assert.equal(r.toggleBrewing(), false);
+    p.food.points = new D(100);
+    p.civ.ingredients = {grain:0.01, meat:0, produce:0.99};
+    engine.advance(1);
+    close(p.civ.ingredients.beer, 0.005);
+    close(p.civ.ingredients.flour, 0.005);
+    close(p.civ.ingredients.grain, 0);
+    s.knowledge = 20;
+    Object.assign(s.progress, {flour:250000, fuel:5000, fire:15000, construction:100});
+    engine.advance(1);
+    assert.ok(s.earned.baking);
+    assert.ok(p.civ.brew);
+    assert.ok(r.toggleBrewing());
+    p.civ.ingredients = {flatbread:1, grain:0, meat:0, produce:0};
+    engine.advance(1);
+    assert.ok(p.civ.ingredients.bread > 0);
 });
 
 test('Grain grown counts gross harvest including seed, exactly once', t => {
@@ -143,6 +183,19 @@ test('All six families resolve cross-chain dependencies and unlock Craft project
     for(const resource of ['food','fire','water','shelter','freeTime']) {
         for(const upgrade of r.upgrades(resource).filter(item=>item.scaling)) assert.match(upgrade.effect,/Currently /);
     }
+});
+
+test('Baking alone enables Flatbread but cannot unlock Leavened bread', t => {
+    const {p, rules:r, engine, science:s} = game(t);
+    Object.assign(s.progress, {meat:50000, grain:250000, flour:250000, fuel:5000, fire:15000, construction:100});
+    engine.advance(1);
+    assert.ok(s.earned.baking);
+    assert.equal(s.earned.fermentation, false);
+    p.civ.fire = 30;
+    assert.ok(r.buyUpgrade('ovens'));
+    assert.equal(r.buyUpgrade('vats'), false);
+    assert.equal(r.summary().canLeaven, false);
+    assert.equal(r.toggleBrewing(), false);
 });
 
 test('Stored Grain advances one stage per tick with one shared crew and separate final foods', t => {

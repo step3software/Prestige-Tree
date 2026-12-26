@@ -103,7 +103,7 @@ Cooking sets Food quality. Ingredient shares set the effects. The contribution o
 
 Each Cook processes 1 Food per second, shared across enabled recipes with ingredients and fuel. Each step replaces one unit of input with one unit of output. Unused capacity passes to other recipes. A batch can advance one stage per second. Pausing a recipe leaves its inputs in storage, and later recipes can still use their own stocks.
 
-Food Preservation enables Meat → Smoked Meat. Grinding stones enable Grain → Flour, Bread ovens enable Flour → Flatbread, and Fermentation turns Flatbread into either Leavened bread or Beer. Switching the fermentation target only affects future output. Smoking and baking each use 1 Fire per 100 Food. Fermentation uses 1 Water per 10 Food. Milling needs no extra fuel. Ranchers consume only raw Grain.
+Food Preservation enables Meat → Smoked Meat. Grinding stones enable Grain → Flour, Bread ovens enable Flour → Flatbread, and Fermentation turns Grain into Beer. Food Preservation leads directly to both Milling and Fermentation. Baking and Fermentation together enable Flatbread → Leavened bread. Milling and brewing share the available Grain. Switching the fermentation target only affects future output. Smoking and baking each use 1 Fire per 100 Food. Fermentation uses 1 Water per 10 Food. Milling needs no extra fuel. Ranchers consume only raw Grain.
 
 Each product has its own share of total Food. Grain products retain Grain efficiency, and Smoked Meat retains Meat's Work bonus. Only the current food contributes its other effects. Finished products keep their properties when processing stops. Food spoilage reduction stops at 100%.
 

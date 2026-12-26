@@ -15,9 +15,9 @@
     <template v-if="civ.processing.length">
         <button v-for="stage in civ.processing" :key="stage.id" :disabled="frozen" class="text-button"
             :aria-pressed="!player.civ.pausedStages[stage.id]" @click="toggleProcessing(stage.id)">
-            {{stage.name}} · {{player.civ.pausedStages[stage.id] ? 'Off' : 'On · ' + number(stage.quantity,2) + '/s'}}
+            {{stage.id === 'vats' && !civ.canLeaven ? 'Brew Beer' : stage.name}} · {{player.civ.pausedStages[stage.id] ? 'Off' : 'On · ' + number(stage.quantity,2) + '/s'}}
         </button>
-        <button v-if="player.civ.improvements.vats" :disabled="frozen" class="text-button" @click="toggleBrewing">Ferment into {{player.civ.brew ? 'Beer' : 'Leavened bread'}} · Switch</button>
+        <button v-if="player.civ.improvements.vats && civ.canLeaven" :disabled="frozen" class="text-button" @click="toggleBrewing">Ferment into {{player.civ.brew ? 'Beer' : 'Leavened bread'}} · Switch</button>
     </template>
 </section>
 

@@ -84,7 +84,7 @@ On Study conversion Seasonal Rites keeps completed seasons and applies the calen
 
 Scientific Knowledge is permanent. Study previews discoveries within reach of one conversion. Each family starts with its first discovery. Earning it reveals the next one if it is within reach. Requirements from other families can block earning a visible discovery. Converting Study in **any subject** starts a new Tier 4 run. It clears production and construction counters while preserving every earned discovery. Lower prestiges keep those counters, even if they reset a field, herd, building or inventory.
 
-Once you have Scientific Knowledge, all qualifying production counts throughout the run, even before a prerequisite is complete. Each family advances in order. A discovery checks its Knowledge threshold, the previous discovery in its family and all goals below. It never spends balances. For example, growing 100,000 Grain earns Seed Selection at 5 Knowledge even if most of the crop went into meals or seed. Buying Food or editing the balance adds nothing.
+Once you have Scientific Knowledge, all qualifying production counts throughout the run, even before a prerequisite is complete. Food Preservation reveals two independent paths, Fermentation and Milling. Milling leads to Baking. A discovery checks its Knowledge threshold, its parent discovery and all goals below. It never spends balances. For example, growing 100,000 Grain earns Seed Selection at 5 Knowledge even if most of the crop went into meals or seed. Buying Food or editing the balance adds nothing.
 
 | Family | Knowledge | Discovery | Additional goals in this run | Unlock |
 | --- | ---: | --- | --- | --- |
@@ -92,9 +92,9 @@ Once you have Scientific Knowledge, all qualifying production counts throughout 
 | | 10 | Animal Husbandry | Produce 250,000 Meat and grow 200,000 Grain | Ranching replaces Hunt, Grazing lands |
 | | 80 | Selective Breeding | Raise 2,000 newborn animals | Breed selection |
 | Food Science | 5 | Food Preservation | Produce 50,000 Meat and burn 1,000 Fire cooking | Smoked Meat |
+| | 10 | Fermentation | Food Preservation and 250,000 Water produced | Grain → Beer |
 | | 10 | Milling | Grow 250,000 Grain | Grinding stones |
-| | 20 | Baking | Kilns, mill 250,000 Grain and burn 5,000 Fire cooking | Bread ovens |
-| | 40 | Fermentation | Bake 500,000 Flatbread and produce 250,000 Water | Leavened bread or Beer |
+| | 20 | Baking | Kilns, mill 250,000 Grain and burn 5,000 Fire cooking | Bread ovens and, with Fermentation, Leavened bread |
 | Pyrotechnology | 5 | Charcoal | Generate 5,000 Fire | Charcoal burning |
 | | 20 | Kilns | Generate 15,000 Fire and finish 100 builds | Separate High-temperature firing upgrades for food jars, water jars and clay pipes (+5% per Fire capacity, 5 Craft + 8 Fire in total) |
 | | 125 | Glazing | Generate 50,000 Fire and produce 1,000,000 Water | Doubles the bonuses from **High-temperature firing**. |
@@ -154,7 +154,7 @@ Research permanently unlocks one-time upgrades. Buy them on the relevant resourc
 | Food Preservation | Meat → Smoked Meat | 1 Fire per 100 smoked |
 | Grinding stones | Grain → Flour | None |
 | Bread ovens | Flour → Flatbread | 1 Fire per 100 baked |
-| Fermentation | Flatbread → Leavened bread or Beer | 1 Water per 10 fermented |
+| Fermentation | Grain → Beer, or Flatbread → Leavened bread with Baking | 1 Water per 10 fermented |
 
 [Food composition](civilization.md#food-quality-and-fields) determines Growth, Work speed, efficiency, trade value, Time and spoilage. Cooking scales those effects. Switching between Bread and Beer affects future batches.
 
@@ -169,7 +169,7 @@ These are proposals only. Percentages assume a full stock at 100% quality. Proce
 | Berries → Dried berries → Preserves | Dried berries add 75% trade value and reduce spoilage by 50%. Preserves could extend storage life further. |
 | Berries → Juice → Wine | An alternative to drying for settlements focused on trade. |
 | Meat → Smoked meat → Cured meat | Curing could improve Smoked Meat’s trade value. |
-| Grain → Malt → Beer | Explore a separate brewing path alongside baking. Current fermentation uses Flatbread. |
+| Grain → Malt → Beer | Explore a separate brewing path alongside baking. Beer currently uses Grain directly. |
 | Fish → Salted fish → Fish sauce | Fish adds 50% Study production. Salting adds 150% trade value and reduces spoilage by 75%. Fish sauce could become a high-value export. |
 | Milk → Butter → Cheese | Explore a dairy branch of Ranching. |
 
