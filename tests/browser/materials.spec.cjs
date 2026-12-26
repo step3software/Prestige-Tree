@@ -149,6 +149,7 @@ test('equipment families stay as resource stacks and material knowledge never up
  await page.evaluate(()=>{gameUI.session.saveState.player.civ.improvements.farming=true;});
  for(let i=0;i<3;i++){
   await expect(sickles).toHaveCount(0);
+  await expect(sticks).toContainText('Gather yield ×1.5 per level');
   await sticks.press('Enter');
   await page.evaluate(()=>gameUI.session.advance(12));
  }

@@ -202,7 +202,7 @@ function createCivilizationRules({ saveState }) {
         pipes: {effect: "Spring flow +5 Water/min", resource: "water", name: "Clay pipes", description: "Add 5 Water/min to spring flow per pipe. Pay Fire once, without ongoing fuel use.", costs: {craft: 2, fire: 2}},
         copperPipes: {effect: "Spring flow +10 Water/min", resource: "water", name: "Copper pipes", description: "Add 10 Water/min to spring flow per pipe; clay pipes keep their bonus.", costs: {craft: 3, fire: 3}},
         lashings: {effect: "Hut work scaling 1.35× → 1.25×", resource: "shelter", name: "Cord lashings", description: "Hut construction work scales by 1.25 per hut instead of 1.35.", costs: {craft: 1}},
-        digging: {effect: "Gather yield +25%", resource: "food", name: "Digging sticks", description: "Gathering returns 25% more Food with the same crew and duration.", costs: {craft: 0}},
+        digging: {effect: "Gather yield +50%", resource: "food", name: "Digging sticks", description: "Gathering returns 50% more Food with the same crew and duration.", costs: {craft: 0}},
         butchery: {effect: "Hunt yield +50%", resource: "food", name: "Copper knives", description: "Hunting returns 50% more Food with the same crew and duration.", costs: {craft: 3, fire: 3}},
         foodBaskets: {effect: "+40 Food storage per basket", resource: "food", name: "Woven food baskets", description: "+40 Food storage per basket.", costs: {}},
         foodJars: {effect: "+80 Food storage per jar", resource: "food", name: "Earthenware food jars", description: "+80 Food storage per jar; earlier baskets keep their capacity.", costs: {craft: 2, fire: 2}},
@@ -2179,7 +2179,7 @@ function createCivilizationRules({ saveState }) {
             yieldMultiplier = 1 + level * 0.35;
         }
         duration /= workerSpeed();
-        const toolBonus = id === "gather" ? Math.pow(1.25, equipmentLevel("digging")) :
+        const toolBonus = id === "gather" ? Math.pow(1.5, equipmentLevel("digging")) :
             id === "hunt" ? Math.pow(1.5, equipmentLevel("butchery")) : 1;
         const carryingBonus = id === "water" ? ["water-storage", "jars", "copperWaterVessels"].reduce(
             (total, container) => total + containerCapacity[container] * Math.min(1, equipmentLevel(container)), 0) : 0;
@@ -2187,7 +2187,7 @@ function createCivilizationRules({ saveState }) {
         const waterLoadMultiplier = id === "water" ? workers * (owns("buckets") ? 2 : 1) : 1;
         const reward = (base.reward + carryingBonus + mathValue("flatYield")) * waterLoadMultiplier * toolBonus * yieldMultiplier * knowledgeEffect() * productionFactor * yieldFactor(base.resource) *
             (base.resource === "food" ? knowledgeFactors(player()).fieldcraft : 1) * mathFactor("arithmetic") * mathFactor("yieldBonus") * mathFactor("probability");
-        return {id, name: actionNames[id], ...base, workers, duration, reward, level, unlocked,
+        return {id, name: actionNames[id], ...base, workers, duration, reward, toolBonus, level, unlocked,
             automatic: false,
             repeatAvailable: base.resource === "food" && foodOrdersAvailable() && unlocked,
             repeatCap: repeatCap("food"), routeAvailable: routeAvailable && routeMaximum > 0, routeMaximum,
@@ -2391,7 +2391,7 @@ function createCivilizationRules({ saveState }) {
             copperFoodVessels: "+" + Number(containerSize("copperFoodVessels").toFixed(1)) + " Food storage per granary",
             copperWaterVessels: "+" + Number(containerSize("copperWaterVessels").toFixed(1)) + " Water storage per cistern" +
                 (level === 0 ? " · +" + containerCapacity.copperWaterVessels + " carrying capacity" : ""),
-            digging: "Gather yield ×1.25 per level", butchery: "Hunt yield ×1.5 per level",
+            digging: "Gather yield ×1.5 per level", butchery: "Hunt yield ×1.5 per level",
             clayPots: "Cooking fuel ×0.75 per level", copperPots: "Fuel ×0.75 · Cooking quality bonus +25% per level",
             pipes: "Spring flow +" + productOutput("pipes", 5) + " Water/min per pipe.", copperPipes: "Spring flow +" + Number(productOutput("copperPipes", 10).toFixed(2)) + " Water/min per pipe.", copperAxes: "Construction speed ×2 per level",
         };

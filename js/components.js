@@ -165,7 +165,7 @@ function jobRows(view, job, problem) {
         if (job.id === 'gather') {
             factor('Explore farther · yield', 1.5 ** job.level);
             factor('Explore farther · time', 1.2 ** job.level);
-            factor('Digging sticks · yield', 1.25 ** eq.digging);
+            factor('Digging sticks · yield', job.toolBonus);
         } else if (job.id === 'hunt') {
             factor('Bigger game · yield', 2 ** job.level);
             if (job.level) line('Bigger game · crew', '×1.5 per level');

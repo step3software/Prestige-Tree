@@ -102,10 +102,10 @@ test('material and predecessor guards apply to every new purchase and imported p
 });
 test('equipment effects compound, preserve dispatched snapshots and keep chunk/save parity',t=>{
     const g=game(t);fund(g);const base=g.e.actionDefinition('gather').reward;
-    finish(g,'digging');assert.equal(g.e.actionDefinition('gather').reward,base*1.25);
+    finish(g,'digging');assert.equal(g.e.actionDefinition('gather').reward,base*1.5);
     g.e.dispatch('gather');const snapshot=g.p.civ.actions.gather.reward;finish(g,'digging');
-    assert.equal(g.e.actionDefinition('gather').reward,base*1.25**2);
-    assert.equal(snapshot,base*1.25);
+    assert.equal(g.e.actionDefinition('gather').reward,base*1.5**2);
+    assert.equal(snapshot,base*1.5);
     g.e.dispatch('gather');g.e.startProject('shelter-home');
     const clone=game(t,g.engine.exportPlayer());g.engine.advance(5);for(let n=0;n<10;n++)clone.engine.advance(.5);
     assert.equal(g.engine.exportPlayer(),clone.engine.exportPlayer());

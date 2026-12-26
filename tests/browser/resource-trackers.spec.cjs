@@ -65,7 +65,7 @@ for (const width of [1280,320]) test('tracker details show effective flows and s
         const button=id=>page.locator('[data-job="'+id+'"] .action-controls .help-anchor');
         await actionHelp(button('gather'),'+36 Food/min');
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.equipment.digging=1;});
-        await actionHelp(button('gather'),'Next trip +7.5 Food');
+        await actionHelp(button('gather'),'Next trip +9 Food');
         for(const [name,detail] of [['Water','Seepage'],['Energy','Burnout'],['Shelter','Kept on prestige'],
             ['Craft',null],['Organization','Upkeep divisor bonus'],['Money',null],['Time','Food crews']]){
             if(!detail){await tab(name);await expect(tracker.getByRole('tooltip',{includeHidden:true})).toHaveCount(0);}else{

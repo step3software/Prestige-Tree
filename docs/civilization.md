@@ -115,7 +115,7 @@ Each plot needs 15 Farmer-seconds of Planting and 20 of Harvest at base speed. E
 
 The two expedition buyables unlock at Organization milestone 2 and retain the trip tradeoffs and per-level prices described below. Removed Provisioning, Food baskets, river traps and Farming tools no longer have purchase paths or ongoing effects. Their migrated active trips retain their saved contracts.
 
-Each Wooden spear level multiplies hunting speed by 1.1 and divides the bigger-game crew by 1.2, rounding up once after all spear levels with a minimum of one worker. Food yield is unchanged. Digging sticks adds 25% Gather yield; Copper knives add 50% Hunt yield per copy after the Wooden spears tier. Food crews remain staffed. Cultivated fields becomes available at Organization 6 and retains its Food/Water/Craft costs and spends 2 Organization. Farmers work continuously after assignment. Automatic sluice becomes available at Organization 15. See the early milestone contract below for queue unlocks and staffing.
+Each Wooden spear level multiplies hunting speed by 1.1 and divides the bigger-game crew by 1.2, rounding up once after all spear levels with a minimum of one worker. Food yield is unchanged. Each level of Digging sticks multiplies Gather yield by 1.5; Copper knives add 50% Hunt yield per copy after the Wooden spears tier. Food crews remain staffed. Cultivated fields becomes available at Organization 6 and retains its Food/Water/Craft costs and spends 2 Organization. Farmers work continuously after assignment. Automatic sluice becomes available at Organization 15. See the early milestone contract below for queue unlocks and staffing.
 
 ## Materials and equipment
 
@@ -128,7 +128,7 @@ Buyables are purchased through one stack button per family on its resource tab. 
 | Water / Water containers | Crafting: Tightly woven baskets, +20 storage each and +20 manual collection on the first copy | Clay: Earthenware water jars, +40 storage each and +40 collection on the first copy. Copper: Copper cisterns, +60 storage each and +60 collection on the first copy. |
 | Fire panel / Cooking vessels | Clay and Fire: Clay cooking pots, 2 Craft and fuel use ×0.75 each | Copper: Copper pots, 3 Craft, fuel use ×0.75 and +25% Cooking quality bonus each |
 | Food / Hunting tools | Wooden spears (Crafting): each level multiplies Hunt speed by 1.1 and divides required crew by 1.2, rounded up, minimum one | Fill all spear slots and learn Copper working to build Copper knives (3 Craft + 3 Fire each). Each adds a ×1.5 Hunt yield multiplier alongside spear effects. |
-| Food / Harvesting tools | Digging sticks (Crafting): Gather yield ×1.25 each | Fill all stick slots, learn Copper working and buy Cultivated fields to build Copper sickles (3 Craft + 3 Fire each). With n sickles, Harvest time falls by 50% × n / (n + 1). Yield stays the same. |
+| Food / Harvesting tools | Digging sticks (Crafting): Gather yield ×1.5 each | Fill all stick slots, learn Copper working and buy Cultivated fields to build Copper sickles (3 Craft + 3 Fire each). With n sickles, Harvest time falls by 50% × n / (n + 1). Yield stays the same. |
 | Water / Pipes | Both tiers require Gravity-fed spring. Clay pipes require Clay and Fire access, cost 2 Craft + 2 Fire and add 5 Water/min each. | Copper pipes cost 3 Craft + 3 Fire and add 10 Water/min each. |
 | Shelter / Copper axes | Copper: 3 Craft and 3 Fire per copy, construction speed ×2 for Huts and Houses | No further tier yet |
 

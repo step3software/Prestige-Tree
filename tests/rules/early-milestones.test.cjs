@@ -40,7 +40,7 @@ test('material equipment and retained Organization upgrades charge their actual 
  buy('copperAxes','craft',3);buy('digging','craft',1);buy('hunting','craft',1);
  assert.equal(e.startProject('butchery'),false);
  p.civ.equipment.hunting=3;buy('butchery','craft',3);engine.advance(10);
- assert.equal(e.actionDefinition('gather').reward,7.5);assert.equal(e.actionDefinition('hunt').reward,36);assert.equal(e.actionDefinition('hunt').workers,2);
+ assert.equal(e.actionDefinition('gather').reward,9);assert.equal(e.actionDefinition('hunt').reward,36);assert.equal(e.actionDefinition('hunt').workers,2);
  assert.equal(e.summary().rostersAvailable,true);assert.equal(e.setRouteLevel('gather',0),true);
 });
 
