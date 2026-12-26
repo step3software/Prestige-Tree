@@ -279,12 +279,13 @@ test('seasonal Festival sections finish through legal commands at active and reg
 
 test('Cooking and burnout section agrees across active/regular checks, rough/fixed steps and reload',t=>{
  // Constructed section: grant MS4, eight people, full Fire and 40 Food/Water.
- // Five cooks operate without expeditions. At 20s assign one tender; at 40s
+ // Five cooks improve Grain efficiency without expeditions. At 20s assign one tender; at 40s
  // release cooks. Real commands exercise idle upkeep, recovery and worker release.
  const seed=createBalanceEngine();t.after(seed.dispose);
  const p=seed.player,D=p.points.constructor,e=seed.session.modRules.civilization;
  p.organization.best=new D(4);p.organization.points=new D(4);p.points=new D(8);
  p.food.points=new D(40);p.water.points=new D(40);p.civ.fire=10;
+ p.civ.ingredients={produce:0,meat:0,grain:1};
  assert.equal(e.setCooks(5),true);
  const start=seed.exportPlayer(),outcomes=[];
  for(const cadence of [5,20])for(const step of [1,5]){
@@ -485,9 +486,14 @@ test('legal active and regular play earn hearths and grow to twenty people',t=>{
   e.recall("water");
   assert.equal(e.setCooks(5),true);assert.equal(e.setFireTenders(3),true);assert.equal(e.dispatch('gather'),true);
   assert.equal(e.supply().cooks,5);assert.ok(e.supply().laborUsed<=p.points.toNumber());
-  const demand=e.supply().consumption.food;engine.advance(1);assert.ok(demand<e.supply().demand);assert.equal(p.civ.actions.gather.reward,e.actionDefinition("gather").reward);
+  const meals=e.fireStatus();
+  assert.ok(meals.quality>1);
+  assert.ok(Math.abs(meals.foodDemand-meals.baseFoodDemand/(1+0.5*p.civ.ingredients.grain*meals.quality))<1e-8);
+  assert.ok(meals.foodGrowth+meals.foodWork+meals.efficiency>0.5);
+  engine.advance(1);
+  assert.equal(p.civ.actions.gather.reward,e.actionDefinition("gather").reward);
   assert.equal(e.setCooks(0),true);engine.exportPlayer();
-  console.log(strategy+' legal Cooks: 5 cooks + 3 tenders + Gather crew staffed at '+time+'s; Food upkeep reduced, then cooks released (synthetic).');
+  console.log(strategy+' legal Cooks: 5 cooks + 3 tenders + Gather crew staffed at '+time+'s; ingredient effects improved, then cooks released (synthetic).');
  }
 });
 
