@@ -570,12 +570,6 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 return {...target, state, credit, percent: target.active ? percent : 0};
             });
         },
-        foodEffects() {
-            const f = this.civ.fire;
-            return [['Growth',f.foodGrowth],['Work',f.foodWork],['Food efficiency',f.efficiency],
-                ['Trade value',f.tradeValue],['Time production',f.beerTime],['Spoilage',-f.preservation]]
-                .filter(([,amount])=>amount).map(([name,amount])=>name + (amount > 0 ? ' +' : ' −') + this.number(Math.abs(amount)*100,1) + '%');
-        },
         foodMix() {
             const stock = binding.player.food.points.toNumber();
             if (!stock) return [];
@@ -730,6 +724,37 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const {rows,heading,line,n} = breakdown(this);
             heading('Investment', '+1 ' + this.selected.name);
             for (const cost of this.selected.costs) line(cost.name, '−' + n(cost.cost,2));
+            return rows;
+        },
+        foodHelp() {
+            if (!this.foodMix.length) return [{label: 'No Food'}];
+            const f = this.civ.fire;
+            const c = binding.player.civ;
+            const percent = value => this.number(100 * value, 1) + '%';
+            const rows = [];
+            const bonus = (label, value) => {
+                if (value) rows.push({label, value: (value > 0 ? '+' : '−') + percent(Math.abs(value))});
+            };
+            for (const item of this.foodMix) {
+                rows.push({kind: 'heading', label: item.label, value: this.number(item.amount, 1) + ' Food · ' + percent(item.share)});
+                if (item.id === 'produce') bonus('Growth', f.berryGrowth);
+                if (item.id === 'grain') {
+                    bonus('Food efficiency', f.efficiency);
+                    const stages = {flour: 'Flour', flatbread: 'Flatbread', bread: 'Leavened bread', beer: 'Beer'};
+                    const products = Object.entries(stages).filter(([id]) => c.processing[id])
+                        .map(([id, name]) => name + ' ' + percent(c.processing[id]));
+                    if (products.length) rows.push({kind: 'note', label: products.join(' · ')});
+                    bonus('Growth', f.grainGrowth);
+                    bonus('Trade value', f.grainTrade);
+                    bonus('Time production', f.beerTime);
+                }
+                if (item.id === 'meat') {
+                    bonus('Work', f.foodWork);
+                    if (c.school.science.earned.preservation) rows.push({kind: 'note', label: 'Smoked Meat · Best at 10 Fire'});
+                    bonus('Trade value', f.smoked);
+                    bonus('Spoilage', -f.preservation);
+                }
+            }
             return rows;
         },
         resourceHelp() { return trackerRows(this, this.selected.id === 'energy' ? 'fire' : this.selected.id); },

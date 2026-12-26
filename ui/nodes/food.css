@@ -1,6 +1,10 @@
 .food-quality, .field-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .food-quality, .fields { margin: 18px 0; }
-.food-quality h3, .field-heading h3 { margin: 0; font-size: 17px; }
+.food-quality { justify-content: center; }
+.food-quality .diet-summary { width: 100%; gap: 10px; cursor: help; }
+.diet-summary .ingredients { flex: 1; min-width: 0; }
+.quality-number { flex: none; font-size: 17px; }
+.field-heading h3 { margin: 0; font-size: 17px; }
 .food [data-ingredient="produce"], .food [data-job="gather"] > progress { --food-color: #be8aff; }
 .food [data-ingredient="grain"], .food .crop-stages progress { --food-color: #f2cf54; }
 .food [data-ingredient="meat"], .food [data-job="hunt"] > progress { --food-color: #ff7169; }

@@ -1843,13 +1843,16 @@ function createCivilizationRules({ saveState }) {
         const {flour, flatbread, bread, beer} = c.processing;
         const smoked = meat * scale * smokingStrength();
         const grainScale = grain * scale;
-        return {quality, cooking, smoked,
-            foodGrowth: scale * produce * 0.5 + grainScale * (0.25 * flatbread + 0.5 * bread),
+        const berryGrowth = scale * produce * 0.5;
+        const grainGrowth = grainScale * (0.25 * flatbread + 0.5 * bread);
+        const grainTrade = grainScale * (0.25 * flour + 0.5 * flatbread + bread + 2 * beer);
+        return {quality, cooking, smoked, berryGrowth, grainGrowth, grainTrade,
+            foodGrowth: berryGrowth + grainGrowth,
             foodWork: scale * meat * 0.5,
             efficiency: grainScale * 0.5,
             beerTime: grainScale * beer * 0.5,
             preservation: Math.min(1, smoked * 0.5),
-            tradeValue: smoked + grainScale * (0.25 * flour + 0.5 * flatbread + bread + 2 * beer)};
+            tradeValue: smoked + grainTrade};
     }
     function fireRisk(ratio, tenders) {
         const interval = ratio >= 1.5 ? 3 : ratio >= 1.25 ? 10 : ratio >= 1.1 ? 30 : 0;

@@ -1,26 +1,24 @@
 <section class="food-quality" aria-label="Food quality">
-    <h3>Food quality {{number(100 * civ.fire.quality,1)}}%</h3>
-    <div v-if="foodEffects.length" class="diet-effects"><span v-for="effect in foodEffects" :key="effect">{{effect}}</span></div>
-    <p v-if="player.civ.school.science.earned.preservation" class="processing">Smoked Meat · Trade +{{number(100 * civ.fire.smoked,1)}}% · Best at 10 Fire</p>
-    <template v-if="player.civ.school.science.earned.milling">
-        <p class="processing">Flour {{number(player.civ.processing.flour * 100,1)}}% · Flatbread {{number(player.civ.processing.flatbread * 100,1)}}% · Leavened bread {{number(player.civ.processing.bread * 100,1)}}% · Beer {{number(player.civ.processing.beer * 100,1)}}%</p>
-        <template v-for="(name,id) in {mills:'Mill', ovens:'Bake', vats:'Ferment'}" :key="id">
-            <button v-if="player.civ.improvements[id]" :disabled="frozen" class="reset"
-                :aria-pressed="!player.civ.pausedStages[id]" @click="toggleProcessing(id)">{{name}} · {{player.civ.pausedStages[id] ? 'Off' : 'On'}}</button>
-        </template>
-        <button v-if="player.civ.improvements.vats" :disabled="frozen" class="reset" @click="toggleBrewing">Ferment into {{player.civ.brew ? 'Beer' : 'Leavened bread'}} · Switch</button>
-    </template>
-    <div class="ingredients" role="group" aria-label="Food composition">
-        <span v-if="!foodMix.length" class="empty-mix">No Food</span>
-        <span v-for="item in foodMix" :key="item.id" class="food-share"
-            :data-ingredient="item.id" :style="{flexGrow: 100 * item.share}"
-            :title="item.label + ' · ' + number(item.amount,1) + ' Food · ' + number(100 * item.share,1) + '%'">
-            <span class="share-label">
-                <span>{{item.label}}</span>
-                <strong>{{number(100 * item.share,1)}}%</strong>
+    <help-tip class="diet-summary" label="Food quality" tabindex="0" :text="foodHelp">
+        <strong class="quality-number">{{number(100 * civ.fire.quality,1)}}%</strong>
+        <span class="ingredients" role="group" aria-label="Food composition">
+            <span v-if="!foodMix.length" class="empty-mix">No Food</span>
+            <span v-for="item in foodMix" :key="item.id" class="food-share"
+                :data-ingredient="item.id" :style="{flexGrow: 100 * item.share}">
+                <span class="share-label">
+                    <span>{{item.label}}</span>
+                    <strong>{{number(100 * item.share,1)}}%</strong>
+                </span>
             </span>
         </span>
-    </div>
+    </help-tip>
+    <template v-if="player.civ.school.science.earned.milling">
+        <template v-for="(name,id) in {mills:'Mill', ovens:'Bake', vats:'Ferment'}" :key="id">
+            <button v-if="player.civ.improvements[id]" :disabled="frozen" class="text-button"
+                :aria-pressed="!player.civ.pausedStages[id]" @click="toggleProcessing(id)">{{name}} · {{player.civ.pausedStages[id] ? 'Off' : 'On'}}</button>
+        </template>
+        <button v-if="player.civ.improvements.vats" :disabled="frozen" class="text-button" @click="toggleBrewing">Ferment into {{player.civ.brew ? 'Beer' : 'Leavened bread'}} · Switch</button>
+    </template>
 </section>
 
 <section class="expeditions" aria-labelledby="expeditions-title">
