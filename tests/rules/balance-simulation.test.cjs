@@ -967,6 +967,7 @@ test('staffed trade earns the depot unlock and funds a next-run cap with step an
   for(;elapsed<100000;elapsed+=20){
    policy.act();if(engine.player.civ.trade.unlocks.depot&&unlock===null)unlock=elapsed;
    if(engine.player.civ.trade.active.depot===3)break;
+   assert.equal(engine.player.points.toNumber(),8,'Trade keeps the settlement staffed until prestige');
    for(let part=0;part<20;part+=chunk)engine.advance(chunk);
    if(elapsed+20===1000){const save=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(save);policy=createDepotPolicy(engine);}
   }

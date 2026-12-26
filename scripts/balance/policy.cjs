@@ -147,14 +147,18 @@ function createPolicy(engine,settings,onAction=()=>{}){
   return {act,counts,recent};
 }
 /** Bounded caravan section: earn upgrades in price order using the real guards. */
-function createCaravanUpgradePolicy(engine) {
+function createCaravanUpgradePolicy(engine, foodReserve = 0) {
   const economy=engine.session.modRules.civilization,p=engine.player;
   const order=['market-contacts','bigger-wagons','mapped-trade-routes','civic-administration','caravan-office'];
   return {act() {
     const next=order.find(id=>!p.civ.trade.upgrades[id] && (id!=="civic-administration" || p.organization.points.gte(25)));
     if(next)economy.buyUpgrade(next);
     economy.setMerchants(1);
-    if(p.civ.trade.upgrades['caravan-office'])economy.setCaravanRepeat(5);
+    if (foodReserve) {
+      // A queued repeat can spend the last Food between decisions.
+      const {cost} = economy.summary().trade.caravan;
+      if (p.food.points.gte(cost + foodReserve)) economy.sendCaravan();
+    } else if(p.civ.trade.upgrades['caravan-office'])economy.setCaravanRepeat(5);
     else economy.sendCaravan();
     if (!p.civ.farmers && economy.supply().availableWorkers >= 5) economy.setFarmers(3);
     seedFields(economy,p);
@@ -163,7 +167,7 @@ function createCaravanUpgradePolicy(engine) {
 }
 /** Continue staffed trade through the depot unlock and a three-depot funded run. */
 function createDepotPolicy(engine) {
-  const caravan=createCaravanUpgradePolicy(engine),economy=engine.session.modRules.civilization,p=engine.player;
+  const caravan=createCaravanUpgradePolicy(engine, 20),economy=engine.session.modRules.civilization,p=engine.player;
   return {act() {
     caravan.act();
     if(!p.civ.trade.unlocks.depot)economy.buyUpgrade('supply-depots');
