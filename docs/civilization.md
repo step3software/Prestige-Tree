@@ -2,6 +2,8 @@
 
 Population is the base resource. Food, Water and Shelter are the opening nodes, followed by Craft/Organization. Organization milestone 10 makes Money and Time available together; seasonal preparation remains available while Time is visible. Retained progress stays visible and active bonuses remain effective while locked. Education/Culture remain locked and hidden. This playable slice implements the owner's worker-action design; future eras remain separate work.
 
+On mobile, tap the colored node symbol in the header to open the map. Select a node to jump to it, or close the map to stay where you are. Swipe left for the previous node and right for the next, reading each row from left to right. On the header symbol, up and down also move backward and forward. Vertical swipes on the page scroll normally.
+
 ## First minutes
 
 Start with 2 Population, 10 Food, 10 Water and 2 permanent housing spaces. Growth waits until purchased huts provide enough space. Send Gather and Collect water; their crews return automatically with the yield. Earn the first Organization point immediately to unlock hut construction; buy Crafting for 10 Craft to reveal repeatable equipment. Hunt is available at current Organization 2 without Craft or equipment. Wooden spears improve later hunts. The two expedition buyables arrive at Organization 2 and both overseer queues at 4. Materials are purchased in Craft; equipment buyables stay on their resource tabs. Fishing and river traps remain removed. Dispatching a busy route or overbooking workers fails without spending anything.

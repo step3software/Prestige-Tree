@@ -14,6 +14,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .game-header { position: sticky; top: 0; z-index: 101; background: var(--background); padding: 10px 0 6px; border-bottom: 1px solid var(--color); }
 .masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin-bottom: 4px; }
 .game-title { margin: 0; font-size: 17px; }
+.game-brand { display: flex; align-items: center; gap: 10px; margin: 0; }
+.current-node { display: none; }
+dialog.tree-section { margin: auto; width: min(420px, calc(100% - 20px)); padding: 12px; border: 1px solid #777; border-radius: 14px; overscroll-behavior: contain; }
+dialog.tree-section .resource-tree { display: block; }
+dialog.tree-section .resource-tier { padding: 12px 0; }
+dialog.tree-section .node-row { gap: 6px; }
+dialog.tree-section .resource-node { padding: 0; margin: 0 auto 4px; max-width: 100%; height: auto; aspect-ratio: 1; }
+.map-close { position: absolute; right: 8px; top: 6px; width: 36px; margin: 0; padding: 0; font-size: 22px; border: 1px solid #555; border-radius: 50%; background: #202020; color: var(--color); }
+dialog.tree-section #tree-title { margin: 4px 40px 10px; overflow-wrap: anywhere; }
 .masthead nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; }
 .masthead .tabButton, #app .text-button, .automation-controls button { min-height: 30px; margin: 0; padding: 4px 8px; font-size: 13px; }
 #save-status { display: inline-block; width: 7ch; font-size: 12px; }
@@ -183,6 +192,10 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 @media (max-width: 900px) {
     #app { --page-gutter: 12px; padding: 0 var(--page-gutter) 8px; }
     .game-header { padding-top: 8px; }
+    .masthead .game-title { font-size: 14px; }
+    .masthead .tabButton { font-size: 12px; }
+    .current-node { display: grid; place-items: center; touch-action: none; width: 36px; height: 36px; margin: 0; padding: 0; border: 2px solid #ffffff70; border-radius: 50%; color: #101010; font-size: 17px; font-weight: bold; }
+    .resource-panel { touch-action: pan-y pinch-zoom; }
     .population-banner { flex-wrap: wrap; gap: 4px 12px; padding: 4px 0; }
     .shortage-warning { margin-left: 0; flex-wrap: wrap; white-space: normal; }
     .game-layout { display: flex; flex-direction: column; --tree-gap: var(--page-gutter); gap: 0; }
@@ -196,9 +209,7 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
 }
 @media (max-width: 600px) {
     .masthead { flex-wrap: wrap; gap: 4px; }
-    .masthead .game-title { font-size: 14px; }
     .masthead nav { width: 100%; justify-content: space-between; gap: 2px; }
-    .masthead .tabButton { font-size: 12px; }
     .action-controls .upg, .action-controls .tabButton { min-height: 40px; }
     input[type="range"] { width: 120px; min-height: 32px; }
     select { min-height: 36px; font-size: 16px; }

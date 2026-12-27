@@ -426,8 +426,10 @@ function trackerRows(view, id) {
 function createGameView({derivedState, effects, gameHelpers, gameRules, helpContent, layerRegistry, modRules, saveCommands, saveState, runtimeServices}) {
     let app;
     let helpSequence = 0;
+    let nodeSwipe = null;
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
     const ui = effects.observe({
+        nodeMap: false,
         law:{when:"always",threshold:1,and:"always",second:1,action:"gather",amount:1},
         workParts:[], position:null, charter:"Capital", climate:"normal", transfer:"food", rules: null, researchOpen: {}, hideEarned: false, mathPreview: "", mathModes: {}, editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", batch: 1, classroomSelections: {}, scrollSelection: "01", writingFormat: 0, bindingBook: "", supplyQuantities: {}});
     const slider = effects.observe({draft: null});
@@ -789,10 +791,46 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             ui.settings = !ui.settings;
             if (ui.settings) this.$nextTick(() => effects.document.getElementById('settings')?.scrollIntoView({block: 'start'}));
         },
-        select(id) {
+        openNodeMap() {
+            ui.nodeMap = true;
+            this.$nextTick(() => {
+                const map = this.$refs.nodeMap;
+                map.showModal();
+                map.querySelector('[aria-pressed="true"]')?.focus();
+            });
+        },
+        cancelNodeSwipe() { nodeSwipe = null; },
+        startNodeSwipe(event) {
+            nodeSwipe = null;
+            if (this.frozen || ui.nodeMap || event.touches.length !== 1 || effects.window.innerWidth > 900) return;
+            if (event.target.closest('input, select, textarea, [contenteditable], .control-tooltip, .range-control')) return;
+            const touch = event.touches[0];
+            nodeSwipe = {id: touch.identifier, x: touch.clientX, y: touch.clientY, tab: binding.player.tab,
+                icon: event.currentTarget.classList.contains('current-node')};
+        },
+        finishNodeSwipe(event) {
+            const start = nodeSwipe;
+            nodeSwipe = null;
+            if (!start || event.touches.length || this.frozen || ui.nodeMap || start.tab !== binding.player.tab) return;
+            const touch = event.changedTouches[0];
+            if (touch.identifier !== start.id) return;
+            const dx = touch.clientX - start.x, dy = touch.clientY - start.y;
+            // Reserve vertical gestures for page scrolling except on the map button.
+            const vertical = start.icon && Math.abs(dy) > Math.abs(dx);
+            const distance = vertical ? dy : dx;
+            if (Math.abs(distance) < Math.max(start.icon ? 18 : 50, 1.5 * Math.abs(vertical ? dx : dy))) return;
+            if (event.cancelable) event.preventDefault();
+            const nodes = this.rows.flat();
+            const index = nodes.findIndex(node => node.id === start.tab);
+            const next = nodes[index + Math.sign(distance)];
+            if (index >= 0 && next) this.select(next.id, true);
+        },
+        select(id, swipe = false) {
             if (!layerRegistry.layers[id] || !modRules.civilization.summary().nodes.some(node => node.id === id)) return;
+            const fromMap = ui.nodeMap;
+            if (fromMap) this.$refs.nodeMap.close();
             binding.player.tab = id;
-            if (["money", "freeTime"].includes(id) || Object.hasOwn(modRules.civilization.schools, id)) this.$nextTick(() => {
+            if (swipe || fromMap || ["money", "freeTime"].includes(id) || Object.hasOwn(modRules.civilization.schools, id)) this.$nextTick(() => {
                 const panel = effects.document?.getElementById('resource-panel');
                 panel?.focus({preventScroll: true});
                 panel?.scrollIntoView({block: 'start'});
