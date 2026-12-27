@@ -1,3 +1,4 @@
+const {hold} = require('../support/touch-help.cjs');
 const {selectNode} = require('../support/node-map.cjs');
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
@@ -35,7 +36,7 @@ for(const width of [1280,320])test(`bellows purchase and Festival help remain us
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.civ.festival.bonus=2;p.civ.festival.runs=1;});
     const growth=page.getByLabel('Growth',{exact:true});await growth.focus();await expect(page.getByRole('tooltip').filter({hasText:'Festival: 2× growth'})).toBeVisible();
     await page.evaluate(()=>{gameUI.session.saveState.player.civ.festival.levels.spring=1;});await expect(page.getByRole('tooltip').filter({hasText:'Festival: 3× growth'})).toBeVisible();
-    await page.keyboard.press('Escape');await page.getByRole('button',{name:'Help: Growth',exact:true}).tap();await expect(page.getByRole('tooltip').filter({hasText:'Festival: 3× growth'})).toBeVisible();await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');await expect(await hold(page,page.locator('.growth-help'),true)).toContainText('Festival: 3× growth');await page.keyboard.press('Escape');
     await page.evaluate(()=>gameUI.commands.save());await page.reload();await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
     await expect(bellows).toContainText('Leather bellows: 3/3');await growth.focus();await expect(page.getByRole('tooltip').filter({hasText:'Festival: 3× growth'})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);

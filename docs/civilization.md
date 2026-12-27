@@ -90,7 +90,7 @@ Each route saves its active job snapshot separately from a remaining-repeat coun
 
 Food is a single inventory. Starting provisions count as Berries. Gather adds Berries, Hunt adds Meat, and Harvest adds Grain. The composition bar and job progress use purple for Berries, red for Meat and yellow for Grain. Blue is reserved for Fish. New deliveries mix by weight. Eating, spoilage, construction and caravans remove the same proportion of every ingredient.
 
-Hover over the quality readout (100Q at baseline) or the distribution bar, or focus the row with the keyboard, to see amounts and bonuses by food type. On touchscreens, tap the question mark.
+Hover over the quality readout (100Q at baseline) or the distribution bar, or focus the row with the keyboard, to see amounts and bonuses by food type. On touchscreens, hold the readout for just under half a second or choose its entry in Help at the top of the screen. Lift your finger to keep reading, scroll for more, and tap inside or outside the details to close them. A hold won’t send workers or buy anything.
 
 Food grants no bonuses at 100Q. Multiply each listed bonus by the food’s share of the stock and by (Quality − 100) / 100. For example, an all-Berry stock at 120Q adds 10% Growth. Add contributions to the same effect, then apply that effect once. An empty stock provides no bonuses. Variety has no multiplier.
 

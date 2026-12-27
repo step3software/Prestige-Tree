@@ -49,6 +49,7 @@
                 aria-haspopup="dialog" :aria-label="'Open node map, current node ' + selected.name"
                 @click="openNodeMap" @touchstart.passive="startNodeSwipe" @touchend="finishNodeSwipe" @touchcancel="cancelNodeSwipe">{{selected.symbol}}</button>
             <h2 class="game-title">Civ Prestige Tree</h2>
+            <button class="help-menu" aria-haspopup="dialog" @click="openHelp()">Help</button>
         </div>
         <nav aria-label="Game controls">
             <button class="tabButton" @click="save">Save</button>
@@ -92,6 +93,20 @@
             </div>
         </section>
     </header>
+    <dialog ref="helpDialog" class="detail-help" aria-labelledby="help-title"
+            @click="$refs.helpDialog.close()" @close="ui.helpTopic = null; ui.helpTopics = []">
+        <div class="help-heading">
+            <h3 id="help-title">{{ui.helpTopic ? ui.helpTopic.label : 'Help'}}</h3>
+            <button ref="closeHelp" aria-label="Close help">&times;</button>
+        </div>
+        <div class="help-body" ref="helpBody">
+            <help-content v-if="ui.helpTopic" :text="ui.helpTopic.read()"></help-content>
+            <template v-else>
+                <p>Hold a control for details. Tap anywhere to close.</p>
+                <button v-for="(topic,index) in ui.helpTopics" :key="index" @click.stop="openHelp(topic)">{{topic.label}}</button>
+            </template>
+        </div>
+    </dialog>
     <dialog class="rules-page" ref="rules" aria-labelledby="rules-title" @close="ui.rules = null">
         <div v-if="ui.rules" class="rules-sheet">
             <div class="dialog-heading">

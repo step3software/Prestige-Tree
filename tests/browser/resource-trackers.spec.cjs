@@ -1,3 +1,4 @@
+const {hold} = require('../support/touch-help.cjs');
 const {selectNode} = require('../support/node-map.cjs');
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
@@ -24,11 +25,11 @@ for (const width of [1280,320]) test('tracker details show effective flows and s
             return selectNode(page, name, width === 320 ? 'tap' : 'click');
         };
         const tracker=page.getByTestId('resource-tracker');
-        const tip=tracker.getByRole('tooltip');
+        const tip=width===320?page.locator('.help-body'):tracker.getByRole('tooltip');
         async function inspect(name,detail){
             await tab(name);
             await tracker.scrollIntoViewIfNeeded();
-            if(width===320)await tracker.locator('.touch-help').tap();
+            if(width===320)await hold(page,tracker,true);
             else await tracker.focus();
             await expect(tip).toBeVisible();
             await expect(tip).toContainText(detail);
@@ -56,9 +57,9 @@ for (const width of [1280,320]) test('tracker details show effective flows and s
         await page.keyboard.press('Escape');await expect(tip).toBeHidden();
         async function actionHelp(anchor,detail){
             await anchor.scrollIntoViewIfNeeded();
-            if(width===320)await anchor.locator('.touch-help').tap();
+            if(width===320)await hold(page,anchor,true);
             else {await anchor.blur();await anchor.focus();}
-            const help=anchor.getByRole('tooltip');
+            const help=width===320?tip:anchor.getByRole('tooltip');
             await expect(help).toContainText(detail);
             await page.keyboard.press('Escape');
         }
