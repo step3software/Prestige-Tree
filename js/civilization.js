@@ -444,6 +444,7 @@ function createCivilizationRules({ saveState }) {
     function amountTotal(id) { return player()[id].total.toNumber(); }
     // Layer flags track action access; retained progress keeps a locked node visible.
     function syncResourceAccess(data) {
+        if (data.tab === "energy" && !resourceVisible("energy", data)) data.tab = "food";
         for (const id of ["money", "freeTime"]) {
             data[id].unlocked = resourceAvailable(id, data);
             if (data.tab === id && !resourceVisible(id, data)) data.tab = "food";
@@ -3248,7 +3249,7 @@ function createCivilizationRules({ saveState }) {
     }
     // Save validation must use its detached candidate, not the active player.
     function resourceAvailable(id, data = player()) {
-        if (id === "fire") return fireAvailable(data);
+        if (id === "fire" || id === "energy") return fireAvailable(data);
         if (Object.hasOwn(schools, id)) return schoolTierAvailable(data);
         if (["money", "freeTime"].includes(id)) return resourceMilestoneAvailable("organization", 10, data);
         return tier(id) <= 1;
@@ -3276,7 +3277,7 @@ function createCivilizationRules({ saveState }) {
         if (Object.hasOwn(progression.nodes,id)) return progression.node(id);
         if (Object.hasOwn(schools, id)) return schoolNode(id);
         const p = player(), isEnergy = id === "energy", isPrestige = tier(id) === 1, isTierThree = ["money", "freeTime"].includes(id);
-        const unlocked = isEnergy || (isTierThree && retainedRunEffects(id)) || resourceAvailable(id) && (tier(id) === 0 || isPrestige || isTierThree || p[id].unlocked);
+        const unlocked = (isTierThree && retainedRunEffects(id)) || resourceAvailable(id) && (tier(id) === 0 || isPrestige || isTierThree || p[id].unlocked);
         const colors = {energy:energyColor,food:"#4BDC13",water:"#31aeb0",shelter:"#c79b58",craft:"#f5b942",organization:"#b16fd6",money:"#f2cf54",freeTime:"#64d4f0",education:"#698df0",culture:"#e776b4"};
         const symbols = {energy:"E",food:"F",water:"W",shelter:"S",craft:"C",organization:"O",money:"$",freeTime:"T",education:"E",culture:"Cu"};
         const guild = id === "craft" ? craftingGuildIncome() : null;
