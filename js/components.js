@@ -815,6 +815,13 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const touch = event.changedTouches[0];
             if (touch.identifier !== start.id) return;
             const dx = touch.clientX - start.x, dy = touch.clientY - start.y;
+            // Some mobile browsers suppress the first click after a swipe.
+            if (start.icon && event.cancelable && Math.hypot(dx, dy) < 10) {
+                event.preventDefault();
+                event.currentTarget.focus({preventScroll: true});
+                this.openNodeMap();
+                return;
+            }
             // Reserve vertical gestures for page scrolling except on the map button.
             const vertical = start.icon && Math.abs(dy) > Math.abs(dx);
             const distance = vertical ? dy : dx;

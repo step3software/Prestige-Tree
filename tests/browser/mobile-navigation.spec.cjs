@@ -34,6 +34,10 @@ test('mobile swipes follow live map order without firing actions or opening the 
     await swipe(page, summary, 110, 4);
     await expect(icon).toHaveText('W');
     await expect(page.locator('#resource-title')).toHaveText('Water');
+    await icon.tap();
+    const map = page.getByRole('dialog',{name:'Resource tree'});
+    await map.getByRole('button',{name:/^Water,/}).tap();
+    await expect(map).toHaveCount(0);
     await swipe(page, icon, 0, 70);
     await expect(icon).toHaveText('S');
     await swipe(page, summary, 100, 0);
