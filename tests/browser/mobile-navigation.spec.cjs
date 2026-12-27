@@ -25,31 +25,31 @@ async function swipe(page, target, dx, dy) {
     } finally { await session.detach(); }
 }
 
-test('mobile swipes follow live map order without firing actions or opening the map', async ({page}) => {
+test('left and up advance, right and down go back without firing actions', async ({page}) => {
     const icon = await open(page);
     const summary = page.locator('.resource-summary');
     await expect(icon).toHaveText('F');
-    await swipe(page, summary, -100, 5);
+    await swipe(page, summary, 100, 5);
     await expect(icon).toHaveText('F');
-    await swipe(page, summary, 110, 4);
+    await swipe(page, summary, -110, 4);
     await expect(icon).toHaveText('W');
     await expect(page.locator('#resource-title')).toHaveText('Water');
     await icon.tap();
     const map = page.getByRole('dialog',{name:'Resource tree'});
     await map.getByRole('button',{name:/^Water,/}).tap();
     await expect(map).toHaveCount(0);
-    await swipe(page, icon, 0, 70);
-    await expect(icon).toHaveText('S');
-    await swipe(page, summary, 100, 0);
-    await expect(icon).toHaveText('C');
     await swipe(page, icon, 0, -22);
     await expect(icon).toHaveText('S');
     await swipe(page, summary, -100, 0);
+    await expect(icon).toHaveText('C');
+    await swipe(page, icon, 0, 70);
+    await expect(icon).toHaveText('S');
+    await swipe(page, summary, 100, 0);
     await expect(icon).toHaveText('W');
-    await swipe(page, summary, -100, 0);
+    await swipe(page, summary, 100, 0);
     await page.evaluate(() => { gameUI.session.saveState.player.organization.points = new Decimal(3); });
     await expect(page.locator('section.tree-section')).toBeHidden();
-    await swipe(page, page.getByRole('button',{name:'Send Gather',exact:true}), -110, 0);
+    await swipe(page, page.getByRole('button',{name:'Send Gather',exact:true}), 62, 0);
     await expect(icon).toHaveText('E');
     expect(await page.evaluate(() => gameUI.session.saveState.player.civ.actions.gather.remaining)).toBe(0);
     await expect(page.locator('dialog.tree-section')).toHaveCount(0);
@@ -69,7 +69,7 @@ test('swipes follow visual neighbors across uneven rows and skip hidden nodes', 
     expect(craft.y).toBeGreaterThan(shelter.y);
     expect(organization.x).toBeGreaterThan(craft.x);
     await map.getByRole('button',{name:/^Shelter,/}).tap();
-    for (const [direction, target] of [[1,craft], [1,organization], [-1,craft], [-1,shelter]]) {
+    for (const [direction, target] of [[-1,craft], [-1,organization], [1,craft], [1,shelter]]) {
         await swipe(page, page.locator('.resource-summary'), 100 * direction, 0);
         await expect(icon).toHaveText(target.symbol);
     }

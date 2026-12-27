@@ -830,7 +830,8 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             // Follow the map's visual reading order, including rows with different widths.
             const nodes = this.rows.flat();
             const index = nodes.findIndex(node => node.id === start.tab);
-            const next = nodes[index + Math.sign(distance)];
+            // Drag the current panel away to reveal its neighbor on the opposite side.
+            const next = nodes[index - Math.sign(distance)];
             if (index >= 0 && next) this.select(next.id, true);
         },
         select(id, swipe = false) {
