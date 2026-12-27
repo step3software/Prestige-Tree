@@ -1,3 +1,4 @@
+const {openNodeMap, selectNode} = require('../support/node-map.cjs');
 const {test, expect} = require('@playwright/test');
 
 async function startProgressedSettlement(page) {
@@ -29,6 +30,7 @@ for (const width of [1280, 390, 320]) {
         await startProgressedSettlement(page);
         for (const name of ['Money', 'Time']) {
             const node = page.getByRole('button', {name: new RegExp(`^${name},`)});
+            await openNodeMap(page);
             await node.focus();
             await page.keyboard.press('Enter');
             const requirement = page.getByTestId('tier-three-locked');
@@ -41,8 +43,8 @@ for (const width of [1280, 390, 320]) {
             await page.evaluate(() => { gameUI.session.saveState.player.civ.message = 'Your population has grown to 11.'; });
             await expect(requirement).toHaveCount(0);
             expect(await benefit.boundingBox()).toEqual(before);
-            await page.getByRole('button', {name: /^Food,/}).click();
-            await node.click();
+            await selectNode(page, 'Food');
+            await selectNode(page, name);
             await expect(requirement).toHaveCount(0);
             await page.evaluate(() => gameUI.commands.save());
             await page.reload();

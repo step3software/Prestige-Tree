@@ -2,7 +2,7 @@
 
 Population is the base resource. Food, Water and Shelter are the opening nodes, followed by Craft/Organization. Organization milestone 10 makes Money and Time available together; seasonal preparation remains available while Time is visible. Retained progress stays visible and active bonuses remain effective while locked. Education/Culture remain locked and hidden. This playable slice implements the owner's worker-action design; future eras remain separate work.
 
-On mobile, tap the colored node symbol in the header to open the map. Select a node to jump to it, or close the map to stay where you are. Swipe left for the previous node and right for the next, reading each row from left to right. On the header symbol, up and down also move backward and forward. Vertical swipes on the page scroll normally.
+On mobile, the map opens only when you tap the colored node symbol in the header. Select a node to jump to it, or close the map to stay where you are. Swipe left for the previous node and right for the next, reading each row from left to right. At the left edge you move up to the end of the previous row. At the right edge you move down to the start of the next row. On the header symbol, up and down also move backward and forward. Vertical swipes on the page scroll normally.
 
 ## First minutes
 

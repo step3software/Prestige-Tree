@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test, expect} = require('@playwright/test');
 const {installPausedClock} = require('../support/paused-clock.cjs');
 
@@ -34,11 +35,11 @@ test('All reflects individual choices, survives reload and can restore warnings'
 test('Craft can reset immediately while Organization still asks', async ({page}) => {
     await option(page, 'Craft').uncheck();
     await settings(page).click();
-    await page.getByRole('button', {name: /^Craft,/}).click();
+    await selectNode(page, 'Craft');
     await page.getByRole('button', {name: 'Develop Craft', exact: true}).press('Enter');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(await page.evaluate(() => gameUI.session.saveState.player.craft.points.toNumber())).toBe(2);
-    await page.getByRole('button', {name: /^Organization,/}).click();
+    await selectNode(page, 'Organization');
     await page.getByRole('button', {name: 'Develop Organization', exact: true}).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -61,7 +62,7 @@ test('All off also skips browser prompts on higher prestiges', async ({page}) =>
         p.civ.school.study = 6;
         p.civ.school.writing.knowledge = 3;
     });
-    await page.getByRole('button', {name: 'Writing', exact: true}).click();
+    await selectNode(page, 'Writing');
     await page.getByRole('button', {name: 'Tier 4 prestige +6 Written Knowledge', exact: true}).click();
     expect(await page.evaluate(() => gameUI.session.saveState.player.civ.school.writing.knowledge)).toBe(9);
     await page.evaluate(() => {
@@ -69,7 +70,7 @@ test('All off also skips browser prompts on higher prestiges', async ({page}) =>
         p.organization.points = new Decimal(10);
         p.money.points = new Decimal(21);
     });
-    await page.getByRole('button', {name: /^Money,/}).click();
+    await selectNode(page, 'Money');
     await page.getByRole('button', {name: /^Buyable-retention supplies/}).click();
     await page.locator('#supply-retention input').nth(1).press('Space');
     await page.getByRole('button', {name: /^Fund expedition/}).click();
@@ -88,7 +89,7 @@ test('Time and challenge starts have independent warnings', async ({page}) => {
         p.civ.festival.levels.spring = 1;
         window.confirm = () => false;
     });
-    await page.getByRole('button', {name: /^Time,/}).click();
+    await selectNode(page, 'Time');
     await page.getByRole('button', {name: 'Hold festival · all Time', exact: true}).click();
     expect(await page.evaluate(() => gameUI.session.saveState.player.civ.festival.runs)).toBe(2);
     await page.evaluate(() => { gameUI.session.saveState.player.organization.points = new Decimal(10); });

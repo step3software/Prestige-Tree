@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const { test, expect } = require('@playwright/test');
 
 for (const width of [1280, 320]) {
@@ -40,7 +41,7 @@ for (const width of [1280, 320]) {
             return card;
         }
 
-        await page.getByRole('button', { name: /^Water,/ }).click();
+        await selectNode(page, 'Water');
         const pipes = page.getByTestId('buyable-pipes');
         await expect(pipes).toBeEnabled();
         await expectTop('pipes');
@@ -62,7 +63,7 @@ for (const width of [1280, 320]) {
         await pipes.scrollIntoViewIfNeeded();
         await page.screenshot({ path: `test-results/buyable-titles-water-${width}.png`, fullPage: true });
 
-        await page.getByRole('button', { name: /^Energy,/ }).click();
+        await selectNode(page, 'Energy');
         await expectTop('clayPots');
         await page.evaluate(() => { gameUI.session.saveState.player.civ.equipment.clayPots = 6; });
         await expect(page.getByTestId('buyable-clayPots')).toContainText('Maxed');

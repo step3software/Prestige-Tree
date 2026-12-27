@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test, expect} = require('@playwright/test');
 
 for (const width of [1280, 320]) test('Rules opens on the selected topic and searches across nodes at ' + width, async ({browser}) => {
@@ -8,7 +9,7 @@ for (const width of [1280, 320]) test('Rules opens on the selected topic and sea
         await page.goto('/');
         await expect(page.getByTestId('population')).toBeVisible();
         await page.evaluate(() => gameUI.session.runtimeServices.gameRuntime.stop());
-        await page.getByRole('button', {name: /^Food,/}).click();
+        await selectNode(page, 'Food');
         const rules = page.getByRole('button', {name: 'Rules', exact: true});
         if (width === 320) await rules.tap();
         else await rules.press('Enter');
@@ -35,7 +36,7 @@ for (const width of [1280, 320]) test('Rules opens on the selected topic and sea
         await expect(dialog).toBeHidden();
         await expect(rules).toBeFocused();
         await expect(page.locator('#resource-title')).toHaveText('Food');
-        await page.getByRole('button', {name: /^Organization,/}).click();
+        await selectNode(page, 'Organization');
         await page.getByRole('button', {name: 'Rewards', exact: true}).click();
         await expect(topic).toContainText('Unlock Money and Time.');
         await dialog.getByRole('button', {name: 'Close'}).click();

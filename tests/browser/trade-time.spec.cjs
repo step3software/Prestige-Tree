@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test, expect}=require('@playwright/test');
 const {installPausedClock} = require('../support/paused-clock.cjs');
 test.use({hasTouch:true});
@@ -10,7 +11,7 @@ async function open(page, branch){
         p.points=new Decimal(44);s.modRules.civilization.prestige('organization');
         p.points=new Decimal(8);p.food.points=new Decimal(300);p.water.points=new Decimal(50);p.civ.trade.unlocks={depot: false, retention: false, slots: true, speed: true};
     });
-    await page.getByRole('button',{name:new RegExp(`^${branch},`)}).tap();
+    await selectNode(page, branch, 'tap');
     return errors;
 }
 test('Money glows when a caravan can depart, including after returning', async ({page}) => {
@@ -24,7 +25,7 @@ test('Money glows when a caravan can depart, including after returning', async (
     await expect(send).toBeEnabled();
     await expect(money).toHaveClass(/resetNotify/);
     await send.tap();
-    await page.getByRole('button', {name: /^Food,/}).tap();
+    await selectNode(page, 'Food', 'tap');
     await expect(money).not.toHaveClass(/resetNotify/);
     await page.evaluate(() => {
         const s = gameUI.session;

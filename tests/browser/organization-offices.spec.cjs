@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test,expect}=require('@playwright/test');
 for (const width of [1280,360]) test('Staffing and standing orders at '+width, async ({page})=>{
     const errors=[];
@@ -15,7 +16,7 @@ for (const width of [1280,360]) test('Staffing and standing orders at '+width, a
         r.foundSchool('school');
         r.buildClassroom('school');
     });
-    const select = name=>page.getByRole('button',{name:new RegExp('^'+name+'(,|$)')}).click();
+    const select = name=>selectNode(page, name);
     await select('Organization');
     await expect(page.getByText('100 Organization · Statecraft · Locked')).toBeVisible();
     await page.getByLabel('Civil servants: set 1',{exact:true}).check({force:true});

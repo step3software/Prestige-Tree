@@ -48,17 +48,38 @@ test('mobile swipes follow live map order without firing actions or opening the 
     await expect(icon).toHaveText('W');
     await swipe(page, summary, -100, 0);
     await page.evaluate(() => { gameUI.session.saveState.player.organization.points = new Decimal(3); });
-    await expect(page.getByRole('button',{name:/^Energy,/})).toHaveCount(1);
+    await expect(page.locator('section.tree-section')).toBeHidden();
     await swipe(page, page.getByRole('button',{name:'Send Gather',exact:true}), -110, 0);
     await expect(icon).toHaveText('E');
     expect(await page.evaluate(() => gameUI.session.saveState.player.civ.actions.gather.remaining)).toBe(0);
     await expect(page.locator('dialog.tree-section')).toHaveCount(0);
 });
 
+test('swipes follow visual neighbors across uneven rows and skip hidden nodes', async ({page}) => {
+    const icon = await open(page);
+    await icon.tap();
+    const map = page.locator('dialog.tree-section');
+    const positions = await map.locator('.resource-node').evaluateAll(buttons => buttons.map(button => {
+        const {x, y} = button.getBoundingClientRect();
+        return {symbol:button.textContent, x, y};
+    }));
+    const shelter = positions.find(node => node.symbol === 'S');
+    const craft = positions.find(node => node.symbol === 'C');
+    const organization = positions.find(node => node.symbol === 'O');
+    expect(craft.y).toBeGreaterThan(shelter.y);
+    expect(organization.x).toBeGreaterThan(craft.x);
+    await map.getByRole('button',{name:/^Shelter,/}).tap();
+    for (const [direction, target] of [[1,craft], [1,organization], [-1,craft], [-1,shelter]]) {
+        await swipe(page, page.locator('.resource-summary'), 100 * direction, 0);
+        await expect(icon).toHaveText(target.symbol);
+    }
+});
+
 test('phone map shows the current node, restores focus on dismissal and jumps to a selection', async ({page}) => {
     await page.setViewportSize({width:320,height:640});
     const icon = await open(page);
     await expect(icon).toHaveAccessibleName(/Open node map.*Food/);
+    await expect(page.getByRole('heading',{name:'Resource tree'})).toHaveCount(0);
     await icon.tap();
     const map = page.getByRole('dialog',{name:'Resource tree'});
     await expect(map).toBeVisible();
@@ -82,6 +103,7 @@ test('phone map shows the current node, restores focus on dismissal and jumps to
     expect(await map.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await map.getByRole('button',{name:/^Organization,/}).tap();
     await expect(icon).toHaveText('O');
+    await expect(page.locator('.tree-section')).toBeHidden();
     await page.setViewportSize({width:601,height:740});
     expect((await page.locator('.masthead').boundingBox()).height).toBeLessThanOrEqual(44);
     await page.setViewportSize({width:1280,height:800});

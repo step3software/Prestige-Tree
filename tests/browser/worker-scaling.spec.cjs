@@ -1,6 +1,6 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test, expect} = require('@playwright/test');
 const {installPausedClock} = require('../support/paused-clock.cjs');
-const resource = (page, name) => page.getByRole('button', {name:new RegExp('^'+name+',')});
 
 for (const width of [1280, 320]) test(`zero staffing, Organization cap and maxed buyables at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height:900});
@@ -14,7 +14,7 @@ for (const width of [1280, 320]) test(`zero staffing, Organization cap and maxed
         p.civ.improvements.crafting=true;p.civ.equipment.foodBaskets=3;
         p.civ.fire=10;
     });
-    await resource(page,'Food').click();
+    await selectNode(page, 'Food');
     const basket=page.getByTestId('buyable-foodBaskets');
     await expect(basket).toBeDisabled();await expect(basket).toContainText('Maxed');
     await expect(basket).toContainText('Woven food baskets: 3/3');
@@ -22,7 +22,7 @@ for (const width of [1280, 320]) test(`zero staffing, Organization cap and maxed
     const food=page.locator('#overseer-workers-food').getByRole('checkbox').first();
     await food.press('Space');
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.overseers.food)).toBe(0);
-    await resource(page,'Organization').click();
+    await selectNode(page, 'Organization');
     const council=page.locator('#worker-scale');
     await expect(council.getByRole('checkbox')).toHaveCount(2);
     await expect(council).not.toContainText('0 / 2');
@@ -30,14 +30,14 @@ for (const width of [1280, 320]) test(`zero staffing, Organization cap and maxed
     await expect(page.getByRole('tooltip').filter({hasText:'Current effect: 1.5×'})).toBeVisible();
     await council.getByRole('checkbox').first().press('Space');
     await expect(page.getByTestId('council-staffing')).toHaveCount(0);
-    await resource(page,'Energy').click();
+    await selectNode(page, 'Energy');
     const cooks=page.locator('#cooks').getByRole('checkbox').first();
     await cooks.press('Space');await expect(page.getByTestId('cooking-status')).toContainText('Cooking +20% quality');
     await cooks.press('Space');await expect(page.getByTestId('cooking-status')).toContainText('Cooking +0% quality');
     await page.getByRole('button',{name:'Save',exact:true}).click();await page.reload();
     await page.evaluate(()=>gameUI.session.runtimeServices.gameRuntime.stop());
     expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.councilScale)).toBe(0);
-    await resource(page,'Shelter').click();
+    await selectNode(page, 'Shelter');
     const hut=page.getByTestId('buyable-shelter-home');
     await expect(hut).toBeDisabled();await expect(hut).toContainText('Thatched huts: 3/3');
     await expect(hut).not.toContainText(/Level|Learn/);
@@ -54,12 +54,12 @@ for (const width of [1280,320]) test(`Council scales Cook and Merchant controls 
         p.organization.points=p.organization.best=new Decimal(10); p.points=new Decimal(50);
         p.food.points=new Decimal(2000); p.civ.fire=10;
     });
-    await resource(page,'Organization').click();
+    await selectNode(page, 'Organization');
     await page.locator('#worker-scale').getByRole('checkbox').nth(1).press('Space');
-    await resource(page,'Energy').click();
+    await selectNode(page, 'Energy');
     const cooks=page.locator('#cooks').getByRole('slider');
     await expect(cooks).toHaveAttribute('max','10');await cooks.press('End');await expect(cooks).toHaveValue('10');
-    await resource(page,'Money').click();
+    await selectNode(page, 'Money');
     const merchants=page.locator('#merchants').getByRole('slider');
     await expect(merchants).toHaveAttribute('max','10');await merchants.press('End');await expect(merchants).toHaveValue('10');
     expect(await page.evaluate(()=>gameUI.session.modRules.civilization.sendCaravan())).toBe(true);

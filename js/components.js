@@ -827,6 +827,7 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const distance = vertical ? dy : dx;
             if (Math.abs(distance) < Math.max(start.icon ? 18 : 50, 1.5 * Math.abs(vertical ? dx : dy))) return;
             if (event.cancelable) event.preventDefault();
+            // Follow the map's visual reading order, including rows with different widths.
             const nodes = this.rows.flat();
             const index = nodes.findIndex(node => node.id === start.tab);
             const next = nodes[index + Math.sign(distance)];

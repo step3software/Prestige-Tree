@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test, expect} = require('@playwright/test');
 
 test('milestone ten has manual equipment controls after reloading the old automatic equipment setting', async ({page}) => {
@@ -21,7 +22,7 @@ test('milestone ten has manual equipment controls after reloading the old automa
     expect(await page.evaluate(() => Object.hasOwn(gameUI.session.saveState.player.civ, 'autoBuild'))).toBe(false);
     for (const width of [1280, 390]) {
         await page.setViewportSize({width, height: 844});
-        await page.getByRole('button', {name: /^Food,/}).click();
+        await selectNode(page, 'Food');
         await expect(page.getByRole('combobox', {name: 'Order priority'})).toBeVisible();
         await expect(page.getByRole('button', {name: /^Auto-build:/})).toHaveCount(0);
         await expect(page.getByRole('button', {name: /^Woven food baskets/})).toBeEnabled();
@@ -33,7 +34,7 @@ test('milestone ten has manual equipment controls after reloading the old automa
     await page.evaluate(() => gameUI.session.modRules.civilization.advance(30));
     expect(await page.evaluate(() => gameUI.session.saveState.player.civ.equipment.foodBaskets)).toBe(1);
     expect(await page.evaluate(() => gameUI.session.saveState.player.civ.project)).toBe('');
-    await page.getByRole('button', {name: /^Organization,/}).click();
+    await selectNode(page, 'Organization');
     await page.getByRole('button',{name:'Rewards',exact:true}).click();
     await expect(page.locator('.rules-pages details[open]')).toContainText('Unlock Money and Time.');await page.keyboard.press('Escape');
     await expect(page.getByText('Unlock auto-building. Keep huts.', {exact: true})).toHaveCount(0);

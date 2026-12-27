@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test,expect} = require('@playwright/test');
 
 for (const width of [1280,360]) test('From School to alternate worlds at '+width+'px',async ({page})=>{
@@ -7,7 +8,7 @@ for (const width of [1280,360]) test('From School to alternate worlds at '+width
     await page.setViewportSize({width,height:850});
     await page.goto('/');
     await expect(page.getByTestId('population')).toBeVisible();
-    const select = name=>page.locator('.resource-node').and(page.getByRole('button',{name:new RegExp('^'+name+',')})).click();
+    const select = name=>selectNode(page, name);
     const panel = page.locator('#resource-panel');
     const press = name=>panel.getByRole('button',{name}).first().click();
     await page.evaluate(()=>{

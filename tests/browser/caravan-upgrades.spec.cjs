@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
 test.use({hasTouch:true});
@@ -10,7 +11,7 @@ for(const width of [1280,390,320]) test(`Money upgrades, repeat control and save
         p.organization.points=p.organization.best=new Decimal(10);p.points=new Decimal(8);
         p.food.points=p.water.points=new Decimal(10000);
     });
-    await page.getByRole('button',{name:/^Money,/}).tap();
+    await selectNode(page, 'Money', 'tap');
     const send=page.getByRole('button',{name:/^Send caravan/});
     const baseline=await send.boundingBox();expect(baseline.y+baseline.height).toBeLessThan(900);
     const contacts=page.getByRole('button',{name:/^Market contacts/});

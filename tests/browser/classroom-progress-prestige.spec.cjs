@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test, expect} = require('@playwright/test');
 const {installPausedClock} = require('../support/paused-clock.cjs');
 
@@ -24,7 +25,7 @@ async function openFundedGame(page, width) {
 for (const width of [1280, 320]) {
     test('classroom progress fills upward from empty and preserves controls at ' + width + 'px', async ({page}) => {
         await openFundedGame(page, width);
-        await page.getByRole('button', {name: 'School', exact: true}).click();
+        await selectNode(page, 'School');
         const room = page.getByRole('article', {name: 'Classroom 1'});
         const progress = room.getByRole('progressbar', {name: 'Classroom 1 semester completion'});
         await expect(progress).toHaveCount(0);
@@ -58,7 +59,9 @@ for (const width of [1280, 320]) {
         await openFundedGame(page, width);
         const panel = page.locator('#resource-panel');
         for (const name of ['Craft', 'Organization', 'Money', 'Time', 'Math', 'Writing', 'Science']) {
-            await page.getByRole('button', {name: ['Math', 'Writing', 'Science'].includes(name) ? name : new RegExp('^' + name + ','), exact: true}).click();
+            await selectNode(page, name);
+            // The closed dialog can leave the pointer over the button's hover zoom.
+            await page.mouse.move(0, 0);
             const button = panel.locator('button.prestige-button');
             await expect(button).toHaveCount(1);
             const bounds = await button.boundingBox(), parent = await panel.boundingBox();
@@ -74,7 +77,7 @@ for (const width of [1280, 320]) {
 
 test('Shelter separates shelter improvements from work improvements and keeps purchases functional', async ({page}) => {
     await openFundedGame(page, 390);
-    await page.getByRole('button', {name: /^Shelter,/}).click();
+    await selectNode(page, 'Shelter');
     const groups = page.locator('#resource-panel .projects.upgrades');
     const shelter = groups.filter({has: page.getByRole('heading', {name: 'Shelter upgrades', exact: true})});
     const work = groups.filter({has: page.getByRole('heading', {name: 'Work upgrades', exact: true})});

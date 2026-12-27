@@ -1,6 +1,6 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test, expect} = require('@playwright/test');
 const {installPausedClock} = require('../support/paused-clock.cjs');
-const resource = (page, name) => page.getByRole('button', {name: new RegExp('^' + name + ',')});
 
 async function open(page) {
     await installPausedClock(page);
@@ -19,11 +19,11 @@ async function open(page) {
 test('keyboard cooks improve Grain efficiency and reduce visible Food upkeep while base expedition yield and Water upkeep stay unchanged', async ({page}) => {
     const errors = await open(page);
     await page.evaluate(()=>{gameUI.session.saveState.player.civ.ingredients={produce:0,meat:0,grain:1};});
-    await resource(page, 'Energy').click();
+    await selectNode(page, 'Energy');
     await page.locator('#cooks input[value="3"]').press('Space');
     await expect(page.getByTestId('cooking-status')).toContainText('Cooking +47% quality');
     await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout');await page.keyboard.press('Escape');
-    await resource(page, 'Food').click();
+    await selectNode(page, 'Food');
     const tracker = page.getByTestId('resource-tracker'), foodRate = tracker.getByRole('tooltip');
     await tracker.focus();
     await expect(foodRate).toContainText('Population upkeep −6.5/min');await page.keyboard.press('Escape');
@@ -31,10 +31,10 @@ test('keyboard cooks improve Grain efficiency and reduce visible Food upkeep whi
     await page.getByRole('button', {name: 'Send Gather', exact: true}).click();
     await page.evaluate(() => gameUI.session.advance(10));
     expect(await page.evaluate(() => gameUI.session.saveState.player.food.total.toNumber())).toBe(16);
-    await resource(page, 'Water').click(); await tracker.focus();await expect(foodRate).toContainText('Population upkeep −6.5/min');await page.keyboard.press('Escape');
+    await selectNode(page, 'Water'); await tracker.focus();await expect(foodRate).toContainText('Population upkeep −6.5/min');await page.keyboard.press('Escape');
     await page.getByRole('button', {name: 'Save', exact: true}).click();
     await page.reload(); await page.evaluate(() => gameUI.session.runtimeServices.gameRuntime.stop());
-    await resource(page, 'Energy').click();
+    await selectNode(page, 'Energy');
     await expect(page.locator('#cooks').getByRole('checkbox', {checked: true})).toHaveCount(3);
     for (const width of [1280, 390, 320]) {
         await page.setViewportSize({width, height: 900});
@@ -47,7 +47,7 @@ test('keyboard cooks improve Grain efficiency and reduce visible Food upkeep whi
 
 test('fuel depletion reduces quality and leaves berry-only consumption unchanged', async ({page}) => {
     const errors = await open(page);
-    await resource(page, 'Energy').click();
+    await selectNode(page, 'Energy');
     await page.locator('#cooks input[value="5"]').press('Space');
     await page.evaluate(() => { gameUI.session.saveState.player.civ.fire = 0.002; });
     await expect(page.getByTestId('cooking-status')).toContainText('Fuel limited');
@@ -69,7 +69,7 @@ test('three Water purchases add storage each time and only the first of each fam
         const p = gameUI.session.saveState.player;
         p.civ.improvements.crafting = true; p.civ.improvements.clay = true; p.craft.points = new Decimal(100);
     });
-    await resource(page, 'Water').click();
+    await selectNode(page, 'Water');
     for (const [name, key, reward] of [['Tightly woven baskets', 'water-storage', 34], ['Earthenware water jars', 'jars', 74]]) {
         const button = page.getByTestId('water-buyables').getByRole('button', {name: new RegExp('^' + name)});
         for (let level = 1; level <= 3; level++) {
@@ -91,7 +91,7 @@ test('three Water purchases add storage each time and only the first of each fam
 
 test('milestone ordering and the Dry stone preview show the revised gates and one hut per two current Organization', async ({page}) => {
     const errors = await open(page);
-    await resource(page, 'Organization').click();
+    await selectNode(page, 'Organization');
     for (const row of ['4 Organization · Overseers', '5 Organization · Gravity-fed spring', '6 Organization · Farming', '7 Organization · Abundance', '8 Organization · Communal labor', '9 Organization · Village leadership', '10 Organization · Money and Time', '15 Organization · Irrigation']) {
         await expect(page.locator('.organization-milestones')).toContainText(row);
     }
@@ -100,10 +100,10 @@ test('milestone ordering and the Dry stone preview show the revised gates and on
         p.organization.best = new Decimal(3); p.organization.points = new Decimal(3); p.organization.total = new Decimal(3);
         p.craft.points = new Decimal(3); p.points = new Decimal(12); p.shelter.homes = 5; p.shelter.points = new Decimal(20);
     });
-    await resource(page, 'Shelter').click();
+    await selectNode(page, 'Shelter');
     const timber = page.getByRole('button', {name: /^Dry stone walls/});
     await expect(timber).toContainText('per 2 Organization'); await timber.click();
-    await resource(page, 'Craft').click(); await expect(page.locator('.prestige-box details')).toContainText('1 built huts');
+    await selectNode(page, 'Craft'); await expect(page.locator('.prestige-box details')).toContainText('1 built huts');
     await page.getByRole('button', {name: 'Develop Craft', exact: true}).click();
     await page.getByRole('button',{name:'Confirm development',exact:true}).click();
     expect(await page.evaluate(() => gameUI.session.saveState.player.shelter.homes)).toBe(1);

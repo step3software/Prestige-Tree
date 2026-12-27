@@ -1,5 +1,5 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test,expect} = require('@playwright/test');
-const node = (page,name) => page.getByRole('button',{name:new RegExp('^'+name+',')});
 
 for (const width of [1280,390]) {
     test('housing growth unlock, purchase, build, reload and recovery at '+width+'px', async ({page}) => {
@@ -9,7 +9,7 @@ for (const width of [1280,390]) {
         await page.goto('/');
         await expect(page.getByTestId('population')).toBeVisible();
         await page.evaluate(() => gameUI.session.runtimeServices.gameRuntime.stop());
-        await node(page,'Shelter').click();
+        await selectNode(page, 'Shelter');
         const upgrade = page.getByRole('button',{name:/^Wattle and daub/});
         await expect(upgrade).toHaveCount(0);
         await page.evaluate(() => {

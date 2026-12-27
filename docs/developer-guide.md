@@ -267,7 +267,7 @@ must not displace the header or gameplay. Do not restore a construction text row
 inside resource panes. Target
 at most 96 px from page top to gameplay, with Gather/Water or Build fully in view.
 Save success reuses its header slot without moving play. Narrow views may wrap;
-put actions before the tree and preserve usable controls without horizontal overflow.
+keep the map in the header dialog only and preserve usable controls without horizontal overflow.
 Temporary feedback must never displace permanent elements. Expedition worker and
 Recall explanations use attached help; other temporary messages use reserved
 feedback space or non-obstructing overlays. Compare button/field bounds before,

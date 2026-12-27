@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
 
@@ -20,8 +21,7 @@ for (const width of [1280,320]) test('tracker details show effective flows and s
             p.food.points=new Decimal(312);p.water.points=new Decimal(60);
         });
         const tab=name=>{
-            const node=page.getByRole('button',{name:new RegExp('^'+name+',')});
-            return width===320 ? node.tap() : node.click();
+            return selectNode(page, name, width === 320 ? 'tap' : 'click');
         };
         const tracker=page.getByTestId('resource-tracker');
         const tip=tracker.getByRole('tooltip');

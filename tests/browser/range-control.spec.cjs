@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test,expect}=require('@playwright/test');
 
 test('shared range fills checkboxes, preserves bounds and switches at eight with caller color',async({page})=>{
@@ -118,7 +119,7 @@ test('dragging previews costs, active jobs and staffing without committing until
         p.food.points=new Decimal(2000);p.civ.fire=10;p.civ.councilScale=2;
         p.civ.trade.active.slots=5;p.food.routes.gather=8;p.civ.routeLevels.gather=0;
     });
-    const tab=name=>page.getByRole('button',{name:new RegExp('^'+name+',')}).click();
+    const tab=name=>selectNode(page, name);
     async function drag(id,fraction){
         const slider=page.locator('#'+id+' input[type=range]');
         await slider.scrollIntoViewIfNeeded();

@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
 test.use({hasTouch:true});
@@ -10,9 +11,9 @@ for(const width of [1280,320])test(`bellows purchase and Festival help remain us
     await page.getByLabel('Growth',{exact:true}).focus();
     await expect(page.getByRole('tooltip').filter({hasText:'Shelter limits growth.'})).toBeVisible();await page.keyboard.press('Escape');
     await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.organization.points=p.organization.best=new Decimal(4);p.craft.points=new Decimal(10);p.food.points=p.water.points=new Decimal(50);});
-    await page.getByRole('button',{name:/^Energy,/}).click();await expect(page.getByTestId('buyable-bellows')).toHaveCount(0);
-    await page.getByRole('button',{name:/^Craft,/}).click();await page.getByRole('button',{name:/^Crafting/}).press('Enter');
-    await page.getByRole('button',{name:/^Energy,/}).click();const bellows=page.getByTestId('buyable-bellows');
+    await selectNode(page, 'Energy');await expect(page.getByTestId('buyable-bellows')).toHaveCount(0);
+    await selectNode(page, 'Craft');await page.getByRole('button',{name:/^Crafting/}).press('Enter');
+    await selectNode(page, 'Energy');const bellows=page.getByTestId('buyable-bellows');
     await expect(bellows).toContainText("+50% per level");
     await expect(bellows).toBeVisible();await expect(bellows).toBeDisabled();
     await page.getByRole('button',{name:'Rules',exact:true}).click();await expect(page.locator('.rules-pages details[open]')).toContainText('Feed the flames with a steady draft.');await page.keyboard.press('Escape');

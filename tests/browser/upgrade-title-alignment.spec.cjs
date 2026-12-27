@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const { test, expect } = require('@playwright/test');
 
 for (const width of [1280, 320]) {
@@ -44,7 +45,7 @@ for (const width of [1280, 320]) {
 
         const expectedNames = {Water: ['Carrying yokes', 'Gravity-fed spring', 'Emergency cistern'], Energy: ['Dancing firelight', 'Shared hearths'], Shelter: ['Wattle and daub', 'Dry stone walls', 'Chimneys', 'Timber frames', 'Laborers', 'Work songs', 'Work queue'], Craft: ['Crafting', 'Clay', 'Copper working', 'Masonry']};
         for (const resource of ['Water', 'Energy', 'Shelter', 'Craft']) {
-            await page.getByRole('button', { name: new RegExp('^' + resource + ',') }).click();
+            await selectNode(page, resource);
             const titles = page.locator('.project-button.upg strong');
             await expect(titles).toHaveText(expectedNames[resource].map(name => new RegExp('^' + name)));
             if (resource === 'Water') {

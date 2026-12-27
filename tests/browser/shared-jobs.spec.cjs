@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
 for(const width of [1280,320])test(`caravans, expeditions and Water share job rows and preserve active quotes at ${width}px`,async({page})=>{
@@ -7,7 +8,7 @@ for(const width of [1280,320])test(`caravans, expeditions and Water share job ro
   const color=await page.locator('#resource-title').evaluate(el=>getComputedStyle(el).color);
   for(const bar of await page.locator('progress:visible').all())await expect(bar).toHaveCSS('accent-color',color);
  }
- await page.getByRole('button',{name:/^Money,/}).click();
+ await selectNode(page, 'Money');
  const caravan=page.locator('[data-job=caravan]'),stats=caravan.locator('.action-stats');await expect(caravan.locator('h4')).toHaveText('Caravan');await expect(stats).toHaveText('30s · 5 Money');
  await caravan.getByRole('button',{name:/^Send caravan/}).click();
  await caravan.locator('#merchants input[value="2"]').click();
@@ -17,9 +18,9 @@ for(const width of [1280,320])test(`caravans, expeditions and Water share job ro
  await checkBars();
  expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.trade.caravan.duration)).toBe(30);
  await caravan.getByRole('button',{name:'Recall caravan · no payout',exact:true}).click();
- await page.getByRole('button',{name:/^Food,/}).click();const gather=page.locator('[data-job=gather]');await expect(gather.locator('.action-stats')).toBeVisible();await expect(gather.locator('.route-controls')).toBeVisible();await expect(gather.locator('.action-controls')).toBeVisible();
+ await selectNode(page, 'Food');const gather=page.locator('[data-job=gather]');await expect(gather.locator('.action-stats')).toBeVisible();await expect(gather.locator('.route-controls')).toBeVisible();await expect(gather.locator('.action-controls')).toBeVisible();
  await checkBars();
- await page.getByRole('button',{name:/^Water,/}).click();const water=page.locator('[data-job=water]');await expect(water.locator('h4')).toHaveText('Collect water');await expect(water.locator('#water-workers')).toBeVisible();
+ await selectNode(page, 'Water');const water=page.locator('[data-job=water]');await expect(water.locator('h4')).toHaveText('Collect water');await expect(water.locator('#water-workers')).toBeVisible();
  await water.locator('#water-workers input[value="2"]').click();await water.getByRole('button',{name:'Collect water',exact:true}).click();await water.locator('#water-workers input[value="1"]').click();await expect(water.locator('.action-stats')).toHaveText('2 > 1 workers · 10s · 28 > 14 Water');await expect(water.getByRole('progressbar')).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:`test-results/shared-jobs-${width}.png`,fullPage:true});
 });
@@ -35,9 +36,9 @@ for(const width of [1280,320])test(`shared queues precede job controls with sema
   expect(boxes[0].y<=boxes[1].y).toBe(true);if(boxes[0].y===boxes[1].y)expect(boxes[0].right<=boxes[1].x).toBe(true);
   await row.scrollIntoViewIfNeeded();await page.screenshot({path:`test-results/queue-${job}-${width}.png`,fullPage:true});
  }
- await page.getByRole('button',{name:/^Money,/}).click();await check('caravan',['repeat-caravan','merchants']);
+ await selectNode(page, 'Money');await check('caravan',['repeat-caravan','merchants']);
  await expect(page.locator('#merchants')).toHaveCSS('--range-color','#f2cf54');
- await page.getByRole('button',{name:/^Food,/}).click();
+ await selectNode(page, 'Food');
  for(const id of ['gather','hunt']){
   await check(id,['repeat-'+id,'route-level-'+id]);
   await expect(page.locator('#route-level-'+id)).toHaveCSS('--range-color','#4BDC13');
@@ -45,7 +46,7 @@ for(const width of [1280,320])test(`shared queues precede job controls with sema
  }
  await page.evaluate(()=>{const p=gameUI.session.saveState.player;p.civ.trade.active.slots=5;p.food.routes.gather=8;});
  await expect(page.locator('#route-level-gather input[type=range]')).toBeVisible();
- await page.getByRole('button',{name:/^Water,/}).click();await expect(page.locator('[data-job=water] .route-controls .range-control')).toHaveAttribute('id','water-workers');
+ await selectNode(page, 'Water');await expect(page.locator('[data-job=water] .route-controls .range-control')).toHaveAttribute('id','water-workers');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
@@ -60,11 +61,11 @@ test('enabled action buttons show a pointer and unavailable actions stay marked'
         p.money.points=new Decimal(50000);
         s.modRules.civilization.foundSchool('school');
     });
-    await page.getByRole('button',{name:'School',exact:true}).click();
+    await selectNode(page, 'School');
     const build=page.getByRole('button',{name:/^Build classroom/});
     await build.hover();
     await expect(build).toHaveCSS('cursor','pointer');
-    await page.getByRole('button',{name:/^Water,/}).click();
+    await selectNode(page, 'Water');
     const send=page.getByRole('button',{name:'Collect water',exact:true});
     await send.hover();
     await expect(send).toHaveCSS('cursor','pointer');
@@ -77,7 +78,7 @@ test('enabled action buttons show a pointer and unavailable actions stay marked'
     await expect(send).toBeDisabled();
     await send.hover();
     await expect(send).toHaveCSS('cursor','not-allowed');
-    await page.getByRole('button',{name:/^Shelter,/}).click();
+    await selectNode(page, 'Shelter');
     const hut=page.getByTestId('buyable-shelter-home');
     await expect(hut).toBeEnabled();
     await hut.locator('strong').hover();

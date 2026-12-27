@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test, expect} = require('@playwright/test');
 const {installPausedClock} = require('../support/paused-clock.cjs');
 for (const width of [1280, 320]) test(`current Organization gates Council through earning, spending and reload at ${width}px`, async ({page}) => {
@@ -13,7 +14,7 @@ for (const width of [1280, 320]) test(`current Organization gates Council throug
         p.civ.trade.runs=1;p.civ.trade.active={depot: 0, food: 0, water: 0, retention: 0, slots: 3, speed: 4};p.civ.trade.unlocks={depot: false, retention: false, slots: true, speed: true};
         p.points=new Decimal(40);p.shelter.homes=8;p.shelter.points=new Decimal(32);p.craft.points=new Decimal(3);
     });
-    await page.getByRole('button',{name:/^Organization,/}).click();
+    await selectNode(page, 'Organization');
     await expect(page.getByText('9 Organization · Village leadership · Locked',{exact:true})).toBeVisible();
     await expect(page.getByTestId('council-panel')).toHaveCount(0);
     await page.getByRole('button',{name:'Develop Organization',exact:true}).click();
@@ -21,9 +22,9 @@ for (const width of [1280, 320]) test(`current Organization gates Council throug
     await expect(page.getByText('9 Organization · Village leadership · Active',{exact:true})).toBeVisible();
     await expect(page.getByTestId('council-panel')).toBeVisible();
     await expect(page.getByText('10 Organization · Money and Time · Locked',{exact:true})).toBeVisible();
-    await page.getByRole('button',{name:/^Shelter,/}).click();
+    await selectNode(page, 'Shelter');
     await page.getByRole('button',{name:/^Timber frames/}).click();
-    await page.getByRole('button',{name:/^Organization,/}).click();
+    await selectNode(page, 'Organization');
     await expect(page.getByText('9 Organization · Village leadership · Locked',{exact:true})).toBeVisible();
     await expect(page.getByTestId('council-panel')).toHaveCount(0);
     await page.getByRole('button',{name:'Save',exact:true}).click();

@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
 for(const width of [1280,320])test(`Water collectors, yokes and first-copy text at ${width}px`,async({page})=>{
@@ -5,7 +6,7 @@ for(const width of [1280,320])test(`Water collectors, yokes and first-copy text 
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
     await page.evaluate(()=>{gameUI.session.runtimeServices.gameRuntime.stop();gameUI.session.saveState.player.points=new Decimal(5);});
-    await page.getByRole('button',{name:/^Water,/}).click();
+    await selectNode(page, 'Water');
     const crew=page.locator('#water-workers'),send=page.getByRole('button',{name:'Collect water',exact:true});
     await expect(crew).toBeVisible();
     expect(await send.evaluate(el=>el.getBoundingClientRect().bottom)).toBeLessThan(900);
@@ -41,7 +42,7 @@ for(const width of [1280,320])test(`Water collectors, yokes and first-copy text 
     await expect(jars).toContainText('+40 storage');await expect(jars).not.toContainText('carrying');
     await crew.getByRole('checkbox').nth(2).check();
     await page.evaluate(()=>gameUI.commands.save());await page.reload();
-    await page.getByRole('button',{name:/^Water,/}).click();
+    await selectNode(page, 'Water');
     await expect(crew.locator('input:checked')).toHaveCount(3);await expect(yokes).toContainText('Owned');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.screenshot({path:`test-results/water-collectors-${width}.png`,fullPage:true});

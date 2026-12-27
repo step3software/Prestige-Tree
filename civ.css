@@ -200,7 +200,7 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
     .shortage-warning { margin-left: 0; flex-wrap: wrap; white-space: normal; }
     .game-layout { display: flex; flex-direction: column; --tree-gap: var(--page-gutter); gap: 0; }
     .resource-panel { order: 0; padding: 10px 0; }
-    .tree-section { order: 1; border-top: 1px solid #777; border-right: 0; padding: 20px 0; }
+    section.tree-section { display: none; }
     .resource-tree { display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; }
     .node-row { gap: 12px; }
     .action-row { grid-template-columns: 75px 1fr; }

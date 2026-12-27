@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test, expect} = require('@playwright/test');
 const {installPausedClock} = require('../support/paused-clock.cjs');
 
@@ -10,7 +11,7 @@ for (const width of [1280,390,320]) test(`Money unlocks supply types and funds a
         p.organization.points=new Decimal(10);p.points=new Decimal(8);
         p.food.points=p.water.points=new Decimal(1000);
     });
-    await page.getByRole('button',{name:/^Money,/}).click();
+    await selectNode(page, 'Money');
     const send=page.getByRole('button',{name:/^Send caravan/});
     const sendBounds=await send.boundingBox();expect(sendBounds.y+sendBounds.height).toBeLessThan(900);
     for(const id of ['food','water'])await expect(page.locator('#supply-'+id+' input')).toHaveCount(5);
