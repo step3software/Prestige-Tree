@@ -88,19 +88,33 @@ test('two huts and three tenders fill Fire and buy hearths under quadratic burno
  }
 });
 
-test('30 Fire burns 15 per minute regardless of capacity, with exact debits and reload/chunk parity',t=>{
+test('fullness boosts tending up to capacity and only surplus Fire adds extra burnout',t=>{
+ const {p,e,D}=game(t);stage(p,D);
+ assert.equal(e.setFireTenders(2),true);
+ for(const [fire,gain,extra] of [[0,1,0],[5,1.75,0],[10,4,0],[10.5,4,0.5],[12,4,2]]){
+  p.civ.fire=fire;
+  const status=e.fireStatus();
+  near(status.gain,gain);
+  near(status.burnout,fire**2/60+extra);
+  near(status.net,gain-fire**2/60-extra);
+ }
+ p.shelter.homes=2;
+ near(e.fireStatus().burnout,12**2/60);
+});
+
+test('surplus burnout follows current capacity with exact debits and reload/chunk parity',t=>{
  const {engine,p,e,D}=game(t);stage(p,D);
  p.civ.trade.runs=1;p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=3;
  p.shelter.homes=18;p.civ.equipment.roofs=p.civ.equipment.bricks=6;p.shelter.points=new D(92);
  p.civ.fire=30;
- assert.equal(e.fireStatus().burnout,15);
- engine.advance(1);near(p.civ.fire,29.75);
+ assert.equal(e.fireStatus().burnout,17);
+ engine.advance(1);near(p.civ.fire,30-17/60);
  const save=engine.exportPlayer(),one=game(t,save),chunks=game(t,save);
  one.engine.advance(60);
  for(const seconds of [0.5,0.5,4,5,20,30])chunks.engine.advance(seconds);
  assert.equal(one.engine.exportPlayer(),chunks.engine.exportPlayer());
  for(const homes of [10,18]) {
   p.shelter.homes=homes;p.civ.fire=30;
-  assert.equal(e.fireStatus().burnout,15,'more capacity does not weaken burnout');
+  assert.equal(e.fireStatus().burnout,15 + (30 - (10 + homes)));
  }
 });

@@ -304,7 +304,7 @@ function trackerRows(view, id) {
         factor(owns.ironBellows || owns.bronzeBellows ? 'Bellows' : 'Leather bellows', f.bellowsFactor);
         if (facts.processFire) loss('Smoking and baking', facts.processFire, 3);
         loss('Burnout', f.burnout, 3);
-        note('Burnout per minute is Fire² ÷ 60. Above ' + n(f.burnoutThreshold, 1) + ' Fire, add 0.035 × (Fire − ' + n(f.burnoutThreshold, 1) + ')².');
+        note('Burnout per minute is Fire² ÷ 60 plus 1 per Fire above capacity. Above ' + n(f.burnoutThreshold, 1) + ' Fire, add 0.035 × (Fire − ' + n(f.burnoutThreshold, 1) + ')².');
         loss('Cooking · ' + s.cooks + ' Cooks', f.actualConsumption, 3);
         if (s.cooks) {
             line('Fuel before pots', n(f.consumption / (0.75 ** (eq.clayPots + eq.copperPots)), 3) + '/min');

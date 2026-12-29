@@ -1964,7 +1964,9 @@ function createCivilizationRules({ saveState }) {
         const cooks = activeCooks(p);
         const consumption = cooks * (cooks + 3) / 8 * p.points.toNumber() / 30 * vesselDiscount();
         const burnoutThreshold = owns("insulation") ? threshold() : 30;
-        const burnout = chosen("sun") ? 0 : p.civ.fire ** 2 / 60 + 0.035 * Math.max(0, p.civ.fire - burnoutThreshold) ** 2;
+        const excessFire = Math.max(0, p.civ.fire - maximum);
+        const burnout = chosen("sun") ? 0 : p.civ.fire ** 2 / 60 + excessFire +
+            0.035 * Math.max(0, p.civ.fire - burnoutThreshold) ** 2;
         // Reserve natural burnout first, then fund Cooking from the remaining
         // stock and tender output. Rates describe the next one-second tick.
         const availablePerMinute = Math.max(0, p.civ.fire * 60 + gain - burnout);
@@ -4333,7 +4335,7 @@ function createCivilizationRules({ saveState }) {
         ]);
         section("energy", "Energy", [
             ["Fire tenders", "Tenders produce more Fire as storage fills. Assign zero to stop tending. Stored Fire still burns out. Huts increase capacity."],
-            ["Overheating", "Growth benefits stop increasing at capacity. At 110%, 125% and 150% of capacity, lose one tender every 30, 10 and 3 seconds respectively. The last person survives."],
+            ["Overheating", "Growth benefits stop increasing at capacity. Each Fire above capacity adds 1 Fire per minute to burnout. At 110%, 125% and 150% of capacity, lose one tender every 30, 10 and 3 seconds respectively. The last person survives."],
             ["Cooks", "Cooks use Fire continuously, even between expeditions. Burnout takes priority. Cooking improves meals in proportion to the fuel available. Zero Cooks stops fuel use. A shortage releases Cooks before tenders."],
         ]);
         section("food", "Food", [

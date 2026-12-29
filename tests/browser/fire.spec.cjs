@@ -158,7 +158,7 @@ test('Dancing firelight costs one Fire and keeps its title at the top after purc
  expect(errors).toEqual([]);
 });
 
-test('Energy displays quadratic burnout at 30 Fire and consumes the quoted amount',async({page})=>{
+test('Energy displays total burnout above capacity and consumes the quoted amount',async({page})=>{
  const errors=await open(page);await stage(page,3);
  await page.evaluate(()=>{
   const p=gameUI.session.saveState.player;
@@ -169,15 +169,15 @@ test('Energy displays quadratic burnout at 30 Fire and consumes the quoted amoun
  });
  for(const width of [1280,320]) {
   await page.setViewportSize({width,height:900});
-  await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout −15/min');
+  await page.getByTestId('resource-tracker').focus();await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout −17/min');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  await page.evaluate(()=>gameUI.session.advance(1));
- expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBe(29.75);
- await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout −14.751/min');
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBeCloseTo(30-17/60,6);
+ await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout −16.435/min');
  await page.evaluate(()=>{gameUI.session.saveState.player.civ.fire=60;});
- await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout −91.5/min');
+ await expect(page.getByTestId('resource-tracker').getByRole('tooltip')).toContainText('Burnout −123.5/min');
  await page.evaluate(()=>gameUI.session.advance(1));
- expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBeCloseTo(58.475,6);
+ expect(await page.evaluate(()=>gameUI.session.saveState.player.civ.fire)).toBeCloseTo(60-123.5/60,6);
  expect(errors).toEqual([]);
 });

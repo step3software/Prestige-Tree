@@ -198,7 +198,7 @@ ironFactor = 1 + 0.1 * bellows^1.25 with Iron bellows, otherwise 1
 gain/min = tenders * (0.5 + charcoal + 1.5*fill^2) * (1 + bellowsRate*bellows) * ironFactor * hearthLore * calculus
 hearthLore = 1.05 with Hearth Lore equipped, otherwise 1
 threshold = 30 + 0.4 * max(0, maximum - 30) with Firebrick lining, otherwise 30
-burnout/min = Fire^2 / 60 + 0.035 * max(0, Fire - threshold)^2
+burnout/min = Fire^2 / 60 + max(0, Fire - maximum) + 0.035 * max(0, Fire - threshold)^2
 base upkeep/min = Population / (1 + 0.06*heldOrganization + 0.04*Culture)
 Food demand/min = 1.25 * base upkeep * Winter Festival consumption factor
 Cooking fuel/min = cooks*(cooks+3)/8 * Population/30 * 0.75^(clayPotLevels + copperPotLevels)
@@ -213,7 +213,7 @@ See [Science upgrades](progression-ideas.md#science-upgrades) for processing, ho
 
 Cooking runs continuously. The first five Cooks give 20%, 35%, 47%, 56% or 63% before Copper pots. Additional Cooks approach an 84% base bonus with diminishing returns. Three fully fueled Cooks without Copper pots give 147Q for any diet. Expedition yields stay unchanged.
 
-Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves quality; without fuel the Cooking bonus falls to zero. Grain efficiency and the actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Burnout depends on current Fire, independently of capacity: 10 Fire loses 1.667/min, 20 loses 6.667/min, 30 loses 15/min and 50 loses 55.667/min with or without insulation. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
+Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves quality; without fuel the Cooking bonus falls to zero. Grain efficiency and the actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Each point of Fire above capacity adds 1 Fire per minute to burnout. At 30 Fire, burnout is 15/min with room for 30 and 17/min with room for 28. The extra loss shrinks as the Fire cools and stops when it reaches capacity. Sun prevents all burnout. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
 
 Cooks yield before survival crews after Population loss. Craft and Organization resets release Cooks and tenders and clear Fire. Shared hearths remains owned and its storage bonus follows the retained huts. Vessels use the shared Work system, with upfront Craft and the usual cancellation rules.
 
