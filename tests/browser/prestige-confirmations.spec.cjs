@@ -32,13 +32,25 @@ test('All reflects individual choices, survives reload and can restore warnings'
     await expect(page.locator('.prestige-confirmations input:not(:checked)')).toHaveCount(0);
 });
 
-test('Craft can reset immediately while Organization still asks', async ({page}) => {
+test('Craft needs four people even without confirmation and Organization still works at two', async ({page}) => {
     await option(page, 'Craft').uncheck();
     await settings(page).click();
     await selectNode(page, 'Craft');
-    await page.getByRole('button', {name: 'Develop Craft', exact: true}).press('Enter');
+    const develop = page.getByRole('button', {name: 'Develop Craft', exact: true});
+    await expect(develop).toBeDisabled();
+    await expect(page.getByText(/4 Population minimum/)).toBeVisible();
+    await page.getByTestId('prestige-preview').focus();
+    await expect(page.getByRole('tooltip')).toContainText('Reach 4 Population');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { gameUI.session.saveState.player.points = new Decimal(3); });
+    await expect(develop).toBeDisabled();
+    await page.evaluate(() => { gameUI.session.saveState.player.points = new Decimal(4); });
+    await expect(develop).toBeEnabled();
+    await develop.press('Enter');
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    expect(await page.evaluate(() => gameUI.session.saveState.player.craft.points.toNumber())).toBe(2);
+    expect(await page.evaluate(() => gameUI.session.saveState.player.craft.points.toNumber())).toBe(3);
+    await expect(develop).toBeDisabled();
+    await expect(page.getByTestId('population')).toHaveText('2');
     await selectNode(page, 'Organization');
     await page.getByRole('button', {name: 'Develop Organization', exact: true}).click();
     await expect(page.getByRole('dialog')).toBeVisible();

@@ -521,6 +521,9 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const {id, prestigePreview} = this.selected;
             if (id !== 'craft' && id !== 'organization') return '';
             const required = this.civ.tracker.organizationRequired;
+            if (id === 'craft' && this.civ.population < this.civ.tracker.craftRequired) {
+                return 'Reach ' + this.civ.tracker.craftRequired + ' Population to start earning Craft.';
+            }
             let gain = id === 'craft' ? 'Base +1 Craft, plus 1 per 2 people (+' + Math.floor(this.civ.population / 2) + ').'
                 : 'Population required: ' + required + '.';
             if (id === 'organization' && this.staffing.trade.upgrades['civic-administration']) {

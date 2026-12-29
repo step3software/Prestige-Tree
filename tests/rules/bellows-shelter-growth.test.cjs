@@ -15,9 +15,13 @@ test('fresh population builds its own housing after the first Organization prest
     const g=game(t),{p,r,D,engine}=g;
     assert.equal(p.points.toNumber(),2);assert.equal(p.shelter.points.toNumber(),2);
     engine.advance(12);assert.equal(p.points.toNumber(),2);assert.equal(r.supply().growing,false);
+    assert.equal(r.prestige('craft'),false);
     assert.equal(r.prestige('organization'),true);
     finish(g,'shelter-home');assert.equal(p.shelter.points.toNumber(),6);
-    p.food.points=p.water.points=new D(40);engine.advance(12);assert.ok(p.points.gt(2));
+    p.food.points=p.water.points=new D(40);
+    for(let i=0;i<120 && p.points.lt(4);i++) engine.advance(1);
+    assert.equal(p.points.toNumber(),4);
+    assert.equal(r.prestigeGain('craft'),3);
     assert.equal(r.prestige('craft'),true);assert.equal(p.shelter.points.toNumber(),2);
     const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);
     assert.equal(loaded.player.shelter.points.toNumber(),2);
@@ -74,6 +78,7 @@ test('bellows uses Basic crafting, flat Craft prices and additive output without
     p.civ.trade.runs=1;p.civ.trade.unlocks.slots=true;p.civ.trade.active.slots=1;assert.equal(r.startProject('bellows'),true);
     const loaded=createBalanceEngine(engine.exportPlayer());t.after(loaded.dispose);
     assert.equal(loaded.player.civ.equipment.bellows,3);assert.equal(loaded.player.civ.project,'bellows');
+    p.points=new D(4);
     p.civ.trade.unlocks.retention=true;p.civ.trade.active.retention=2;assert.equal(r.prestige('craft'),true);assert.equal(p.civ.equipment.bellows,2);
 });
 test('Civic administration copy keeps its price and Festival still multiplies growth independently',t=>{

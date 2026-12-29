@@ -3068,10 +3068,15 @@ function createCivilizationRules({ saveState }) {
             remaining -= 1; }
         p.civ.tickRemainder = Math.max(0, remaining);
     }
+    const craftPopulationRequirement = 4;
     function prestigeGain(id) {
         if (["money", "freeTime"].includes(id)) return tierThreePreview(id).gain;
-        if (id === "craft") return Math.round((1 + Math.floor(player().points.toNumber() / 2)) * mathFactor("statistics") *
-            (chosen("forge") ? 100 : 1) * (age("craft") ? 5 : 1) * factor("Craft") * 100) / 100;
+        if (id === "craft") {
+            const population = player().points.toNumber();
+            if (population < craftPopulationRequirement) return 0;
+            return Math.round((1 + Math.floor(population / 2)) * mathFactor("statistics") *
+                (chosen("forge") ? 100 : 1) * (age("craft") ? 5 : 1) * factor("Craft") * 100) / 100;
+        }
         if (id === "organization") return organizationQuote().gain;
         return 0;
     }
@@ -3088,7 +3093,8 @@ function createCivilizationRules({ saveState }) {
         if (id === "organization" && mathKnown(player().civ.school.math, "numberTheory")) {
             return organizationPopulationRequirement() + " Population · Number Theory carries fractional gains";
         }
-        return id === "craft" ? "Gain 1 Craft per 2 Population" : organizationPopulationRequirement() + " Population; " + (player().civ.trade.upgrades["civic-administration"] ? "+1 Organization per extra 4 Population" : "gain exactly 1 Organization");
+        if (id === "craft") return craftPopulationRequirement + " Population minimum · 1 Craft plus 1 per 2 people";
+        return organizationPopulationRequirement() + " Population; " + (player().civ.trade.upgrades["civic-administration"] ? "+1 Organization per extra 4 Population" : "gain exactly 1 Organization");
     }
     /** The same prospective plan drives the UI, confirmation and reset. An
      * Organization reward earned by this prestige protects its buyables now. */
@@ -3333,7 +3339,7 @@ function createCivilizationRules({ saveState }) {
                 workersSpeed: mathFactor("workersSpeed") * mathFactor("applied"), time: mathFactor("time")}, containers: Object.fromEntries(Object.keys(containerCapacity).map(id => [id, containerStorage(id)])),
             start: settlementStart(), knowledge: knowledgeEffect(), cookingBonus: cookingBonusFactor(),
             growthRate: s.growing ? growthRate(s) : 0, buildingRate: buildingRate(p,s.fire), basic: basicHuts(p.shelter.homes, p.civ.equipment),
-            organizationRequired: organizationPopulationRequirement(),
+            craftRequired: craftPopulationRequirement, organizationRequired: organizationPopulationRequirement(),
             fireNet: s.fire.net - processFire, processFire, processWater,
             prepared: milestoneBenefitAvailable("preparedMaterials")};
     }
@@ -4349,7 +4355,7 @@ function createCivilizationRules({ saveState }) {
         ]);
         section("craft", "Craft", [
             ["Metalworking", "Completed Copper-tier builds grant metal XP once at the highest learned grade. Copper gives 1, Refined Copper 2, Cast metal 3, Bronze 5, Tempered bronze 8 and Iron 12. Converting Study resets XP."],
-            ["Develop Craft", "Gain 1 Craft plus 1 per two people before modifiers. Spend Craft on materials and equipment. Holding it gives no production bonus."],
+            ["Develop Craft", "At " + craftPopulationRequirement + " Population or more, gain 1 Craft plus 1 per two people before modifiers. Spend Craft on materials and equipment. Holding it gives no production bonus."],
             ["Equipment", "Learn a material to unlock its equipment on the corresponding resource pages. Each purchase builds one level. A full tier reveals the next available material."],
         ]);
         section("organization", "Organization", [
