@@ -177,14 +177,14 @@ test('Chimneys section buys legally and matches active/regular checks across fix
    const elapsed=Math.min(step,cadence-seconds%cadence,24-seconds);
    engine.advance(elapsed);seconds+=elapsed;
   }
-  assert.equal(engine.player.points.toNumber(),6);
-  assert.ok(Math.abs(engine.player.civ.growth-(0.6*Math.sqrt(3)-1))<1e-9);
+  assert.equal(engine.player.points.toNumber(),4);
+  assert.ok(Math.abs(engine.player.civ.growth-0.4*Math.sqrt(3))<1e-9);
   assert.equal(engine.player.craft.points.toNumber(),0);
   assert.equal(engine.player.organization.points.toNumber(),3);
   results.push(engine.exportPlayer());engine.assertIsolated();
  }
  for(const result of results)assert.equal(result,results[0]);
- console.log('Chimneys: 24s with three huts gives 4.039 people of growth with Berries (baseline 3); 5s/20s checks, 1s/5s/20s chunks, exact codec parity.');
+ console.log('Chimneys: 24s with three huts gives 2.693 people of growth at 100Q (baseline 2); 5s/20s checks, 1s/5s/20s chunks, exact codec parity.');
 });
 
 test('fresh active/regular campaigns complete both tier-three prestiges in either prestige order with rough/fixed parity',t=>{
@@ -297,7 +297,11 @@ test('Cooking and burnout section agrees across active/regular checks, rough/fix
    for(let part=0;part<cadence;part+=step)engine.advance(Math.min(step,cadence-part));
    if(elapsed+cadence===40){const saved=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(saved);}
   }
-  assert.ok(engine.player.food.points.gt(engine.player.water.points));
+  // Forty seconds of 163Q Grain, then twenty at neutral 100Q.
+  const upkeep = engine.session.modRules.civilization.supply().demand;
+  const spent = 1.25 * upkeep * (40 / 1.315 + 20) / 60;
+  assert.ok(Math.abs(engine.player.food.points.toNumber() - (40 - spent)) < 1e-8);
+  assert.ok(Math.abs(engine.player.water.points.toNumber() - (40 - upkeep)) < 1e-8);
   assert.equal(engine.player.civ.actions.gather.completed,0);
   assert.equal(engine.player.civ.cooks,0);engine.assertIsolated();
   outcomes.push(engine.exportPlayer());
@@ -488,8 +492,8 @@ test('legal active and regular play earn hearths and grow to twenty people',t=>{
   assert.equal(e.supply().cooks,5);assert.ok(e.supply().laborUsed<=p.points.toNumber());
   const meals=e.fireStatus();
   assert.ok(meals.quality>1);
-  assert.ok(Math.abs(meals.foodDemand-meals.baseFoodDemand/(1+0.5*p.civ.ingredients.grain*meals.quality))<1e-8);
-  assert.ok(meals.foodGrowth+meals.foodWork+meals.efficiency>0.5);
+  assert.ok(Math.abs(meals.foodDemand-meals.baseFoodDemand/(1+0.5*p.civ.ingredients.grain*meals.cooking))<1e-8);
+  assert.ok(Math.abs(meals.foodGrowth+meals.foodWork+meals.efficiency-0.5*meals.cooking)<1e-8);
   engine.advance(1);
   assert.equal(p.civ.actions.gather.reward,e.actionDefinition("gather").reward);
   assert.equal(e.setCooks(0),true);engine.exportPlayer();
@@ -963,6 +967,7 @@ test('staffed trade earns the depot unlock and funds a next-run cap with step an
   for(;elapsed<100000;elapsed+=20){
    policy.act();if(engine.player.civ.trade.unlocks.depot&&unlock===null)unlock=elapsed;
    if(engine.player.civ.trade.active.depot===3)break;
+   assert.equal(engine.player.points.toNumber(),8,'Trade keeps the settlement staffed until prestige');
    for(let part=0;part<20;part+=chunk)engine.advance(chunk);
    if(elapsed+20===1000){const save=engine.exportPlayer();engine.dispose();engine=createBalanceEngine(save);policy=createDepotPolicy(engine);}
   }

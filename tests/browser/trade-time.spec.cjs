@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test, expect}=require('@playwright/test');
 const {installPausedClock} = require('../support/paused-clock.cjs');
 test.use({hasTouch:true});
@@ -10,7 +11,7 @@ async function open(page, branch){
         p.points=new Decimal(44);s.modRules.civilization.prestige('organization');
         p.points=new Decimal(8);p.food.points=new Decimal(300);p.water.points=new Decimal(50);p.civ.trade.unlocks={depot: false, retention: false, slots: true, speed: true};
     });
-    await page.getByRole('button',{name:new RegExp(`^${branch},`)}).tap();
+    await selectNode(page, branch, 'tap');
     return errors;
 }
 test('Money glows when a caravan can depart, including after returning', async ({page}) => {
@@ -24,7 +25,7 @@ test('Money glows when a caravan can depart, including after returning', async (
     await expect(send).toBeEnabled();
     await expect(money).toHaveClass(/resetNotify/);
     await send.tap();
-    await page.getByRole('button', {name: /^Food,/}).tap();
+    await selectNode(page, 'Food', 'tap');
     await expect(money).not.toHaveClass(/resetNotify/);
     await page.evaluate(() => {
         const s = gameUI.session;
@@ -92,8 +93,18 @@ for(const width of [1280,390,320]){
     test(`Money supply selection prices funding, cancel, full prestige and reload at ${width}px`,async({page})=>{
         await page.setViewportSize({width,height:width===1280?800:844});const errors=await open(page,'Money');
         const send=page.getByRole('button',{name:/^Send caravan/});
+        await page.evaluate(()=>{
+            const p=gameUI.session.saveState.player;
+            p.civ.trade.merchants=3;
+            p.food.points=new Decimal(150);
+        });
+        await expect(send).toHaveText('Send caravan · 150/300 Food');
+        await expect(send).toBeDisabled();
+        await page.evaluate(()=>{gameUI.session.saveState.player.food.points=new Decimal(300);});
+        await expect(send).toHaveText('Send caravan · 300/300 Food');
+        await expect(send).toBeEnabled();
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.merchants=5;});
-        await expect(send).toHaveText('Send caravan · 500 Food');
+        await expect(send).toHaveText('Send caravan · 300/500 Food');
         await expect(send).toBeDisabled();
         await expect(page.locator('[data-job=caravan] .action-stats')).toContainText('30s');
         const box=await send.boundingBox();expect(box.y).toBeGreaterThanOrEqual(0);expect(box.y+box.height).toBeLessThan(width===1280?800:844);
@@ -125,11 +136,11 @@ for(const width of [1280,390,320]){
         expect(await suppliesHeading.boundingBox()).toEqual(headingBefore);
         expect(await send.boundingBox()).toEqual(box);
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.merchants=1;});
-        await expect(send).toHaveText('Send caravan · 100 Food');
+        await expect(send).toHaveText('Send caravan · 300/100 Food');
         await expect(send).toBeEnabled();
         await send.focus();await page.keyboard.press('Enter');
         expect(await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber())).toBe(200);
-        await expect(page.getByText('Caravan traveling',{exact:true})).toBeVisible();
+        await expect(page.getByText('Caravan traveling · Next: 200/100 Food',{exact:true})).toBeVisible();
         await page.evaluate(()=>gameUI.session.modRules.civilization.advance(30));
         await expect(page.getByRole('button',{name:/^Buy (Worker speed|Equipment slots)/})).toHaveCount(0);
         const fund=page.getByRole('button',{name:/^Fund expedition ·/});

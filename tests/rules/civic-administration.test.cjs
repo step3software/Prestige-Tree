@@ -82,16 +82,22 @@ test('Crafting Guild matches offline and split ticks after a Festival, and survi
     const other=game(t,engine.exportPlayer());
     engine.advance(100);
     for(let i=0;i<200;i++)other.engine.advance(0.5);
-    assert.ok(p.craft.points.eq(2));
+    assert.ok(p.craft.points.eq(0));
+    assert.ok(other.p.craft.points.eq(0));
+    for (const settlement of [p,other.p]) {
+        settlement.points=new D(4);
+        settlement.food.points=settlement.water.points=new D(100);
+    }
     engine.advance(150);
     for(let i=0;i<300;i++)other.engine.advance(0.5);
-    assert.ok(p.craft.points.eq(4));
+    assert.ok(Math.abs(p.craft.points.toNumber()-4.5)<1e-8);
     assert.ok(other.p.craft.points.eq(p.craft.points));
     p.organization.points=new D(20);
     p.money.points=new D(10000);
     assert.ok(r.foundSchool('school'));
     p.civ.school.study=1;
     assert.ok(r.prestigeSubject('writing'));
+    p.points=new D(4);
     r.advance(10);
     assert.equal(p.civ.trade.upgrades['crafting-guild'],true);
     assert.ok(p.craft.points.gt(0));
@@ -116,6 +122,7 @@ test('Civic administration keeps current thresholds and applies one prospective 
     const loaded=game(t,engine.exportPlayer());assert.equal(loaded.p.civ.trade.upgrades['civic-administration'],true);
     p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
     p.freeTime.points=new D(1);assert.equal(r.prestige('freeTime'),true);assert.equal(p.civ.trade.upgrades['civic-administration'],true);
+    p.points=new D(4);
     assert.equal(r.prestige('craft'),true);assert.equal(p.civ.trade.upgrades['civic-administration'],true);
 });
 
@@ -142,6 +149,7 @@ test('Supply depots unlock only; consecutive funded manifests extend all six cap
     loaded=game(t,engine.exportPlayer());assert.deepEqual(loaded.p.civ.trade.caravan,paid);assert.deepEqual(loaded.p.civ.actions.gather,expedition);
     p.civ.festival.runs = 1; p.civ.festival.levels.spring = 1;
     p.freeTime.points=new D(1);assert.equal(r.prestige('freeTime'),true);assert.equal(p.civ.trade.active.depot,1);assert.equal(p.civ.trade.pending.depot,2);
+    p.points=new D(4);
     assert.equal(r.prestige('craft'),true);assert.equal(p.civ.trade.active.depot,1);
     funds(g);assert.equal(r.prestige('money',{food:1}),true);assert.equal(p.civ.trade.active.depot,2,'Already-paid pending depots join the replacement manifest');
     funds(g);assert.equal(r.prestige('money',{food:1}),true);assert.equal(p.civ.trade.active.depot,0);for(const id of supplies)assert.equal(r.supplyPurchase(id,0).max,5);

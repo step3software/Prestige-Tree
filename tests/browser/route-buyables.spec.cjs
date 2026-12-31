@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test, expect} = require('@playwright/test');
 
 for (const width of [1280, 320]) test(`route buyables share count, card and active Money cap at ${width}px`, async ({page}) => {
@@ -13,7 +14,7 @@ for (const width of [1280, 320]) test(`route buyables share count, card and acti
         p.food.routes.gather = p.food.routes.hunt = 2;
         p.food.points = p.water.points = new Decimal(100);
     });
-    await page.getByRole('button', {name:/^Food,/}).click();
+    await selectNode(page, 'Food');
     const equipment = page.getByTestId('buyable-digging');
     for (const [id, name] of [['gather-tools','Explore farther afield'], ['hunt-tools','Hunt bigger game']]) {
         const card = page.getByTestId('buyable-' + id);

@@ -94,15 +94,110 @@ test('yokes are visible at one Craft and double every collector including contai
 });
 
 test('crew selection rejects invalid values and overstaffed trips without changing active contracts',t=>{
-    const {engine,p,e,D}=game(t);p.points=new D(5);
+    const {engine,p,e,D}=game(t);p.points=new D(4);
     for(const value of [0,6,1.5,NaN,'2',null])assert.equal(e.setWaterWorkers(value),false);
     assert.equal(p.civ.waterWorkers,1);
     assert.equal(e.setWaterWorkers(5),true);assert.equal(e.dispatch('gather'),true);
     const before=engine.exportPlayer();assert.equal(e.dispatch('water'),false);assert.equal(engine.exportPlayer(),before);
-    e.recall('gather');assert.equal(e.dispatch('water'),true);const trip={...p.civ.actions.water};
+    p.points=new D(5);
+    assert.equal(e.canDispatch('water'),true);
+    assert.equal(e.dispatch('water'),true);
+    assert.equal(p.civ.actions.gather.remaining,0);
+    const trip={...p.civ.actions.water};
     e.setWaterWorkers(1);assert.deepEqual(p.civ.actions.water,trip);
     assert.equal(e.recall('water'),true);assert.equal(e.supply().availableWorkers,5);
     p.points=new D(1);assert.equal(e.dispatch('water'),true);assert.equal(p.civ.actions.water.duration,10);
+});
+
+test('manual Food can reassign an overseer, but automatic orders must wait',t=>{
+    const {engine,p,e,D}=game(t);
+    p.points=new D(2);
+    p.organization.points=new D(4);
+    assert.ok(e.setRepeat('gather',1));
+    assert.ok(e.dispatch('water'));
+    engine.advance(1);
+    assert.equal(p.civ.actions.gather.repeat,1);
+    assert.equal(p.civ.actions.gather.remaining,0);
+    assert.ok(p.civ.actions.water.remaining);
+    assert.ok(e.dispatch('gather'));
+    assert.equal(e.supply().laborUsed,2);
+    assert.equal(e.supply().overseerWorkers,0);
+    assert.ok(p.civ.actions.water.remaining);
+    assert.ok(p.civ.actions.gather.remaining);
+    assert.ok(engine.exportPlayer());
+});
+
+test('one survivor can change supply trips without an extra worker or duplicate payout',t=>{
+    const {engine,p,e,D}=game(t);
+    p.points=new D(1);
+    assert.ok(e.dispatch('water'));
+    engine.advance(3);
+    assert.ok(e.dispatch('gather'));
+    assert.equal(p.civ.actions.water.remaining,0);
+    assert.equal(e.supply().laborUsed,1);
+    const before=engine.exportPlayer();
+    assert.equal(e.dispatch('gather'),false);
+    assert.equal(engine.exportPlayer(),before);
+    engine.advance(10);
+    assert.equal(p.civ.actions.water.completed,0);
+    assert.equal(p.civ.actions.gather.completed,1);
+});
+
+test('manual collection pauses construction without cancelling its paid work',t=>{
+    const {engine,p,e,D}=game(t);
+    p.points=new D(1);
+    assert.ok(e.startProject('water-storage'));
+    engine.advance(2);
+    const progress=p.civ.projectWork;
+    assert.ok(progress>0);
+    assert.ok(e.dispatch('water'));
+    assert.equal(p.civ.laborers,0);
+    engine.advance(1);
+    assert.equal(p.civ.projectWork,progress);
+    assert.equal(p.civ.project,'water-storage');
+    assert.ok(engine.exportPlayer());
+});
+
+test('manual supplies release adjustable staff before a paid class or caravan',t=>{
+    const {engine,p,e,D}=game(t);
+    p.points=new D(8);
+    p.organization.points=new D(20);
+    p.money.points=new D(50000);
+    p.freeTime.points=new D(25000);
+    p.food.points=new D(100);
+    assert.ok(e.foundSchool('school'));
+    assert.ok(e.buildClassroom('school'));
+    assert.ok(e.startClass('school','1'));
+    assert.ok(e.sendCaravan());
+    assert.ok(e.setCooks(1));
+    assert.ok(e.dispatch('water'));
+    assert.equal(p.civ.cooks,0);
+    assert.equal(e.supply().schoolWorkers,6);
+    assert.equal(e.supply().merchants,1);
+    assert.ok(e.dispatch('gather'));
+    assert.equal(p.civ.actions.water.remaining,0);
+    assert.equal(e.supply().schoolWorkers,6);
+    assert.equal(e.supply().merchants,1);
+    e.recall('gather');
+    e.setWaterWorkers(2);
+    assert.ok(e.dispatch('water'));
+    assert.equal(e.supply().schoolWorkers,0);
+    assert.equal(e.supply().merchants,1);
+    assert.ok(engine.exportPlayer());
+});
+
+test('a paid caravan is recalled only when it holds the last worker',t=>{
+    const {engine,p,e,D}=game(t);
+    p.points=new D(1);
+    p.organization.points=new D(10);
+    p.food.points=new D(100);
+    assert.ok(e.sendCaravan());
+    assert.ok(e.dispatch('gather'));
+    assert.equal(e.supply().laborUsed,1);
+    assert.equal(e.supply().merchants,0);
+    assert.equal(p.civ.trade.caravan.remaining,0);
+    assert.equal(p.food.points.toNumber(),0);
+    assert.ok(engine.exportPlayer());
 });
 
 test('parent Water trip migrates intact and new crews preserve reload and fractional chunk parity',t=>{

@@ -44,7 +44,13 @@
     <a class="skip-link" href="#resource-panel">Skip to selected resource</a>
     <header class="game-header" :style="{'--node-color': selected.color}" ref="gameHeader">
         <div class="masthead">
-        <h2 class="game-title">Civ Prestige Tree</h2>
+        <div class="game-brand">
+            <button class="current-node" :style="{backgroundColor: selected.color}" :disabled="frozen"
+                aria-haspopup="dialog" :aria-label="'Open node map, current node ' + selected.name"
+                @click="openNodeMap" @touchstart.passive="startNodeSwipe" @touchend="finishNodeSwipe" @touchcancel="cancelNodeSwipe">{{selected.symbol}}</button>
+            <h2 class="game-title">Civ Prestige Tree</h2>
+            <button class="help-menu" aria-haspopup="dialog" @click="openHelp()">Help</button>
+        </div>
         <nav aria-label="Game controls">
             <button class="tabButton" @click="save">Save</button>
             <span
@@ -87,6 +93,20 @@
             </div>
         </section>
     </header>
+    <dialog ref="helpDialog" class="detail-help" aria-labelledby="help-title"
+            @click="$refs.helpDialog.close()" @close="ui.helpTopic = null; ui.helpTopics = []">
+        <div class="help-heading">
+            <h3 id="help-title">{{ui.helpTopic ? ui.helpTopic.label : 'Help'}}</h3>
+            <button ref="closeHelp" aria-label="Close help">&times;</button>
+        </div>
+        <div class="help-body" ref="helpBody">
+            <help-content v-if="ui.helpTopic" :text="ui.helpTopic.read()"></help-content>
+            <template v-else>
+                <p>Hold a control for details. Tap anywhere to close.</p>
+                <button v-for="(topic,index) in ui.helpTopics" :key="index" @click.stop="openHelp(topic)">{{topic.label}}</button>
+            </template>
+        </div>
+    </dialog>
     <dialog class="rules-page" ref="rules" aria-labelledby="rules-title" @close="ui.rules = null">
         <div v-if="ui.rules" class="rules-sheet">
             <div class="dialog-heading">
@@ -151,7 +171,9 @@
     </section>
     <main :inert="frozen">
         <div class="game-layout">
-            <section class="tree-section" aria-labelledby="tree-title">
+            <component :is="ui.nodeMap ? 'dialog' : 'section'" ref="nodeMap" class="tree-section" aria-labelledby="tree-title"
+                @close="ui.nodeMap = false" @click.self="ui.nodeMap && $refs.nodeMap.close()">
+                <button v-if="ui.nodeMap" class="map-close" aria-label="Close node map" @click="$refs.nodeMap.close()">×</button>
                 <h2 id="tree-title">{{Object.keys(player.empire.locations).length > 1 ? player.empire.active : 'Resource tree'}}</h2>
                 <div class="resource-tree">
                     <div class="resource-tier" v-for="(row,index) in rows" :key="index" v-show="row.length">
@@ -172,8 +194,9 @@
                         </div>
                     </div>
                 </div>
-            </section>
+            </component>
             <section id="resource-panel" tabindex="-1" class="resource-panel"
+                @touchstart.passive="startNodeSwipe" @touchend="finishNodeSwipe" @touchcancel="cancelNodeSwipe"
                 :style="[{'--node-color': selected.color}, selected.id === 'energy' && fireGlow]"
                 :class="[selected.id, {'fire-lit': selected.id === 'energy' && fireGlow, 'heat-alert': selected.id === 'energy' && fireOverheated}]"
                 aria-labelledby="resource-title">

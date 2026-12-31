@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
 test.use({hasTouch:true});
@@ -10,7 +11,7 @@ for(const width of [1280,320])test('assigned Laborers persist and the main buyab
         p.food.points=p.water.points=new Decimal(100);
         s.modRules.civilization.buyUpgrade('laborerCrews');s.modRules.civilization.buyUpgrade('workQueue');
     });
-    await page.getByRole('button',{name:/^Shelter,/}).click();
+    await selectNode(page, 'Shelter');
     const workers=page.locator('#laborers');
     await expect(workers).toBeVisible();
     await workers.getByRole('checkbox',{name:'Laborers: set 3',exact:true}).press('Space');
@@ -61,7 +62,7 @@ test('clicking off the automatic Laborer pauses only this job', async ({page}) =
         s.modRules.civilization.buyUpgrade('laborerCrews');
         s.modRules.civilization.buyUpgrade('workQueue');
     });
-    await page.getByRole('button', {name: /^Shelter,/}).click();
+    await selectNode(page, 'Shelter');
     const worker = page.getByRole('checkbox', {name: 'Laborers: set 1', exact: true});
     const hut = page.getByTestId('buyable-shelter-home');
     await worker.uncheck();
@@ -93,7 +94,7 @@ for (const width of [320,1280]) test('Council scales Laborers and Water collecto
         r.setCouncilScale(2);
     });
     for (const [node,label] of [['Shelter','Laborers'],['Water','Collectors']]) {
-        await page.getByRole('button',{name:new RegExp('^'+node+',')}).click();
+        await selectNode(page, node);
         const slider=page.getByRole('slider',{name:label,exact:true});
         await expect(slider).toHaveAttribute('max','10');
         await slider.press('End');
@@ -104,6 +105,6 @@ for (const width of [320,1280]) test('Council scales Laborers and Water collecto
     await page.evaluate(()=>gameUI.session.modRules.civilization.setCouncilScale(1));
     await expect(page.locator('#water-workers input:checked')).toHaveCount(7);
     await expect(page.locator('[data-job=water] .action-stats')).toContainText('10 > 7');
-    await page.getByRole('button',{name:/^Shelter,/}).click();
+    await selectNode(page, 'Shelter');
     await expect(page.locator('#laborers input:checked')).toHaveCount(7);
 });

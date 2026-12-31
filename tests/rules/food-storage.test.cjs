@@ -127,6 +127,7 @@ test('Copper vessels add separate storage only after completion and retain paid 
         loaded.p.civ.trade.runs = 1;
         loaded.p.civ.trade.unlocks.retention = true;
         loaded.p.civ.trade.active.retention = 1;
+        loaded.p.points = new D(4);
         assert.equal(loaded.e.prestige('craft'), true);
         assert.equal(loaded.p.civ.equipment[id], 1, 'retention protects the Copper tier independently');
     }

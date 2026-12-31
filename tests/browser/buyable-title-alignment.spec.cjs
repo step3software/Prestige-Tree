@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const { test, expect } = require('@playwright/test');
 
 for (const width of [1280, 320]) {
@@ -20,6 +21,34 @@ for (const width of [1280, 320]) {
             p.civ.equipment.jars = 2;
         });
 
+        if (width === 320) {
+            for (const node of ['Food', 'Shelter', 'Energy', 'Water']) {
+                await selectNode(page, node);
+                for (const phoneWidth of [320, 390, 600]) {
+                    await page.setViewportSize({width: phoneWidth, height: 800});
+                    const cards = await page.locator('.project-button.buyable').evaluateAll(buttons =>
+                        buttons.map(button => {
+                            const {left, right, top, bottom} = button.getBoundingClientRect();
+                            const fits = button.scrollHeight <= button.clientHeight && button.scrollWidth <= button.clientWidth;
+                            return {left, right, top, bottom, fits};
+                        }));
+                    const context = node + ' at ' + phoneWidth + 'px';
+                    expect(cards.length, context).toBeGreaterThanOrEqual(2);
+                    for (const [index, card] of cards.entries()) {
+                        expect(card.fits, context + ' card ' + index).toBe(true);
+                        expect(card.right, context).toBeLessThanOrEqual(phoneWidth);
+                        if (index % 2) {
+                            expect(card.top, context).toBe(cards[index - 1].top);
+                            expect(card.left, context).toBeGreaterThan(cards[index - 1].right);
+                        } else if (index) {
+                            expect(card.top, context).toBeGreaterThan(cards[index - 2].bottom);
+                        }
+                    }
+                }
+            }
+            await page.setViewportSize({width, height: 800});
+        }
+
         async function expectTop(id) {
             const card = page.getByTestId('buyable-' + id);
             await card.scrollIntoViewIfNeeded();
@@ -40,7 +69,7 @@ for (const width of [1280, 320]) {
             return card;
         }
 
-        await page.getByRole('button', { name: /^Water,/ }).click();
+        await selectNode(page, 'Water');
         const pipes = page.getByTestId('buyable-pipes');
         await expect(pipes).toBeEnabled();
         await expectTop('pipes');
@@ -62,7 +91,7 @@ for (const width of [1280, 320]) {
         await pipes.scrollIntoViewIfNeeded();
         await page.screenshot({ path: `test-results/buyable-titles-water-${width}.png`, fullPage: true });
 
-        await page.getByRole('button', { name: /^Energy,/ }).click();
+        await selectNode(page, 'Energy');
         await expectTop('clayPots');
         await page.evaluate(() => { gameUI.session.saveState.player.civ.equipment.clayPots = 6; });
         await expect(page.getByTestId('buyable-clayPots')).toContainText('Maxed');

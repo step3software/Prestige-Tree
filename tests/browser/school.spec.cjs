@@ -1,3 +1,4 @@
+const {openNodeMap, selectNode} = require('../support/node-map.cjs');
 const {test, expect} = require('@playwright/test');
 
 for (const width of [1280, 320]) {
@@ -14,6 +15,7 @@ for (const width of [1280, 320]) {
             p.points = new Decimal(12);
             p.food.points = p.water.points = new Decimal(100);
         });
+        await openNodeMap(page);
         const math = page.getByRole('button', {name: 'Math', exact: true});
         await expect(math).toHaveCount(0);
         await page.evaluate(() => { gameUI.session.saveState.player.organization.points = new Decimal(20); });
@@ -52,6 +54,7 @@ for (const width of [1280, 320]) {
         await expect(panel.getByText('5 Study', {exact: true})).toBeVisible();
 
         await expect(panel.locator('.prestige-button')).toHaveCount(0);
+        await openNodeMap(page);
         await math.press('Enter');
         await expect(panel.locator('.classroom-grid')).toHaveCount(0);
         const prestige = panel.getByRole('button', {name: 'Tier 4 prestige +5 Mathematical Knowledge'});
@@ -67,6 +70,7 @@ for (const width of [1280, 320]) {
         await expect(panel.getByText('0 Study', {exact: true})).toBeVisible();
         await expect(panel.getByText('5 Mathematical Knowledge', {exact: true})).toBeVisible();
         await expect(second).toHaveCount(0);
+        await openNodeMap(page);
         for (const name of ['Writing', 'Science']) {
             await expect(page.getByRole('button', {name, exact: true})).toHaveCount(0);
         }
@@ -76,7 +80,7 @@ for (const width of [1280, 320]) {
         await page.reload();
         await expect(panel.getByRole('heading', {name: 'Math', exact: true})).toBeVisible();
         await expect(panel.getByText('5 Mathematical Knowledge', {exact: true})).toBeVisible();
-        await school.click();
+        await selectNode(page, 'School');
         await expect(second).toBeVisible();
     });
 }
@@ -97,7 +101,7 @@ test('semester shortage keeps controls stable and changing selection recovers wi
         rules.buildClassroom('school');
         p.money.points = new Decimal(1000);
     });
-    await page.getByRole('button', {name: 'School', exact: true}).click();
+    await selectNode(page, 'School');
     const panel = page.locator('#resource-panel'), start = panel.getByRole('button', {name: 'Start semester'});
     await expect(start).toBeDisabled();
     await expect(panel.locator('.school-feedback')).toContainText('Needs 2000 Money and 10000 Time');

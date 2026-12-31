@@ -38,15 +38,15 @@ test('Shared hearths only increases storage and Dancing firelight uses the highe
     p.shelter.homes = 1;
     p.shelter.points = new Decimal(6);
     p.civ.fire = 5;
-    near(e.summary().tracker.growthRate, 1.5 * 1 / 12);
+    near(e.summary().tracker.growthRate, 1 / 12);
     p.civ.improvements.hearth = true;
     for (const fire of [0, 0.5, 5, 14]) {
         p.civ.fire = fire;
-        near(e.summary().tracker.growthRate, 1.5 / 12);
+        near(e.summary().tracker.growthRate, 1 / 12);
     }
     assert.ok(e.buyUpgrade('dancingFirelight'));
     near(p.civ.fire, 13);
-    near(e.summary().tracker.growthRate, 1.5 * (1 + 0.25 * Math.sqrt(12)) / 12);
+    near(e.summary().tracker.growthRate, (1 + 0.25 * Math.sqrt(12)) / 12);
     engine.advance(1);
     near(p.civ.growth, e.summary().tracker.growthRate);
     p.food.points = new Decimal(0);

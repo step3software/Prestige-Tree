@@ -115,7 +115,7 @@ function createPolicy(engine,settings,onAction=()=>{}){
         economy.setWaterWorkers(Math.max(1,Math.min(5,needed,economy.supply().availableWorkers-1)));
       }
       const action=economy.actionDefinition(id);
-      if(p[action.resource].points.lt(economy.supply().storage[action.resource]-1) && economy.dispatch(id))record('dispatch',action.resource,time,id);
+      if(p[action.resource].points.lt(economy.supply().storage[action.resource]-1) && economy.dispatchIfFree(id))record('dispatch',action.resource,time,id);
     }
     const needsCopperSlots=!p.civ.improvements.copper && p.civ.trade.active.slots<1;
     const mayTrade=!settings.tierThree || settings.firstBranch==='money' || p.civ.festival.runs>0;
@@ -147,23 +147,27 @@ function createPolicy(engine,settings,onAction=()=>{}){
   return {act,counts,recent};
 }
 /** Bounded caravan section: earn upgrades in price order using the real guards. */
-function createCaravanUpgradePolicy(engine) {
+function createCaravanUpgradePolicy(engine, foodReserve = 0) {
   const economy=engine.session.modRules.civilization,p=engine.player;
   const order=['market-contacts','bigger-wagons','mapped-trade-routes','civic-administration','caravan-office'];
   return {act() {
     const next=order.find(id=>!p.civ.trade.upgrades[id] && (id!=="civic-administration" || p.organization.points.gte(25)));
     if(next)economy.buyUpgrade(next);
     economy.setMerchants(1);
-    if(p.civ.trade.upgrades['caravan-office'])economy.setCaravanRepeat(5);
+    if (foodReserve) {
+      // A queued repeat can spend the last Food between decisions.
+      const {cost} = economy.summary().trade.caravan;
+      if (p.food.points.gte(cost + foodReserve)) economy.sendCaravan();
+    } else if(p.civ.trade.upgrades['caravan-office'])economy.setCaravanRepeat(5);
     else economy.sendCaravan();
     if (!p.civ.farmers && economy.supply().availableWorkers >= 5) economy.setFarmers(3);
     seedFields(economy,p);
-    for(const id of ['water','gather','hunt'])economy.dispatch(id);
+    for(const id of ['water','gather','hunt'])economy.dispatchIfFree(id);
   }};
 }
 /** Continue staffed trade through the depot unlock and a three-depot funded run. */
 function createDepotPolicy(engine) {
-  const caravan=createCaravanUpgradePolicy(engine),economy=engine.session.modRules.civilization,p=engine.player;
+  const caravan=createCaravanUpgradePolicy(engine, 20),economy=engine.session.modRules.civilization,p=engine.player;
   return {act() {
     caravan.act();
     if(!p.civ.trade.unlocks.depot)economy.buyUpgrade('supply-depots');
@@ -185,8 +189,8 @@ function createSchoolPolicy(engine) {
       economy.setMerchants(1);
       economy.sendCaravan();
     }
-    if (p.food.points.lt(25)) economy.dispatch('gather');
-    if (p.water.points.lt(25)) economy.dispatch('water');
+    if (p.food.points.lt(25)) economy.dispatchIfFree('gather');
+    if (p.water.points.lt(25)) economy.dispatchIfFree('water');
   }};
 }
 function createCopperStoragePolicy(engine) {

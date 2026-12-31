@@ -1,3 +1,4 @@
+const {openNodeMap, closeNodeMap} = require('../support/node-map.cjs');
 const {test, expect} = require('@playwright/test');
 const {installPausedClock} = require('../support/paused-clock.cjs');
 
@@ -26,7 +27,9 @@ for (const width of [1280, 320]) test('edit, cancel and reload settlement resour
     expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await page.screenshot({path:'test-results/editor-' + width + '.png'});
     await Promise.all([page.waitForEvent('load'), button('Apply and reload').click()]);
+    await openNodeMap(page);
     await expect(page.getByRole('button', {name:/^Time,/})).toBeVisible();
+    await closeNodeMap(page);
     await button('Settings').click();
     await button('Save editor').click();
     for (const [name,value] of [['Food','400'],['Organization','10'],['Longhouses','1'],['Written Knowledge','20']]) {

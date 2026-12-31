@@ -1,3 +1,4 @@
+const {openNodeMap, closeNodeMap, selectNode} = require('../support/node-map.cjs');
 const {test,expect} = require('@playwright/test');
 const {installPausedClock} = require('../support/paused-clock.cjs');
 
@@ -21,10 +22,13 @@ for (const width of [1280,390,320]) {
             p.civ.fire = 8;
             p.civ.cooks = 3;
         });
-        const tab = name=>page.getByRole('button',{name:new RegExp('^'+name+',')}).click();
+        const tab = name=>selectNode(page, name);
         const advance = seconds=>page.evaluate(n=>gameUI.session.advance(n),seconds);
         const fits = async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await tab('Food');
+        // Clear any hover where the map button was before testing the tooltip.
+        await page.mouse.move(0,0);
+        await page.clock.runFor(200);
         const diet = page.locator('.food-quality');
         const quality = diet.locator('.quality-number');
         const effects = diet.getByRole('tooltip');
@@ -32,9 +36,9 @@ for (const width of [1280,390,320]) {
         await expect(effects).toBeHidden();
         await quality.hover();
         await expect(effects).toBeVisible();
-        await expect(effects).toContainText('Growth +22');
-        await expect(effects).toContainText('Work +22');
-        await expect(effects).toContainText('Food efficiency +29.4%');
+        await expect(effects).toContainText('Growth +7');
+        await expect(effects).toContainText('Work +7');
+        await expect(effects).toContainText('Food efficiency +9.4%');
         await expect(effects).not.toContainText('Trade value');
         const mix = page.locator('.ingredients');
         await page.mouse.move(0,0);
@@ -90,12 +94,13 @@ for (const width of [1280,390,320]) {
         await advance(25);
         await expect(page.locator('.fields')).toContainText('6/s');
         const heat = page.locator('.population-banner .heat-warning button');
-        const energy = page.getByRole('button',{name:/^Energy,/});
+        const energy = page.locator('.resource-node[aria-label^="Energy,"]');
         const setFire = value=>page.evaluate(n=>{gameUI.session.saveState.player.civ.fire=n;},value);
         const glow = () => energy.evaluate(el => {
             const style = getComputedStyle(el);
             return [parseFloat(style.getPropertyValue('--fire-radius')), parseFloat(style.animationDuration)];
         });
+        await openNodeMap(page);
         await setFire(0);
         await expect(energy).not.toHaveClass(/fire-lit/);
         await setFire(2);
@@ -115,6 +120,7 @@ for (const width of [1280,390,320]) {
         await page.emulateMedia({reducedMotion:'reduce'});
         await expect(energy).toHaveCSS('animation-name','none');
         await expect(energy).toHaveCSS('background-color','rgb(227, 75, 66)');
+        await closeNodeMap(page);
         await heat.click();
         await expect(page.locator('.fire-warning')).toContainText('Overheating');
         const panel = page.locator('#resource-panel');
@@ -126,7 +132,7 @@ for (const width of [1280,390,320]) {
         expect(bounds.x + bounds.width).toBeCloseTo(await page.evaluate(()=>document.documentElement.clientWidth), 0);
         expect(bounds.y).toBeCloseTo(header.y + header.height, 0);
         if (width > 900) expect(bounds.y + bounds.height).toBeGreaterThanOrEqual(899);
-        else expect(bounds.y + bounds.height).toBeCloseTo(tree.y, 0);
+        else expect(tree).toBeNull();
         await expect(page.getByTestId('fire-panel')).toHaveCSS('box-shadow','none');
         await page.screenshot({path:'test-results/heat-border-'+width+'.png'});
         const bar = panel.locator('.fire-bar');
@@ -137,7 +143,9 @@ for (const width of [1280,390,320]) {
         await expect(panel).toHaveCSS('animation-name','fire-panel-pulse');
         await expect(bar).toHaveCSS('animation-name','fire-bar-pulse');
         await setFire(16);
+        await openNodeMap(page);
         expect((await glow())[1]).toBeLessThan(hot[1]);
+        await closeNodeMap(page);
         await page.locator('#fire-tenders input[value="1"]').press('Space');
         await expect(page.locator('.fire-warning')).toContainText('Tender death in 3s');
         await fits();

@@ -2,11 +2,13 @@
 
 Population is the base resource. Food, Water and Shelter are the opening nodes, followed by Craft/Organization. Organization milestone 10 makes Money and Time available together; seasonal preparation remains available while Time is visible. Retained progress stays visible and active bonuses remain effective while locked. Education/Culture remain locked and hidden. This playable slice implements the owner's worker-action design; future eras remain separate work.
 
+On mobile, the map opens only when you tap the colored node symbol in the header. Select a node to jump to it, or close the map to stay where you are. Swipe left to bring in the node to the right. At the end of a row, this takes you to the first node below. Swipe right to go back, moving to the last node above at the start of a row. On the header symbol, swipe up to advance or down to go back. Vertical swipes on the page scroll normally.
+
 ## First minutes
 
 Start with 2 Population, 10 Food, 10 Water and 2 permanent housing spaces. Growth waits until purchased huts provide enough space. Send Gather and Collect water; their crews return automatically with the yield. Earn the first Organization point immediately to unlock hut construction; buy Crafting for 10 Craft to reveal repeatable equipment. Hunt is available at current Organization 2 without Craft or equipment. Wooden spears improve later hunts. The two expedition buyables arrive at Organization 2 and both overseer queues at 4. Materials are purchased in Craft; equipment buyables stay on their resource tabs. Fishing and river traps remain removed. Dispatching a busy route or overbooking workers fails without spending anything.
 
-Each person consumes 1.25 Food and 1 Water per minute before modifiers. Base growth takes 12 supported game seconds per person. Starting Berries shorten this to 8 seconds when housing and reserves allow growth. Chimneys multiplies growth by `1 + 0.2 × √completed huts`; Dancing firelight multiplies it by `1 + 0.25 × √min(Fire, capacity)`. Both unlock with Fire at Organization 3. At milestone 7, Abundance activates automatically: independent Food, Water and Shelter bonuses supply a separate multiplier up to 4×. Chimneys, Dancing firelight and the current Festival multiply that rate. Growth still needs housing plus a reserve of each supply equal to max(3, a quarter-minute of the next population's upkeep). An empty Food or Water stockpile starts the shortage countdown described below. Shared hearths adds 1 Fire storage per hut. Base shelter and Houses do not count as huts.
+Each person consumes 1.25 Food and 1 Water per minute before modifiers. Base growth takes 12 supported game seconds per person. Starting Berries give no bonus at 100Q. Chimneys multiplies growth by `1 + 0.2 × √completed huts`; Dancing firelight multiplies it by `1 + 0.25 × √min(Fire, capacity)`. Both unlock with Fire at Organization 3. At milestone 7, Abundance activates automatically: independent Food, Water and Shelter bonuses supply a separate multiplier up to 4×. Chimneys, Dancing firelight and the current Festival multiply that rate. Growth still needs housing plus a reserve of each supply equal to max(3, a quarter-minute of the next population's upkeep). An empty Food or Water stockpile starts the shortage countdown described below. Shared hearths adds 1 Fire storage per hut. Base shelter and Houses do not count as huts.
 
 ## Abundance growth curves
 
@@ -80,17 +82,19 @@ Each loss recalculates the labor budget. Release workers in order from caravans,
 | Hunt | 3 | 40s | 24 Food |
 | Collect water | 1 to Council limit | 10s | 14 Water per worker |
 
+Manual Gather, Hunt and Collect water use free workers first. When the settlement has enough workers in total, the order takes the shortfall from adjustable assignments first, then administration, Council and overseers. Construction keeps completed Work. Lower staffing can trim queues. If necessary, recall whole Food trips (longest remaining first), then Water, then classes and the caravan. Interrupted crews forfeit unfinished rewards and spent inputs. Reassigned workers become free on return. Automatic orders wait for free workers.
+
 Each route saves its active job snapshot separately from a remaining-repeat counter capped at five per assigned overseer. Each successful automatic start dispatches one job and decrements the counter by exactly one. Busy routes, insufficient storage space and unavailable crews do not consume repeats. At zero, no further job starts; an active final job still finishes normally. Changing or clearing a repeat selection leaves current work unchanged. Recall cancels active work and clears its queue. New equipment affects the next dispatch; saved snapshots retain their remaining time, crew and reward. Existing multi-job snapshots still finish without duplicating yield.
 
 ### Food quality and fields
 
 Food is a single inventory. Starting provisions count as Berries. Gather adds Berries, Hunt adds Meat, and Harvest adds Grain. The composition bar and job progress use purple for Berries, red for Meat and yellow for Grain. Blue is reserved for Fish. New deliveries mix by weight. Eating, spoilage, construction and caravans remove the same proportion of every ingredient.
 
-Hover over the quality readout (100Q at baseline) or the distribution bar, or focus the row with the keyboard, to see amounts and bonuses by food type. On touchscreens, tap the question mark.
+Hover over the quality readout (100Q at baseline) or the distribution bar, or focus the row with the keyboard, to see amounts and bonuses by food type. On touchscreens, hold the readout for just under half a second or choose its entry in Help at the top of the screen. Lift your finger to keep reading, scroll for more, and tap inside or outside the details to close them. A hold won’t send workers or buy anything.
 
-Cooking sets Food quality. Ingredient shares set the effects. The contribution of each food is its fraction of total Food times quality times the bonus below. Add contributions to the same effect, then apply that effect once. An empty stock provides no bonuses. Variety has no multiplier.
+Food grants no bonuses at 100Q. Multiply each listed bonus by the food’s share of the stock and by (Quality − 100) / 100. For example, an all-Berry stock at 120Q adds 10% Growth. Add contributions to the same effect, then apply that effect once. An empty stock provides no bonuses. Variety has no multiplier.
 
-| Food | Effect at 100% share and 100Q |
+| Food | Effect at 100% share and 200Q |
 | --- | --- |
 | Berries | +50% Population growth |
 | Meat | +50% construction Work speed |
@@ -98,16 +102,17 @@ Cooking sets Food quality. Ingredient shares set the effects. The contribution o
 | Flour | +25% trade value |
 | Flatbread | +50% trade value and +25% growth |
 | Leavened bread | +100% trade value and +50% growth |
+| Wine | +200% trade value and +50% Population growth |
 | Beer | +200% trade value and +50% passive Time production |
 | Smoked Meat | +100% trade value and −50% Food spoilage |
 
 Each Cook processes 1 Food per second, shared across enabled recipes with ingredients and fuel. Each step replaces one unit of input with one unit of output. Unused capacity passes to other recipes. A batch can advance one stage per second. Pausing a recipe leaves its inputs in storage, and later recipes can still use their own stocks.
 
-Food Preservation enables Meat → Smoked Meat. Grinding stones enable Grain → Flour, Bread ovens enable Flour → Flatbread, and Fermentation turns Flatbread into either Leavened bread or Beer. Switching the fermentation target only affects future output. Smoking and baking each use 1 Fire per 100 Food. Fermentation uses 1 Water per 10 Food. Milling needs no extra fuel. Ranchers consume only raw Grain.
+Food Preservation enables Meat → Smoked Meat. Grinding stones enable Grain → Flour, Bread ovens enable Flour → Flatbread, and Fermentation turns Grain into Beer or Berries into Wine. Food Preservation leads directly to both Milling and Fermentation. Baking and Fermentation together enable Flatbread → Leavened bread. Milling and brewing share the available Grain. Switching the fermentation target only affects future output. Smoking and baking each use 1 Fire per 100 Food. Fermentation uses 1 Water per 10 Food. Milling needs no extra fuel. Ranchers consume only raw Grain.
 
 Each product has its own share of total Food. Grain products retain Grain efficiency, and Smoked Meat retains Meat's Work bonus. Only the current food contributes its other effects. Finished products keep their properties when processing stops. Food spoilage reduction stops at 100%.
 
-A diet of 20% Berries, 30% Smoked Meat, 30% Leavened bread and 20% Beer at 200Q gives +50% growth, +30% Work, +50% Food efficiency, +200% trade value, +20% Time and −30% Food spoilage. Food demand is divided by 1.5 and new caravan payouts triple. A later menu change or reload preserves each paid trip's departure multiplier.
+A diet of 20% Berries, 30% Smoked Meat, 30% Leavened bread and 20% Beer at 200Q gives +25% growth, +15% Work, +25% Food efficiency, +100% trade value, +10% Time and −15% Food spoilage. Food demand is divided by 1.25 and new caravan payouts double. A later menu change or reload preserves each paid trip's departure multiplier.
 
 Cultivated fields unlock at Organization 6. Seed the first plot manually for 5 Food. Each additional plot costs twice as much. The plan locks when Planting begins. Click a plot to toggle it for the next Planting. Grey plots finish the current crop and skip replanting. The remaining plots are renumbered at the start of the new cycle. Cancelling a paid addition before it starts returns its Food. Each plot yields 30 Grain before bonuses and puts aside 5 Grain during Harvest to plant again. Deselected plots return that seed as Grain at the end of Harvest. Set the next count to zero to stop after the current crop.
 
@@ -180,7 +185,7 @@ Fire is at 3, Overseers at 4, spring at 5, Farming at 6, Abundance at 7, Council
 
 ## Fire capacity, tending and Cooking
 
-The Energy tab’s compact Fire panel shows reserves, tenders, Cooks, vessels, burnout, Cooking fuel use and net replenishment. Fire unlocks at Organization 3. Assign up to five tenders and five Cooks from the same shared worker budget before Council bonuses; Council raises both limits. Shared hearths costs 3 Fire; Fire infrastructure buyables remain removed.
+The Energy tab’s compact Fire panel shows reserves, tenders, Cooks, vessels, burnout, Cooking fuel use and net replenishment. The Energy node appears when Fire unlocks at Organization 3 and stays visible if Writing retains that milestone. Assign up to five tenders and five Cooks from the same shared worker budget before Council bonuses; Council raises both limits. Shared hearths costs 3 Fire; Fire infrastructure buyables remain removed.
 
 Dancing firelight counts Fire up to safe capacity. Surplus Fire remains available for spending. Science counts Fire as it is generated. Progress bars use the selected node color. Energy uses Fire red. Its node and Fire bar glow more strongly as the Fire builds. Above capacity the Energy node and the outer edges of the Energy page pulse red (steady with reduced motion). Select the header warning to open Energy. Food and Water warnings remain visible alongside it. At 110%, 125%, and 150% of capacity one assigned tender dies every 30, 10, or 3 seconds respectively. Exposure carries between bands and through reloads. Falling below 110% or unassigning all tenders clears it. Fire cannot take the last person.
 
@@ -193,7 +198,7 @@ ironFactor = 1 + 0.1 * bellows^1.25 with Iron bellows, otherwise 1
 gain/min = tenders * (0.5 + charcoal + 1.5*fill^2) * (1 + bellowsRate*bellows) * ironFactor * hearthLore * calculus
 hearthLore = 1.05 with Hearth Lore equipped, otherwise 1
 threshold = 30 + 0.4 * max(0, maximum - 30) with Firebrick lining, otherwise 30
-burnout/min = Fire^2 / 60 + 0.035 * max(0, Fire - threshold)^2
+burnout/min = Fire^2 / 60 + max(0, Fire - maximum) + 0.035 * max(0, Fire - threshold)^2
 base upkeep/min = Population / (1 + 0.06*heldOrganization + 0.04*Culture)
 Food demand/min = 1.25 * base upkeep * Winter Festival consumption factor
 Cooking fuel/min = cooks*(cooks+3)/8 * Population/30 * 0.75^(clayPotLevels + copperPotLevels)
@@ -208,7 +213,7 @@ See [Science upgrades](progression-ideas.md#science-upgrades) for processing, ho
 
 Cooking runs continuously. The first five Cooks give 20%, 35%, 47%, 56% or 63% before Copper pots. Additional Cooks approach an 84% base bonus with diminishing returns. Three fully fueled Cooks without Copper pots give 147Q for any diet. Expedition yields stay unchanged.
 
-Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves quality; without fuel the Cooking bonus falls to zero. Grain efficiency and the actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Burnout depends on current Fire, independently of capacity: 10 Fire loses 1.667/min, 20 loses 6.667/min, 30 loses 15/min and 50 loses 55.667/min with or without insulation. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
+Each one-second simulation tick reserves natural burnout first, then funds Cooking from remaining stock and that tick's tender output. Only the funded fraction improves quality; without fuel the Cooking bonus falls to zero. Grain efficiency and the actual Food charge use the same funded quote. Fire never becomes negative and tenders can restart it from zero. Each point of Fire above capacity adds 1 Fire per minute to burnout. At 30 Fire, burnout is 15/min with room for 30 and 17/min with room for 28. The extra loss shrinks as the Fire cools and stops when it reaches capacity. Sun prevents all burnout. Natural decay approaches zero without an artificial extinction floor; Cooking and purchases can empty it. Capacity still comes only from huts.
 
 Cooks yield before survival crews after Population loss. Craft and Organization resets release Cooks and tenders and clear Fire. Shared hearths remains owned and its storage bonus follows the retained huts. Vessels use the shared Work system, with upfront Craft and the usual cancellation rules.
 
@@ -240,7 +245,7 @@ One buyable runs at a time. Before purchasing the Laborers upgrade, buyables sta
 
 Settings provides **Restart at 0 Organization milestones** and **Restart at 7 Organization milestones**. Both replace only the selected settlement with the founding 2 Population, 10 Food, 10 Water and 2 housing; materials, physical equipment, jobs and other purchases start empty. The seven-milestone preset sets held/best/lifetime Organization to 7 and enables the automatic Expedition overseer/Hut foreman unlocks. Milestones 1–7 are earned, so their free benefits are already active; upgrades with resource prices still require purchase. The zero preset is a completely fresh start. Both require confirmation, preserve other settlement slots and persist the validated replacement before activating it or reloading. Cancellation, blocked recovery/runtime state and failed storage writes leave the existing game and durable bytes unchanged.
 
-Craft requires only Population: it grants `1 + floor(Population / 2)`, so 5 gives 3 Craft, 12 gives 7, and every additional two people add one Craft. It has no Food, Water or housing eligibility requirement.
+Craft requires at least 4 Population. It grants `1 + floor(Population / 2)`, so 4 or 5 gives 3 Craft, 12 gives 7, and every additional two people add one Craft. It has no Food, Water or housing eligibility requirement.
 
 Organization requires only current Population: the next point needs `4 × current Organization held` people. The sequence is 0, 4, 8, 12 and onward. Without Civil administration it grants exactly one point per action even with excess Population; spending Organization immediately lowers the next requirement. Civil administration costs 500 Money and permanently changes the gain to `max(0, 1 + floor((Population - 4 × held Organization) / 4))`. At 10 held Organization, 39/40/43/44/48 Population grants 0/1/1/2/3. Preview, confirmation, milestone benefits and retained huts use the full prospective balance in one reset. Extra empty housing alone cannot qualify, and stocks/housing do not otherwise gate the prestige command.
 

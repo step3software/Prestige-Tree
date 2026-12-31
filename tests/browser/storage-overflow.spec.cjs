@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
 for(const width of [1280,320])test(`full action delivery, passive overflow, spoilage ledger and queued storage guards at ${width}px`,async({page})=>{
@@ -8,7 +9,7 @@ for(const width of [1280,320])test(`full action delivery, passive overflow, spoi
         p.points=new Decimal(8);p.organization.points=new Decimal(7);p.food.points=new Decimal(100);p.water.points=new Decimal(50);
         s.modRules.civilization.setWaterWorkers(5);
     });
-    await page.getByRole('button',{name:/^Water,/}).click();
+    await selectNode(page, 'Water');
     const collect=page.getByRole('button',{name:'Collect water',exact:true});await expect(collect).toBeEnabled();await collect.click();
     await page.evaluate(()=>gameUI.session.advance(10));
     expect(await page.evaluate(()=>gameUI.session.saveState.player.water.points.toNumber())).toBeGreaterThan(110);
@@ -31,7 +32,7 @@ for(const width of [1280,320])test(`full action delivery, passive overflow, spoi
     expect(await page.evaluate(()=>gameUI.session.modRules.civilization.supply().spoilage.water)).toBeLessThan(before);
     await page.evaluate(()=>{gameUI.session.saveState.player.water.points=new Decimal(50);});
     await expect(tip).not.toContainText('Seepage');await page.keyboard.press('Escape');await expect(collect).toBeEnabled();
-    await page.getByRole('button',{name:/^Food,/}).click();
+    await selectNode(page, 'Food');
     await page.evaluate(()=>{gameUI.session.saveState.player.food.points=new Decimal(150);});
     await tracker.focus();await expect(tip).toContainText('Spoilage');await page.keyboard.press('Escape');
     await page.evaluate(()=>{const s=gameUI.session;s.modRules.civilization.setRepeat('gather',1);s.advance(1);});

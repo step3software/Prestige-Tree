@@ -304,7 +304,7 @@ function trackerRows(view, id) {
         factor(owns.ironBellows || owns.bronzeBellows ? 'Bellows' : 'Leather bellows', f.bellowsFactor);
         if (facts.processFire) loss('Smoking and baking', facts.processFire, 3);
         loss('Burnout', f.burnout, 3);
-        note('Burnout per minute is Fire² ÷ 60. Above ' + n(f.burnoutThreshold, 1) + ' Fire, add 0.035 × (Fire − ' + n(f.burnoutThreshold, 1) + ')².');
+        note('Burnout per minute is Fire² ÷ 60 plus 1 per Fire above capacity. Above ' + n(f.burnoutThreshold, 1) + ' Fire, add 0.035 × (Fire − ' + n(f.burnoutThreshold, 1) + ')².');
         loss('Cooking · ' + s.cooks + ' Cooks', f.actualConsumption, 3);
         if (s.cooks) {
             line('Fuel before pots', n(f.consumption / (0.75 ** (eq.clayPots + eq.copperPots)), 3) + '/min');
@@ -426,8 +426,12 @@ function trackerRows(view, id) {
 function createGameView({derivedState, effects, gameHelpers, gameRules, helpContent, layerRegistry, modRules, saveCommands, saveState, runtimeServices}) {
     let app;
     let helpSequence = 0;
+    let nodeSwipe = null;
+    const helpAnchors = new Map();
     const binding = effects.observe({player: undefined, allSaves: undefined, tmp: undefined, ruleStatus: gameRules.status});
     const ui = effects.observe({
+        nodeMap: false,
+        helpTopic: null, helpTopics: [],
         law:{when:"always",threshold:1,and:"always",second:1,action:"gather",amount:1},
         workParts:[], position:null, charter:"Capital", climate:"normal", transfer:"food", rules: null, researchOpen: {}, hideEarned: false, mathPreview: "", mathModes: {}, editor: null, settings: false, about: false, councilFeedback: "", fireFeedback: "", cooksFeedback: "", tierFeedback: "", batch: 1, classroomSelections: {}, scrollSelection: "01", writingFormat: 0, bindingBook: "", supplyQuantities: {}});
     const slider = effects.observe({draft: null});
@@ -517,6 +521,9 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             const {id, prestigePreview} = this.selected;
             if (id !== 'craft' && id !== 'organization') return '';
             const required = this.civ.tracker.organizationRequired;
+            if (id === 'craft' && this.civ.population < this.civ.tracker.craftRequired) {
+                return 'Reach ' + this.civ.tracker.craftRequired + ' Population to start earning Craft.';
+            }
             let gain = id === 'craft' ? 'Base +1 Craft, plus 1 per 2 people (+' + Math.floor(this.civ.population / 2) + ').'
                 : 'Population required: ' + required + '.';
             if (id === 'organization' && this.staffing.trade.upgrades['civic-administration']) {
@@ -651,6 +658,9 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 {title: 'Supply upgrades', upgrades: upgrades.filter(upgrade => Object.hasOwn(upgrade, 'supply'))},
             ];
         },
+        caravanFood() {
+            return this.number(this.player.food.points.floor(), 0) + '/' + this.civ.trade.caravan.cost + ' Food';
+        },
         caravanAction() {
             const trip = this.civ.trade.caravan;
             return {id: 'caravan', name: 'Caravan', unlocked: this.selected.runAvailable, active: trip.remaining > 0,
@@ -688,6 +698,19 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
         expeditionFunding() { return modRules.civilization.tierThreePreview('money', this.supplySelection); },
     };
     const methods = {
+        openHelp(topic = null) {
+            nodeSwipe = null;
+            ui.helpTopic = topic;
+            ui.helpTopics = topic ? [] : Array.from(effects.document.querySelectorAll('.help-anchor'))
+                .filter(anchor => anchor.getClientRects().length && helpAnchors.get(anchor)?.text)
+                .map(anchor => helpAnchors.get(anchor).topic());
+            const dialog = this.$refs.helpDialog;
+            if (!dialog.open) dialog.showModal();
+            this.$nextTick(() => {
+                this.$refs.helpBody.scrollTop = 0;
+                this.$refs.closeHelp.focus({preventScroll: true});
+            });
+        },
         shiftAxis(id,dir) {
             const next = this.positions[id] + dir;
             if (this.wisdomLeft || Math.abs(next) < Math.abs(this.positions[id])) ui.position = {...this.positions,[id]:next};
@@ -789,10 +812,55 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             ui.settings = !ui.settings;
             if (ui.settings) this.$nextTick(() => effects.document.getElementById('settings')?.scrollIntoView({block: 'start'}));
         },
-        select(id) {
+        openNodeMap() {
+            ui.nodeMap = true;
+            this.$nextTick(() => {
+                const map = this.$refs.nodeMap;
+                map.showModal();
+                map.querySelector('[aria-pressed="true"]')?.focus();
+            });
+        },
+        cancelNodeSwipe() { nodeSwipe = null; },
+        startNodeSwipe(event) {
+            nodeSwipe = null;
+            if (this.frozen || ui.nodeMap || event.touches.length !== 1 || effects.window.innerWidth > 900) return;
+            if (event.target.closest('input, select, textarea, [contenteditable], .control-tooltip, .range-control')) return;
+            const touch = event.touches[0];
+            nodeSwipe = {id: touch.identifier, x: touch.clientX, y: touch.clientY, tab: binding.player.tab,
+                icon: event.currentTarget.classList.contains('current-node')};
+        },
+        finishNodeSwipe(event) {
+            const start = nodeSwipe;
+            nodeSwipe = null;
+            if (!start || event.touches.length || this.frozen || ui.nodeMap || start.tab !== binding.player.tab) return;
+            const touch = event.changedTouches[0];
+            if (touch.identifier !== start.id) return;
+            const dx = touch.clientX - start.x, dy = touch.clientY - start.y;
+            // Some mobile browsers suppress the first click after a swipe.
+            if (start.icon && event.cancelable && Math.hypot(dx, dy) < 10) {
+                event.preventDefault();
+                event.currentTarget.focus({preventScroll: true});
+                this.openNodeMap();
+                return;
+            }
+            // Reserve vertical gestures for page scrolling except on the map button.
+            const vertical = start.icon && Math.abs(dy) > Math.abs(dx);
+            const distance = vertical ? dy : dx;
+            if (Math.abs(distance) < Math.max(start.icon ? 18 : 50, 1.5 * Math.abs(vertical ? dx : dy))) return;
+            if (event.cancelable) event.preventDefault();
+            // Follow the map's visual reading order, including rows with different widths.
+            const nodes = this.rows.flat();
+            const index = nodes.findIndex(node => node.id === start.tab);
+            // Drag the current panel away to reveal its neighbor on the opposite side.
+            const next = nodes[index - Math.sign(distance)];
+            if (index >= 0 && next) this.select(next.id, true);
+        },
+        select(id, swipe = false) {
             if (!layerRegistry.layers[id] || !modRules.civilization.summary().nodes.some(node => node.id === id)) return;
+            const fromMap = ui.nodeMap;
+            if (fromMap) this.$refs.nodeMap.close();
             binding.player.tab = id;
-            if (["money", "freeTime"].includes(id) || Object.hasOwn(modRules.civilization.schools, id)) this.$nextTick(() => {
+            if (swipe || fromMap || ["money", "freeTime"].includes(id) || Object.hasOwn(modRules.civilization.schools, id)) this.$nextTick(() => {
                 const panel = effects.document?.getElementById('resource-panel');
                 panel?.focus({preventScroll: true});
                 panel?.scrollIntoView({block: 'start'});
@@ -1023,11 +1091,20 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
             try { runtimeServices.disposeAll(); }
             finally { runtimeServices.reportRuntimeFault(error); }
         };
+        application.component('help-content', {
+            props: ['text'],
+            template: `<template v-if="typeof text === 'function'">
+                <span v-for="(row,index) in text()" :key="index" class="ledger-row" :class="row.kind && 'ledger-' + row.kind">
+                    <span>{{row.label}}</span> <strong v-if="row.value">{{row.value}}</strong>
+                </span>
+            </template><template v-else>{{text}}</template>`,
+        });
         application.component('help-tip', {
             props: ['text', 'label'],
-            data: () => ({open: false, dismissed: false, closeTimer: null, helpId: 'control-help-' + helpSequence++}),
+            data: () => ({hold: null, touchFocus: false, open: false, dismissed: false, closeTimer: null, helpId: 'control-help-' + helpSequence++}),
             mounted() {
                 this.syncControls();
+                helpAnchors.set(this.$el, this);
             },
             watch: {
                 open(visible) {
@@ -1039,12 +1116,49 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     effects.window.addEventListener('pointerover', this.allowReading, true);
                 },
             },
-            beforeUnmount() { this.stopTracking(); },
+            beforeUnmount() {
+                helpAnchors.delete(this.$el);
+                this.cancelHold();
+                this.stopTracking();
+            },
             updated() {
                 this.syncControls();
                 if (this.open) this.place();
             },
             methods: {
+                topic() {
+                    return {label: this.label, read: () => this.text};
+                },
+                startHold(event) {
+                    this.cancelHold();
+                    this.open = false;
+                    this.touchFocus = true;
+                    if (!this.text || event.touches.length !== 1 || event.target.closest('input:not([type=checkbox]), select, textarea')) return;
+                    const {clientX, clientY} = event.touches[0];
+                    this.$el.classList.add('holding');
+                    this.hold = {clientX, clientY, timer: effects.window.setTimeout(() => {
+                        this.$el.classList.remove('holding');
+                        this.hold.opened = true;
+                        this.$root.openHelp(this.topic());
+                    }, 450)};
+                },
+                moveHold(event) {
+                    if (!this.hold || this.hold.opened) return;
+                    const touch = event.touches[0];
+                    if (event.touches.length !== 1 || Math.hypot(touch.clientX - this.hold.clientX,
+                        touch.clientY - this.hold.clientY) > 10) this.cancelHold();
+                },
+                cancelHold() {
+                    if (!this.hold) return;
+                    effects.window.clearTimeout(this.hold.timer);
+                    this.$el.classList.remove('holding');
+                    this.hold = null;
+                },
+                endHold(event) {
+                    // Consume the release so it cannot click the action or dismiss the new dialog.
+                    if (this.hold?.opened && event.cancelable) event.preventDefault();
+                    this.cancelHold();
+                },
                 stopTracking() {
                     effects.window.clearTimeout(this.closeTimer);
                     effects.window.removeEventListener('resize', this.place);
@@ -1111,18 +1225,20 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 },
                 syncControls() {
                     // Controls already in the tab order need no additional stop.
-                    const controls = this.$el.querySelectorAll('button:not(.touch-help), input, select');
+                    const controls = this.$el.querySelectorAll('button, input, select');
                     for (const control of controls) control.setAttribute('aria-describedby', this.helpId);
-                    this.$el.tabIndex = this.$el.querySelector('button:not(:disabled):not(.touch-help), input:not(:disabled), select:not(:disabled)') ? -1 : 0;
+                    this.$el.tabIndex = this.$el.querySelector('button:not(:disabled), input:not(:disabled), select:not(:disabled)') ? -1 : 0;
                 },
                 show(event) {
+                    if (event.pointerType === 'mouse') this.touchFocus = false;
+                    if (event.type === 'focusin' && (event.sourceCapabilities?.firesTouchEvents ||
+                        (this.touchFocus && !event.target.matches(':focus-visible')))) return;
                     if (event?.type === 'focusin' && !this.$el.contains(event.relatedTarget)) this.dismissed = false;
-                    if (this.dismissed || !this.text || event?.pointerType === 'touch' || event?.target?.classList?.contains('touch-help')) return;
+                    if (this.dismissed || !this.text || event?.pointerType === 'touch') return;
                     effects.window.clearTimeout(this.closeTimer);
                     this.open = true;
                 },
                 hide(event) {
-                    // Touch leaves the anchor before its click toggles help.
                     if (event?.type === 'pointerleave' && event.pointerType === 'touch') return;
                     if (event?.type === 'focusout' && this.$el.contains(event.relatedTarget)) return;
                     if (event?.type === 'pointerleave' && this.$el.contains(effects.document.activeElement)) return;
@@ -1157,12 +1273,18 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                     this.dismissed = false;
                     this.show(event);
                 },
-                toggle() {
-                    if (this.open) this.dismiss();
-                    else { this.dismissed = false; this.show(); }
-                },
             },
-            template: `<span class="help-anchor" :aria-label="label" :aria-describedby="helpId" @input="hideWhileSliding" @change="hideWhileSliding" @pointerenter="show" @pointermove="reopenOnPointerMove" @pointerleave="hide" @focusin="show" @focusout="hide" @keydown="scrollDetails" @keydown.esc.stop.prevent="dismiss"><slot></slot><button v-if="text" type="button" class="touch-help" :aria-label="'Help: '+label" :aria-expanded="open" @pointerdown.prevent @click.stop="toggle">?</button><span v-show="open && text" :id="helpId" ref="tip" class="control-tooltip" role="tooltip"><template v-if="typeof text === 'function'"><span v-for="(row,index) in open ? text() : []" :key="index" class="ledger-row" :class="row.kind && 'ledger-' + row.kind"><span>{{row.label}}</span> <strong v-if="row.value">{{row.value}}</strong></span></template><template v-else>{{text}}</template></span></span>`,
+            template: `<span class="help-anchor" :aria-label="label" :aria-describedby="helpId"
+                @input="hideWhileSliding" @change="hideWhileSliding"
+                @touchstart.passive="startHold" @touchmove.passive="moveHold"
+                @touchcancel="cancelHold" @touchend="endHold" @contextmenu="hold && $event.preventDefault()"
+                @pointerenter="show" @pointermove="reopenOnPointerMove" @pointerleave="hide"
+                @focusin="show" @focusout="hide" @keydown="scrollDetails" @keydown.esc.stop.prevent="dismiss">
+                <slot></slot>
+                <span v-show="open && text" :id="helpId" ref="tip" class="control-tooltip" role="tooltip">
+                    <help-content v-if="open || typeof text !== 'function'" :text="text"></help-content>
+                </span>
+            </span>`,
         });
         application.component('resource-icon', {props: ['path'], template:
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="path"/></svg>'});

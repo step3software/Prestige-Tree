@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
 for(const width of [1280,390,320])test(`retention supply adds to Dry stone walls on both lower prestiges at ${width}px`,async({page})=>{
@@ -5,7 +6,7 @@ for(const width of [1280,390,320])test(`retention supply adds to Dry stone walls
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto('/');await expect(page.getByTestId('population')).toBeVisible();
  await page.evaluate(()=>{const s=gameUI.session,p=s.saveState.player;s.runtimeServices.gameRuntime.stop();p.organization.points=new Decimal(10);p.money.points=new Decimal(9);});
- await page.getByRole('button',{name:/^Money,/}).click();
+ await selectNode(page, 'Money');
  const unlock=page.getByRole('button',{name:/^Buyable-retention supplies/});
  await expect(unlock).toContainText('10 Money');await expect(unlock).toBeDisabled();
  await expect(page.getByRole('button',{name:/^Equipment-slot supplies/})).toContainText('100 Money');
@@ -29,7 +30,7 @@ for(const width of [1280,390,320])test(`retention supply adds to Dry stone walls
    for(const id of Object.keys(p.civ.equipment).filter(id=>!["longhouse","roundhouse","domus"].includes(id)))p.civ.equipment[id]=3;
    p.shelter.homes=9;p.shelter.points=new Decimal(47);p.food.routes.gather=p.food.routes.hunt=3;
   });
-  await page.getByRole('button',{name:new RegExp('^'+prestige+',')}).click();
+  await selectNode(page, prestige);
   const develop=page.getByRole('button',{name:'Develop '+prestige,exact:true});
   const snapshot=await page.evaluate(()=>JSON.stringify(gameUI.session.saveState.player));
   await develop.click();

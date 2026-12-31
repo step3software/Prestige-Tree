@@ -1,3 +1,4 @@
+const {selectNode} = require('../support/node-map.cjs');
 const {test,expect}=require('@playwright/test');
 const {installPausedClock}=require('../support/paused-clock.cjs');
 for(const width of [1280,320])test(`green route selectors and Current > Next trip stats at ${width}px`,async({page})=>{
@@ -8,7 +9,7 @@ for(const width of [1280,320])test(`green route selectors and Current > Next tri
         p.points=new Decimal(20);p.organization.points=new Decimal(7);p.civ.improvements.crafting=true;
         p.food.routes.gather=p.food.routes.hunt=3;p.food.points=p.water.points=new Decimal(50);
     });
-    await page.getByRole('button',{name:/^Food,/}).click();
+    await selectNode(page, 'Food');
     await expect(page.locator('select[id^="expedition-multiplier"]')).toHaveCount(0);
     const hunt=page.locator('.action-row').filter({has:page.locator('#route-level-hunt')});
     const levels=page.locator('#route-level-hunt');
@@ -53,7 +54,7 @@ test('Hunt shows the full haul and Food spoilage after an oversized return',asyn
         p.food.points=new Decimal(90);
         p.water.points=new Decimal(50);
     });
-    await page.getByRole('button',{name:/^Food,/}).click();
+    await selectNode(page, 'Food');
     const hunt=page.locator('[data-job=hunt]');
     const send=hunt.getByRole('button',{name:'Send Hunt',exact:true});
     await expect(hunt.locator('.action-stats')).toContainText('192 Food');

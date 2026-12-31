@@ -121,15 +121,19 @@ For fishing removal: README -> this guide -> `migrateData()` in `js/civilization
 
 For a Food buyable change: README -> this table -> `projects("food")`, `projectViews()`, `canStartProject()` and `actionDefinition()` in `js/civilization.js`. Exploration, bigger game and the material tool stacks share Food. Milestone 2 reveals the routes; each next level requires `2 + route level` held Organization without spending it. Both routes use `equipmentCap()` (3 plus active Money slot levels), and share equipment's level/count and work cost fields. Capped cards remain visible and disable new starts; historical over-cap counts and paid construction survive reload. Hunt is available at milestone 2, independently of Craft; spears multiply new trip speed by 1.2 and yield by 1.5 per copy without changing crews. `tests/rules/food-buyables.test.cjs`, `craft-buyables.test.cjs` and `tests/browser/route-buyables.spec.cjs` cover caps, compounded effects, guarded starts, rendered counts and saved trip contracts.
 
-For first-tier production, [Food quality and fields](civilization.md#food-quality-and-fields) explains the balance. In `js/civilization.js`, follow `deliverFood()` for ingredient shares, `foodQuality()` for share-weighted growth, Work, efficiency, trade, Time and spoilage bonuses, `changePlots()`, `setFarmers()` and `advanceField()` for crop work, and `fireRisk()` for tender loss. Both nodes include `ui/shared/irrigation.html`. Run `node --test tests/rules/first-tier.test.cjs` and `npx playwright test tests/browser/first-tier.spec.cjs`.
+For first-tier production, [Food quality and fields](civilization.md#food-quality-and-fields) explains the balance. In `js/civilization.js`, follow `deliverFood()` for ingredient shares, `foodQuality()` for bonuses weighted by ingredient share and funded Cooking (zero at 100Q), including growth, Work, efficiency, trade, Time and spoilage bonuses, `changePlots()`, `setFarmers()` and `advanceField()` for crop work, and `fireRisk()` for tender loss. Both nodes include `ui/shared/irrigation.html`. Run `node --test tests/rules/first-tier.test.cjs` and `npx playwright test tests/browser/first-tier.spec.cjs`.
 
 For Fire: `fireStatus()` / `setFireTenders()` / `setCooks()` / `advanceFire()` in `js/civilization.js` own reserves, tenders, Cooks and hut-based capacity. No Fire infrastructure buyables remain. Cooking-vessel buyables in the Fire panel own pot discounts and bonus levels. Run `node --test tests/rules/fire.test.cjs tests/rules/craft-buyables.test.cjs` and `npx playwright test tests/browser/fire.spec.cjs`.
 
-For Energy navigation: `js/layers/manifest.js` registers a non-layer `energy` node, `civilization.node("energy")` derives its amount from `player.civ.fire`, and `summary().nodes` places it before Food. `ui/nodes/energy.html` renders the existing Fire panel only in the selected Energy tab. The normal codec adds navigation defaults to older saves and accepts the selected tab; it adds no Energy currency. `tests/rules/energy.test.cjs` and `tests/browser/energy.spec.cjs` cover ordering, keyboard/narrow layout, Fire access and save/reload.
+For mobile navigation (up to 900px), the header button opens the existing tree as a dialog. In `js/components.js`, `finishNodeSwipe()` uses the displayed `rows` order and the same `select()` path as a map tap. Left or up advances one position. Right or down goes back one position. Vertical gestures navigate only on the header icon. Touch tracking stays outside the save. Check phone gestures, map focus, controls and desktop behavior in `tests/browser/mobile-navigation.spec.cjs`.
+
+For Energy navigation: `js/layers/manifest.js` registers a non-layer `energy` node, `civilization.node("energy")` derives its amount from `player.civ.fire`, and `summary().nodes` places it before Food only while the Fire milestone is active. A locked Energy selection returns to Food. `ui/nodes/energy.html` renders the existing Fire panel only in the selected Energy tab. The normal codec adds navigation defaults to older saves and accepts the selected tab; it adds no Energy currency. `tests/rules/energy.test.cjs` and `tests/browser/energy.spec.cjs` cover ordering, keyboard/narrow layout, Fire access and save/reload.
 
 For equipment stacks: README -> [material contract](civilization.md#materials-and-equipment) -> `equipmentStacks`, `equipmentProject()` and `equipmentProjects()` in `js/civilization.js`. Food and Water storage each progress through woven, Clay and Copper containers. Copper vessels cost 3 Craft and 3 Fire per copy. The shared family definition selects the earliest tier below three copies; `projects(resource)` owns the next purchase and `projectViews(resource)` selects the displayed button. `canStartProject()` enforces the same cap, material and predecessor checks as the UI. `materialDefinitions[].craftPerCopy` supplies one price per material to both `equipmentProject()` and `housingProject()`: Crafting 1, Clay 2, Copper 3. Stack position never determines price. Housing capacity is independent of price. Water grants +20/+40/+60 carrying on the first completed copy of each tier and the same storage amount on every copy. `housingProject()` shares the construction path, adding 4/5/6 per completed basic/thatched/brick hut. `housingCapacity()` and `prestigePreview()` share exact retained-cohort arithmetic. `startProject()` snapshots tier/work before later material changes; `migrateData()` converts old housing and paid work once at codec ingress. `projectViews()` supplies node buyables and Energy buyables: hide locked unbuilt families, retain the last built tier and counts when its successor is locked, and disable completed tiers using `completed` and one set of `tierCounts`. Unlocked but busy/unaffordable tiers keep their details. `projects()` / `canStartProject()` retain the canonical construction guards; display filtering never grants purchase access. Run `node --test tests/rules/buyable-visibility.test.cjs` for these display boundaries. `tests/rules/food-storage.test.cjs` covers capacity, guards and the actual parent-codec save. Missing Food and Copper storage counters default to zero. The pre-0.94 prod converter fills missing counters before exact inventory validation. Run `node --test tests/rules/food-storage.test.cjs tests/rules/stack-buyables.test.cjs tests/rules/manual-water.test.cjs` and `npx playwright test tests/browser/materials.spec.cjs tests/browser/fire.spec.cjs`.
 
 For Shared hearths: `buyUpgrade("hearth")` spends 3 Fire at Organization 3. `hearthBenefits()` reports 1 extra Fire storage per completed hut. Dancing firelight multiplies growth by 1 + 0.25 × √min(Fire, capacity). See `tests/rules/shared-hearths.test.cjs`.
+
+For manual supply crews, `canDispatch()` checks total workforce and `dispatch()` reserves the crew through `releaseUnavailableWorkers()` when free workers fall short. Automatic orders and balance scripts use `dispatchIfFree()`. See `tests/rules/manual-water.test.cjs` and the expedition controls in `tests/browser/civilization.spec.cjs`.
 
 For repeat jobs: `setRepeat(id, jobs)` and `setHutRepeat(jobs)` set remaining-use counters (0 to `repeatCap`, five per assigned overseer). `automaticOrders()` calls a single-job `dispatch()` / `startProject()` and decrements only when it succeeds; blocked starts do not charge. `orderStaffing()` reserves available supervisors after Fire tenders and active crews; old queues whose supervisors were reassigned wait for crews to return. `occupiedWorkers()` owns those reservations and active crews. Zero stops automatic starts, while saved active snapshots finish normally. Equipment purchases remain manual; the milestone-10 automatic equipment purchase and its toggle have been removed. Dev save loading drops the retired toggle without canceling paid work. See `tests/rules/remove-auto-build.test.cjs` and the corresponding Chromium journey. `node --test tests/rules/work-orders.test.cjs` covers exact five-use exhaustion, busy/full/unstaffed starts, clearing/reload/chunk parity, retained snapshots and the removed Craft production bonus. Shared range controls call these owners through `js/components.js`.
 
@@ -174,6 +178,8 @@ Build balance coverage alongside each content change. [Balance workflow](balance
 ## Save boundaries and recovery
 
 The new game has the distinct mod/storage identity `civ-prestige-tree`; it never reads, migrates, overwrites or clears the prior game's `ptr` value. Those old resources have no meaningful conversion to this new economy. An old save may still be used with the prior game artifact. There is one current Civ runtime and one current Civ save model, without a legacy game mode.
+
+Food composition is sparse. New games start with Berries, Meat and Grain. In dev mode, `dropRemovedFields` leaves `civ.ingredients` to `migrateData` in `js/civilization.js`, which checks the full `foods` catalog. Both modes validate the shares and their total before writing. Run `node --test tests/rules/science.test.cjs` for processed foods, multi-save round trips and failed validation.
 
 ### Save migration modes
 
@@ -261,7 +267,7 @@ must not displace the header or gameplay. Do not restore a construction text row
 inside resource panes. Target
 at most 96 px from page top to gameplay, with Gather/Water or Build fully in view.
 Save success reuses its header slot without moving play. Narrow views may wrap;
-put actions before the tree and preserve usable controls without horizontal overflow.
+keep the map in the header dialog only and preserve usable controls without horizontal overflow.
 Temporary feedback must never displace permanent elements. Expedition worker and
 Recall explanations use attached help; other temporary messages use reserved
 feedback space or non-obstructing overlays. Compare button/field bounds before,
@@ -294,10 +300,16 @@ Recall and the unfinished-yield warning. The density suite covers these placemen
 mixed tiers and selection prices; economy commands and saved state are unchanged.
 `help-tip` keeps Escape dismissal latched for the current focus interaction so a
 delayed pointer entry after scrolling cannot reopen it. New focus from outside,
-deliberate pointer movement, a fresh hover after leaving, or the touch help button
+deliberate pointer movement or a fresh hover after leaving
 can open it again. Escape
 also dismisses pointer-only help when focus is elsewhere; window listeners are
 removed when the component unmounts.
+
+Touch help shares the same live content. A single stationary touch for 450 ms
+opens one modal. Movement over 10 CSS pixels cancels the pending hold. Sliders
+keep their drag gestures. The header Help menu lists controls in display order
+for people who prefer tapping. Consume the opening release and let the native
+dialog block underlying actions until a separate tap or Escape dismisses it.
 
 ## Final checks and delivery
 
@@ -357,7 +369,7 @@ Upgrade order: `compareUpgradeCosts()` in `js/civilization.js` owns ascending pr
 
 Water upgrade payments: Gravity-fed spring costs 2 Craft only; Emergency cistern costs 100 Water + 2 Craft + 1 Organization. Both unlock at held Organization 5. Buying the cistern can deactivate that milestone; learned upgrades remain owned. The current-coordination rules check exact/rejected debits and reload, and the upgrade-alignment browser journey checks price text and resulting order. The balance policy prioritizes the passive spring purchase before the cistern.
 
-Fire burnout: `fireStatus()` quotes `Fire² / 60 + 0.035 × max(0, Fire − 30)²` per minute independently of capacity. `advanceFire()` consumes the same quote before Cooking, and Energy renders it directly. No save fields or migration changes are needed. The Fire/upkeep rules cover the 30-Fire target, capacity independence, decay, shared Cooking funding and chunk/reload parity; the Energy browser journey checks −15/min and a 0.25 Fire debit over one second with no tenders or Cooks.
+Fire burnout comes from `fireStatus()`. Each Fire above capacity adds 1 Fire/min to the existing quadratic loss and the high-heat penalty. Firebrick lining moves only the high-heat threshold. Sun still prevents all burnout. Tending gains increase with fullness up to capacity. `advanceFire()` reserves the quoted loss before Cooking. Energy shows the same total. The Fire and upkeep tests cover capacity crossings, decay, Cooking and reload parity. At 30 Fire with capacity 28, the Energy browser test checks 17 Fire/min of burnout and a one-second debit of 17/60 without tenders or Cooks.
 
 Water collection: `setWaterWorkers()` owns the saved next-trip selection from 1 to `workerLimit()`; `actionDefinition()` multiplies each worker’s load (including containers and Carrying yokes), while `dispatch()` snapshots crew, duration and total reward. `index.html` uses the shared range control. Save 1.04 adds the selection through codec defaults (1); old in-flight Water snapshots and purchased yokes remain intact. `equipmentProject()` hides first-copy carrying text after completion. Run `node --test tests/rules/manual-water.test.cjs` and `npx playwright test tests/browser/manual-water.spec.cjs`.
 

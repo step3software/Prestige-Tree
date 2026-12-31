@@ -200,16 +200,24 @@ test('both prestiges reset Population to two, seed ten supplies and switch Food 
         assert.equal(p.food.points.toNumber(),10);assert.equal(p.water.points.toNumber(),10);
         assert.equal(p.civ.actions.gather.repeat,0);assert.equal(p.civ.hutRepeat,0);
         assert.deepEqual(p.civ.shortage,{elapsed:0,losses:0});
-        assert.equal(e.prestigeGain('craft'),2);
+        assert.equal(e.prestigeGain('craft'),0);
+        assert.equal(e.prestige('craft'),false);
         assert.equal(e.prestige('organization'),false);
         assert.equal(engine.session.saveCommands.saveCodec().encodePlayer(p).ok,true);
     }
 });
 
-test('Craft grants one plus one per two Population, including the founding settlement',t=>{
+test('Craft grants one plus one per two Population, starting at four people',t=>{
     const {p,e}=game(t);p.food.points=new Decimal(0);p.water.points=new Decimal(0);
-    for(const [population,gain] of [[1,1],[2,2],[5,3],[11,6],[12,7],[13,7],[14,8],[15,8],[16,9],[20,11]]){
-        p.points=new Decimal(population);assert.equal(e.prestigeGain('craft'),gain);
+    for(const [population,gain] of [[1,0],[2,0],[3,0],[4,3],[5,3],[11,6],[12,7],[13,7],[14,8],[15,8],[16,9],[20,11]]){
+        p.points=new Decimal(population);
+        assert.equal(e.prestigeGain('craft'),gain);
+        assert.equal(e.prestigePreview('craft').gain,gain);
+        if (population<4) {
+            assert.equal(e.prestige('craft'),false);
+            assert.equal(p.points.toNumber(),population);
+            assert.equal(p.craft.points.toNumber(),0);
+        }
     }
 });
 
