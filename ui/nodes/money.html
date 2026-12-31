@@ -13,7 +13,7 @@
         :format-number="number"
         :frozen="frozen"
         :show-send="selected.runAvailable"
-        :send-label="'Send caravan · ' + civ.trade.caravan.cost + ' Food'"
+        :send-label="'Send caravan · ' + caravanFood"
         recall-label="Recall caravan · no payout"
         :send-help="civ.trade.caravan.problem"
 
@@ -38,7 +38,7 @@
         </template>
         <template #status>
             <p class="tier-feedback" role="status">
-                {{civ.trade.caravan.remaining ? 'Caravan traveling' + (civ.trade.caravan.merchants !== civ.trade.caravan.workers ? ' · Next: ' + civ.trade.caravan.cost + ' Food' : '') : civ.trade.caravan.problem}}
+                {{civ.trade.caravan.remaining ? 'Caravan traveling · Next: ' + caravanFood : civ.trade.caravan.problem}}
             </p>
         </template>
     </job-row>

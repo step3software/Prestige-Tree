@@ -96,10 +96,10 @@ select { min-height: 30px; padding: 3px; max-width: 100%; font-size: 14px; }
 .current-blocker { font-size: 12px; }
 .projects { margin-top: 26px; }
 .projects h3, .organization-milestones h3 { display: block; font-size: 19px; margin: 0 0 8px; }
-.project-grid { display: grid; grid-template-columns: repeat(auto-fit,180px); justify-content: start; align-items: start; gap: 8px; }
+.project-grid { display: grid; grid-template-columns: var(--buyable-columns); justify-content: start; align-items: start; gap: 8px; }
 .project-grid > :is(.control-wrap,.help-anchor) { width: 100%; margin: 0; align-self: start; }
 /* One purchase height; square upgrades and rounded buyables retain distinct types. */
-.resource-panel { --purchase-height: 200px; }
+.resource-panel { --purchase-height: 200px; --buyable-columns: repeat(auto-fit, 180px); }
 .project-button { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; gap: 4px; height: var(--purchase-height); margin: 0; padding: 12px; font-size: 12px; line-height: 1.3; color: #000; overflow-wrap: anywhere; }
 .project-button, .project-button * { text-align: center; }
 .project-button.upg { width: 144px; border-radius: 0; }
@@ -214,7 +214,8 @@ dialog button { min-height: 36px; padding: 6px 10px; margin: 4px; }
     select { min-height: 36px; font-size: 16px; }
     .resource-summary { gap: 8px; }
     .storage-line { width: 100%; margin: 0; }
-    .project-grid { grid-template-columns: repeat(auto-fit,180px); }
+    .resource-panel { --buyable-columns: repeat(2, minmax(0, 180px)); }
+    .project-button.buyable { width: 100%; padding-inline: 6px; }
     .save-row { flex-direction: column; }
     .inline-help .help-content { position: fixed; left: 12px; top: 150px; }
 }

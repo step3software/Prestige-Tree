@@ -93,8 +93,18 @@ for(const width of [1280,390,320]){
     test(`Money supply selection prices funding, cancel, full prestige and reload at ${width}px`,async({page})=>{
         await page.setViewportSize({width,height:width===1280?800:844});const errors=await open(page,'Money');
         const send=page.getByRole('button',{name:/^Send caravan/});
+        await page.evaluate(()=>{
+            const p=gameUI.session.saveState.player;
+            p.civ.trade.merchants=3;
+            p.food.points=new Decimal(150);
+        });
+        await expect(send).toHaveText('Send caravan · 150/300 Food');
+        await expect(send).toBeDisabled();
+        await page.evaluate(()=>{gameUI.session.saveState.player.food.points=new Decimal(300);});
+        await expect(send).toHaveText('Send caravan · 300/300 Food');
+        await expect(send).toBeEnabled();
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.merchants=5;});
-        await expect(send).toHaveText('Send caravan · 500 Food');
+        await expect(send).toHaveText('Send caravan · 300/500 Food');
         await expect(send).toBeDisabled();
         await expect(page.locator('[data-job=caravan] .action-stats')).toContainText('30s');
         const box=await send.boundingBox();expect(box.y).toBeGreaterThanOrEqual(0);expect(box.y+box.height).toBeLessThan(width===1280?800:844);
@@ -126,11 +136,11 @@ for(const width of [1280,390,320]){
         expect(await suppliesHeading.boundingBox()).toEqual(headingBefore);
         expect(await send.boundingBox()).toEqual(box);
         await page.evaluate(()=>{gameUI.session.saveState.player.civ.trade.merchants=1;});
-        await expect(send).toHaveText('Send caravan · 100 Food');
+        await expect(send).toHaveText('Send caravan · 300/100 Food');
         await expect(send).toBeEnabled();
         await send.focus();await page.keyboard.press('Enter');
         expect(await page.evaluate(()=>gameUI.session.saveState.player.food.points.toNumber())).toBe(200);
-        await expect(page.getByText('Caravan traveling',{exact:true})).toBeVisible();
+        await expect(page.getByText('Caravan traveling · Next: 200/100 Food',{exact:true})).toBeVisible();
         await page.evaluate(()=>gameUI.session.modRules.civilization.advance(30));
         await expect(page.getByRole('button',{name:/^Buy (Worker speed|Equipment slots)/})).toHaveCount(0);
         const fund=page.getByRole('button',{name:/^Fund expedition ·/});

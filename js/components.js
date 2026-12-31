@@ -658,6 +658,9 @@ function createGameView({derivedState, effects, gameHelpers, gameRules, helpCont
                 {title: 'Supply upgrades', upgrades: upgrades.filter(upgrade => Object.hasOwn(upgrade, 'supply'))},
             ];
         },
+        caravanFood() {
+            return this.number(this.player.food.points.floor(), 0) + '/' + this.civ.trade.caravan.cost + ' Food';
+        },
         caravanAction() {
             const trip = this.civ.trade.caravan;
             return {id: 'caravan', name: 'Caravan', unlocked: this.selected.runAvailable, active: trip.remaining > 0,
